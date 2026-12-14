@@ -39,3 +39,24 @@
   background: var(--soft);
   border: 2px solid var(--line);
 }
+
+.sample {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.preload {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+
+.preload progress {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--accent);
+}

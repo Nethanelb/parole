@@ -14,6 +14,7 @@
     "deps": "node tools/check-deps.mjs",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm deps && pnpm content:check",
     "e2e": "playwright test",
+    "audio:placeholders": "tsx packages/audio-assets/src/placeholders-cli.ts",
     "content:check": "tsx packages/content/src/check.ts",
     "content:stages": "tsx packages/content/src/stages-cli.ts",
     "content:review": "tsx packages/content/src/review-cli.ts"

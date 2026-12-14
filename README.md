@@ -29,6 +29,7 @@ pnpm deps      # dependency guard only
 pnpm content:check  # validate lesson content (data/<lang>/*.json)
 pnpm content:stages # write computed curriculum stages into words/sentences JSON
 pnpm content:review # regenerate docs/review/word-bank-it.md (teacher review sheet)
+pnpm audio:placeholders # rewrite packages/audio-assets/manifest.json (every clip → one silent file)
 ```
 
 ## Local development
@@ -54,6 +55,8 @@ Design system: import `@parole/ui/styles.css` once per app. It brings the self-h
 
 Local storage: the child app keeps the attempts log, a progress snapshot, settings and notebook words in IndexedDB (Dexie) through the repositories in `apps/child/src/data/` (see [docs/architecture.md](docs/architecture.md#child-data-layer-s08)). To start over in a browser, clear the site data for the app's origin.
 
+Audio: the child app plays pre-generated clips by id (`it/word/mano/normal`, see `core/src/clips.ts`) from `packages/audio-assets/manifest.json`; the build copies the manifest and `clips/` to `audio/`. Until real audio arrives (S17–S18), every clip points at one silent file. On first run the app downloads all clip files into the `parole-audio-v1` cache with a progress bar. It never uses browser speech synthesis (a unit test greps for it); a missing clip is logged in `missingClips`. When the word bank changes, run `pnpm audio:placeholders` (a unit test fails if the manifest is stale).
+
 ## Deploy
 
 Live app: https://nethanelb.github.io/parole/ (parent app: https://nethanelb.github.io/parole/parents/).
@@ -64,6 +67,6 @@ Live app: https://nethanelb.github.io/parole/ (parent app: https://nethanelb.git
 
 ## Status
 
-Child app shell, PWA and design system in place (S02), checked by CI and deployed to GitHub Pages on every merge (S03). Content packs (S04–S05), core progress and session builder (S06–S07) and the child's offline data layer (S08) are done; games come next.
+Child app shell, PWA and design system in place (S02), checked by CI and deployed to GitHub Pages on every merge (S03). Content packs (S04–S05), core progress and session builder (S06–S07) the child's offline data layer (S08) and the audio player with placeholder clips (S09) are done; games come next.
 
 Parole is a practice aid, not a diagnosis or treatment.

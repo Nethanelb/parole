@@ -95,3 +95,25 @@ export const lessonPackSchema = z.object({
   curriculum: z.array(curriculumStageSchema),
 });
 export type LessonPack = z.infer<typeof lessonPackSchema>;
+
+/** One audio clip in `packages/audio-assets/manifest.json`. */
+export const clipEntrySchema = z.object({
+  /** Path under the audio folder, e.g. `clips/it/word/mano/normal.mp3`. */
+  file: z.string().min(1),
+  durationMs: z.number().int().nonnegative(),
+  /** Hex SHA-256 of the file, so a changed clip gets a new cache entry. */
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  /** `placeholder` = the shared silent clip, until real audio arrives (S17-S18). */
+  source: z.enum(['tts', 'human', 'placeholder']),
+  voice: z.string().optional(),
+  review: z.enum(['pending', 'ok', 'flagged']),
+});
+export type ClipEntry = z.infer<typeof clipEntrySchema>;
+
+/** Every clip the child app can play, keyed by clip id (see core's `clips.ts`). */
+export const audioManifestSchema = z.object({
+  /** Goes up whenever a clip is added, removed or changed; the app re-downloads on a new version. */
+  version: z.number().int().positive(),
+  clips: z.record(z.string(), clipEntrySchema),
+});
+export type AudioManifest = z.infer<typeof audioManifestSchema>;

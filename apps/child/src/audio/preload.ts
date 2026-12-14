@@ -1,0 +1,88 @@
+/**
+ * First-run download: puts every clip file of the manifest into the `parole-audio-v1` cache
+ * (the same cache the service worker serves clips from), so games work in airplane mode.
+ */
+import type { AudioManifest } from '@parole/content';
+import { settingsRepo } from '../data';
+import { clipUrl, loadManifest } from './manifest';
+
+export const AUDIO_CACHE = 'parole-audio-v1';
+export const BATCH_SIZE = 20;
+
+export interface PreloadDeps {
+  manifest: AudioManifest;
+  caches: CacheStorage;
+  /** Version already fully cached, if any. */
+  done: { version: number } | undefined;
+  markDone: (version: number) => Promise<void>;
+  onProgress?: (fraction: number) => void;
+  url?: (file: string) => string;
+}
+
+export type PreloadResult = 'already' | 'done' | 'incomplete';
+
+/** Downloads the clip files that aren't cached yet, in batches; 'incomplete' if any failed. */
+export async function preloadClips(deps: PreloadDeps): Promise<PreloadResult> {
+  const { manifest } = deps;
+  if (deps.done?.version === manifest.version) return 'already';
+  const url = deps.url ?? clipUrl;
+  const cache = await deps.caches.open(AUDIO_CACHE);
+  // Placeholder clips all share one file, so download each file once.
+  const urls = [...new Set(Object.values(manifest.clips).map((c) => url(c.file)))];
+  const todo: string[] = [];
+  for (const u of urls) if (!(await cache.match(u))) todo.push(u);
+
+  let failed = 0;
+  let finished = 0;
+  deps.onProgress?.(todo.length === 0 ? 1 : 0);
+  for (let i = 0; i < todo.length; i += BATCH_SIZE) {
+    const batch = todo.slice(i, i + BATCH_SIZE);
+    const results = await Promise.allSettled(batch.map((u) => cache.add(u)));
+    failed += results.filter((r) => r.status === 'rejected').length;
+    finished += batch.length;
+    deps.onProgress?.(finished / todo.length);
+  }
+  if (failed > 0) return 'incomplete';
+  await deps.markDone(manifest.version);
+  return 'done';
+}
+
+type Listener = (fraction: number | null) => void;
+const listeners = new Set<Listener>();
+/** null when no download is running. */
+let progress: number | null = null;
+
+function emit(value: number | null): void {
+  progress = value;
+  for (const l of listeners) l(value);
+}
+
+/** Download progress for the UI (0..1), or null when idle. */
+export function subscribePreload(listener: Listener): () => void {
+  listeners.add(listener);
+  listener(progress);
+  return () => listeners.delete(listener);
+}
+
+/** Starts the download when online and not done yet; never throws (play must never be blocked). */
+export async function startPreload(): Promise<PreloadResult | 'offline' | 'unavailable'> {
+  if (typeof caches === 'undefined') return 'unavailable';
+  if (!navigator.onLine) return 'offline';
+  try {
+    const manifest = await loadManifest();
+    if (!manifest) return 'unavailable';
+    const result = await preloadClips({
+      manifest,
+      caches,
+      done: await settingsRepo.get('audioPreloaded'),
+      markDone: (version) => settingsRepo.set('audioPreloaded', { version, ts: Date.now() }),
+      onProgress: emit,
+    });
+    return result;
+  } catch (error) {
+    console.warn('[parole] audio download failed', error);
+    return 'incomplete';
+  } finally {
+    emit(null);
+  }
+}

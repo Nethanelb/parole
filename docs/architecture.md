@@ -110,7 +110,7 @@ Dexie database `parole`, version 1 (`SCHEMA_V1` in `db.ts`):
 |---|---|---|
 | `attempts` | `&id, ts, synced, itemId` | the attempts log: core `Attempt` + `synced: 0\|1` |
 | `progress` | `&key` | one row `{ key: 'snapshot', progress, lastAttemptTs }`, a cache of `computeProgress` |
-| `settings` | `&key` | `{ key, value }`: `childId`, `deviceId`, `position`, `mix`, `album`, `parentPin`, `storagePersisted` |
+| `settings` | `&key` | `{ key, value }`: `childId`, `deviceId`, `position`, `mix`, `album`, `parentPin`, `storagePersisted`, `audioPreloaded` |
 | `localWords` | `&id` | notebook words typed by the parents, content `Word` with `source: 'notebook'` (S16) |
 | `missingClips` | `&clipId, count, lastTs` | audio clips that were missing at play time; `missingClipsRepo.record(clipId)` (S09) |
 
@@ -123,3 +123,12 @@ Repositories (each also has a `createXRepo(() => db)` factory, used by tests):
 - `getActivePack()` (`pack.ts`) is the base `LessonPack` from `@parole/content` with `localWords` merged in: a notebook word replaces the base word with the same id, others are appended. The result can go straight into `buildSession` as its `SessionPack`.
 
 **Schema changes.** Add `this.version(N).stores({...})` (repeating every kept store) with an `.upgrade()` if rows need rewriting; never edit version 1. `upgrade.test.ts` shows the pattern with a test-only v2. Tests use `fake-indexeddb` with a fresh `IDBFactory` per database (`src/data/testing.ts`).
+
+## Audio (S09)
+
+- **Clip ids** (`core/src/clips.ts`): `clip.word(id, 'normal'|'slow'|'syl')`, `clip.letter(l, 'sound'|'name')`, `clip.syllable(s)`, `clip.sentence(id)` (`it/sentence/<id>/normal`), `clip.ui(key)` for `UI_CLIP_KEYS`; `clipsFor(lang)` for other languages. `requiredClips(pack)` lists every id a pack needs, UI phrases included.
+- **Manifest** (`audioManifestSchema` in `content`): `{ version, clips: { [id]: { file, durationMs, sha256, source: tts|human|placeholder, voice?, review } } }`, stored at `packages/audio-assets/manifest.json`. `pnpm audio:placeholders` points every required id at `clips/_silence.mp3` (built byte by byte in `silence.ts`, 324 ms, 1.3 KB), keeps real clips, and bumps `version` only when the clips change. A unit test fails if the manifest misses a required id or a file's hash is wrong.
+- **Build**: a small Vite plugin in `apps/child/vite.config.ts` copies the manifest and `clips/` to `audio/` (and serves them in dev). The manifest is precached by the service worker; clip files are served `CacheFirst` from `parole-audio-v1` (with range requests).
+- **Player** (`apps/child/src/audio/player.ts`): `player.play(id)` → `'played' | 'missing' | 'stopped' | 'blocked'`, `playSequence(ids, gapMs)`, `stop()`. A pool of 3 `HTMLAudioElement`s; a new clip stops the current one (`'stopped'`). Not in the manifest, or a load error → `'missing'`: `missingClipsRepo.record(id)` plus a `clip-missing` window event (`detail.clipId`) so the UI shows the word. `'blocked'` = the browser refused to play before a tap (not logged).
+- **First-run download** (`preload.ts`): after the ids and persistence on startup, if online and `settings.audioPreloaded.version` ≠ manifest version, fetch each distinct clip file not yet cached into `parole-audio-v1`, 20 at a time; `PreloadBar` shows "Preparo i suoni… N%". Only a complete run sets `audioPreloaded`.
+- **No speech synthesis**: `src/audio/no-speech.test.ts` fails if `speechSynthesis` appears anywhere in `apps/child/src`.

@@ -95,7 +95,14 @@ importers:
         specifier: ~8.4.2
         version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(terser@5.51.4)(tsx@4.23.16)
 
-  packages/audio-assets: {}
+  packages/audio-assets:
+    dependencies:
+      '@parole/content':
+        specifier: workspace:*
+        version: link:../content
+      '@parole/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/content:
     dependencies:
