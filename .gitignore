@@ -1,0 +1,29 @@
+# Dependencies and builds
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+supabase/.temp/
+supabase/.branches/
+service-account*.json
+credentials*.json
+
+# Generated audio (published via lesson packs, not git) and audition output
+tools/audio/out/
+tools/audio/audition/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.claude/settings.local.json
