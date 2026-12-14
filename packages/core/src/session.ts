@@ -1,0 +1,321 @@
+/**
+ * The session builder: the learning rules in code (docs/PLAN.md, "Product rules for learning").
+ * A session is `length` (6) scored rounds: a sure win first and last, and in between a mix
+ * of current, review and preview words. A new preview word also gets a "meet" round (nothing
+ * to get wrong) before its first game; meet rounds come on top of `length`.
+ */
+import { wordWeight } from './adaptive';
+import {
+  type CurriculumPosition,
+  currentWords,
+  earlierWords,
+  type PackWord,
+  previewWords,
+  reviewWords,
+  type SessionPack,
+} from './curriculum';
+import type { Progress } from './progress';
+import { type Rng, shuffle, weightedPick } from './rng';
+import type { AttemptRole, GameId } from './types';
+
+/** What the session builder needs to know about a game; the games themselves live in the app. */
+export interface GameDef {
+  id: GameId;
+  /** The words this game can play with (e.g. only words with a double letter). */
+  eligible(items: readonly PackWord[]): PackWord[];
+  /** Easy enough (listening, picture choice) for preview words. */
+  allowsPreview: boolean;
+}
+
+/** Shares of the middle (non-sure-win) scored rounds; they don't have to add up to 1. */
+export interface SessionMix {
+  current: number;
+  review: number;
+  preview: number;
+}
+
+export type MixRole = keyof SessionMix;
+
+export const DEFAULT_MIX: SessionMix = { current: 0.5, review: 0.3, preview: 0.2 };
+export const DEFAULT_LENGTH = 6;
+/** A word is mastered after this many first-try correct answers, with no recent error. */
+export const MASTERED_OK = 2;
+
+export interface PlannedRound {
+  itemId: string;
+  role: AttemptRole;
+  /**
+   * `meet` for meet rounds, else the game the session was built for. Undefined when no game
+   * was given: the runner picks one, and must pick an easy one (`allowsPreview`) for `preview`.
+   */
+  gameId?: GameId;
+}
+
+export interface SessionInput {
+  pack: SessionPack;
+  progress: Progress;
+  position: CurriculumPosition;
+  mix?: SessionMix;
+  length?: number;
+  /** Build the session for one game; without it the runner picks a game per round. */
+  game?: GameDef;
+  rng: Rng;
+  lastSessionStruggled: boolean;
+  /** Ids of words she misspelled in her notebook. */
+  hard?: ReadonlySet<string>;
+}
+
+const NO_HARD: ReadonlySet<string> = new Set();
+const ROLES: readonly MixRole[] = ['current', 'review', 'preview'];
+
+/** At least `MASTERED_OK` first-try correct answers and no recent error. */
+export function isMastered(progress: Progress, id: string): boolean {
+  const w = progress.words[id];
+  return !!w && w.ok >= MASTERED_OK && w.koRecent === 0;
+}
+
+/** True once she has had the "meet" round for the word. */
+export function hasMet(progress: Progress, id: string): boolean {
+  return (progress.words[id]?.meets ?? 0) > 0;
+}
+
+/** Rule: if the last session went badly, half the preview share goes to current. */
+export function effectiveMix(mix: SessionMix, lastSessionStruggled: boolean): SessionMix {
+  if (!lastSessionStruggled) return { ...mix };
+  return { ...mix, current: mix.current + mix.preview / 2, preview: mix.preview / 2 };
+}
+
+/**
+ * Rule: split `total` rounds by the mix, each role within 1 of its exact share. Leftover rounds
+ * after rounding down go to roles at random, in proportion to what was rounded off, so the
+ * average over many sessions matches the mix. A role whose pool is empty gives its share to current.
+ */
+export function splitCounts(
+  mix: SessionMix,
+  total: number,
+  available: Record<MixRole, number>,
+  rng: Rng,
+): Record<MixRole, number> {
+  const share = { ...mix };
+  for (const role of ['review', 'preview'] as const) {
+    if (available[role] <= 0) {
+      share.current += share[role];
+      share[role] = 0;
+    }
+  }
+  const sum = share.current + share.review + share.preview;
+  const counts: Record<MixRole, number> = { current: 0, review: 0, preview: 0 };
+  if (sum <= 0 || total <= 0) return { ...counts, current: Math.max(0, total) };
+  const frac: Record<MixRole, number> = { current: 0, review: 0, preview: 0 };
+  for (const role of ROLES) {
+    const exact = (share[role] / sum) * total;
+    counts[role] = Math.floor(exact);
+    frac[role] = exact - counts[role];
+  }
+  let left = total - counts.current - counts.review - counts.preview;
+  while (left > 0) {
+    const open = ROLES.filter((r) => frac[r] > 1e-9);
+    const role = open.length > 0 ? weightedPick(rng, open, (r) => frac[r]) : 'current';
+    counts[role] += 1;
+    frac[role] = 0;
+    left -= 1;
+  }
+  return counts;
+}
+
+/** Easiest first: lowest `wordWeight`, then most first-try correct answers, then id. */
+export function easiest(
+  words: readonly PackWord[],
+  progress: Progress,
+  hard: ReadonlySet<string> = NO_HARD,
+): PackWord[] {
+  const weight = (w: PackWord) => wordWeight({ id: w.id, hard: hard.has(w.id) }, progress);
+  const ok = (w: PackWord) => progress.words[w.id]?.ok ?? 0;
+  return words
+    .slice()
+    .sort((a, b) => weight(a) - weight(b) || ok(b) - ok(a) || (a.id < b.id ? -1 : 1));
+}
+
+/**
+ * Rule: the sure wins for the first and last round. Mastered words, at random; if there are
+ * too few, the easiest of `fallback` (already ranked easiest first). Distinct ids.
+ */
+export function pickSureWins(
+  mastered: readonly PackWord[],
+  fallback: readonly PackWord[],
+  rng: Rng,
+  count = 2,
+): string[] {
+  const out: string[] = [];
+  for (const w of [...shuffle(rng, mastered), ...fallback]) {
+    if (out.length >= count) break;
+    if (!out.includes(w.id)) out.push(w.id);
+  }
+  return out;
+}
+
+export interface PreviewPlan {
+  /** Preview-class rounds in play order: every `meet` comes before its word's `preview`. */
+  rounds: PlannedRound[];
+  /** Distinct preview words. */
+  words: string[];
+}
+
+/**
+ * Rule: a preview word she hasn't met is planned as `meet`, then the same word as `preview`
+ * (an easy game). Up to `budget` words. Meet rounds come on top of the scored rounds, but
+ * every preview-class round needs its own gap among the `middle` rounds' other items, so
+ * words that wouldn't fit are skipped. Met words cost 1 round.
+ */
+export function planPreview(
+  pool: readonly PackWord[],
+  budget: number,
+  middle: number,
+  progress: Progress,
+  rng: Rng,
+  gameId?: GameId,
+): PreviewPlan {
+  const meets: PlannedRound[] = [];
+  const previews: PlannedRound[] = [];
+  const words: string[] = [];
+  for (const w of shuffle(rng, pool)) {
+    if (words.length >= budget) break;
+    const met = hasMet(progress, w.id);
+    const rounds = meets.length + previews.length + (met ? 1 : 2);
+    const gaps = middle - (words.length + 1) + 1;
+    if (rounds > gaps) continue;
+    if (!met) meets.push({ itemId: w.id, role: 'meet', gameId: 'meet' });
+    previews.push(withGame({ itemId: w.id, role: 'preview' }, gameId));
+    words.push(w.id);
+  }
+  return { rounds: [...meets, ...previews], words };
+}
+
+/**
+ * Rule: no 2 `preview`/`meet` rounds in a row. Shuffles `others`, puts each preview-class
+ * round in its own gap between them (order kept), and wraps the lot in the sure wins.
+ * If there are too few gaps, whole preview words are dropped from the end.
+ */
+export function arrangeRounds(
+  sureWins: readonly PlannedRound[],
+  others: readonly PlannedRound[],
+  previewSeq: readonly PlannedRound[],
+  rng: Rng,
+): PlannedRound[] {
+  const seq = previewSeq.slice();
+  const gaps = others.length + 1;
+  while (seq.length > gaps) {
+    const dropped = seq.pop() as PlannedRound;
+    const meet = seq.findIndex((r) => r.role === 'meet' && r.itemId === dropped.itemId);
+    if (meet >= 0) seq.splice(meet, 1);
+  }
+  const chosen = new Set(
+    shuffle(
+      rng,
+      Array.from({ length: gaps }, (_, i) => i),
+    ).slice(0, seq.length),
+  );
+  const middle: PlannedRound[] = [];
+  const mixed = shuffle(rng, others);
+  let next = 0;
+  for (let g = 0; g < gaps; g++) {
+    if (chosen.has(g)) middle.push(seq[next++] as PlannedRound);
+    const other = mixed[g];
+    if (other) middle.push(other);
+  }
+  const [first, last] = sureWins;
+  return [...(first ? [first] : []), ...middle, ...(last ? [last] : [])];
+}
+
+function withGame(round: PlannedRound, gameId: GameId | undefined): PlannedRound {
+  return gameId ? { ...round, gameId } : round;
+}
+
+/** Up to `n` distinct words from `pool`, drawn by `weightOf`, skipping ids in `used`. */
+function drawWeighted(
+  rng: Rng,
+  pool: readonly PackWord[],
+  n: number,
+  used: Set<string>,
+  weightOf: (w: PackWord) => number,
+): PackWord[] {
+  let left = pool.filter((w) => !used.has(w.id));
+  const out: PackWord[] = [];
+  while (out.length < n && left.length > 0) {
+    const w = weightedPick(rng, left, weightOf);
+    out.push(w);
+    used.add(w.id);
+    left = left.filter((x) => x.id !== w.id);
+  }
+  return out;
+}
+
+/**
+ * Plans a session. Only words the game marks as eligible are used, and no word appears twice,
+ * except a preview word's `meet` round and its `preview` round. Returns `length` scored rounds
+ * plus the meet rounds; with a small pack the session can come out shorter.
+ */
+export function buildSession(input: SessionInput): PlannedRound[] {
+  const { pack, progress, position, rng, game } = input;
+  const length = input.length ?? DEFAULT_LENGTH;
+  const hard = input.hard ?? NO_HARD;
+  const gameId = game?.id;
+  const weight = (w: PackWord) => wordWeight({ id: w.id, hard: hard.has(w.id) }, progress);
+
+  const eligibleIds = new Set((game ? game.eligible(pack.words) : pack.words).map((w) => w.id));
+  const ok = (w: PackWord) => eligibleIds.has(w.id);
+  const current = currentWords(pack, position).filter(ok);
+  const currentIds = new Set(current.map((w) => w.id));
+  const notCurrent = (w: PackWord) => !currentIds.has(w.id);
+  const preview =
+    game && !game.allowsPreview ? [] : previewWords(pack, position).filter(ok).filter(notCurrent);
+  const previewIds = new Set(preview.map((w) => w.id));
+  const review = reviewWords(pack, position, progress, hard)
+    .map((r) => r.word)
+    .filter(ok)
+    .filter(notCurrent);
+  const earlier = earlierWords(pack, position).filter(ok).filter(notCurrent);
+
+  // Sure wins: mastered words anywhere, else the easiest current or earlier word.
+  const mastered = pack.words.filter((w) => ok(w) && isMastered(progress, w.id));
+  const fallback = [...easiest(current, progress, hard), ...easiest(earlier, progress, hard)];
+  const sureIds = pickSureWins(
+    mastered,
+    fallback.filter((w) => !previewIds.has(w.id)),
+    rng,
+    Math.min(2, length),
+  );
+  const used = new Set(sureIds);
+  const sureWins = sureIds.map((itemId) => withGame({ itemId, role: 'surewin' }, gameId));
+
+  // The middle rounds, split by the mix.
+  const middle = Math.max(0, length - sureWins.length);
+  const free = (ws: readonly PackWord[]) => ws.filter((w) => !used.has(w.id));
+  const counts = splitCounts(
+    effectiveMix(input.mix ?? DEFAULT_MIX, input.lastSessionStruggled),
+    middle,
+    { current: free(current).length, review: free(review).length, preview: free(preview).length },
+    rng,
+  );
+
+  const plan = planPreview(free(preview), counts.preview, middle, progress, rng, gameId);
+  for (const id of plan.words) used.add(id);
+  // Preview words that didn't fit go to current.
+  const currentN = counts.current + counts.preview - plan.words.length;
+  const reviewN = counts.review;
+
+  const reviewWeight = new Map(review.map((w) => [w.id, weight(w)]));
+  const pickedCurrent = drawWeighted(rng, current, currentN, used, weight);
+  const pickedReview = drawWeighted(rng, review, reviewN, used, (w) => reviewWeight.get(w.id) ?? 1);
+  // Short pools: current tops up from review and earlier words, review from current.
+  const shortCurrent = currentN - pickedCurrent.length;
+  const shortReview = reviewN - pickedReview.length;
+  pickedCurrent.push(...drawWeighted(rng, current, shortReview, used, weight));
+  const topUp = drawWeighted(rng, [...review, ...earlier], shortCurrent, used, weight);
+
+  const others: PlannedRound[] = [
+    ...pickedCurrent.map((w) => withGame({ itemId: w.id, role: 'current' }, gameId)),
+    ...[...pickedReview, ...topUp].map((w) => withGame({ itemId: w.id, role: 'review' }, gameId)),
+  ];
+  return arrangeRounds(sureWins, others, plan.rounds, rng);
+}

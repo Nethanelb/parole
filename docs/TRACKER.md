@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S07** |
+| Next session | **S08** |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S07 (Core: session builder (mix and confidence rules)): docs/sessions/S07-core-session-builder.md.
-Context from the last session: `core` can't import `content`, so `buildSession`'s `pack` must be a minimal mirrored shape (words with `id`, `stage`, `source`; curriculum stages with `id`, `order`), like `LanguageRules` in `lang.ts`. Words have no "misspelled in notebook" flag yet: take `hard` from the input (e.g. a set of hard word ids) and pass it to `wordWeight({ id, hard }, progress)`. Use `createRng`/`weightedPick` from `rng.ts` and the `attempt()` helper in `core/src/testing.ts` for simulated tests; "mastered word" is your call (e.g. ok ≥ 2 and no `koRecent`).
+Do session S08 (Child data layer (Dexie)): docs/sessions/S08-data-layer.md.
+Context from the last session: type the `position` setting as core's `CurriculumPosition` and `mix` as `SessionMix` (default `DEFAULT_MIX`), both exported from `@parole/core`. `buildSession` takes `hard?: ReadonlySet<string>` (notebook misspellings) and a `SessionPack` (`words` + `curriculum`), so `getActivePack()`'s result can be passed straight in. Use the `attempt()` helper pattern from `core/src/testing.ts` for test data (it isn't exported, so copy a small one into the app's tests).
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -64,8 +64,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S04 | [Content schemas and prototype content](sessions/S04-content-schemas.md) | DONE |
 | S05 | [Curriculum map and word bank to about 150 words](sessions/S05-curriculum-wordbank.md) | DONE |
 | S06 | [Core: language config, progress, weighting](sessions/S06-core-progress.md) | DONE |
-| S07 | [Core: session builder (mix and confidence rules)](sessions/S07-core-session-builder.md) | NEXT |
-| S08 | [Child data layer (Dexie)](sessions/S08-data-layer.md) | TODO |
+| S07 | [Core: session builder (mix and confidence rules)](sessions/S07-core-session-builder.md) | DONE |
+| S08 | [Child data layer (Dexie)](sessions/S08-data-layer.md) | NEXT |
 | S09 | [Audio player and manifest](sessions/S09-audio-player.md) | TODO |
 | S10 | [Game framework, session runner, home, calm corner, meet round](sessions/S10-game-framework.md) | TODO |
 | S11 | [Games: Quale parola, Che lettera, Costruisci la parola](sessions/S11-games-a.md) | TODO |
@@ -90,9 +90,12 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-14 | S03 | `ci.yml` (PRs + non-main pushes; also `workflow_call`), `deploy.yml` (checks → build both apps → Pages), Pages enabled, README Deploy section + badge | #3 |
 | 2026-12-14 | S05 | 12-stage `curriculum.json`, `computeStage` (`src/stage.ts`), bank 67 → 149 words (≥10 per stage 2–11), 16 pairs, 15 rhyme groups, 16 doubles, 23 sentences (≥2 per stage 4–11), `content:stages`, `content:review` → `docs/review/word-bank-it.md` | #5 |
 | 2026-12-15 | S06 | `core`: `types.ts` (Attempt, ids), `rng.ts` (mulberry32), `lang.ts` (replaces `letters.ts`), `progress.ts` (fold + `applyAttempt`, preview grace, stars, new words per week), `adaptive.ts` (weight with error aging); unit tests for each | #6 |
+| 2026-12-15 | S07 | `core`: `curriculum.ts` (`SessionPack`, `CurriculumPosition`, current/preview/review pools), `session.ts` (`buildSession`, one exported function per rule), `adjust.ts` (`adjustAfterMiss`); simulated 200-session tests; architecture "How sessions are built" | #7 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S07: `length` counts **scored** rounds; `meet` rounds come on top (default mix → 6 or 7 rounds). The mix applies to the middle rounds (length − 2 sure wins) and is measured in items (a meet + its preview = 1 item). Mastered = `ok ≥ 2 && koRecent === 0` (`isMastered`). Without a `game`, rounds have no `gameId` (except `meet`): the runner must pick an `allowsPreview` game for `preview` rounds.
+- S07: `buildSession` takes `hard?: ReadonlySet<string>` (notebook misspellings); `adjustAfterMiss` picks easy words from `progress` only (not game eligibility) and doesn't decide `lastSessionStruggled`: S10 must define "went badly" (e.g. a 3-miss streak or < 50% first try). Test helpers `testPack()` / `position()` are in `core/src/testing.ts`.
 - S06: `isVowel(ch, cfg)` now takes a `LanguageRules` (any `LanguageConfig` fits); `letters.ts` is gone and Home passes `loadLanguage('it').language`. `Attempt` got an optional `pair` ("M/N", via `pairKey`) because confusion stats can't be derived from `wrongChoice` alone. `GameId`/`SkillId` unions are my guesses from the game list: adjust in S10–S15 if names change.
 - S06: progress: `seen` counts meets, `appearances` doesn't; `koRecent` = errors with < 3 correct answers since (aged ones weigh 0.5 in `wordWeight`). Skill mastery is 0 with no data (check `recent.length`). Weeks are UTC ISO weeks. Test helper `attempt()` lives in `core/src/testing.ts` (not exported).
 - S05: stage keys: letters, `ca`…`gu`, `ce`…`gi`, `che`…`ghi`, `gn` `gli` `sce` `sci` `qu`, plus `double` / `cluster` for two consonants in a row (nasal+consonant like fungo/dente counts as a cluster, so `clusters` is the biggest stage: teacher should confirm). `computeStage(word, curriculum, lang='it')`; Italian rules in `italianStageKeys`, other languages plug into `STAGE_KEYS`.

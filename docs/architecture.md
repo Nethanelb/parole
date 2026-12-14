@@ -81,3 +81,21 @@ All pure and deterministic; everything random takes an `Rng`.
 - Preview grace: a miss in a word's first 3 `preview` appearances counts in `ko` but is left out of skill mastery.
 - An error "ages" once the word has had 3 correct answers after it (`koRecent` vs `ko`).
 - Stars: 1 per first-try correct answer, 1 per meet, 1 bonus the first time a word is tried as a preview.
+
+## How sessions are built (S07)
+
+`buildSession(input)` in `core/src/session.ts` returns `PlannedRound { itemId, role, gameId? }[]`. Word pools come from `core/src/curriculum.ts`, which takes a `SessionPack` (the `words` + `curriculum` slice of content's `LessonPack`) and a `CurriculumPosition { stageId, setBy, ts }`:
+
+- **current**: words at her stage, plus every notebook word;
+- **preview**: base words from the next 2 stages;
+- **review**: words from earlier stages that are hard (notebook misspellings, passed in as `hard` ids) or have errors, weighted by `wordWeight`.
+
+Steps, one exported and tested function per rule:
+
+1. **Sure wins** (`pickSureWins`): rounds 1 and last are `surewin` on mastered words (`isMastered`: ≥ 2 first-try right answers, no recent error). If there are too few, the easiest current, then earlier, words (`easiest`: lowest weight, most right answers).
+2. **Mix** (`effectiveMix`, `splitCounts`): the other `length − 2` scored rounds are split 50/30/20 by default, each role within 1 of its exact share; leftovers after rounding go to roles at random in proportion to what was rounded off, so averages match the mix. `lastSessionStruggled` halves the preview share (the rest goes to current). An empty pool gives its share to current; a short pool is topped up from the others.
+3. **Preview** (`planPreview`): a preview word she hasn't met gets a `meet` round (`gameId: 'meet'`) and later a `preview` round in an easy game. **Meet rounds come on top of `length`**, so a session is 6 scored rounds plus 0–1 meet rounds with the default mix. A game with `allowsPreview: false` gets no preview words.
+4. **Order** (`arrangeRounds`): the current and review rounds are shuffled, and each `meet`/`preview` round goes in its own gap between them, so two never touch; meets come before their word's preview round.
+5. **Eligibility**: with a `game: GameDef { id, eligible(items), allowsPreview }`, only the words it accepts are used and every round carries its id; without one, `gameId` is left out and the runner picks a game (an easy one for `preview`). No word appears twice, apart from a meet and its preview round.
+
+During play, `adjustAfterMiss(plan, index, missStreak, progress)` (`core/src/adjust.ts`) turns the next round into a `surewin` on an easy known word after 2 misses in a row (dropping a meet's later preview round if the meet is replaced), and returns `offerCalm: true` from 3 misses.
