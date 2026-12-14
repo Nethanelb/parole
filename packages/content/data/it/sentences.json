@@ -1,0 +1,74 @@
+[
+  {
+    "id": "s001",
+    "text": "La rana salta",
+    "emoji": "🐸",
+    "wordIds": ["rana"]
+  },
+  {
+    "id": "s002",
+    "text": "Il sole è giallo",
+    "emoji": "☀️",
+    "wordIds": ["sole"]
+  },
+  {
+    "id": "s003",
+    "text": "Mamma ha una mela",
+    "emoji": "🍎",
+    "wordIds": ["mamma", "mela"]
+  },
+  {
+    "id": "s004",
+    "text": "Il gatto dorme",
+    "emoji": "🐱",
+    "wordIds": ["gatto"]
+  },
+  {
+    "id": "s005",
+    "text": "La luna è bianca",
+    "emoji": "🌙",
+    "wordIds": ["luna"]
+  },
+  {
+    "id": "s006",
+    "text": "Il cane corre",
+    "emoji": "🐶",
+    "wordIds": ["cane"]
+  },
+  {
+    "id": "s007",
+    "text": "Io vedo un fiore",
+    "emoji": "🌸",
+    "wordIds": ["fiore"]
+  },
+  {
+    "id": "s008",
+    "text": "La barca va sul mare",
+    "emoji": "🛶",
+    "wordIds": ["barca"]
+  },
+  {
+    "id": "s009",
+    "text": "Il topo mangia il pane",
+    "emoji": "🐭",
+    "wordIds": ["topo", "pane"]
+  },
+  {
+    "id": "s010",
+    "text": "Papà ha un cappello",
+    "emoji": "👒",
+    "wordIds": ["cappello"]
+  },
+  {
+    "id": "s011",
+    "text": "La casa è grande",
+    "emoji": "🏠",
+    "wordIds": ["casa"]
+  },
+  {
+    "id": "s012",
+    "text": "Ho una rosa rossa",
+    "emoji": "🌹",
+    "wordIds": ["rosa"]
+  }
+]

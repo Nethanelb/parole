@@ -1,5 +1,4 @@
-/** Content schemas and loaders. Real schemas arrive in S04. */
-import { type LanguageCode, SUPPORTED_LANGUAGES } from '@parole/core';
-import { z } from 'zod';
-
-export const languageCodeSchema: z.ZodType<LanguageCode> = z.enum(SUPPORTED_LANGUAGES);
+/** Content schemas, the base lesson packs and their validator. */
+export { BASE_PACK_VERSION, loadLanguage } from './load';
+export * from './schema';
+export { type ContentError, formatErrors, validatePack } from './validate';

@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S04** |
+| Next session | **S05** |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S04 (Content schemas and prototype content): docs/sessions/S04-content-schemas.md.
-Context from the last session: CI (`ci.yml`) now runs `pnpm check` + `pnpm e2e` on every PR, so adding `content:check` to `pnpm check` puts it in CI automatically. Merging to main deploys to https://nethanelb.github.io/parole/. Sessions now merge their own PRs once `ci` is green (see the protocol).
+Do session S05 (Curriculum map and word bank to about 150 words): docs/sessions/S05-curriculum-wordbank.md.
+Context from the last session: content lives in `packages/content/data/it/*.json` (67 words, `curriculum.json` is `[]`); `validatePack` already checks that each word's `stage` is a known stage id, so add the "stage equals computed stage" rule next to it. Scripts run with `tsx` (`pnpm content:check` = `tsx packages/content/src/check.ts`); add `content:stages` / `content:review` the same way. Bump `BASE_PACK_VERSION` in `load.ts` when the bank changes.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -61,8 +61,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S01 | [Monorepo scaffold and tooling](sessions/S01-scaffold.md) | DONE |
 | S02 | [Child app shell, PWA, design system](sessions/S02-child-shell-pwa.md) | DONE |
 | S03 | [CI/CD and GitHub Pages](sessions/S03-ci-deploy.md) | DONE |
-| S04 | [Content schemas and prototype content](sessions/S04-content-schemas.md) | NEXT |
-| S05 | [Curriculum map and word bank to about 150 words](sessions/S05-curriculum-wordbank.md) | TODO |
+| S04 | [Content schemas and prototype content](sessions/S04-content-schemas.md) | DONE |
+| S05 | [Curriculum map and word bank to about 150 words](sessions/S05-curriculum-wordbank.md) | NEXT |
 | S06 | [Core: language config, progress, weighting](sessions/S06-core-progress.md) | TODO |
 | S07 | [Core: session builder (mix and confidence rules)](sessions/S07-core-session-builder.md) | TODO |
 | S08 | [Child data layer (Dexie)](sessions/S08-data-layer.md) | TODO |
@@ -88,8 +88,11 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-14 | S01 | pnpm monorepo, 4 packages, Biome, Vitest, dep guard, prototype saved, architecture + ADRs; also committed the S00 docs | #1 |
 | 2026-12-14 | S02 | Design system (tokens, Andika, 4 components), child PWA shell with hash router, i18n, update banner, offline Playwright test; parent placeholder | #2 |
 | 2026-12-14 | S03 | `ci.yml` (PRs + non-main pushes; also `workflow_call`), `deploy.yml` (checks → build both apps → Pages), Pages enabled, README Deploy section + badge | #3 |
+| 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S04: union of prototype words = 50 BASE + 10 only in EM/MIN/RHY + 7 DBL correct spellings (palla, gatto, …) = 67; the 17 extras have `reviewed: false` (syllables are mine). `LessonPack` also carries `language` (the `LanguageConfig`), and `LanguageConfig` has `foreignLetters` (j k w x y). Confusable pairs and hint keys are lower case.
+- S04: added `tsx` (root dev dep) to run TS scripts; pnpm asked about esbuild's build script, set `allowBuilds: esbuild: false` in `pnpm-workspace.yaml` (tsx works without it). `content` tsconfig has `rootDir: "."`, `resolveJsonModule`, and includes `data/**/*.json`; JSON is imported `with { type: 'json' }`.
 - S03: `deploy.yml` reuses `ci.yml` via `workflow_call`, then builds into `site/` (child at root, parent in `site/parents/`). Actions pinned to majors checked on 2026-12-14 (checkout v7, pnpm/action-setup v6, setup-node v7, upload-artifact v7, upload-pages-artifact v5, deploy-pages v5). CI run takes ~4.5 min.
 - S03: in Git Bash, `BASE_PATH=/parole/ …` gets rewritten to a Windows path (MSYS path conversion); set it from PowerShell instead. Sessions merge their own PRs once `ci` is green (user's decision, 2026-12-14). Branch protection on `main` was not set (optional, user's call).
 - S02: pnpm's `minimumReleaseAge` policy rejects packages published in the last day; never add `minimumReleaseAgeExclude` (pnpm offered it for vite 8.4.3; pinned `vite ~8.4.2` instead). `@preact/preset-vite` needs `@babel/core` 7.x, not 8.

@@ -1,0 +1,91 @@
+/**
+ * Zod schemas for lesson content. They check shape only; cross-references and
+ * spelling rules are checked by `validatePack` in validate.ts.
+ */
+import { type LanguageCode, SUPPORTED_LANGUAGES } from '@parole/core';
+import { z } from 'zod';
+
+export const languageCodeSchema: z.ZodType<LanguageCode> = z.enum(SUPPORTED_LANGUAGES);
+
+const id = z.string().min(1);
+
+export const wordSchema = z.object({
+  /** Stable lowercase slug; for now it equals `text`. */
+  id,
+  text: z.string(),
+  syllables: z.array(z.string()).min(1),
+  emoji: z.string(),
+  tags: z.array(z.string()),
+  /** Curriculum stage id (S05 fills these in). */
+  stage: z.string().nullable(),
+  source: z.enum(['base', 'notebook']),
+  /** False until a teacher or parent has checked the word and its syllables. */
+  reviewed: z.boolean(),
+});
+export type Word = z.infer<typeof wordSchema>;
+
+export const relationsSchema = z.object({
+  minimalPairs: z.array(z.tuple([id, id])),
+  rhymeGroups: z.array(z.array(id).min(2)),
+  /** `wrong` is a misspelling shown next to the correct word, not a word id. */
+  doubles: z.array(z.object({ correct: id, wrong: z.string().min(1), emoji: z.string() })),
+});
+export type Relations = z.infer<typeof relationsSchema>;
+
+export const sentenceSchema = z.object({
+  id,
+  text: z.string().min(1),
+  emoji: z.string(),
+  /** Bank words that appear in the sentence. */
+  wordIds: z.array(id),
+});
+export type Sentence = z.infer<typeof sentenceSchema>;
+
+export const letterSoundSchema = z.object({
+  letter: z.string().min(1),
+  kind: z.enum(['name', 'sound']),
+  ipa: z.string().min(1),
+  /** How the name is spelled out for a child, e.g. b → "bi". */
+  say: z.string().min(1).optional(),
+});
+export type LetterSound = z.infer<typeof letterSoundSchema>;
+
+export const languageConfigSchema = z.object({
+  code: languageCodeSchema,
+  dir: z.enum(['ltr', 'rtl']),
+  /** Lower case, accented forms included. */
+  vowels: z.array(z.string().length(1)).min(1),
+  /** The native alphabet, lower case. */
+  alphabet: z.array(z.string().length(1)).min(1),
+  /** Letters that only appear in loanwords (Italian: j k w x y). */
+  foreignLetters: z.array(z.string().length(1)),
+  /** Letters whose sounds are easy to mix up, e.g. m/n. */
+  confusablePairs: z.array(z.tuple([z.string(), z.string()])),
+  /** How to make the sound of a letter (mouth position), keyed by letter. */
+  letterHints: z.record(z.string(), z.string()),
+  /** How to tell mirror letters apart (b d p q), keyed by letter. */
+  shapeHints: z.record(z.string(), z.string()),
+});
+export type LanguageConfig = z.infer<typeof languageConfigSchema>;
+
+export const curriculumStageSchema = z.object({
+  id,
+  order: z.number().int().nonnegative(),
+  letters: z.array(z.string()),
+  patterns: z.array(z.string()),
+  label: z.string().min(1),
+});
+export type CurriculumStage = z.infer<typeof curriculumStageSchema>;
+
+export const lessonPackSchema = z.object({
+  id,
+  version: z.number().int().positive(),
+  lang: languageCodeSchema,
+  language: languageConfigSchema,
+  words: z.array(wordSchema),
+  relations: relationsSchema,
+  sentences: z.array(sentenceSchema),
+  letters: z.array(letterSoundSchema),
+  curriculum: z.array(curriculumStageSchema),
+});
+export type LessonPack = z.infer<typeof lessonPackSchema>;

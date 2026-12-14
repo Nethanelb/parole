@@ -7,7 +7,7 @@ An offline-first learning app for a young reader with dyslexia. Version 1: Itali
 - `apps/child`: phone-first PWA, plays fully offline, syncs on Wi-Fi
 - `apps/parent`: parent dashboard (progress, notebook photos, pack approval, audio review)
 - `packages/core`: pure TypeScript: shared types, skill model, session builder
-- `packages/content`: word bank and lesson-pack schemas
+- `packages/content`: word bank and lesson-pack schemas; data in `data/<lang>/*.json`, checked by `pnpm content:check` (see [docs/content-guide.md](docs/content-guide.md))
 - `packages/ui`: design tokens and shared Preact components
 - `packages/audio-assets`: pre-generated audio clips and manifest
 - `supabase/`: database migrations and edge functions (EU region)
@@ -22,10 +22,11 @@ Requirements: Node 24 (see `.nvmrc`) and pnpm 11 (`corepack enable` picks the ve
 
 ```sh
 pnpm install
-pnpm check     # lint + typecheck + unit tests + dependency guard
+pnpm check     # lint + typecheck + unit tests + dependency guard + content check
 pnpm format    # format code with Biome
 pnpm test      # unit tests only (Vitest)
 pnpm deps      # dependency guard only
+pnpm content:check  # validate lesson content (data/<lang>/*.json)
 ```
 
 ## Local development
