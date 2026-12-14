@@ -10,7 +10,7 @@ An offline-first learning app for a young reader with dyslexia. Version 1: Itali
 - `tools/audio`: pre-generated speech pipeline
 - `prototype/index.html`: the original nine-game prototype (reference only)
 
-Project rules live in [CLAUDE.md](CLAUDE.md).
+Project rules live in [CLAUDE.md](CLAUDE.md). Build progress: [docs/TRACKER.md](docs/TRACKER.md). Design: [docs/PLAN.md](docs/PLAN.md).
 
 ## Status
 

@@ -1,5 +1,7 @@
 # Parole: project rules for Claude Code
 
+> **Start every session by reading [docs/TRACKER.md](docs/TRACKER.md)** and follow its session protocol: work only on the session marked `NEXT`, read only the files that session lists, and update the tracker before you finish. **Every session ends by writing the next session's prompt into the tracker's "Next prompt" section and giving it to the user in a code block** (see the protocol). The full design is in [docs/PLAN.md](docs/PLAN.md).
+
 Parole is an offline-first learning app for a 6-year-old with signs of dyslexia in reading and spelling. At school she learns Italian (main language), Hebrew and English; at home the family speaks French. **Version 1 is Italian only**, but the code must make adding languages easy.
 
 ## Products in this repo
