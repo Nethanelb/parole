@@ -27,14 +27,40 @@ describe('base pack (it)', () => {
     expect(validatePack(pack)).toEqual([]);
   });
 
-  it('holds the prototype content', () => {
-    // 50 BASE words + 10 only in EM/MIN/RHY + 7 correct spellings from DBL.
-    expect(pack.words).toHaveLength(67);
-    expect(pack.relations.minimalPairs).toHaveLength(8);
-    expect(pack.relations.rhymeGroups).toHaveLength(7);
-    expect(pack.relations.doubles).toHaveLength(9);
-    expect(pack.sentences).toHaveLength(12);
+  it('holds the prototype content plus the S05 bank', () => {
+    // 67 prototype words (50 reviewed) + 82 added in S05.
+    expect(pack.words).toHaveLength(149);
     expect(pack.words.filter((w) => w.reviewed)).toHaveLength(50);
+    expect(pack.relations.minimalPairs).toHaveLength(16);
+    expect(pack.relations.rhymeGroups).toHaveLength(15);
+    expect(pack.relations.doubles).toHaveLength(16);
+    expect(pack.sentences).toHaveLength(23);
+    expect(pack.curriculum.map((s) => s.id)).toEqual([
+      'vowels',
+      'm-p-l',
+      's-t-n',
+      'r-d-f-v-b',
+      'c-g-hard',
+      'c-g-soft',
+      'ch-gh',
+      'z-q',
+      'doubles',
+      'gn-gl-sc',
+      'clusters',
+      'sentences',
+    ]);
+  });
+
+  it('has at least 10 words per stage from 2 to 11, and 2 sentences from 4 to 11', () => {
+    const ordered = [...pack.curriculum].sort((a, b) => a.order - b.order);
+    for (const st of ordered.slice(1, 11)) {
+      expect(pack.words.filter((w) => w.stage === st.id).length, st.id).toBeGreaterThanOrEqual(10);
+    }
+    for (const st of ordered.slice(3, 11)) {
+      expect(pack.sentences.filter((s) => s.stage === st.id).length, st.id).toBeGreaterThanOrEqual(
+        2,
+      );
+    }
   });
 
   it('keeps the b/d/p/q letter names', () => {
@@ -65,9 +91,9 @@ describe('validatePack catches broken content', () => {
     p.relations.rhymeGroups.push(['rana', 'ghost']);
     p.relations.doubles.push({ correct: 'missing', wrong: 'misin', emoji: '❓' });
     const all = messages(p).join('\n');
-    expect(all).toMatch(/minimalPairs\[8\]: unknown word id "nope"/);
-    expect(all).toMatch(/rhymeGroups\[7\]: unknown word id "ghost"/);
-    expect(all).toMatch(/doubles\[9\]: unknown word id "missing"/);
+    expect(all).toMatch(/minimalPairs\[\d+\]: unknown word id "nope"/);
+    expect(all).toMatch(/rhymeGroups\[\d+\]: unknown word id "ghost"/);
+    expect(all).toMatch(/doubles\[\d+\]: unknown word id "missing"/);
   });
 
   it('unresolved sentence word ids', () => {
@@ -107,6 +133,39 @@ describe('validatePack catches broken content', () => {
     const p = fixture();
     p.relations.minimalPairs.push(['sale', 'sole']);
     expect(messages(p).join()).toMatch(/duplicate minimal pair "sale" \/ "sole"/);
+  });
+
+  it('a stored stage that differs from the computed one', () => {
+    const p = fixture();
+    const w = p.words[0];
+    if (w) w.stage = 'm-p-l';
+    expect(messages(p).join()).toMatch(/words\[0\] "mano": stage is "m-p-l" but should be "s-t-n"/);
+  });
+
+  it('a word no stage can teach', () => {
+    const p = fixture();
+    p.words.push(word({ id: 'kiwi', text: 'kiwi', syllables: ['ki', 'wi'], stage: null }));
+    expect(messages(p).join()).toMatch(/"kiwi": can't be staged: no stage teaches k w/);
+  });
+
+  it('a sentence with a word from a later stage', () => {
+    const p = fixture();
+    const s = p.sentences.find((x) => x.stage === 'r-d-f-v-b');
+    if (!s) throw new Error('no stage-4 sentence');
+    s.text = `${s.text} e il gatto`;
+    s.wordIds.push('gatto');
+    const all = messages(p).join('\n');
+    expect(all).toMatch(/word "gatto" \(stage "doubles"\) comes after the sentence's stage/);
+    expect(all).toMatch(/should be "doubles"/);
+  });
+
+  it('a stage with too few words or sentences', () => {
+    const p = fixture();
+    p.words = p.words.filter((w) => w.stage !== 'z-q');
+    p.sentences = p.sentences.filter((s) => s.stage !== 'z-q');
+    const all = messages(p).join('\n');
+    expect(all).toMatch(/curriculum "z-q": has 0 words, needs at least 10/);
+    expect(all).toMatch(/curriculum "z-q": has 0 sentences, needs at least 2/);
   });
 
   it('wrong shape is rejected by the schema', () => {

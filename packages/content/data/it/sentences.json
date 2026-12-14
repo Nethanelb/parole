@@ -3,72 +3,161 @@
     "id": "s001",
     "text": "La rana salta",
     "emoji": "🐸",
-    "wordIds": ["rana"]
+    "wordIds": ["rana"],
+    "stage": "clusters"
   },
   {
     "id": "s002",
     "text": "Il sole è giallo",
     "emoji": "☀️",
-    "wordIds": ["sole"]
+    "wordIds": ["sole"],
+    "stage": "doubles"
   },
   {
     "id": "s003",
     "text": "Mamma ha una mela",
     "emoji": "🍎",
-    "wordIds": ["mamma", "mela"]
+    "wordIds": ["mamma", "mela"],
+    "stage": "doubles"
   },
   {
     "id": "s004",
     "text": "Il gatto dorme",
     "emoji": "🐱",
-    "wordIds": ["gatto"]
+    "wordIds": ["gatto"],
+    "stage": "clusters"
   },
   {
     "id": "s005",
     "text": "La luna è bianca",
     "emoji": "🌙",
-    "wordIds": ["luna"]
+    "wordIds": ["luna"],
+    "stage": "clusters"
   },
   {
     "id": "s006",
     "text": "Il cane corre",
     "emoji": "🐶",
-    "wordIds": ["cane"]
+    "wordIds": ["cane"],
+    "stage": "doubles"
   },
   {
     "id": "s007",
     "text": "Io vedo un fiore",
     "emoji": "🌸",
-    "wordIds": ["fiore"]
+    "wordIds": ["fiore"],
+    "stage": "r-d-f-v-b"
   },
   {
     "id": "s008",
     "text": "La barca va sul mare",
     "emoji": "🛶",
-    "wordIds": ["barca"]
+    "wordIds": ["barca"],
+    "stage": "clusters"
   },
   {
     "id": "s009",
     "text": "Il topo mangia il pane",
     "emoji": "🐭",
-    "wordIds": ["topo", "pane"]
+    "wordIds": ["topo", "pane"],
+    "stage": "clusters"
   },
   {
     "id": "s010",
     "text": "Papà ha un cappello",
     "emoji": "👒",
-    "wordIds": ["cappello"]
+    "wordIds": ["cappello"],
+    "stage": "doubles"
   },
   {
     "id": "s011",
     "text": "La casa è grande",
     "emoji": "🏠",
-    "wordIds": ["casa"]
+    "wordIds": ["casa"],
+    "stage": "clusters"
   },
   {
     "id": "s012",
     "text": "Ho una rosa rossa",
     "emoji": "🌹",
-    "wordIds": ["rosa"]
+    "wordIds": ["rosa"],
+    "stage": "doubles"
+  },
+  {
+    "id": "s013",
+    "text": "Il topo vede la luna",
+    "emoji": "🐭",
+    "wordIds": ["topo", "luna"],
+    "stage": "r-d-f-v-b"
+  },
+  {
+    "id": "s014",
+    "text": "Il gufo è sul ramo",
+    "emoji": "🦉",
+    "wordIds": ["gufo"],
+    "stage": "c-g-hard"
+  },
+  {
+    "id": "s015",
+    "text": "La foca nuota",
+    "emoji": "🦭",
+    "wordIds": ["foca"],
+    "stage": "c-g-hard"
+  },
+  {
+    "id": "s016",
+    "text": "Il gelato è buono",
+    "emoji": "🍦",
+    "wordIds": ["gelato"],
+    "stage": "c-g-soft"
+  },
+  {
+    "id": "s017",
+    "text": "La regina ama le ciliegie",
+    "emoji": "👸",
+    "wordIds": ["regina"],
+    "stage": "c-g-soft"
+  },
+  {
+    "id": "s018",
+    "text": "La chiave è sul tavolo",
+    "emoji": "🔑",
+    "wordIds": ["chiave"],
+    "stage": "ch-gh"
+  },
+  {
+    "id": "s019",
+    "text": "Il ghiro è sul pino",
+    "emoji": "🐿️",
+    "wordIds": ["ghiro", "pino"],
+    "stage": "ch-gh"
+  },
+  {
+    "id": "s020",
+    "text": "L’aquila vola sul lago",
+    "emoji": "🦅",
+    "wordIds": ["aquila", "lago"],
+    "stage": "z-q"
+  },
+  {
+    "id": "s021",
+    "text": "Lo zio ha una pozione",
+    "emoji": "🧪",
+    "wordIds": ["zio", "pozione"],
+    "stage": "z-q"
+  },
+  {
+    "id": "s022",
+    "text": "Il ragno è nel bagno",
+    "emoji": "🕷️",
+    "wordIds": ["ragno", "bagno"],
+    "stage": "gn-gl-sc"
+  },
+  {
+    "id": "s023",
+    "text": "Il pesce è nel lago",
+    "emoji": "🐟",
+    "wordIds": ["pesce", "lago"],
+    "stage": "gn-gl-sc"
   }
 ]

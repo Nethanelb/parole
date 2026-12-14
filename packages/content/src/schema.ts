@@ -16,7 +16,7 @@ export const wordSchema = z.object({
   syllables: z.array(z.string()).min(1),
   emoji: z.string(),
   tags: z.array(z.string()),
-  /** Curriculum stage id (S05 fills these in). */
+  /** Curriculum stage id where the word becomes readable; `pnpm content:stages` computes it. */
   stage: z.string().nullable(),
   source: z.enum(['base', 'notebook']),
   /** False until a teacher or parent has checked the word and its syllables. */
@@ -38,6 +38,8 @@ export const sentenceSchema = z.object({
   emoji: z.string(),
   /** Bank words that appear in the sentence. */
   wordIds: z.array(id),
+  /** Stage where every word of the sentence is readable; `pnpm content:stages` computes it. */
+  stage: z.string().nullable(),
 });
 export type Sentence = z.infer<typeof sentenceSchema>;
 
@@ -74,6 +76,10 @@ export const curriculumStageSchema = z.object({
   letters: z.array(z.string()),
   patterns: z.array(z.string()),
   label: z.string().min(1),
+  /** The bank must hold at least this many words at this stage. */
+  minWords: z.number().int().nonnegative().optional(),
+  /** The bank must hold at least this many sentences at this stage. */
+  minSentences: z.number().int().nonnegative().optional(),
 });
 export type CurriculumStage = z.infer<typeof curriculumStageSchema>;
 

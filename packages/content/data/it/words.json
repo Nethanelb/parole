@@ -5,7 +5,7 @@
     "syllables": ["ma", "no"],
     "emoji": "✋",
     "tags": [],
-    "stage": null,
+    "stage": "s-t-n",
     "source": "base",
     "reviewed": true
   },
@@ -15,7 +15,7 @@
     "syllables": ["mo", "ra"],
     "emoji": "🫐",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -25,7 +25,7 @@
     "syllables": ["mo", "to"],
     "emoji": "🏍️",
     "tags": [],
-    "stage": null,
+    "stage": "s-t-n",
     "source": "base",
     "reviewed": true
   },
@@ -35,7 +35,7 @@
     "syllables": ["na", "ve"],
     "emoji": "🚢",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -45,7 +45,7 @@
     "syllables": ["ni", "do"],
     "emoji": "🪺",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -55,7 +55,7 @@
     "syllables": ["na", "so"],
     "emoji": "👃",
     "tags": [],
-    "stage": null,
+    "stage": "s-t-n",
     "source": "base",
     "reviewed": true
   },
@@ -65,7 +65,7 @@
     "syllables": ["so", "le"],
     "emoji": "☀️",
     "tags": [],
-    "stage": null,
+    "stage": "s-t-n",
     "source": "base",
     "reviewed": true
   },
@@ -75,7 +75,7 @@
     "syllables": ["sa", "le"],
     "emoji": "🧂",
     "tags": [],
-    "stage": null,
+    "stage": "s-t-n",
     "source": "base",
     "reviewed": true
   },
@@ -85,7 +85,7 @@
     "syllables": ["ze", "ro"],
     "emoji": "0️⃣",
     "tags": [],
-    "stage": null,
+    "stage": "z-q",
     "source": "base",
     "reviewed": true
   },
@@ -95,7 +95,7 @@
     "syllables": ["zai", "no"],
     "emoji": "🎒",
     "tags": [],
-    "stage": null,
+    "stage": "z-q",
     "source": "base",
     "reviewed": true
   },
@@ -105,7 +105,7 @@
     "syllables": ["zan", "za", "ra"],
     "emoji": "🦟",
     "tags": [],
-    "stage": null,
+    "stage": "clusters",
     "source": "base",
     "reviewed": true
   },
@@ -115,7 +115,7 @@
     "syllables": ["ve", "la"],
     "emoji": "⛵",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -125,7 +125,7 @@
     "syllables": ["vol", "pe"],
     "emoji": "🦊",
     "tags": [],
-    "stage": null,
+    "stage": "clusters",
     "source": "base",
     "reviewed": true
   },
@@ -135,7 +135,7 @@
     "syllables": ["va", "so"],
     "emoji": "🏺",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -145,7 +145,7 @@
     "syllables": ["fio", "re"],
     "emoji": "🌸",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -155,7 +155,7 @@
     "syllables": ["fun", "go"],
     "emoji": "🍄",
     "tags": [],
-    "stage": null,
+    "stage": "clusters",
     "source": "base",
     "reviewed": true
   },
@@ -165,7 +165,7 @@
     "syllables": ["fo", "ca"],
     "emoji": "🦭",
     "tags": [],
-    "stage": null,
+    "stage": "c-g-hard",
     "source": "base",
     "reviewed": true
   },
@@ -175,7 +175,7 @@
     "syllables": ["da", "do"],
     "emoji": "🎲",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -185,7 +185,7 @@
     "syllables": ["di", "to"],
     "emoji": "☝️",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -195,7 +195,7 @@
     "syllables": ["den", "te"],
     "emoji": "🦷",
     "tags": [],
-    "stage": null,
+    "stage": "clusters",
     "source": "base",
     "reviewed": true
   },
@@ -205,7 +205,7 @@
     "syllables": ["bar", "ca"],
     "emoji": "🛶",
     "tags": [],
-    "stage": null,
+    "stage": "clusters",
     "source": "base",
     "reviewed": true
   },
@@ -215,7 +215,7 @@
     "syllables": ["boc", "ca"],
     "emoji": "👄",
     "tags": [],
-    "stage": null,
+    "stage": "doubles",
     "source": "base",
     "reviewed": true
   },
@@ -225,7 +225,7 @@
     "syllables": ["ba", "na", "na"],
     "emoji": "🍌",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -235,7 +235,7 @@
     "syllables": ["ra", "na"],
     "emoji": "🐸",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -245,7 +245,7 @@
     "syllables": ["ca", "sa"],
     "emoji": "🏠",
     "tags": [],
-    "stage": null,
+    "stage": "c-g-hard",
     "source": "base",
     "reviewed": true
   },
@@ -255,7 +255,7 @@
     "syllables": ["me", "la"],
     "emoji": "🍎",
     "tags": [],
-    "stage": null,
+    "stage": "m-p-l",
     "source": "base",
     "reviewed": true
   },
@@ -265,7 +265,7 @@
     "syllables": ["to", "po"],
     "emoji": "🐭",
     "tags": [],
-    "stage": null,
+    "stage": "s-t-n",
     "source": "base",
     "reviewed": true
   },
@@ -275,7 +275,7 @@
     "syllables": ["lu", "po"],
     "emoji": "🐺",
     "tags": [],
-    "stage": null,
+    "stage": "m-p-l",
     "source": "base",
     "reviewed": true
   },
@@ -285,7 +285,7 @@
     "syllables": ["pe", "ra"],
     "emoji": "🍐",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -295,7 +295,7 @@
     "syllables": ["ro", "sa"],
     "emoji": "🌹",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -305,7 +305,7 @@
     "syllables": ["pi", "no"],
     "emoji": "🌲",
     "tags": [],
-    "stage": null,
+    "stage": "s-t-n",
     "source": "base",
     "reviewed": true
   },
@@ -315,7 +315,7 @@
     "syllables": ["mu", "ro"],
     "emoji": "🧱",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -325,7 +325,7 @@
     "syllables": ["to", "ro"],
     "emoji": "🐂",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -335,7 +335,7 @@
     "syllables": ["men", "sa"],
     "emoji": "🍽️",
     "tags": [],
-    "stage": null,
+    "stage": "clusters",
     "source": "base",
     "reviewed": true
   },
@@ -345,7 +345,7 @@
     "syllables": ["ban", "ca"],
     "emoji": "🏦",
     "tags": [],
-    "stage": null,
+    "stage": "clusters",
     "source": "base",
     "reviewed": true
   },
@@ -355,7 +355,7 @@
     "syllables": ["me", "du", "sa"],
     "emoji": "🪼",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -365,7 +365,7 @@
     "syllables": ["mi", "mo", "sa"],
     "emoji": "🌼",
     "tags": [],
-    "stage": null,
+    "stage": "s-t-n",
     "source": "base",
     "reviewed": true
   },
@@ -375,7 +375,7 @@
     "syllables": ["al", "be", "ro"],
     "emoji": "🌳",
     "tags": [],
-    "stage": null,
+    "stage": "clusters",
     "source": "base",
     "reviewed": true
   },
@@ -385,7 +385,7 @@
     "syllables": ["a", "na", "tra"],
     "emoji": "🦆",
     "tags": [],
-    "stage": null,
+    "stage": "clusters",
     "source": "base",
     "reviewed": true
   },
@@ -395,7 +395,7 @@
     "syllables": ["an", "co", "ra"],
     "emoji": "⚓",
     "tags": [],
-    "stage": null,
+    "stage": "clusters",
     "source": "base",
     "reviewed": true
   },
@@ -405,7 +405,7 @@
     "syllables": ["oc", "chio"],
     "emoji": "👁️",
     "tags": [],
-    "stage": null,
+    "stage": "doubles",
     "source": "base",
     "reviewed": true
   },
@@ -415,7 +415,7 @@
     "syllables": ["oc", "chia", "li"],
     "emoji": "👓",
     "tags": [],
-    "stage": null,
+    "stage": "doubles",
     "source": "base",
     "reviewed": true
   },
@@ -425,7 +425,7 @@
     "syllables": ["o", "ro", "lo", "gio"],
     "emoji": "⏰",
     "tags": [],
-    "stage": null,
+    "stage": "c-g-soft",
     "source": "base",
     "reviewed": true
   },
@@ -435,7 +435,7 @@
     "syllables": ["un", "ghia"],
     "emoji": "💅",
     "tags": [],
-    "stage": null,
+    "stage": "clusters",
     "source": "base",
     "reviewed": true
   },
@@ -445,7 +445,7 @@
     "syllables": ["uo", "vo"],
     "emoji": "🥚",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": true
   },
@@ -455,7 +455,7 @@
     "syllables": ["uc", "cel", "lo"],
     "emoji": "🐦",
     "tags": [],
-    "stage": null,
+    "stage": "doubles",
     "source": "base",
     "reviewed": true
   },
@@ -465,7 +465,7 @@
     "syllables": ["el", "mo"],
     "emoji": "⛑️",
     "tags": [],
-    "stage": null,
+    "stage": "clusters",
     "source": "base",
     "reviewed": true
   },
@@ -475,7 +475,7 @@
     "syllables": ["e", "le", "fan", "te"],
     "emoji": "🐘",
     "tags": [],
-    "stage": null,
+    "stage": "clusters",
     "source": "base",
     "reviewed": true
   },
@@ -485,7 +485,7 @@
     "syllables": ["i", "so", "la"],
     "emoji": "🏝️",
     "tags": [],
-    "stage": null,
+    "stage": "s-t-n",
     "source": "base",
     "reviewed": true
   },
@@ -495,7 +495,7 @@
     "syllables": ["in", "di", "ce"],
     "emoji": "👆",
     "tags": [],
-    "stage": null,
+    "stage": "clusters",
     "source": "base",
     "reviewed": true
   },
@@ -505,7 +505,7 @@
     "syllables": ["lu", "na"],
     "emoji": "🌙",
     "tags": [],
-    "stage": null,
+    "stage": "s-t-n",
     "source": "base",
     "reviewed": false
   },
@@ -515,7 +515,7 @@
     "syllables": ["la", "na"],
     "emoji": "🐑",
     "tags": [],
-    "stage": null,
+    "stage": "s-t-n",
     "source": "base",
     "reviewed": false
   },
@@ -525,7 +525,7 @@
     "syllables": ["pa", "ne"],
     "emoji": "🍞",
     "tags": [],
-    "stage": null,
+    "stage": "s-t-n",
     "source": "base",
     "reviewed": false
   },
@@ -535,7 +535,7 @@
     "syllables": ["ca", "ne"],
     "emoji": "🐶",
     "tags": [],
-    "stage": null,
+    "stage": "c-g-hard",
     "source": "base",
     "reviewed": false
   },
@@ -545,7 +545,7 @@
     "syllables": ["cuo", "re"],
     "emoji": "❤️",
     "tags": [],
-    "stage": null,
+    "stage": "c-g-hard",
     "source": "base",
     "reviewed": false
   },
@@ -555,7 +555,7 @@
     "syllables": ["cuo", "co"],
     "emoji": "👨‍🍳",
     "tags": [],
-    "stage": null,
+    "stage": "c-g-hard",
     "source": "base",
     "reviewed": false
   },
@@ -565,7 +565,7 @@
     "syllables": ["se", "ra"],
     "emoji": "🌆",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": false
   },
@@ -575,7 +575,7 @@
     "syllables": ["du", "na"],
     "emoji": "🏜️",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": false
   },
@@ -585,7 +585,7 @@
     "syllables": ["a", "mo", "re"],
     "emoji": "💕",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": false
   },
@@ -595,7 +595,7 @@
     "syllables": ["o", "ro"],
     "emoji": "🥇",
     "tags": [],
-    "stage": null,
+    "stage": "r-d-f-v-b",
     "source": "base",
     "reviewed": false
   },
@@ -605,7 +605,7 @@
     "syllables": ["pal", "la"],
     "emoji": "⚽",
     "tags": [],
-    "stage": null,
+    "stage": "doubles",
     "source": "base",
     "reviewed": false
   },
@@ -615,7 +615,7 @@
     "syllables": ["gat", "to"],
     "emoji": "🐱",
     "tags": [],
-    "stage": null,
+    "stage": "doubles",
     "source": "base",
     "reviewed": false
   },
@@ -625,7 +625,7 @@
     "syllables": ["mam", "ma"],
     "emoji": "👩",
     "tags": [],
-    "stage": null,
+    "stage": "doubles",
     "source": "base",
     "reviewed": false
   },
@@ -635,7 +635,7 @@
     "syllables": ["non", "no"],
     "emoji": "👴",
     "tags": [],
-    "stage": null,
+    "stage": "doubles",
     "source": "base",
     "reviewed": false
   },
@@ -645,7 +645,7 @@
     "syllables": ["taz", "za"],
     "emoji": "☕",
     "tags": [],
-    "stage": null,
+    "stage": "doubles",
     "source": "base",
     "reviewed": false
   },
@@ -655,7 +655,7 @@
     "syllables": ["piz", "za"],
     "emoji": "🍕",
     "tags": [],
-    "stage": null,
+    "stage": "doubles",
     "source": "base",
     "reviewed": false
   },
@@ -665,7 +665,827 @@
     "syllables": ["cap", "pel", "lo"],
     "emoji": "👒",
     "tags": [],
-    "stage": null,
+    "stage": "doubles",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "ape",
+    "text": "ape",
+    "syllables": ["a", "pe"],
+    "emoji": "🐝",
+    "tags": [],
+    "stage": "m-p-l",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "lama",
+    "text": "lama",
+    "syllables": ["la", "ma"],
+    "emoji": "🦙",
+    "tags": [],
+    "stage": "m-p-l",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "pila",
+    "text": "pila",
+    "syllables": ["pi", "la"],
+    "emoji": "🔋",
+    "tags": [],
+    "stage": "m-p-l",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "papà",
+    "text": "papà",
+    "syllables": ["pa", "pà"],
+    "emoji": "👨",
+    "tags": [],
+    "stage": "m-p-l",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "amo",
+    "text": "amo",
+    "syllables": ["a", "mo"],
+    "emoji": "🪝",
+    "tags": [],
+    "stage": "m-p-l",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "olio",
+    "text": "olio",
+    "syllables": ["o", "lio"],
+    "emoji": "🫒",
+    "tags": [],
+    "stage": "m-p-l",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "maiale",
+    "text": "maiale",
+    "syllables": ["ma", "ia", "le"],
+    "emoji": "🐷",
+    "tags": [],
+    "stage": "m-p-l",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "piuma",
+    "text": "piuma",
+    "syllables": ["piu", "ma"],
+    "emoji": "🪶",
+    "tags": [],
+    "stage": "m-p-l",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "nota",
+    "text": "nota",
+    "syllables": ["no", "ta"],
+    "emoji": "🎵",
+    "tags": [],
+    "stage": "s-t-n",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "patata",
+    "text": "patata",
+    "syllables": ["pa", "ta", "ta"],
+    "emoji": "🥔",
+    "tags": [],
+    "stage": "s-t-n",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "sapone",
+    "text": "sapone",
+    "syllables": ["sa", "po", "ne"],
+    "emoji": "🧼",
+    "tags": [],
+    "stage": "s-t-n",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "limone",
+    "text": "limone",
+    "syllables": ["li", "mo", "ne"],
+    "emoji": "🍋",
+    "tags": [],
+    "stage": "s-t-n",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "matita",
+    "text": "matita",
+    "syllables": ["ma", "ti", "ta"],
+    "emoji": "✏️",
+    "tags": [],
+    "stage": "s-t-n",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "panino",
+    "text": "panino",
+    "syllables": ["pa", "ni", "no"],
+    "emoji": "🥪",
+    "tags": [],
+    "stage": "s-t-n",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "pomodoro",
+    "text": "pomodoro",
+    "syllables": ["po", "mo", "do", "ro"],
+    "emoji": "🍅",
+    "tags": [],
+    "stage": "r-d-f-v-b",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "fata",
+    "text": "fata",
+    "syllables": ["fa", "ta"],
+    "emoji": "🧚",
+    "tags": [],
+    "stage": "r-d-f-v-b",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "uva",
+    "text": "uva",
+    "syllables": ["u", "va"],
+    "emoji": "🍇",
+    "tags": [],
+    "stage": "r-d-f-v-b",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "neve",
+    "text": "neve",
+    "syllables": ["ne", "ve"],
+    "emoji": "❄️",
+    "tags": [],
+    "stage": "r-d-f-v-b",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "nuvola",
+    "text": "nuvola",
+    "syllables": ["nu", "vo", "la"],
+    "emoji": "☁️",
+    "tags": [],
+    "stage": "r-d-f-v-b",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "gufo",
+    "text": "gufo",
+    "syllables": ["gu", "fo"],
+    "emoji": "🦉",
+    "tags": [],
+    "stage": "c-g-hard",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "lumaca",
+    "text": "lumaca",
+    "syllables": ["lu", "ma", "ca"],
+    "emoji": "🐌",
+    "tags": [],
+    "stage": "c-g-hard",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "cocomero",
+    "text": "cocomero",
+    "syllables": ["co", "co", "me", "ro"],
+    "emoji": "🍉",
+    "tags": [],
+    "stage": "c-g-hard",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "carota",
+    "text": "carota",
+    "syllables": ["ca", "ro", "ta"],
+    "emoji": "🥕",
+    "tags": [],
+    "stage": "c-g-hard",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "lago",
+    "text": "lago",
+    "syllables": ["la", "go"],
+    "emoji": "🏞️",
+    "tags": [],
+    "stage": "c-g-hard",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "mago",
+    "text": "mago",
+    "syllables": ["ma", "go"],
+    "emoji": "🧙",
+    "tags": [],
+    "stage": "c-g-hard",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "fuoco",
+    "text": "fuoco",
+    "syllables": ["fuo", "co"],
+    "emoji": "🔥",
+    "tags": [],
+    "stage": "c-g-hard",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "cometa",
+    "text": "cometa",
+    "syllables": ["co", "me", "ta"],
+    "emoji": "☄️",
+    "tags": [],
+    "stage": "c-g-hard",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "corona",
+    "text": "corona",
+    "syllables": ["co", "ro", "na"],
+    "emoji": "👑",
+    "tags": [],
+    "stage": "c-g-hard",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "gelato",
+    "text": "gelato",
+    "syllables": ["ge", "la", "to"],
+    "emoji": "🍦",
+    "tags": [],
+    "stage": "c-g-soft",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "ciao",
+    "text": "ciao",
+    "syllables": ["ciao"],
+    "emoji": "👋",
+    "tags": [],
+    "stage": "c-g-soft",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "cielo",
+    "text": "cielo",
+    "syllables": ["cie", "lo"],
+    "emoji": "🌤️",
+    "tags": [],
+    "stage": "c-g-soft",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "ciliegia",
+    "text": "ciliegia",
+    "syllables": ["ci", "lie", "gia"],
+    "emoji": "🍒",
+    "tags": [],
+    "stage": "c-g-soft",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "luce",
+    "text": "luce",
+    "syllables": ["lu", "ce"],
+    "emoji": "💡",
+    "tags": [],
+    "stage": "c-g-soft",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "noce",
+    "text": "noce",
+    "syllables": ["no", "ce"],
+    "emoji": "🌰",
+    "tags": [],
+    "stage": "c-g-soft",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "regina",
+    "text": "regina",
+    "syllables": ["re", "gi", "na"],
+    "emoji": "👸",
+    "tags": [],
+    "stage": "c-g-soft",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "valigia",
+    "text": "valigia",
+    "syllables": ["va", "li", "gia"],
+    "emoji": "🧳",
+    "tags": [],
+    "stage": "c-g-soft",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "bacio",
+    "text": "bacio",
+    "syllables": ["ba", "cio"],
+    "emoji": "💋",
+    "tags": [],
+    "stage": "c-g-soft",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "camicia",
+    "text": "camicia",
+    "syllables": ["ca", "mi", "cia"],
+    "emoji": "👕",
+    "tags": [],
+    "stage": "c-g-soft",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "chiave",
+    "text": "chiave",
+    "syllables": ["chia", "ve"],
+    "emoji": "🔑",
+    "tags": [],
+    "stage": "ch-gh",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "chiodo",
+    "text": "chiodo",
+    "syllables": ["chio", "do"],
+    "emoji": "🔩",
+    "tags": [],
+    "stage": "ch-gh",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "chiesa",
+    "text": "chiesa",
+    "syllables": ["chie", "sa"],
+    "emoji": "⛪",
+    "tags": [],
+    "stage": "ch-gh",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "chiuso",
+    "text": "chiuso",
+    "syllables": ["chiu", "so"],
+    "emoji": "🔒",
+    "tags": [],
+    "stage": "ch-gh",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "oche",
+    "text": "oche",
+    "syllables": ["o", "che"],
+    "emoji": "🪿",
+    "tags": [],
+    "stage": "ch-gh",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "ghiro",
+    "text": "ghiro",
+    "syllables": ["ghi", "ro"],
+    "emoji": "🐿️",
+    "tags": [],
+    "stage": "ch-gh",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "giochi",
+    "text": "giochi",
+    "syllables": ["gio", "chi"],
+    "emoji": "🧸",
+    "tags": [],
+    "stage": "ch-gh",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "aghi",
+    "text": "aghi",
+    "syllables": ["a", "ghi"],
+    "emoji": "🪡",
+    "tags": [],
+    "stage": "ch-gh",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "fuochi",
+    "text": "fuochi",
+    "syllables": ["fuo", "chi"],
+    "emoji": "🎆",
+    "tags": [],
+    "stage": "ch-gh",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "righe",
+    "text": "righe",
+    "syllables": ["ri", "ghe"],
+    "emoji": "📏",
+    "tags": [],
+    "stage": "ch-gh",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "amiche",
+    "text": "amiche",
+    "syllables": ["a", "mi", "che"],
+    "emoji": "👭",
+    "tags": [],
+    "stage": "ch-gh",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "aquila",
+    "text": "aquila",
+    "syllables": ["a", "qui", "la"],
+    "emoji": "🦅",
+    "tags": [],
+    "stage": "z-q",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "aquilone",
+    "text": "aquilone",
+    "syllables": ["a", "qui", "lo", "ne"],
+    "emoji": "🪁",
+    "tags": [],
+    "stage": "z-q",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "pozione",
+    "text": "pozione",
+    "syllables": ["po", "zio", "ne"],
+    "emoji": "🧪",
+    "tags": [],
+    "stage": "z-q",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "polizia",
+    "text": "polizia",
+    "syllables": ["po", "li", "zi", "a"],
+    "emoji": "👮",
+    "tags": [],
+    "stage": "z-q",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "colazione",
+    "text": "colazione",
+    "syllables": ["co", "la", "zio", "ne"],
+    "emoji": "🥐",
+    "tags": [],
+    "stage": "z-q",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "lezione",
+    "text": "lezione",
+    "syllables": ["le", "zio", "ne"],
+    "emoji": "📚",
+    "tags": [],
+    "stage": "z-q",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "liquido",
+    "text": "liquido",
+    "syllables": ["li", "qui", "do"],
+    "emoji": "💧",
+    "tags": [],
+    "stage": "z-q",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "zio",
+    "text": "zio",
+    "syllables": ["zi", "o"],
+    "emoji": "🧔",
+    "tags": [],
+    "stage": "z-q",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "gallina",
+    "text": "gallina",
+    "syllables": ["gal", "li", "na"],
+    "emoji": "🐔",
+    "tags": [],
+    "stage": "doubles",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "cavallo",
+    "text": "cavallo",
+    "syllables": ["ca", "val", "lo"],
+    "emoji": "🐴",
+    "tags": [],
+    "stage": "doubles",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "mucca",
+    "text": "mucca",
+    "syllables": ["muc", "ca"],
+    "emoji": "🐄",
+    "tags": [],
+    "stage": "doubles",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "zucca",
+    "text": "zucca",
+    "syllables": ["zuc", "ca"],
+    "emoji": "🎃",
+    "tags": [],
+    "stage": "doubles",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "giraffa",
+    "text": "giraffa",
+    "syllables": ["gi", "raf", "fa"],
+    "emoji": "🦒",
+    "tags": [],
+    "stage": "doubles",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "pesce",
+    "text": "pesce",
+    "syllables": ["pe", "sce"],
+    "emoji": "🐟",
+    "tags": [],
+    "stage": "gn-gl-sc",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "sci",
+    "text": "sci",
+    "syllables": ["sci"],
+    "emoji": "⛷️",
+    "tags": [],
+    "stage": "gn-gl-sc",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "scivolo",
+    "text": "scivolo",
+    "syllables": ["sci", "vo", "lo"],
+    "emoji": "🛝",
+    "tags": [],
+    "stage": "gn-gl-sc",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "cigno",
+    "text": "cigno",
+    "syllables": ["ci", "gno"],
+    "emoji": "🦢",
+    "tags": [],
+    "stage": "gn-gl-sc",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "ragno",
+    "text": "ragno",
+    "syllables": ["ra", "gno"],
+    "emoji": "🕷️",
+    "tags": [],
+    "stage": "gn-gl-sc",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "bagno",
+    "text": "bagno",
+    "syllables": ["ba", "gno"],
+    "emoji": "🛁",
+    "tags": [],
+    "stage": "gn-gl-sc",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "legno",
+    "text": "legno",
+    "syllables": ["le", "gno"],
+    "emoji": "🪵",
+    "tags": [],
+    "stage": "gn-gl-sc",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "foglia",
+    "text": "foglia",
+    "syllables": ["fo", "glia"],
+    "emoji": "🍃",
+    "tags": [],
+    "stage": "gn-gl-sc",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "coniglio",
+    "text": "coniglio",
+    "syllables": ["co", "ni", "glio"],
+    "emoji": "🐰",
+    "tags": [],
+    "stage": "gn-gl-sc",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "famiglia",
+    "text": "famiglia",
+    "syllables": ["fa", "mi", "glia"],
+    "emoji": "👪",
+    "tags": [],
+    "stage": "gn-gl-sc",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "aglio",
+    "text": "aglio",
+    "syllables": ["a", "glio"],
+    "emoji": "🧄",
+    "tags": [],
+    "stage": "gn-gl-sc",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "quadro",
+    "text": "quadro",
+    "syllables": ["qua", "dro"],
+    "emoji": "🖼️",
+    "tags": [],
+    "stage": "clusters",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "treno",
+    "text": "treno",
+    "syllables": ["tre", "no"],
+    "emoji": "🚂",
+    "tags": [],
+    "stage": "clusters",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "stella",
+    "text": "stella",
+    "syllables": ["stel", "la"],
+    "emoji": "⭐",
+    "tags": [],
+    "stage": "clusters",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "fragola",
+    "text": "fragola",
+    "syllables": ["fra", "go", "la"],
+    "emoji": "🍓",
+    "tags": [],
+    "stage": "clusters",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "bruco",
+    "text": "bruco",
+    "syllables": ["bru", "co"],
+    "emoji": "🐛",
+    "tags": [],
+    "stage": "clusters",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "libro",
+    "text": "libro",
+    "syllables": ["li", "bro"],
+    "emoji": "📖",
+    "tags": [],
+    "stage": "clusters",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "zebra",
+    "text": "zebra",
+    "syllables": ["ze", "bra"],
+    "emoji": "🦓",
+    "tags": [],
+    "stage": "clusters",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "farfalla",
+    "text": "farfalla",
+    "syllables": ["far", "fal", "la"],
+    "emoji": "🦋",
+    "tags": [],
+    "stage": "clusters",
+    "source": "base",
+    "reviewed": false
+  },
+  {
+    "id": "pinguino",
+    "text": "pinguino",
+    "syllables": ["pin", "gui", "no"],
+    "emoji": "🐧",
+    "tags": [],
+    "stage": "clusters",
     "source": "base",
     "reviewed": false
   }

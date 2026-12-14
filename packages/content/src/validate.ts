@@ -3,6 +3,7 @@
  * syllables that spell the word, emoji present, allowed letters, no duplicate pairs.
  */
 import type { LessonPack } from './schema';
+import { computeStage, untaughtKeys } from './stage';
 
 export interface ContentError {
   /** Where the problem is, e.g. `words[3]` or `relations.minimalPairs[2]`. */
@@ -99,13 +100,61 @@ export function validatePack(pack: LessonPack): ContentError[] {
     if (stageIds.has(st.id)) err(at, `duplicate stage id "${st.id}"`);
     stageIds.add(st.id);
   });
+  const stageOrder = new Map(pack.curriculum.map((st) => [st.id, st.order]));
   pack.words.forEach((w, i) => {
     if (w.stage !== null && !stageIds.has(w.stage)) {
       err(`words[${i}] "${w.id}"`, `unknown stage "${w.stage}"`);
     }
   });
+  if (pack.curriculum.length > 0) checkStages(pack, stageOrder, err);
 
   return errors;
+}
+
+/** Stored stages equal computed ones, sentences only use earlier words, stages are full enough. */
+function checkStages(
+  pack: LessonPack,
+  stageOrder: Map<string, number>,
+  err: (path: string, message: string) => void,
+): void {
+  const { curriculum, lang } = pack;
+  const wordStage = new Map(pack.words.map((w) => [w.id, w.stage]));
+  const staged = (text: string, at: string, stored: string | null) => {
+    const computed = computeStage({ text }, curriculum, lang);
+    if (computed === null) {
+      const missing = text.split(/[^\p{L}]+/u).flatMap((t) => untaughtKeys(t, curriculum, lang));
+      err(at, `can't be staged: no stage teaches ${[...new Set(missing)].join(' ')}`);
+    } else if (stored !== computed) {
+      err(at, `stage is "${stored}" but should be "${computed}" (run pnpm content:stages)`);
+    }
+  };
+
+  pack.words.forEach((w, i) => {
+    staged(w.text, `words[${i}] "${w.id}"`, w.stage);
+  });
+  pack.sentences.forEach((s, i) => {
+    const at = `sentences[${i}] "${s.id}"`;
+    if (s.stage !== null && !stageOrder.has(s.stage)) err(at, `unknown stage "${s.stage}"`);
+    staged(s.text, at, s.stage);
+    const own = stageOrder.get(s.stage ?? '') ?? Number.POSITIVE_INFINITY;
+    for (const id of s.wordIds) {
+      const ws = wordStage.get(id);
+      if (ws && (stageOrder.get(ws) ?? 0) > own) {
+        err(at, `word "${id}" (stage "${ws}") comes after the sentence's stage "${s.stage}"`);
+      }
+    }
+  });
+
+  for (const st of curriculum) {
+    const words = pack.words.filter((w) => w.stage === st.id).length;
+    if (st.minWords !== undefined && words < st.minWords) {
+      err(`curriculum "${st.id}"`, `has ${words} words, needs at least ${st.minWords}`);
+    }
+    const sentences = pack.sentences.filter((s) => s.stage === st.id).length;
+    if (st.minSentences !== undefined && sentences < st.minSentences) {
+      err(`curriculum "${st.id}"`, `has ${sentences} sentences, needs at least ${st.minSentences}`);
+    }
+  }
 }
 
 /** One line per error, for terminals and CI logs. */
