@@ -29,13 +29,13 @@ Legend: `TODO` · `NEXT` · `WIP` · `DONE` · `BLOCKED`
 **End**
 1. Run `pnpm check` (lint, typecheck, unit tests) and any e2e the session names. All must pass.
 2. Update this file: the session's status, the next `NEXT`, one row in the session log, and handoff notes (decisions, gotchas, anything the next session must know). Keep the notes under 5 lines.
-3. Commit (conventional commits), push the branch and open a PR. The user merges.
+3. Commit (conventional commits), push the branch and open a PR. Wait for the green `ci` check (`gh pr checks <N> --watch`), then merge it yourself with `gh pr merge <N> --squash --delete-branch`. Never merge a red or pending check: fix it first. After the merge, watch the `deploy` run (`gh run watch`) and open the live URL to confirm it. If the deploy fails, say so and fix it in a follow-up PR.
 4. **Write the next prompt.** Replace the block under "Next prompt" below with a ready-to-paste prompt for the following session, using the template there. Fill in:
    - anything the user must do first (merge this PR, add keys, etc.);
    - anything the next session must know that isn't in its file.
 
    If two sessions can run in parallel, write one prompt for each.
-5. **End your final chat message with that same prompt in a code block**, preceded by one line saying what the user must do before pasting it (usually "Merge PR #N, then open a new session and paste:").
+5. **End your final chat message with that same prompt in a code block**, preceded by one line saying what the user must do before pasting it (usually just "Open a new session and paste:"; name any manual step, such as adding keys, if there is one).
 
 ## Next prompt
 
@@ -43,14 +43,14 @@ Legend: `TODO` · `NEXT` · `WIP` · `DONE` · `BLOCKED`
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
 Do session SNN (<title>): docs/sessions/SNN-<file>.md.
 Context from the last session: <1-3 lines, or "none">.
-Before you finish: update the tracker, open the PR, and give me the next prompt.
+Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 -->
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
 Do session S04 (Content schemas and prototype content): docs/sessions/S04-content-schemas.md.
-Context from the last session: CI (`ci.yml`) now runs `pnpm check` + `pnpm e2e` on every PR, so adding `content:check` to `pnpm check` puts it in CI automatically. Merging to main deploys to https://nethanelb.github.io/parole/: open it once to confirm the S03 deploy worked and note the result in the tracker. Wait for the PR's green `ci` check before giving the next prompt.
-Before you finish: update the tracker, open the PR, and give me the next prompt.
+Context from the last session: CI (`ci.yml`) now runs `pnpm check` + `pnpm e2e` on every PR, so adding `content:check` to `pnpm check` puts it in CI automatically. Merging to main deploys to https://nethanelb.github.io/parole/. Sessions now merge their own PRs once `ci` is green (see the protocol).
+Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
 ## Sessions
@@ -91,7 +91,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 
 ## Handoff notes (latest first)
 - S03: `deploy.yml` reuses `ci.yml` via `workflow_call`, then builds into `site/` (child at root, parent in `site/parents/`). Actions pinned to majors checked on 2026-12-14 (checkout v7, pnpm/action-setup v6, setup-node v7, upload-artifact v7, upload-pages-artifact v5, deploy-pages v5). CI run takes ~4.5 min.
-- S03: in Git Bash, `BASE_PATH=/parole/ …` gets rewritten to a Windows path (MSYS path conversion); set it from PowerShell instead. The live deploy is only verified after the user merges: S04 should open the live URL once and note it here. Branch protection on `main` was not set (optional, user's call).
+- S03: in Git Bash, `BASE_PATH=/parole/ …` gets rewritten to a Windows path (MSYS path conversion); set it from PowerShell instead. Sessions merge their own PRs once `ci` is green (user's decision, 2026-12-14). Branch protection on `main` was not set (optional, user's call).
 - S02: pnpm's `minimumReleaseAge` policy rejects packages published in the last day; never add `minimumReleaseAgeExclude` (pnpm offered it for vite 8.4.3; pinned `vite ~8.4.2` instead). `@preact/preset-vite` needs `@babel/core` 7.x, not 8.
 - S02: `core` got a small `isVowel(lang, letter)` in `letters.ts`; S06 should fold it into the language config. `ColoredWord` takes `isVowel` as a prop so `ui` stays independent.
 - S02: SW uses `clientsClaim` (first visit works offline) and denies navigation fallback under `${base}parents/`. Apps compile to `.tsbuild/` (git-ignored); each app/package with JSX tests has its own `vitest.config.ts` (oxc JSX = preact, happy-dom).
