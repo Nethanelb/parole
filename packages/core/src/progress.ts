@@ -1,0 +1,195 @@
+/**
+ * Progress is always computed from the attempts log: `computeProgress` folds the whole log,
+ * `applyAttempt` adds one new attempt to an existing result. Both give the same answer.
+ */
+import type { Attempt, SkillId } from './types';
+
+/** Mastery is first-try accuracy over this many recent scored attempts of a skill. */
+export const MASTERY_WINDOW = 20;
+/** Misses on a preview word don't lower mastery for its first this-many preview appearances. */
+export const PREVIEW_GRACE = 3;
+/** An error stops counting as recent after this many later correct answers on the same word. */
+export const ERROR_AGING = 3;
+
+export interface WordProgress {
+  /** Every attempt on the word, meets included. */
+  seen: number;
+  /** Scored attempts right / wrong on the first try (meets are not scored). */
+  ok: number;
+  ko: number;
+  /** Errors that have had fewer than `ERROR_AGING` correct answers since. */
+  koRecent: number;
+  /** For each recent error, how many correct answers have followed it (oldest first). */
+  okAfterRecentKo: number[];
+  firstSeenTs: number;
+  lastTs: number;
+  meets: number;
+  /** Scored attempts (not meets). */
+  appearances: number;
+  /** Attempts with the `preview` role. */
+  previewAppearances: number;
+}
+
+export interface SkillProgress {
+  ok: number;
+  ko: number;
+  /** The last `MASTERY_WINDOW` results that count for mastery, oldest first. */
+  recent: boolean[];
+  /** Share of `recent` that is correct, 0 to 1; 0 when there is nothing yet. */
+  mastery: number;
+}
+
+export interface PairProgress {
+  ok: number;
+  ko: number;
+}
+
+export interface Progress {
+  words: Record<string, WordProgress>;
+  skills: Partial<Record<SkillId, SkillProgress>>;
+  /** Letter confusions, keyed like "M/N". */
+  pairs: Record<string, PairProgress>;
+  stars: number;
+  /** Words met for the first time, by ISO week ("2026-W51", UTC). */
+  newWordsMet: Record<string, number>;
+  /** Attempt ids already folded in, so a re-synced attempt is not counted twice. */
+  attemptIds: Record<string, true>;
+  attempts: number;
+  lastTs: number;
+}
+
+export function emptyProgress(): Progress {
+  return {
+    words: {},
+    skills: {},
+    pairs: {},
+    stars: 0,
+    newWordsMet: {},
+    attemptIds: {},
+    attempts: 0,
+    lastTs: 0,
+  };
+}
+
+/** Log order: by time, then id, so the fold is deterministic whatever order rows arrive in. */
+export function compareAttempts(a: Attempt, b: Attempt): number {
+  return a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+
+/** Folds the whole attempts log. The input order doesn't matter; duplicate ids count once. */
+export function computeProgress(attempts: readonly Attempt[]): Progress {
+  const p = emptyProgress();
+  for (const a of attempts.slice().sort(compareAttempts)) foldInto(p, a);
+  return p;
+}
+
+/**
+ * Adds one attempt and returns a new `Progress`; the input is not changed.
+ * Attempts must arrive in log order (see `compareAttempts`), as they do during play.
+ */
+export function applyAttempt(progress: Progress, attempt: Attempt): Progress {
+  if (progress.attemptIds[attempt.id]) return progress;
+  const next: Progress = {
+    ...progress,
+    words: { ...progress.words },
+    skills: { ...progress.skills },
+    pairs: { ...progress.pairs },
+    newWordsMet: { ...progress.newWordsMet },
+    attemptIds: { ...progress.attemptIds },
+  };
+  const w = next.words[attempt.itemId];
+  if (w) next.words[attempt.itemId] = { ...w, okAfterRecentKo: w.okAfterRecentKo.slice() };
+  const s = next.skills[attempt.skill];
+  if (s) next.skills[attempt.skill] = { ...s, recent: s.recent.slice() };
+  const pr = attempt.pair ? next.pairs[attempt.pair] : undefined;
+  if (attempt.pair && pr) next.pairs[attempt.pair] = { ...pr };
+  foldInto(next, attempt);
+  return next;
+}
+
+/** Mutates `p`: only call it on a fresh object or one whose touched entries were copied. */
+function foldInto(p: Progress, a: Attempt): void {
+  if (p.attemptIds[a.id]) return;
+  p.attemptIds[a.id] = true;
+  p.attempts += 1;
+  p.lastTs = Math.max(p.lastTs, a.ts);
+
+  let word = p.words[a.itemId];
+  const isNew = !word;
+  if (!word) {
+    word = {
+      seen: 0,
+      ok: 0,
+      ko: 0,
+      koRecent: 0,
+      okAfterRecentKo: [],
+      firstSeenTs: a.ts,
+      lastTs: a.ts,
+      meets: 0,
+      appearances: 0,
+      previewAppearances: 0,
+    };
+    p.words[a.itemId] = word;
+  }
+  word.seen += 1;
+  word.lastTs = a.ts;
+
+  const firstPreview = a.role === 'preview' && word.previewAppearances === 0;
+  if (isNew && (a.role === 'meet' || a.role === 'preview')) {
+    const week = isoWeek(a.ts);
+    p.newWordsMet[week] = (p.newWordsMet[week] ?? 0) + 1;
+  }
+
+  if (a.role === 'meet') {
+    word.meets += 1;
+    p.stars += 1;
+    return;
+  }
+
+  const graced = a.role === 'preview' && word.previewAppearances < PREVIEW_GRACE;
+  word.appearances += 1;
+  if (a.role === 'preview') word.previewAppearances += 1;
+  if (firstPreview) p.stars += 1;
+
+  if (a.correctFirstTry) {
+    word.ok += 1;
+    p.stars += 1;
+    const counts = word.okAfterRecentKo.map((n) => n + 1);
+    word.okAfterRecentKo = counts.filter((n) => n < ERROR_AGING);
+  } else {
+    word.ko += 1;
+    word.okAfterRecentKo.push(0);
+  }
+  word.koRecent = word.okAfterRecentKo.length;
+
+  let skill = p.skills[a.skill];
+  if (!skill) {
+    skill = { ok: 0, ko: 0, recent: [], mastery: 0 };
+    p.skills[a.skill] = skill;
+  }
+  if (a.correctFirstTry) skill.ok += 1;
+  else skill.ko += 1;
+  if (a.correctFirstTry || !graced) {
+    skill.recent.push(a.correctFirstTry);
+    if (skill.recent.length > MASTERY_WINDOW) skill.recent.shift();
+    skill.mastery = skill.recent.filter(Boolean).length / skill.recent.length;
+  }
+
+  if (a.pair) {
+    const pair = p.pairs[a.pair] ?? { ok: 0, ko: 0 };
+    p.pairs[a.pair] = pair;
+    if (a.correctFirstTry) pair.ok += 1;
+    else pair.ko += 1;
+  }
+}
+
+/** ISO 8601 week of a timestamp, in UTC, e.g. "2026-W51". */
+export function isoWeek(ts: number): string {
+  const d = new Date(ts);
+  const day = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const weekday = day.getUTCDay() || 7;
+  day.setUTCDate(day.getUTCDate() + 4 - weekday); // the Thursday of this week decides the year
+  const year = day.getUTCFullYear();
+  const week = Math.ceil(((day.getTime() - Date.UTC(year, 0, 1)) / 86_400_000 + 1) / 7);
+  return `${year}-W${String(week).padStart(2, '0')}`;
+}

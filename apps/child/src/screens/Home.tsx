@@ -1,3 +1,4 @@
+import { loadLanguage } from '@parole/content';
 import { isVowel } from '@parole/core';
 import { ColoredWord, Stars, TapButton } from '@parole/ui';
 import { navigate } from '../app/router';
@@ -10,7 +11,8 @@ export interface HomeProps {
   onUpdate: () => void;
 }
 
-const italianVowel = (letter: string) => isVowel('it', letter);
+const italian = loadLanguage('it').language;
+const italianVowel = (letter: string) => isVowel(letter, italian);
 
 export function Home({ stars, updateReady, onUpdate }: HomeProps) {
   return (
