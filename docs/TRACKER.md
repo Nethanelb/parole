@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S01** |
+| Next session | **S02** |
 | Live app | not deployed yet (will be https://nethanelb.github.io/parole/) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, and give me the next prompt.
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S01 (Monorepo scaffold and tooling): docs/sessions/S01-scaffold.md.
-Context from the last session: the repo has only CLAUDE.md, README, .gitignore and docs/. The prototype is the claude.ai artifact with slug 011308fe-8d30-45dc-9202-194debf6cbad; save it to prototype/index.html as step 1.
+Do session S02 (Child app shell, PWA and design system): docs/sessions/S02-child-shell-pwa.md.
+Context from the last session: the monorepo scaffold is merged and `pnpm check` passes. Biome skips Markdown and prototype/ on purpose; `pnpm e2e` is a placeholder for you to replace with Playwright. Add the new apps to the root tsconfig.json references.
 Before you finish: update the tracker, open the PR, and give me the next prompt.
 ```
 
@@ -58,8 +58,8 @@ Before you finish: update the tracker, open the PR, and give me the next prompt.
 ### M1: playable offline, no backend
 | # | Session | Status |
 |---|---|---|
-| S01 | [Monorepo scaffold and tooling](sessions/S01-scaffold.md) | NEXT |
-| S02 | [Child app shell, PWA, design system](sessions/S02-child-shell-pwa.md) | TODO |
+| S01 | [Monorepo scaffold and tooling](sessions/S01-scaffold.md) | DONE |
+| S02 | [Child app shell, PWA, design system](sessions/S02-child-shell-pwa.md) | NEXT |
 | S03 | [CI/CD and GitHub Pages](sessions/S03-ci-deploy.md) | TODO |
 | S04 | [Content schemas and prototype content](sessions/S04-content-schemas.md) | TODO |
 | S05 | [Curriculum map and word bank to about 150 words](sessions/S05-curriculum-wordbank.md) | TODO |
@@ -85,12 +85,16 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | Date | Session | Result | PR |
 |---|---|---|---|
 | 2026-12-14 | S00 | Repo created; CLAUDE.md, plan, tracker and session files written | n/a |
+| 2026-12-14 | S01 | pnpm monorepo, 4 packages, Biome, Vitest, dep guard, prototype saved, architecture + ADRs; also committed the S00 docs | s01-scaffold |
 
 ## Handoff notes (latest first)
+- S01: versions are TypeScript 7 (`tsc -b`), Vitest 5 (root `projects`), Biome 2.6 (`linter.rules.preset`), zod 4, preact 11. Packages export `src/index.ts` directly; `tsc -b` emits only `.d.ts` to `dist/`.
+- S01: Biome 2.6 also formats Markdown; `*.md` and `prototype/` are excluded on purpose (it rewrote all docs). `.gitattributes` forces LF; `*.tsbuildinfo` is git-ignored (committed copies broke clean-clone builds).
+- S01: pnpm 11 auto-runs an install before `pnpm <script>`. `gh` CLI isn't installed on this machine, so PRs are opened from the GitHub compare page.
 - S00: prototype = claude.ai artifact slug `011308fe-8d30-45dc-9202-194debf6cbad` (read with the claude-artifacts `read_artifact` tool). S01 saves it to `prototype/index.html`.
 
 ## Follow-ups (found during work, not yet scheduled)
-- none
+- Install and log in to the `gh` CLI so sessions can open PRs themselves.
 
 ## Waiting on the parents (not code)
 - [ ] Voice audition with an Italian speaker (before S17; needs Google Cloud and Azure TTS keys)
