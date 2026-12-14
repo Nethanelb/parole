@@ -1,0 +1,46 @@
+{
+  "code": "it",
+  "dir": "ltr",
+  "vowels": ["a", "e", "i", "o", "u", "à", "è", "é", "ì", "í", "î", "ò", "ó", "ù", "ú"],
+  "alphabet": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "l",
+    "m",
+    "n",
+    "o",
+    "p",
+    "q",
+    "r",
+    "s",
+    "t",
+    "u",
+    "v",
+    "z"
+  ],
+  "foreignLetters": ["j", "k", "w", "x", "y"],
+  "confusablePairs": [["m", "n"], ["s", "z"], ["f", "v"], ["d", "b"]],
+  "letterHints": {
+    "m": "M: le labbra si chiudono 👄",
+    "n": "N: la lingua tocca dietro i denti",
+    "s": "S: come un serpente, sss 🐍",
+    "z": "Z: come un’ape, zzz 🐝",
+    "f": "F: i denti toccano il labbro e soffi",
+    "v": "V: come la F ma la gola vibra",
+    "d": "D: la lingua tocca i denti",
+    "b": "B: le labbra scoppiano, b!"
+  },
+  "shapeHints": {
+    "b": "b: asta a sinistra, pancia a destra",
+    "d": "d: pancia a sinistra, asta a destra",
+    "p": "p: asta in basso, pancia a destra",
+    "q": "q: asta in basso, pancia a sinistra"
+  }
+}

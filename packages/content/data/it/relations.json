@@ -1,0 +1,68 @@
+{
+  "minimalPairs": [
+    ["sole", "sale"],
+    ["luna", "lana"],
+    ["pane", "cane"],
+    ["mela", "vela"],
+    ["topo", "toro"],
+    ["rosa", "rana"],
+    ["barca", "banca"],
+    ["cuore", "cuoco"]
+  ],
+  "rhymeGroups": [
+    ["rana", "lana"],
+    ["mela", "vela"],
+    ["cane", "pane"],
+    ["pera", "sera"],
+    ["luna", "duna"],
+    ["fiore", "amore"],
+    ["toro", "oro"]
+  ],
+  "doubles": [
+    {
+      "correct": "palla",
+      "wrong": "pala",
+      "emoji": "⚽"
+    },
+    {
+      "correct": "gatto",
+      "wrong": "gato",
+      "emoji": "🐱"
+    },
+    {
+      "correct": "mamma",
+      "wrong": "mama",
+      "emoji": "👩"
+    },
+    {
+      "correct": "nonno",
+      "wrong": "nono",
+      "emoji": "👴"
+    },
+    {
+      "correct": "bocca",
+      "wrong": "boca",
+      "emoji": "👄"
+    },
+    {
+      "correct": "tazza",
+      "wrong": "taza",
+      "emoji": "☕"
+    },
+    {
+      "correct": "pizza",
+      "wrong": "piza",
+      "emoji": "🍕"
+    },
+    {
+      "correct": "cappello",
+      "wrong": "capello",
+      "emoji": "👒"
+    },
+    {
+      "correct": "occhio",
+      "wrong": "ocio",
+      "emoji": "👁️"
+    }
+  ]
+}

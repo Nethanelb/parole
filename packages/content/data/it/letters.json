@@ -1,0 +1,111 @@
+[
+  {
+    "letter": "b",
+    "kind": "name",
+    "ipa": "bi",
+    "say": "bi"
+  },
+  {
+    "letter": "d",
+    "kind": "name",
+    "ipa": "di",
+    "say": "di"
+  },
+  {
+    "letter": "p",
+    "kind": "name",
+    "ipa": "pi",
+    "say": "pi"
+  },
+  {
+    "letter": "q",
+    "kind": "name",
+    "ipa": "ku",
+    "say": "cu"
+  },
+  {
+    "letter": "m",
+    "kind": "sound",
+    "ipa": "m"
+  },
+  {
+    "letter": "n",
+    "kind": "sound",
+    "ipa": "n"
+  },
+  {
+    "letter": "s",
+    "kind": "sound",
+    "ipa": "s"
+  },
+  {
+    "letter": "z",
+    "kind": "sound",
+    "ipa": "dz"
+  },
+  {
+    "letter": "f",
+    "kind": "sound",
+    "ipa": "f"
+  },
+  {
+    "letter": "v",
+    "kind": "sound",
+    "ipa": "v"
+  },
+  {
+    "letter": "b",
+    "kind": "sound",
+    "ipa": "b"
+  },
+  {
+    "letter": "d",
+    "kind": "sound",
+    "ipa": "d"
+  },
+  {
+    "letter": "p",
+    "kind": "sound",
+    "ipa": "p"
+  },
+  {
+    "letter": "t",
+    "kind": "sound",
+    "ipa": "t"
+  },
+  {
+    "letter": "l",
+    "kind": "sound",
+    "ipa": "l"
+  },
+  {
+    "letter": "r",
+    "kind": "sound",
+    "ipa": "r"
+  },
+  {
+    "letter": "a",
+    "kind": "sound",
+    "ipa": "a"
+  },
+  {
+    "letter": "e",
+    "kind": "sound",
+    "ipa": "e"
+  },
+  {
+    "letter": "i",
+    "kind": "sound",
+    "ipa": "i"
+  },
+  {
+    "letter": "o",
+    "kind": "sound",
+    "ipa": "o"
+  },
+  {
+    "letter": "u",
+    "kind": "sound",
+    "ipa": "u"
+  }
+]

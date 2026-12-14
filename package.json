@@ -12,13 +12,15 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "deps": "node tools/check-deps.mjs",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm deps",
-    "e2e": "playwright test"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm deps && pnpm content:check",
+    "e2e": "playwright test",
+    "content:check": "tsx packages/content/src/check.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }
