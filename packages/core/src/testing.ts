@@ -1,4 +1,5 @@
 /** Test helper: builds attempts with sensible defaults. Not exported from the package. */
+import type { CurriculumPosition, PackWord, SessionPack } from './curriculum';
 import type { Attempt } from './types';
 
 let counter = 0;
@@ -19,4 +20,26 @@ export function attempt(over: Partial<Attempt> = {}): Attempt {
     packVersion: 2,
     ...over,
   };
+}
+
+/** A small fake pack: 6 stages ("s1"…"s6"), 8 base words each ("s1w0"…), plus 3 notebook words. */
+export function testPack(): SessionPack {
+  const curriculum = Array.from({ length: 6 }, (_, i) => ({ id: `s${i + 1}`, order: i + 1 }));
+  const words: PackWord[] = curriculum.flatMap((s) =>
+    Array.from({ length: 8 }, (_, j) => ({
+      id: `${s.id}w${j}`,
+      stage: s.id,
+      source: 'base' as const,
+    })),
+  );
+  words.push(
+    { id: 'nb0', stage: 's2', source: 'notebook' },
+    { id: 'nb1', stage: 's5', source: 'notebook' },
+    { id: 'nb2', stage: null, source: 'notebook' },
+  );
+  return { words, curriculum };
+}
+
+export function position(stageId: string): CurriculumPosition {
+  return { stageId, setBy: 'parent', ts: Date.UTC(2026, 11, 14) };
 }

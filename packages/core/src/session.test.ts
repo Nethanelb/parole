@@ -1,0 +1,355 @@
+import { describe, expect, it } from 'vitest';
+import type { PackWord } from './curriculum';
+import { computeProgress, emptyProgress, type Progress } from './progress';
+import { createRng } from './rng';
+import {
+  arrangeRounds,
+  buildSession,
+  DEFAULT_MIX,
+  effectiveMix,
+  type GameDef,
+  isMastered,
+  type PlannedRound,
+  pickSureWins,
+  planPreview,
+  type SessionInput,
+  splitCounts,
+} from './session';
+import { attempt, position, testPack } from './testing';
+import type { Attempt } from './types';
+
+const pack = testPack();
+const word = (id: string): PackWord => ({ id, stage: 's1', source: 'base' });
+const isPreviewClass = (r: PlannedRound) => r.role === 'preview' || r.role === 'meet';
+
+/** Mastered: 2 right answers. Errors: 2 misses (recent). Met: one meet round. */
+function learner(opts: { mastered?: string[]; errors?: string[]; met?: string[] }): Progress {
+  const log: Attempt[] = [];
+  for (const id of opts.mastered ?? []) log.push(attempt({ itemId: id }), attempt({ itemId: id }));
+  for (const id of opts.errors ?? [])
+    log.push(
+      attempt({ itemId: id, correctFirstTry: false }),
+      attempt({ itemId: id, correctFirstTry: false }),
+    );
+  for (const id of opts.met ?? [])
+    log.push(attempt({ itemId: id, role: 'meet', gameId: 'meet', skill: 'meet' }));
+  return computeProgress(log);
+}
+
+const regular = learner({
+  mastered: ['s1w0', 's1w1', 's1w2', 's2w0', 's2w1', 's3w7'],
+  errors: ['s1w5', 's2w3', 's2w4', 's1w6'],
+  met: ['s4w0', 's4w1'],
+});
+
+function build(over: Partial<SessionInput> = {}, seed = 1): PlannedRound[] {
+  return buildSession({
+    pack,
+    progress: regular,
+    position: position('s3'),
+    rng: createRng(seed),
+    lastSessionStruggled: false,
+    ...over,
+  });
+}
+
+/** Checks every rule that holds for any session; `length` counts scored (non-meet) rounds. */
+function expectValid(plan: PlannedRound[], length = 6): void {
+  expect(plan.filter((r) => r.role !== 'meet')).toHaveLength(length);
+  expect(plan[0]?.role).toBe('surewin');
+  expect(plan[plan.length - 1]?.role).toBe('surewin');
+  for (let i = 1; i < plan.length; i++) {
+    expect(
+      isPreviewClass(plan[i - 1] as PlannedRound) && isPreviewClass(plan[i] as PlannedRound),
+    ).toBe(false);
+  }
+  // No duplicates, except a meet and its preview round.
+  const scored = plan.filter((r) => r.role !== 'meet').map((r) => r.itemId);
+  expect(new Set(scored).size).toBe(scored.length);
+  for (const [i, r] of plan.entries()) {
+    if (r.role !== 'meet') continue;
+    expect(r.gameId).toBe('meet');
+    expect(plan.findIndex((x) => x.role === 'preview' && x.itemId === r.itemId)).toBeGreaterThan(
+      i + 1,
+    );
+  }
+}
+
+/** Distinct items per mix role in the middle rounds (a meet and its preview are one item). */
+function itemsByRole(plan: PlannedRound[]): Record<'current' | 'review' | 'preview', number> {
+  const middle = plan.slice(1, -1);
+  return {
+    current: middle.filter((r) => r.role === 'current').length,
+    review: middle.filter((r) => r.role === 'review').length,
+    preview: new Set(middle.filter(isPreviewClass).map((r) => r.itemId)).size,
+  };
+}
+
+describe('isMastered', () => {
+  it('needs 2 first-try right answers and no recent error', () => {
+    expect(isMastered(regular, 's1w0')).toBe(true);
+    expect(isMastered(regular, 's1w5')).toBe(false);
+    expect(isMastered(emptyProgress(), 's1w0')).toBe(false);
+    const p = computeProgress([
+      attempt({ itemId: 'x' }),
+      attempt({ itemId: 'x' }),
+      attempt({ itemId: 'x', correctFirstTry: false }),
+    ]);
+    expect(isMastered(p, 'x')).toBe(false);
+  });
+});
+
+describe('rule: start and end on a sure win', () => {
+  it('picks mastered words first', () => {
+    const ids = pickSureWins([word('a'), word('b'), word('c')], [word('z')], createRng(1));
+    expect(ids).toHaveLength(2);
+    expect(ids.every((id) => ['a', 'b', 'c'].includes(id))).toBe(true);
+  });
+
+  it('falls back to the easiest words, in the given order', () => {
+    expect(pickSureWins([word('a')], [word('a'), word('y'), word('z')], createRng(1))).toEqual([
+      'a',
+      'y',
+    ]);
+    expect(pickSureWins([], [word('y'), word('z')], createRng(1))).toEqual(['y', 'z']);
+  });
+
+  it('plans mastered words as the first and last rounds', () => {
+    const mastered = new Set(['s1w0', 's1w1', 's1w2', 's2w0', 's2w1', 's3w7']);
+    for (let seed = 1; seed <= 20; seed++) {
+      const plan = build({}, seed);
+      expect(mastered.has(plan[0]?.itemId as string)).toBe(true);
+      expect(mastered.has(plan.at(-1)?.itemId as string)).toBe(true);
+    }
+  });
+
+  it('a brand-new learner gets the easiest current words (notebook misspellings are not easy)', () => {
+    const plan = build({ progress: emptyProgress(), hard: new Set(['nb0', 'nb1', 'nb2']) });
+    expect(plan[0]?.itemId).toMatch(/^s3w/);
+    expect(plan.at(-1)?.itemId).toMatch(/^s3w/);
+  });
+});
+
+describe('rule: a preview word is met before it is played', () => {
+  it('an unmet word gets a meet round, then a preview round', () => {
+    const plan = planPreview([word('new')], 1, 2, emptyProgress(), createRng(1), 'quale-parola');
+    expect(plan.rounds).toEqual([
+      { itemId: 'new', role: 'meet', gameId: 'meet' },
+      { itemId: 'new', role: 'preview', gameId: 'quale-parola' },
+    ]);
+    expect(plan.words).toEqual(['new']);
+  });
+
+  it('a met word is a single preview round', () => {
+    const p = learner({ met: ['old'] });
+    expect(planPreview([word('old')], 1, 2, p, createRng(1)).rounds).toEqual([
+      { itemId: 'old', role: 'preview' },
+    ]);
+  });
+
+  it('keeps to the word budget', () => {
+    const p = learner({ met: ['m1', 'm2', 'm3'] });
+    const pool = ['m1', 'm2', 'm3', 'n1', 'n2'].map(word);
+    for (let seed = 1; seed <= 30; seed++)
+      expect(planPreview(pool, 2, 9, p, createRng(seed)).words).toHaveLength(2);
+    expect(planPreview(pool, 0, 9, p, createRng(1)).rounds).toEqual([]);
+  });
+
+  it('skips words whose rounds would not fit between the other middle rounds', () => {
+    // 2 middle rounds: 1 preview word leaves 1 other round = 2 gaps, enough for meet + preview.
+    expect(planPreview([word('n1')], 1, 2, emptyProgress(), createRng(1)).rounds).toHaveLength(2);
+    // 1 middle round: 0 other rounds = 1 gap, only a met word fits.
+    expect(planPreview([word('n1')], 1, 1, emptyProgress(), createRng(1)).rounds).toEqual([]);
+    const met = learner({ met: ['m1'] });
+    expect(planPreview([word('n1'), word('m1')], 1, 1, met, createRng(1)).words).toEqual(['m1']);
+  });
+
+  it('meets come before every preview round in buildSession', () => {
+    for (let seed = 1; seed <= 50; seed++) expectValid(build({ progress: emptyProgress() }, seed));
+  });
+});
+
+describe('rule: never 2 preview or meet rounds in a row', () => {
+  const sw = (id: string): PlannedRound => ({ itemId: id, role: 'surewin' });
+  const cur = (id: string): PlannedRound => ({ itemId: id, role: 'current' });
+  const seq: PlannedRound[] = [
+    { itemId: 'p1', role: 'meet', gameId: 'meet' },
+    { itemId: 'p2', role: 'meet', gameId: 'meet' },
+    { itemId: 'p1', role: 'preview' },
+    { itemId: 'p2', role: 'preview' },
+  ];
+
+  it('spreads preview rounds into gaps, keeping their order', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const plan = arrangeRounds(
+        [sw('a'), sw('b')],
+        [cur('c1'), cur('c2'), cur('c3')],
+        seq,
+        createRng(seed),
+      );
+      expectValid(plan, 7);
+      expect(plan.filter(isPreviewClass)).toEqual(seq);
+    }
+  });
+
+  it('drops whole preview words when there are too few gaps', () => {
+    const plan = arrangeRounds([sw('a'), sw('b')], [cur('c1')], seq, createRng(1));
+    expect(plan.filter(isPreviewClass)).toEqual([seq[0], seq[2]]);
+    expectValid(plan, 4);
+  });
+});
+
+describe('rule: a struggling session halves the preview share', () => {
+  it('moves half of preview to current', () => {
+    expect(effectiveMix(DEFAULT_MIX, false)).toEqual(DEFAULT_MIX);
+    const m = effectiveMix(DEFAULT_MIX, true);
+    expect(m.preview).toBeCloseTo(0.1);
+    expect(m.current).toBeCloseTo(0.6);
+    expect(m.review).toBeCloseTo(0.3);
+  });
+
+  it('a struggling learner gets fewer previews over 200 sessions', () => {
+    let normal = 0;
+    let struggling = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      normal += itemsByRole(build({}, seed)).preview;
+      struggling += itemsByRole(build({ lastSessionStruggled: true }, seed)).preview;
+    }
+    expect(struggling).toBeLessThan(normal * 0.75);
+  });
+});
+
+describe('rule: hit the mix within 1 item; empty pools give their share to current', () => {
+  const all = { current: 10, review: 10, preview: 10 };
+
+  it('stays within 1 of each exact share and adds up', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const c = splitCounts(DEFAULT_MIX, 4, all, createRng(seed));
+      expect(c.current + c.review + c.preview).toBe(4);
+      expect(Math.abs(c.current - 2)).toBeLessThanOrEqual(1);
+      expect(Math.abs(c.review - 1.2)).toBeLessThanOrEqual(1);
+      expect(Math.abs(c.preview - 0.8)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('matches the mix on average', () => {
+    const sum = { current: 0, review: 0, preview: 0 };
+    for (let seed = 1; seed <= 1000; seed++) {
+      const c = splitCounts(DEFAULT_MIX, 4, all, createRng(seed));
+      sum.current += c.current;
+      sum.review += c.review;
+      sum.preview += c.preview;
+    }
+    expect(sum.current / 1000).toBeCloseTo(2, 1);
+    expect(sum.review / 1000).toBeCloseTo(1.2, 1);
+    expect(sum.preview / 1000).toBeCloseTo(0.8, 1);
+  });
+
+  it('gives an empty pool share to current', () => {
+    expect(
+      splitCounts(DEFAULT_MIX, 4, { current: 10, review: 0, preview: 0 }, createRng(1)),
+    ).toEqual({
+      current: 4,
+      review: 0,
+      preview: 0,
+    });
+    const plan = build({ position: position('s6') }); // nothing after s6
+    expect(plan.some(isPreviewClass)).toBe(false);
+    expect(plan).toHaveLength(6);
+  });
+
+  it('200 seeded sessions keep to the mix within 1 item', () => {
+    const sum = { current: 0, review: 0, preview: 0 };
+    for (let seed = 1; seed <= 200; seed++) {
+      const plan = build({}, seed);
+      expectValid(plan);
+      const n = itemsByRole(plan);
+      expect(Math.abs(n.current - 2)).toBeLessThanOrEqual(1);
+      expect(Math.abs(n.review - 1.2)).toBeLessThanOrEqual(1);
+      expect(Math.abs(n.preview - 0.8)).toBeLessThanOrEqual(1);
+      sum.current += n.current;
+      sum.review += n.review;
+      sum.preview += n.preview;
+    }
+    expect(sum.review / 200).toBeCloseTo(1.2, 0);
+    expect(sum.preview / 200).toBeGreaterThan(0.5);
+    expect(sum.current / 200).toBeCloseTo(2, 0);
+  });
+});
+
+describe('rule: only eligible items, no duplicates', () => {
+  const evensOnly: GameDef = {
+    id: 'una-o-due',
+    eligible: (items) => items.filter((w) => /[02468]$/.test(w.id)),
+    allowsPreview: true,
+  };
+
+  it('uses only the words the game accepts, and tags rounds with the game', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const plan = build({ game: evensOnly }, seed);
+      expectValid(plan);
+      for (const r of plan) {
+        expect(r.itemId).toMatch(/[02468]$/);
+        expect(r.gameId).toBe(r.role === 'meet' ? 'meet' : 'una-o-due');
+      }
+    }
+  });
+
+  it('a game that does not allow previews gets none', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const plan = build({ game: { ...evensOnly, allowsPreview: false } }, seed);
+      expect(plan.some(isPreviewClass)).toBe(false);
+      expect(plan).toHaveLength(6);
+    }
+  });
+
+  it('without a game, rounds have no game id except meets', () => {
+    for (const r of build()) expect(r.gameId).toBe(r.role === 'meet' ? 'meet' : undefined);
+  });
+});
+
+describe('buildSession: simulated learners', () => {
+  it('every session begins and ends with surewin', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const plan = build({}, seed);
+      expect(plan[0]?.role).toBe('surewin');
+      expect(plan.at(-1)?.role).toBe('surewin');
+    }
+  });
+
+  it('a brand-new learner still gets a valid session', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const plan = build({ progress: emptyProgress(), position: position('s1') }, seed);
+      expectValid(plan);
+      expect(plan.some((r) => r.role === 'review')).toBe(false);
+    }
+  });
+
+  it('weights hard and missed words into review', () => {
+    let hits = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const ids = build({}, seed)
+        .filter((r) => r.role === 'review')
+        .map((r) => r.itemId);
+      hits += ids.filter((id) => ['s1w5', 's2w3', 's2w4', 's1w6'].includes(id)).length;
+      expect(ids.length).toBeGreaterThan(0);
+    }
+    expect(hits).toBeGreaterThan(0);
+  });
+
+  it('is deterministic for a seed', () => {
+    expect(build({}, 7)).toEqual(build({}, 7));
+  });
+
+  it('a tiny pack gives a shorter but still valid session', () => {
+    const tiny = { words: [word('a'), word('b'), word('c')], curriculum: [{ id: 's1', order: 1 }] };
+    const plan = buildSession({
+      pack: tiny,
+      progress: emptyProgress(),
+      position: position('s1'),
+      rng: createRng(1),
+      lastSessionStruggled: false,
+    });
+    expectValid(plan, 3);
+  });
+});
