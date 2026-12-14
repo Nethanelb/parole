@@ -52,6 +52,8 @@ pnpm e2e                                # builds and previews the child app, the
 
 Design system: import `@parole/ui/styles.css` once per app. It brings the self-hosted Andika font (from `@fontsource/andika`, never a CDN), the colour tokens from the prototype (cream background, pink vowels, blue consonants, dark mode), 56 px tap targets and a reduced-motion reset. Components: `TapButton`, `ColoredWord`, `Option`, `Stars`. Child UI text lives in `apps/child/src/i18n/it.json` and goes through `t(key)`.
 
+Local storage: the child app keeps the attempts log, a progress snapshot, settings and notebook words in IndexedDB (Dexie) through the repositories in `apps/child/src/data/` (see [docs/architecture.md](docs/architecture.md#child-data-layer-s08)). To start over in a browser, clear the site data for the app's origin.
+
 ## Deploy
 
 Live app: https://nethanelb.github.io/parole/ (parent app: https://nethanelb.github.io/parole/parents/).
@@ -62,6 +64,6 @@ Live app: https://nethanelb.github.io/parole/ (parent app: https://nethanelb.git
 
 ## Status
 
-Child app shell, PWA and design system in place (S02), checked by CI and deployed to GitHub Pages on every merge (S03).
+Child app shell, PWA and design system in place (S02), checked by CI and deployed to GitHub Pages on every merge (S03). Content packs (S04–S05), core progress and session builder (S06–S07) and the child's offline data layer (S08) are done; games come next.
 
 Parole is a practice aid, not a diagnosis or treatment.

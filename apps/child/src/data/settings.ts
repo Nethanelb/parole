@@ -1,0 +1,80 @@
+/** Typed key/value settings with defaults. */
+import { loadLanguage } from '@parole/content';
+import { type CurriculumPosition, DEFAULT_MIX, type SessionMix } from '@parole/core';
+import { getDb, type ParoleDb } from './db';
+
+export interface Settings {
+  /** Random id for this child, made on first run (no name is stored here). */
+  childId: string;
+  /** Random id for this phone, made on first run. */
+  deviceId: string;
+  position: CurriculumPosition;
+  mix: SessionMix;
+  /** Word ids collected in her word album (S16). */
+  album: string[];
+  /** Set by the parents in S16; undefined until then. */
+  parentPin: string | undefined;
+  /** Result of `navigator.storage.persist()`: null if the browser can't do it, undefined before asking. */
+  storagePersisted: boolean | null | undefined;
+}
+
+export type SettingKey = keyof Settings;
+
+/** The first curriculum stage of the base pack, set by nobody yet. */
+function firstStage(): CurriculumPosition {
+  const [first] = loadLanguage('it')
+    .curriculum.slice()
+    .sort((a, b) => a.order - b.order);
+  return { stageId: first?.id ?? '', setBy: 'auto', ts: 0 };
+}
+
+const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Settings[K] } = {
+  position: firstStage,
+  mix: () => ({ ...DEFAULT_MIX }),
+  album: () => [],
+  parentPin: () => undefined,
+  storagePersisted: () => undefined,
+};
+
+function isIdKey(key: SettingKey): key is 'childId' | 'deviceId' {
+  return key === 'childId' || key === 'deviceId';
+}
+
+export function createSettingsRepo(source: () => ParoleDb) {
+  /** Reads an id, creating and storing it in the same transaction if it is not there yet. */
+  async function ensureId(key: 'childId' | 'deviceId'): Promise<string> {
+    const db = source();
+    return db.transaction('rw', db.settings, async () => {
+      const row = await db.settings.get(key);
+      if (typeof row?.value === 'string') return row.value;
+      const id = crypto.randomUUID();
+      await db.settings.put({ key, value: id });
+      return id;
+    });
+  }
+
+  return {
+    async get<K extends SettingKey>(key: K): Promise<Settings[K]> {
+      if (isIdKey(key)) return (await ensureId(key)) as Settings[K];
+      const row = await source().settings.get(key);
+      if (row !== undefined) return row.value as Settings[K];
+      return DEFAULTS[key as Exclude<SettingKey, 'childId' | 'deviceId'>]() as Settings[K];
+    },
+
+    async set<K extends Exclude<SettingKey, 'childId' | 'deviceId'>>(
+      key: K,
+      value: Settings[K],
+    ): Promise<void> {
+      await source().settings.put({ key, value });
+    },
+
+    /** Creates `childId` and `deviceId` if this is the first run; returns both. */
+    async ids(): Promise<{ childId: string; deviceId: string }> {
+      return { childId: await ensureId('childId'), deviceId: await ensureId('deviceId') };
+    },
+  };
+}
+
+export type SettingsRepo = ReturnType<typeof createSettingsRepo>;
+
+export const settingsRepo: SettingsRepo = createSettingsRepo(getDb);

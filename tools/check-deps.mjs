@@ -5,6 +5,7 @@
 //   - content depends on core only
 //   - ui depends on nothing in the repo
 //   - no package depends on an app
+//   - in the child app, only src/data/ imports dexie or data/db (games never touch storage)
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -55,6 +56,27 @@ for (const { file, kind, pkg } of workspaces) {
         : 'must not depend on anything in the repo';
       errors.push(`${file}: ${pkg.name} ${rule}, but depends on ${dep}`);
     }
+  }
+}
+
+/** Files under `dir`, recursively, that match `ext`. */
+function sourceFiles(dir, ext = /\.(ts|tsx)$/) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const path = join(dir, e.name);
+    if (e.isDirectory()) return sourceFiles(path, ext);
+    return ext.test(e.name) ? [path] : [];
+  });
+}
+
+const childSrc = join(root, 'apps', 'child', 'src');
+const dataDir = join(childSrc, 'data');
+const STORAGE_IMPORT = /(?:from|import)\s*\(?\s*['"](dexie|[./]*data\/db)['"]/;
+for (const path of sourceFiles(childSrc)) {
+  if (path.startsWith(join(dataDir, '/'))) continue;
+  if (STORAGE_IMPORT.test(readFileSync(path, 'utf8'))) {
+    const rel = path.slice(root.length + 1).replaceAll('\\', '/');
+    errors.push(`${rel}: only apps/child/src/data/ may import dexie or data/db; use the repos`);
   }
 }
 
