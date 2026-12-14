@@ -2,6 +2,14 @@ import '@parole/ui/styles.css';
 import './app.css';
 import { render } from 'preact';
 import { App } from './app/App';
+import { requestPersistence, settingsRepo } from './data';
 
 const root = document.getElementById('app');
 if (root) render(<App />, root);
+
+// First run: create the device and child ids, and ask the browser to keep our storage.
+// Failures here must never block play, so they are only logged.
+void settingsRepo
+  .ids()
+  .then(() => requestPersistence())
+  .catch((error: unknown) => console.warn('[parole] storage setup failed', error));

@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S08** |
+| Next session | **S09** |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S08 (Child data layer (Dexie)): docs/sessions/S08-data-layer.md.
-Context from the last session: type the `position` setting as core's `CurriculumPosition` and `mix` as `SessionMix` (default `DEFAULT_MIX`), both exported from `@parole/core`. `buildSession` takes `hard?: ReadonlySet<string>` (notebook misspellings) and a `SessionPack` (`words` + `curriculum`), so `getActivePack()`'s result can be passed straight in. Use the `attempt()` helper pattern from `core/src/testing.ts` for test data (it isn't exported, so copy a small one into the app's tests).
+Do session S09 (Audio player and manifest): docs/sessions/S09-audio-player.md.
+Context from the last session: the player must not import Dexie (`pnpm deps` blocks it outside `apps/child/src/data/`): log gaps with `missingClipsRepo.record(clipId)` from `src/data`, and store "audio preloaded" as a new key in `Settings`/`DEFAULTS` in `src/data/settings.ts`. Data-layer tests use `dbOnce()` from `src/data/testing.ts`.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -65,8 +65,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S05 | [Curriculum map and word bank to about 150 words](sessions/S05-curriculum-wordbank.md) | DONE |
 | S06 | [Core: language config, progress, weighting](sessions/S06-core-progress.md) | DONE |
 | S07 | [Core: session builder (mix and confidence rules)](sessions/S07-core-session-builder.md) | DONE |
-| S08 | [Child data layer (Dexie)](sessions/S08-data-layer.md) | NEXT |
-| S09 | [Audio player and manifest](sessions/S09-audio-player.md) | TODO |
+| S08 | [Child data layer (Dexie)](sessions/S08-data-layer.md) | DONE |
+| S09 | [Audio player and manifest](sessions/S09-audio-player.md) | NEXT |
 | S10 | [Game framework, session runner, home, calm corner, meet round](sessions/S10-game-framework.md) | TODO |
 | S11 | [Games: Quale parola, Che lettera, Costruisci la parola](sessions/S11-games-a.md) | TODO |
 | S12 | [Games: Fai rima, Batti le sillabe, b d p q](sessions/S12-games-b.md) | TODO |
@@ -91,9 +91,12 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-14 | S05 | 12-stage `curriculum.json`, `computeStage` (`src/stage.ts`), bank 67 → 149 words (≥10 per stage 2–11), 16 pairs, 15 rhyme groups, 16 doubles, 23 sentences (≥2 per stage 4–11), `content:stages`, `content:review` → `docs/review/word-bank-it.md` | #5 |
 | 2026-12-15 | S06 | `core`: `types.ts` (Attempt, ids), `rng.ts` (mulberry32), `lang.ts` (replaces `letters.ts`), `progress.ts` (fold + `applyAttempt`, preview grace, stars, new words per week), `adaptive.ts` (weight with error aging); unit tests for each | #6 |
 | 2026-12-15 | S07 | `core`: `curriculum.ts` (`SessionPack`, `CurriculumPosition`, current/preview/review pools), `session.ts` (`buildSession`, one exported function per rule), `adjust.ts` (`adjustAfterMiss`); simulated 200-session tests; architecture "How sessions are built" | #7 |
+| 2026-12-15 | S08 | `apps/child/src/data/`: Dexie `parole` v1 (5 stores), `attemptsRepo` (log row + snapshot in one tx), `progressRepo` (rebuild when stale), typed `settingsRepo`, `requestPersistence`, `getActivePack`, `missingClipsRepo`; fake-indexeddb tests incl. 1,000 attempts and a test-only v2 upgrade; `pnpm deps` now blocks Dexie imports outside `data/` | #8 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S08: import storage only from `src/data` (index.ts); `pnpm deps` fails on `dexie`/`data/db` imports elsewhere in the child app. Repos are singletons on `getDb()`; tests use `createXRepo(dbOnce())` from `src/data/testing.ts` (fresh fake `IDBFactory` each). For S09, use `missingClipsRepo.record(clipId)`; add new settings (e.g. "audio preloaded") to `Settings` + `DEFAULTS` in `settings.ts`.
+- S08: snapshot is "fresh" when `progress.attempts === attempts.count()`; an attempt older than `lastAttemptTs` triggers a full fold. `settingsRepo.get('position')` defaults to the first stage (`vowels`, `setBy: 'auto'`). Dexie 4 opens a newer-version DB without error, so don't rely on that. Python on Windows writes CRLF: normalise with `sed -i 's/\r$//'`.
 - S07: `length` counts **scored** rounds; `meet` rounds come on top (default mix → 6 or 7 rounds). The mix applies to the middle rounds (length − 2 sure wins) and is measured in items (a meet + its preview = 1 item). Mastered = `ok ≥ 2 && koRecent === 0` (`isMastered`). Without a `game`, rounds have no `gameId` (except `meet`): the runner must pick an `allowsPreview` game for `preview` rounds.
 - S07: `buildSession` takes `hard?: ReadonlySet<string>` (notebook misspellings); `adjustAfterMiss` picks easy words from `progress` only (not game eligibility) and doesn't decide `lastSessionStruggled`: S10 must define "went badly" (e.g. a 3-miss streak or < 50% first try). Test helpers `testPack()` / `position()` are in `core/src/testing.ts`.
 - S06: `isVowel(ch, cfg)` now takes a `LanguageRules` (any `LanguageConfig` fits); `letters.ts` is gone and Home passes `loadLanguage('it').language`. `Attempt` got an optional `pair` ("M/N", via `pairKey`) because confusion stats can't be derived from `wrongChoice` alone. `GameId`/`SkillId` unions are my guesses from the game list: adjust in S10–S15 if names change.

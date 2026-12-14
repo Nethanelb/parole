@@ -42,7 +42,7 @@ Enforced by TypeScript project references (a package can only import what its `t
 
 ```
 answer in a game
-   → session runner writes an Attempt to the attempts log (Dexie; synced later)
+   → session runner calls attemptsRepo.add(attempt): log row + progress snapshot, one transaction
    → core/progress computes mastery, per-word errors and letter confusions from all attempts
    → core/session picks the next session: 50% current, 30% review, 20% preview,
      with the confidence rules (meet round, start and end on a win, ease off after misses)
@@ -99,3 +99,27 @@ Steps, one exported and tested function per rule:
 5. **Eligibility**: with a `game: GameDef { id, eligible(items), allowsPreview }`, only the words it accepts are used and every round carries its id; without one, `gameId` is left out and the runner picks a game (an easy one for `preview`). No word appears twice, apart from a meet and its preview round.
 
 During play, `adjustAfterMiss(plan, index, missStreak, progress)` (`core/src/adjust.ts`) turns the next round into a `surewin` on an easy known word after 2 misses in a row (dropping a meet's later preview round if the meet is replaced), and returns `offerCalm: true` from 3 misses.
+
+## Child data layer (S08)
+
+All storage in the child app lives in `apps/child/src/data/` and is imported through `src/data/index.ts`. Nothing else imports Dexie or `db.ts`; `pnpm deps` fails if a file outside `data/` does.
+
+Dexie database `parole`, version 1 (`SCHEMA_V1` in `db.ts`):
+
+| Store | Key and indexes | Holds |
+|---|---|---|
+| `attempts` | `&id, ts, synced, itemId` | the attempts log: core `Attempt` + `synced: 0\|1` |
+| `progress` | `&key` | one row `{ key: 'snapshot', progress, lastAttemptTs }`, a cache of `computeProgress` |
+| `settings` | `&key` | `{ key, value }`: `childId`, `deviceId`, `position`, `mix`, `album`, `parentPin`, `storagePersisted` |
+| `localWords` | `&id` | notebook words typed by the parents, content `Word` with `source: 'notebook'` (S16) |
+| `missingClips` | `&clipId, count, lastTs` | audio clips that were missing at play time; `missingClipsRepo.record(clipId)` (S09) |
+
+Repositories (each also has a `createXRepo(() => db)` factory, used by tests):
+
+- `attemptsRepo.add(attempt)` writes the row (`synced: 0`) and the updated snapshot (`applyAttempt`) in **one** `rw` transaction and resolves only after it commits. If the snapshot is missing, stale, or the attempt is older than the snapshot (clock moved back), the whole log is folded instead. A duplicate id rejects.
+- `progressRepo.get()` returns the snapshot when `snapshot.progress.attempts` equals the number of rows; otherwise it rebuilds from the log and stores the result. `clear()` drops only the cache, never log rows.
+- `settingsRepo.get/set` are typed by `Settings` with defaults (`position`: first curriculum stage, `setBy: 'auto'`; `mix`: `DEFAULT_MIX`). `childId` and `deviceId` are `crypto.randomUUID()`s created once inside a transaction (`ids()`); they can't be `set`.
+- `requestPersistence()` (`persist.ts`) calls `navigator.storage.persist()` on first run and stores the answer (`true`/`false`, or `null` if unsupported) in `storagePersisted`. `main.tsx` calls it with `settingsRepo.ids()` after the first render; failures are logged and never block play.
+- `getActivePack()` (`pack.ts`) is the base `LessonPack` from `@parole/content` with `localWords` merged in: a notebook word replaces the base word with the same id, others are appended. The result can go straight into `buildSession` as its `SessionPack`.
+
+**Schema changes.** Add `this.version(N).stores({...})` (repeating every kept store) with an `.upgrade()` if rows need rewriting; never edit version 1. `upgrade.test.ts` shows the pattern with a test-only v2. Tests use `fake-indexeddb` with a fresh `IDBFactory` per database (`src/data/testing.ts`).
