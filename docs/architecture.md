@@ -63,4 +63,21 @@ The attempts log is the single source of truth: progress is always derived from 
 - Vite + Preact, base `/parole/` (`BASE_PATH` overrides). Hash router in `apps/child/src/app/router.ts`: `#/`, `#/play/:gameId`, `#/calm`, `#/parent`.
 - PWA via `vite-plugin-pwa` (`registerType: 'prompt'`, `clientsClaim` so the first visit already works offline). Precache: app shell, icons and the Andika woff2 files. Runtime: `CacheFirst` for `/clips/` and `/packs/` in cache `parole-audio-v1`.
 - The update banner ("C'è una versione nuova ✨" / "Aggiorna") is rendered only by the home screen, never during a game.
-- `ColoredWord` takes `isVowel` as a prop, so `ui` stays free of `core`; apps pass `core`'s `isVowel`.
+- `ColoredWord` takes `isVowel` as a prop, so `ui` stays free of `core`; apps pass `(ch) => isVowel(ch, pack.language)` from `core`.
+
+## Core modules (S06)
+
+All pure and deterministic; everything random takes an `Rng`.
+
+| File | What it holds |
+|---|---|
+| `types.ts` | `TrackId`, `GameId`, `SkillId`, `AttemptRole`, `Attempt` (no `synced`: that is storage) |
+| `rng.ts` | `createRng(seed)` (mulberry32), `shuffle`, `pick`, `weightedPick` |
+| `lang.ts` | `LanguageRules` (the slice of content's `LanguageConfig` core needs, so a full config can be passed in), `isVowel`, `confusableOf`, `splitColored`, `pairKey` ("M/N") |
+| `progress.ts` | `computeProgress(attempts)` and `applyAttempt(progress, attempt)`: per-word counts, per-skill mastery (first-try accuracy, last 20), letter-pair confusions, stars, new words met per ISO week (UTC) |
+| `adaptive.ts` | `wordWeight(word, progress)` = `1 + hard*3 + 2 per recent error + 0.5 per aged error` |
+
+- `computeProgress` sorts by `(ts, id)` and skips duplicate ids, so row order and re-synced rows don't change the result. `applyAttempt` expects attempts in that order (as during play) and returns a new object.
+- Preview grace: a miss in a word's first 3 `preview` appearances counts in `ko` but is left out of skill mastery.
+- An error "ages" once the word has had 3 correct answers after it (`koRecent` vs `ko`).
+- Stars: 1 per first-try correct answer, 1 per meet, 1 bonus the first time a word is tried as a preview.

@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S06** |
+| Next session | **S07** |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S06 (Core: language config, progress, weighting): docs/sessions/S06-core-progress.md.
-Context from the last session: `core` already has a small `isVowel(lang, letter)` in `letters.ts` (from S02); fold it into `lang.ts` with the `LanguageConfig` as the S06 file says. Content types (`Word`, `LanguageConfig`, `CurriculumStage`) live in `packages/content/src/schema.ts`, but `core` must not import `content`: mirror the minimal shapes core needs as its own types. Words and sentences now carry a computed `stage` (12 stages, `docs/content-guide.md` → "Curriculum and stages").
+Do session S07 (Core: session builder (mix and confidence rules)): docs/sessions/S07-core-session-builder.md.
+Context from the last session: `core` can't import `content`, so `buildSession`'s `pack` must be a minimal mirrored shape (words with `id`, `stage`, `source`; curriculum stages with `id`, `order`), like `LanguageRules` in `lang.ts`. Words have no "misspelled in notebook" flag yet: take `hard` from the input (e.g. a set of hard word ids) and pass it to `wordWeight({ id, hard }, progress)`. Use `createRng`/`weightedPick` from `rng.ts` and the `attempt()` helper in `core/src/testing.ts` for simulated tests; "mastered word" is your call (e.g. ok ≥ 2 and no `koRecent`).
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -63,8 +63,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S03 | [CI/CD and GitHub Pages](sessions/S03-ci-deploy.md) | DONE |
 | S04 | [Content schemas and prototype content](sessions/S04-content-schemas.md) | DONE |
 | S05 | [Curriculum map and word bank to about 150 words](sessions/S05-curriculum-wordbank.md) | DONE |
-| S06 | [Core: language config, progress, weighting](sessions/S06-core-progress.md) | NEXT |
-| S07 | [Core: session builder (mix and confidence rules)](sessions/S07-core-session-builder.md) | TODO |
+| S06 | [Core: language config, progress, weighting](sessions/S06-core-progress.md) | DONE |
+| S07 | [Core: session builder (mix and confidence rules)](sessions/S07-core-session-builder.md) | NEXT |
 | S08 | [Child data layer (Dexie)](sessions/S08-data-layer.md) | TODO |
 | S09 | [Audio player and manifest](sessions/S09-audio-player.md) | TODO |
 | S10 | [Game framework, session runner, home, calm corner, meet round](sessions/S10-game-framework.md) | TODO |
@@ -89,9 +89,12 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-14 | S02 | Design system (tokens, Andika, 4 components), child PWA shell with hash router, i18n, update banner, offline Playwright test; parent placeholder | #2 |
 | 2026-12-14 | S03 | `ci.yml` (PRs + non-main pushes; also `workflow_call`), `deploy.yml` (checks → build both apps → Pages), Pages enabled, README Deploy section + badge | #3 |
 | 2026-12-14 | S05 | 12-stage `curriculum.json`, `computeStage` (`src/stage.ts`), bank 67 → 149 words (≥10 per stage 2–11), 16 pairs, 15 rhyme groups, 16 doubles, 23 sentences (≥2 per stage 4–11), `content:stages`, `content:review` → `docs/review/word-bank-it.md` | #5 |
+| 2026-12-15 | S06 | `core`: `types.ts` (Attempt, ids), `rng.ts` (mulberry32), `lang.ts` (replaces `letters.ts`), `progress.ts` (fold + `applyAttempt`, preview grace, stars, new words per week), `adaptive.ts` (weight with error aging); unit tests for each | #6 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S06: `isVowel(ch, cfg)` now takes a `LanguageRules` (any `LanguageConfig` fits); `letters.ts` is gone and Home passes `loadLanguage('it').language`. `Attempt` got an optional `pair` ("M/N", via `pairKey`) because confusion stats can't be derived from `wrongChoice` alone. `GameId`/`SkillId` unions are my guesses from the game list: adjust in S10–S15 if names change.
+- S06: progress: `seen` counts meets, `appearances` doesn't; `koRecent` = errors with < 3 correct answers since (aged ones weigh 0.5 in `wordWeight`). Skill mastery is 0 with no data (check `recent.length`). Weeks are UTC ISO weeks. Test helper `attempt()` lives in `core/src/testing.ts` (not exported).
 - S05: stage keys: letters, `ca`…`gu`, `ce`…`gi`, `che`…`ghi`, `gn` `gli` `sce` `sci` `qu`, plus `double` / `cluster` for two consonants in a row (nasal+consonant like fungo/dente counts as a cluster, so `clusters` is the biggest stage: teacher should confirm). `computeStage(word, curriculum, lang='it')`; Italian rules in `italianStageKeys`, other languages plug into `STAGE_KEYS`.
 - S05: sentences now have a `stage` (computed from *all* tokens, incl. "il", "ha"; lone H is taught at `ch-gh`). Stages have optional `minWords` / `minSentences`, enforced by `validatePack`. `content:check` also fails if `docs/review/word-bank-it.md` is stale. `BASE_PACK_VERSION` = 2. 82 new words are `reviewed: false`; stages 2 (`m-p-l`) and 8 (`z-q`) sit at exactly 10 words.
 - S04: union of prototype words = 50 BASE + 10 only in EM/MIN/RHY + 7 DBL correct spellings (palla, gatto, …) = 67; the 17 extras have `reviewed: false` (syllables are mine). `LessonPack` also carries `language` (the `LanguageConfig`), and `LanguageConfig` has `foreignLetters` (j k w x y). Confusable pairs and hint keys are lower case.
@@ -109,6 +112,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 - S00: prototype = claude.ai artifact slug `011308fe-8d30-45dc-9202-194debf6cbad` (read with the claude-artifacts `read_artifact` tool). S01 saves it to `prototype/index.html`.
 
 ## Follow-ups (found during work, not yet scheduled)
+- No Vitest coverage provider is installed (`@vitest/coverage-v8`); add one if we want coverage numbers in CI.
 
 ## Waiting on the parents (not code)
 - [ ] Voice audition with an Italian speaker (before S17; needs Google Cloud and Azure TTS keys)
