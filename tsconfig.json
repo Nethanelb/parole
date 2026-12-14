@@ -1,9 +1,23 @@
 {
   "files": [],
   "references": [
-    { "path": "packages/core" },
-    { "path": "packages/content" },
-    { "path": "packages/ui" },
-    { "path": "packages/audio-assets" }
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "packages/content"
+    },
+    {
+      "path": "packages/ui"
+    },
+    {
+      "path": "packages/audio-assets"
+    },
+    {
+      "path": "apps/child"
+    },
+    {
+      "path": "apps/parent"
+    }
   ]
 }

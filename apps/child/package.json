@@ -1,0 +1,27 @@
+{
+  "name": "@parole/child",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "dependencies": {
+    "@parole/content": "workspace:*",
+    "@parole/core": "workspace:*",
+    "@parole/ui": "workspace:*",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.0",
+    "@preact/preset-vite": "^2.10.6",
+    "@testing-library/preact": "^3.2.6",
+    "happy-dom": "^21.0.4",
+    "vite": "~8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "workbox-window": "^7.4.1"
+  }
+}

@@ -4,9 +4,15 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
   },
   "dependencies": {
+    "@fontsource/andika": "^5.3.1",
     "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@testing-library/preact": "^3.2.6",
+    "happy-dom": "^21.0.4"
   }
 }
