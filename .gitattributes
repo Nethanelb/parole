@@ -1,0 +1,5 @@
+# Keep LF everywhere so Biome passes on every OS
+* text=auto eol=lf
+*.mp3 binary
+*.png binary
+*.woff2 binary
