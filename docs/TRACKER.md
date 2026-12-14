@@ -49,7 +49,7 @@ Before you finish: update the tracker, open the PR, and give me the next prompt.
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
 Do session S03 (CI/CD and GitHub Pages): docs/sessions/S03-ci-deploy.md.
-Context from the last session: the child PWA shell and parent placeholder are merged; `pnpm check` and `pnpm e2e` (Playwright, Pixel 7, builds + previews the child app on port 4173) pass locally. Both apps read BASE_PATH. `gh` may still be missing: if so, give me the one-time Pages-enable step and open the PR via the compare page.
+Context from the last session: the child PWA shell and parent placeholder are merged; `pnpm check` and `pnpm e2e` (Playwright, Pixel 7, builds + previews the child app on port 4173) pass locally. Both apps read BASE_PATH. `gh` is installed and logged in: use it to enable Pages and to open the PR yourself (full path in the tracker handoff notes if it isn't on PATH).
 Before you finish: update the tracker, open the PR, and give me the next prompt.
 ```
 
@@ -86,7 +86,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 |---|---|---|---|
 | 2026-12-14 | S00 | Repo created; CLAUDE.md, plan, tracker and session files written | n/a |
 | 2026-12-14 | S01 | pnpm monorepo, 4 packages, Biome, Vitest, dep guard, prototype saved, architecture + ADRs; also committed the S00 docs | #1 |
-| 2026-12-14 | S02 | Design system (tokens, Andika, 4 components), child PWA shell with hash router, i18n, update banner, offline Playwright test; parent placeholder | s02-child-shell |
+| 2026-12-14 | S02 | Design system (tokens, Andika, 4 components), child PWA shell with hash router, i18n, update banner, offline Playwright test; parent placeholder | #2 |
 
 ## Handoff notes (latest first)
 - S02: pnpm's `minimumReleaseAge` policy rejects packages published in the last day; never add `minimumReleaseAgeExclude` (pnpm offered it for vite 8.4.3; pinned `vite ~8.4.2` instead). `@preact/preset-vite` needs `@babel/core` 7.x, not 8.
@@ -95,11 +95,11 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 - S02: `pnpm e2e` builds + previews the child app on port 4173; CI needs `pnpm exec playwright install --with-deps chromium`.
 - S01: versions are TypeScript 7 (`tsc -b`), Vitest 5 (root `projects`), Biome 2.6 (`linter.rules.preset`), zod 4, preact 11. Packages export `src/index.ts` directly; `tsc -b` emits only `.d.ts` to `dist/`.
 - S01: Biome 2.6 also formats Markdown; `*.md` and `prototype/` are excluded on purpose (it rewrote all docs). `.gitattributes` forces LF; `*.tsbuildinfo` is git-ignored (committed copies broke clean-clone builds).
-- S01: pnpm 11 auto-runs an install before `pnpm <script>`. `gh` CLI isn't installed on this machine, so PRs are opened from the GitHub compare page.
+- S01: pnpm 11 auto-runs an install before `pnpm <script>`.
+- S02: `gh` is installed and logged in (Nethanelb). If `gh` isn't on PATH in a session, call `"/c/Program Files/GitHub CLI/gh.exe"`. Sessions open their own PRs with `gh pr create --body-file` (PowerShell 5.1 breaks multi-line `--body`).
 - S00: prototype = claude.ai artifact slug `011308fe-8d30-45dc-9202-194debf6cbad` (read with the claude-artifacts `read_artifact` tool). S01 saves it to `prototype/index.html`.
 
 ## Follow-ups (found during work, not yet scheduled)
-- Install and log in to the `gh` CLI so sessions can open PRs themselves.
 
 ## Waiting on the parents (not code)
 - [ ] Voice audition with an Italian speaker (before S17; needs Google Cloud and Azure TTS keys)
