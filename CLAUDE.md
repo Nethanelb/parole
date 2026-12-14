@@ -1,5 +1,7 @@
 # Parole: project rules for Claude Code
 
+> **Start every session by reading [docs/TRACKER.md](docs/TRACKER.md)** and follow its session protocol: work only on the session marked `NEXT`, read only the files that session lists, and update the tracker before you finish. **Every session ends by writing the next session's prompt into the tracker's "Next prompt" section and giving it to the user in a code block** (see the protocol). The full design is in [docs/PLAN.md](docs/PLAN.md).
+
 Parole is an offline-first learning app for a 6-year-old with signs of dyslexia in reading and spelling. At school she learns Italian (main language), Hebrew and English; at home the family speaks French. **Version 1 is Italian only**, but the code must make adding languages easy.
 
 ## Products in this repo
@@ -8,6 +10,33 @@ Parole is an offline-first learning app for a 6-year-old with signs of dyslexia 
 2. **Parent dashboard** (`apps/parent`): a web app for both parents to track progress, add notebook photos and approve new exercises.
 
 Hosting: static front ends on GitHub Pages (child at `/`, parent at `/parents/`); backend on Supabase in an EU region.
+
+## Sessions
+
+Start every session by reading docs/TRACKER.md.
+
+## Structure and dependency rules
+
+pnpm monorepo: `apps/*` (child, parent), `packages/*` (core, content, ui, audio-assets), `tools/*`. Details in [docs/architecture.md](docs/architecture.md).
+
+- `core` is pure TypeScript (no DOM, no storage) and depends on nothing in the repo.
+- `content` depends on `core` only. `ui` depends on nothing in the repo.
+- Apps depend on packages, never the other way round.
+- Games never touch Dexie or audio files directly: they get items and report answers to the session runner.
+- `pnpm deps` (part of `pnpm check`) enforces these rules; TypeScript project references back them up.
+- The attempts log is the source of truth; progress is always computed from it.
+- `prototype/index.html` is reference only: never build, lint or import it.
+
+## Learning rules
+
+- **Notebook-driven practice.** Words from her school notebook are *current* practice; words she got wrong weigh more; the class's curriculum stage decides which new words to preview.
+- **Session mix** (parents can change it): about 50% current, 30% review (due or hard), 20% preview (next 1–2 curriculum stages).
+- **Confidence first:**
+  - A preview word starts with a "meet" round with nothing to get wrong, then only easy games at first.
+  - Start with 1–2 sure wins and end on a win. Never 2 preview items in a row.
+  - Mistakes on a preview word don't lower mastery for its first 3 appearances.
+  - After 2 misses in a row, the next item is an easy known word; at 3, offer the calm corner.
+- These rules live in `core` (session builder) with a unit test for each.
 
 ## Rules
 

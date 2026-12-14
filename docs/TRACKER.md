@@ -1,0 +1,103 @@
+# Parole build tracker
+
+> **Every Claude Code session starts here.** Read this file, then open **only** the session file marked `NEXT`.
+> Don't read docs/PLAN.md in full unless the session file tells you to: each session file already holds what it needs.
+
+## Status
+
+| Field | Value |
+|---|---|
+| Current milestone | M1: playable offline on her Android phone |
+| Next session | **S02** |
+| Live app | not deployed yet (will be https://nethanelb.github.io/parole/) |
+| Repo | https://github.com/Nethanelb/parole |
+| Blockers | none |
+
+Legend: `TODO` · `NEXT` · `WIP` · `DONE` · `BLOCKED`
+
+## Session protocol
+
+**Start**
+1. Read `CLAUDE.md` (loaded automatically), this file, and the `NEXT` session file.
+2. `git checkout main && git pull`, then `git checkout -b sNN-short-name`.
+3. Read only the files the session lists under "Read first". Don't explore the whole repo.
+
+**During**
+- Do only what the session file covers. If you find work for later, add it to "Follow-ups" below instead of doing it.
+- If the session gets too big, stop at a clean point, mark it `WIP` and write what's left in the handoff.
+
+**End**
+1. Run `pnpm check` (lint, typecheck, unit tests) and any e2e the session names. All must pass.
+2. Update this file: the session's status, the next `NEXT`, one row in the session log, and handoff notes (decisions, gotchas, anything the next session must know). Keep the notes under 5 lines.
+3. Commit (conventional commits), push the branch and open a PR. The user merges.
+4. **Write the next prompt.** Replace the block under "Next prompt" below with a ready-to-paste prompt for the following session, using the template there. Fill in:
+   - anything the user must do first (merge this PR, add keys, etc.);
+   - anything the next session must know that isn't in its file.
+
+   If two sessions can run in parallel, write one prompt for each.
+5. **End your final chat message with that same prompt in a code block**, preceded by one line saying what the user must do before pasting it (usually "Merge PR #N, then open a new session and paste:").
+
+## Next prompt
+
+<!-- Rewritten by each session at its end. Template:
+Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
+Do session SNN (<title>): docs/sessions/SNN-<file>.md.
+Context from the last session: <1-3 lines, or "none">.
+Before you finish: update the tracker, open the PR, and give me the next prompt.
+-->
+
+```
+Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
+Do session S02 (Child app shell, PWA and design system): docs/sessions/S02-child-shell-pwa.md.
+Context from the last session: the monorepo scaffold is merged and `pnpm check` passes. Biome skips Markdown and prototype/ on purpose; `pnpm e2e` is a placeholder for you to replace with Playwright. Add the new apps to the root tsconfig.json references.
+Before you finish: update the tracker, open the PR, and give me the next prompt.
+```
+
+## Sessions
+
+### M1: playable offline, no backend
+| # | Session | Status |
+|---|---|---|
+| S01 | [Monorepo scaffold and tooling](sessions/S01-scaffold.md) | DONE |
+| S02 | [Child app shell, PWA, design system](sessions/S02-child-shell-pwa.md) | NEXT |
+| S03 | [CI/CD and GitHub Pages](sessions/S03-ci-deploy.md) | TODO |
+| S04 | [Content schemas and prototype content](sessions/S04-content-schemas.md) | TODO |
+| S05 | [Curriculum map and word bank to about 150 words](sessions/S05-curriculum-wordbank.md) | TODO |
+| S06 | [Core: language config, progress, weighting](sessions/S06-core-progress.md) | TODO |
+| S07 | [Core: session builder (mix and confidence rules)](sessions/S07-core-session-builder.md) | TODO |
+| S08 | [Child data layer (Dexie)](sessions/S08-data-layer.md) | TODO |
+| S09 | [Audio player and manifest](sessions/S09-audio-player.md) | TODO |
+| S10 | [Game framework, session runner, home, calm corner, meet round](sessions/S10-game-framework.md) | TODO |
+| S11 | [Games: Quale parola, Che lettera, Costruisci la parola](sessions/S11-games-a.md) | TODO |
+| S12 | [Games: Fai rima, Batti le sillabe, b d p q](sessions/S12-games-b.md) | TODO |
+| S13 | [Games: Dettato, Una o due, Leggi e trova](sessions/S13-games-c.md) | TODO |
+| S14 | [New: Il suono della lettera, Il robot parla](sessions/S14-games-new-a.md) | TODO |
+| S15 | [New: Il treno delle sillabe, Separa le parole](sessions/S15-games-new-b.md) | TODO |
+| S16 | [Word album, parent gate, local parent view](sessions/S16-album-parent-local.md) | TODO |
+| S17 | [Audio tools: TTS adapters and audition](sessions/S17-audio-audition.md) | TODO |
+| S18 | [Audio: generate, review page, real clips](sessions/S18-audio-generate.md) | TODO |
+| S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | TODO |
+
+### M1.5, M2, M3, M4
+Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own detailed file when M1 is done.
+
+## Session log
+| Date | Session | Result | PR |
+|---|---|---|---|
+| 2026-12-14 | S00 | Repo created; CLAUDE.md, plan, tracker and session files written | n/a |
+| 2026-12-14 | S01 | pnpm monorepo, 4 packages, Biome, Vitest, dep guard, prototype saved, architecture + ADRs; also committed the S00 docs | s01-scaffold |
+
+## Handoff notes (latest first)
+- S01: versions are TypeScript 7 (`tsc -b`), Vitest 5 (root `projects`), Biome 2.6 (`linter.rules.preset`), zod 4, preact 11. Packages export `src/index.ts` directly; `tsc -b` emits only `.d.ts` to `dist/`.
+- S01: Biome 2.6 also formats Markdown; `*.md` and `prototype/` are excluded on purpose (it rewrote all docs). `.gitattributes` forces LF; `*.tsbuildinfo` is git-ignored (committed copies broke clean-clone builds).
+- S01: pnpm 11 auto-runs an install before `pnpm <script>`. `gh` CLI isn't installed on this machine, so PRs are opened from the GitHub compare page.
+- S00: prototype = claude.ai artifact slug `011308fe-8d30-45dc-9202-194debf6cbad` (read with the claude-artifacts `read_artifact` tool). S01 saves it to `prototype/index.html`.
+
+## Follow-ups (found during work, not yet scheduled)
+- Install and log in to the `gh` CLI so sessions can open PRs themselves.
+
+## Waiting on the parents (not code)
+- [ ] Voice audition with an Italian speaker (before S17; needs Google Cloud and Azure TTS keys)
+- [ ] Native speaker records the core ~100 words and the letter sounds (before S18)
+- [ ] A teacher checks the word bank and curriculum map (after S05)
+- [ ] Note which letter/stage her class is on right now (for S16)

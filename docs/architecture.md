@@ -1,0 +1,58 @@
+# Architecture
+
+A short map of the repo. The full design (content model, game interface, audio, milestones) is in [PLAN.md](PLAN.md); decisions are in [adr/](adr/).
+
+## Folder tree
+
+```
+parole/
+├─ apps/
+│  ├─ child/            Preact + Vite PWA, Italian UI (from S02)
+│  └─ parent/           parent dashboard, English UI (milestone 2)
+├─ packages/
+│  ├─ core/             pure TypeScript: types, language config, progress, weighting, session builder
+│  ├─ content/          Zod schemas, loaders and validators; data/<lang>/*.json
+│  ├─ ui/               design tokens, self-hosted font, shared Preact components
+│  └─ audio-assets/     pre-generated and human clips (clips/) + manifest
+├─ tools/
+│  ├─ check-deps.mjs    dependency guard (pnpm deps)
+│  └─ audio/            TTS adapters, audition, generate, review page (S17–S18)
+├─ supabase/            migrations and edge functions (milestone 2)
+├─ docs/                plan, tracker, session files, ADRs, this file
+└─ prototype/index.html the original one-file prototype: reference only, never built
+```
+
+## Dependency rules
+
+| Package | May depend on (inside the repo) |
+|---|---|
+| `core` | nothing |
+| `content` | `core` only |
+| `ui` | nothing |
+| `audio-assets` | any package, never an app |
+| apps | any package |
+
+- Apps depend on packages, **never the other way round**.
+- Games never touch Dexie or audio files directly: they receive items and report answers to the session runner.
+- `supabase/functions` import `core`, so the same skill-model code runs on the phone and the server.
+
+Enforced by TypeScript project references (a package can only import what its `tsconfig.json` references) and by `tools/check-deps.mjs`, which runs as `pnpm deps` inside `pnpm check`.
+
+## Data flow
+
+```
+answer in a game
+   → session runner writes an Attempt to the attempts log (Dexie; synced later)
+   → core/progress computes mastery, per-word errors and letter confusions from all attempts
+   → core/session picks the next session: 50% current, 30% review, 20% preview,
+     with the confidence rules (meet round, start and end on a win, ease off after misses)
+   → games render the chosen items
+```
+
+The attempts log is the single source of truth: progress is always derived from it, never stored separately (see [ADR 0003](adr/0003-attempts-log-source-of-truth.md)).
+
+## Tooling
+
+- `pnpm check` = Biome lint + `tsc -b` + Vitest (projects: `packages/*`, `apps/*`) + dependency guard.
+- Biome checks code only; Markdown and `prototype/` are excluded.
+- Line endings are LF everywhere (`.gitattributes`).
