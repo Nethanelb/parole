@@ -26,8 +26,29 @@ pnpm test      # unit tests only (Vitest)
 pnpm deps      # dependency guard only
 ```
 
+## Local development
+
+```sh
+pnpm --filter child dev       # child app at http://localhost:5173/parole/
+pnpm --filter parent dev      # parent placeholder at http://localhost:5173/parole/parents/
+pnpm --filter child build     # production build with the service worker, in apps/child/dist
+pnpm --filter child preview   # serve that build at http://localhost:4173/parole/
+pnpm --filter child icons     # redraw the placeholder "P" app icons
+```
+
+The service worker only runs in a build (`build` + `preview`), not in `dev`. Both apps read their base path from `BASE_PATH` (defaults: `/parole/` and `/parole/parents/`).
+
+End-to-end and offline tests use Playwright on a Pixel 7 profile:
+
+```sh
+pnpm exec playwright install chromium   # once
+pnpm e2e                                # builds and previews the child app, then runs apps/*/e2e
+```
+
+Design system: import `@parole/ui/styles.css` once per app. It brings the self-hosted Andika font (from `@fontsource/andika`, never a CDN), the colour tokens from the prototype (cream background, pink vowels, blue consonants, dark mode), 56 px tap targets and a reduced-motion reset. Components: `TapButton`, `ColoredWord`, `Option`, `Stars`. Child UI text lives in `apps/child/src/i18n/it.json` and goes through `t(key)`.
+
 ## Status
 
-Monorepo scaffold in place (S01); no apps yet. The child app arrives in S02, CI and deploy in S03.
+Child app shell, PWA and design system in place (S02): an installable, offline Italian home screen and an empty parent app. CI and deploy arrive in S03.
 
 Parole is a practice aid, not a diagnosis or treatment.

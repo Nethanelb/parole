@@ -55,4 +55,12 @@ The attempts log is the single source of truth: progress is always derived from 
 
 - `pnpm check` = Biome lint + `tsc -b` + Vitest (projects: `packages/*`, `apps/*`) + dependency guard.
 - Biome checks code only; Markdown and `prototype/` are excluded.
+- `pnpm e2e` = Playwright (`playwright.config.ts`, project `android` = Pixel 7) against the built child app; specs live in `apps/*/e2e/`.
 - Line endings are LF everywhere (`.gitattributes`).
+
+## Child app shell (S02)
+
+- Vite + Preact, base `/parole/` (`BASE_PATH` overrides). Hash router in `apps/child/src/app/router.ts`: `#/`, `#/play/:gameId`, `#/calm`, `#/parent`.
+- PWA via `vite-plugin-pwa` (`registerType: 'prompt'`, `clientsClaim` so the first visit already works offline). Precache: app shell, icons and the Andika woff2 files. Runtime: `CacheFirst` for `/clips/` and `/packs/` in cache `parole-audio-v1`.
+- The update banner ("C'è una versione nuova ✨" / "Aggiorna") is rendered only by the home screen, never during a game.
+- `ColoredWord` takes `isVowel` as a prop, so `ui` stays free of `core`; apps pass `core`'s `isVowel`.

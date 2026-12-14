@@ -13,10 +13,11 @@
     "test": "vitest run",
     "deps": "node tools/check-deps.mjs",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm deps",
-    "e2e": "echo \"No e2e tests yet (added in S02)\""
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

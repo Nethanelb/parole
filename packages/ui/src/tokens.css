@@ -1,0 +1,98 @@
+/* Design tokens. Colours come from prototype/index.html. */
+:root {
+  --bg: #fff8e7;
+  --ink: #1f2430;
+  --card: #fff;
+  --line: #e6dcc0;
+  --vow: #d6336c;
+  --con: #1c64c8;
+  --ok: #2f9e44;
+  --accent: #ff922b;
+  --soft: #fff0cf;
+  --focus: #1c64c8;
+
+  --font: "Andika", "Verdana", "Trebuchet MS", sans-serif;
+  --font-size: 20px;
+  --letter-spacing: 0.06em;
+  --line-height: 1.6;
+  --tap: 56px;
+  --radius: 20px;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1d1f27;
+    --ink: #f4efe2;
+    --card: #2a2d38;
+    --line: #3d4152;
+    --vow: #ff7aa8;
+    --con: #7fb2ff;
+    --ok: #69db7c;
+    --soft: #34374a;
+    --focus: #7fb2ff;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: var(--font-size);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  letter-spacing: var(--letter-spacing);
+  line-height: var(--line-height);
+  word-spacing: 0.12em;
+}
+
+/* Dyslexia-friendly: no italics, left-aligned, never justified. */
+*,
+em,
+i,
+cite,
+var,
+address,
+dfn {
+  font-style: normal;
+}
+
+body,
+p,
+li,
+h1,
+h2,
+h3 {
+  text-align: left;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+/* Visually hidden, still read by screen readers. */
+.p-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

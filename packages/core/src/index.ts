@@ -6,3 +6,5 @@ export type LanguageCode = (typeof SUPPORTED_LANGUAGES)[number];
 export function isLanguageCode(value: string): value is LanguageCode {
   return (SUPPORTED_LANGUAGES as readonly string[]).includes(value);
 }
+
+export { isVowel } from './letters';
