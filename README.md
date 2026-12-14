@@ -1,5 +1,7 @@
 # Parole
 
+[![ci](https://github.com/Nethanelb/parole/actions/workflows/ci.yml/badge.svg)](https://github.com/Nethanelb/parole/actions/workflows/ci.yml)
+
 An offline-first learning app for a young reader with dyslexia. Version 1: Italian.
 
 - `apps/child`: phone-first PWA, plays fully offline, syncs on Wi-Fi
@@ -47,8 +49,16 @@ pnpm e2e                                # builds and previews the child app, the
 
 Design system: import `@parole/ui/styles.css` once per app. It brings the self-hosted Andika font (from `@fontsource/andika`, never a CDN), the colour tokens from the prototype (cream background, pink vowels, blue consonants, dark mode), 56 px tap targets and a reduced-motion reset. Components: `TapButton`, `ColoredWord`, `Option`, `Stars`. Child UI text lives in `apps/child/src/i18n/it.json` and goes through `t(key)`.
 
+## Deploy
+
+Live app: https://nethanelb.github.io/parole/ (parent app: https://nethanelb.github.io/parole/parents/).
+
+- **CI** ([.github/workflows/ci.yml](.github/workflows/ci.yml)): on every pull request and every push to a branch other than `main`, runs `pnpm check`, installs Playwright Chromium and runs `pnpm e2e`. If it fails, the Playwright report and traces are uploaded as the `playwright-report` artifact.
+- **Deploy** ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)): on every push to `main` (or by hand from the Actions tab), runs the same checks, builds the child app with `BASE_PATH=/parole/` and the parent app with `BASE_PATH=/parole/parents/`, puts them together in `site/` (child at the root, parent in `site/parents/`) and publishes it to GitHub Pages.
+- GitHub Pages is set to "GitHub Actions" as its source (done once with `gh api -X POST repos/Nethanelb/parole/pages -f build_type=workflow`).
+
 ## Status
 
-Child app shell, PWA and design system in place (S02): an installable, offline Italian home screen and an empty parent app. CI and deploy arrive in S03.
+Child app shell, PWA and design system in place (S02), checked by CI and deployed to GitHub Pages on every merge (S03).
 
 Parole is a practice aid, not a diagnosis or treatment.
