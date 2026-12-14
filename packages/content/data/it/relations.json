@@ -7,7 +7,15 @@
     ["topo", "toro"],
     ["rosa", "rana"],
     ["barca", "banca"],
-    ["cuore", "cuoco"]
+    ["cuore", "cuoco"],
+    ["lama", "lana"],
+    ["naso", "vaso"],
+    ["nave", "neve"],
+    ["sera", "pera"],
+    ["lago", "mago"],
+    ["ragno", "bagno"],
+    ["mucca", "zucca"],
+    ["mora", "moto"]
   ],
   "rhymeGroups": [
     ["rana", "lana"],
@@ -16,7 +24,15 @@
     ["pera", "sera"],
     ["luna", "duna"],
     ["fiore", "amore"],
-    ["toro", "oro"]
+    ["toro", "oro"],
+    ["lago", "mago"],
+    ["ragno", "bagno"],
+    ["mucca", "zucca"],
+    ["naso", "vaso"],
+    ["fata", "patata"],
+    ["limone", "sapone", "aquilone"],
+    ["lezione", "pozione", "colazione"],
+    ["gallina", "regina"]
   ],
   "doubles": [
     {
@@ -63,6 +79,41 @@
       "correct": "occhio",
       "wrong": "ocio",
       "emoji": "👁️"
+    },
+    {
+      "correct": "gallina",
+      "wrong": "galina",
+      "emoji": "🐔"
+    },
+    {
+      "correct": "cavallo",
+      "wrong": "cavalo",
+      "emoji": "🐴"
+    },
+    {
+      "correct": "mucca",
+      "wrong": "muca",
+      "emoji": "🐄"
+    },
+    {
+      "correct": "zucca",
+      "wrong": "zuca",
+      "emoji": "🎃"
+    },
+    {
+      "correct": "giraffa",
+      "wrong": "girafa",
+      "emoji": "🦒"
+    },
+    {
+      "correct": "stella",
+      "wrong": "stela",
+      "emoji": "⭐"
+    },
+    {
+      "correct": "farfalla",
+      "wrong": "farfala",
+      "emoji": "🦋"
     }
   ]
 }

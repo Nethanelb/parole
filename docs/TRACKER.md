@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S05** |
+| Next session | **S06** |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S05 (Curriculum map and word bank to about 150 words): docs/sessions/S05-curriculum-wordbank.md.
-Context from the last session: content lives in `packages/content/data/it/*.json` (67 words, `curriculum.json` is `[]`); `validatePack` already checks that each word's `stage` is a known stage id, so add the "stage equals computed stage" rule next to it. Scripts run with `tsx` (`pnpm content:check` = `tsx packages/content/src/check.ts`); add `content:stages` / `content:review` the same way. Bump `BASE_PACK_VERSION` in `load.ts` when the bank changes.
+Do session S06 (Core: language config, progress, weighting): docs/sessions/S06-core-progress.md.
+Context from the last session: `core` already has a small `isVowel(lang, letter)` in `letters.ts` (from S02); fold it into `lang.ts` with the `LanguageConfig` as the S06 file says. Content types (`Word`, `LanguageConfig`, `CurriculumStage`) live in `packages/content/src/schema.ts`, but `core` must not import `content`: mirror the minimal shapes core needs as its own types. Words and sentences now carry a computed `stage` (12 stages, `docs/content-guide.md` → "Curriculum and stages").
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -62,8 +62,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S02 | [Child app shell, PWA, design system](sessions/S02-child-shell-pwa.md) | DONE |
 | S03 | [CI/CD and GitHub Pages](sessions/S03-ci-deploy.md) | DONE |
 | S04 | [Content schemas and prototype content](sessions/S04-content-schemas.md) | DONE |
-| S05 | [Curriculum map and word bank to about 150 words](sessions/S05-curriculum-wordbank.md) | NEXT |
-| S06 | [Core: language config, progress, weighting](sessions/S06-core-progress.md) | TODO |
+| S05 | [Curriculum map and word bank to about 150 words](sessions/S05-curriculum-wordbank.md) | DONE |
+| S06 | [Core: language config, progress, weighting](sessions/S06-core-progress.md) | NEXT |
 | S07 | [Core: session builder (mix and confidence rules)](sessions/S07-core-session-builder.md) | TODO |
 | S08 | [Child data layer (Dexie)](sessions/S08-data-layer.md) | TODO |
 | S09 | [Audio player and manifest](sessions/S09-audio-player.md) | TODO |
@@ -88,9 +88,12 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-14 | S01 | pnpm monorepo, 4 packages, Biome, Vitest, dep guard, prototype saved, architecture + ADRs; also committed the S00 docs | #1 |
 | 2026-12-14 | S02 | Design system (tokens, Andika, 4 components), child PWA shell with hash router, i18n, update banner, offline Playwright test; parent placeholder | #2 |
 | 2026-12-14 | S03 | `ci.yml` (PRs + non-main pushes; also `workflow_call`), `deploy.yml` (checks → build both apps → Pages), Pages enabled, README Deploy section + badge | #3 |
+| 2026-12-14 | S05 | 12-stage `curriculum.json`, `computeStage` (`src/stage.ts`), bank 67 → 149 words (≥10 per stage 2–11), 16 pairs, 15 rhyme groups, 16 doubles, 23 sentences (≥2 per stage 4–11), `content:stages`, `content:review` → `docs/review/word-bank-it.md` | #5 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S05: stage keys: letters, `ca`…`gu`, `ce`…`gi`, `che`…`ghi`, `gn` `gli` `sce` `sci` `qu`, plus `double` / `cluster` for two consonants in a row (nasal+consonant like fungo/dente counts as a cluster, so `clusters` is the biggest stage: teacher should confirm). `computeStage(word, curriculum, lang='it')`; Italian rules in `italianStageKeys`, other languages plug into `STAGE_KEYS`.
+- S05: sentences now have a `stage` (computed from *all* tokens, incl. "il", "ha"; lone H is taught at `ch-gh`). Stages have optional `minWords` / `minSentences`, enforced by `validatePack`. `content:check` also fails if `docs/review/word-bank-it.md` is stale. `BASE_PACK_VERSION` = 2. 82 new words are `reviewed: false`; stages 2 (`m-p-l`) and 8 (`z-q`) sit at exactly 10 words.
 - S04: union of prototype words = 50 BASE + 10 only in EM/MIN/RHY + 7 DBL correct spellings (palla, gatto, …) = 67; the 17 extras have `reviewed: false` (syllables are mine). `LessonPack` also carries `language` (the `LanguageConfig`), and `LanguageConfig` has `foreignLetters` (j k w x y). Confusable pairs and hint keys are lower case.
 - S04: added `tsx` (root dev dep) to run TS scripts; pnpm asked about esbuild's build script, set `allowBuilds: esbuild: false` in `pnpm-workspace.yaml` (tsx works without it). `content` tsconfig has `rootDir: "."`, `resolveJsonModule`, and includes `data/**/*.json`; JSON is imported `with { type: 'json' }`.
 - S03: `deploy.yml` reuses `ci.yml` via `workflow_call`, then builds into `site/` (child at root, parent in `site/parents/`). Actions pinned to majors checked on 2026-12-14 (checkout v7, pnpm/action-setup v6, setup-node v7, upload-artifact v7, upload-pages-artifact v5, deploy-pages v5). CI run takes ~4.5 min.
@@ -110,5 +113,5 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 ## Waiting on the parents (not code)
 - [ ] Voice audition with an Italian speaker (before S17; needs Google Cloud and Azure TTS keys)
 - [ ] Native speaker records the core ~100 words and the letter sounds (before S18)
-- [ ] A teacher checks the word bank and curriculum map (after S05)
+- [ ] A teacher checks the word bank and curriculum map: **ready to send** (`docs/review/word-bank-it.md`, generated in S05)
 - [ ] Note which letter/stage her class is on right now (for S16)

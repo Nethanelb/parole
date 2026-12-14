@@ -27,6 +27,8 @@ pnpm format    # format code with Biome
 pnpm test      # unit tests only (Vitest)
 pnpm deps      # dependency guard only
 pnpm content:check  # validate lesson content (data/<lang>/*.json)
+pnpm content:stages # write computed curriculum stages into words/sentences JSON
+pnpm content:review # regenerate docs/review/word-bank-it.md (teacher review sheet)
 ```
 
 ## Local development

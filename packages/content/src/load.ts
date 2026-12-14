@@ -9,7 +9,7 @@ import wordsIt from '../data/it/words.json' with { type: 'json' };
 import { type LessonPack, lessonPackSchema } from './schema';
 
 /** Bump when the base content changes, so devices know to refresh their cache. */
-export const BASE_PACK_VERSION = 1;
+export const BASE_PACK_VERSION = 2;
 
 /** The unparsed base pack for each language, straight from the JSON files. */
 export const RAW_PACKS: Record<LanguageCode, unknown> = {
