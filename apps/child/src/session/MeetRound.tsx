@@ -27,6 +27,9 @@ export function wordMeetCard(word: Word): MeetCard {
   };
 }
 
+/** Pause between a letter's sound and its example word. */
+export const AFTER_GAP_MS = 400;
+
 export interface MeetRoundProps {
   card: MeetCard;
   playClip: PlayClip;
@@ -38,14 +41,23 @@ export function MeetRound({ card, playClip, onDone }: MeetRoundProps) {
   const slowNext = useRef(false);
   const [done, setDone] = useState(false);
 
+  /** The clip, then `after` (if any) once it has played. */
+  const say = async (id: string) => {
+    const r = await playClip(id);
+    const after = card.clips.after;
+    if (!after || r !== 'played') return;
+    await new Promise((resolve) => setTimeout(resolve, AFTER_GAP_MS));
+    await playClip(after);
+  };
+
   useEffect(() => {
-    void playClip(card.clips.normal);
+    void say(card.clips.normal);
   }, [card.clips.normal, playClip]);
 
   const hear = () => {
     const id = slowNext.current ? card.clips.slow : card.clips.normal;
     slowNext.current = !slowNext.current;
-    void playClip(id);
+    void say(id);
   };
 
   return (

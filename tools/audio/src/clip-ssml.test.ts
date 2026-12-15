@@ -21,16 +21,20 @@ describe('clipSource', () => {
     expect(syl.label).toBe('ma · no');
   });
 
-  it('holds letter sounds that can be held, at 75/88/100%, and keeps stops short', () => {
+  it('says consonants with a light vowel ("le") and vowels plainly, at 75/88/100%', () => {
     const m = clipSource(clip.letter('m', 'sound'), pack).ssml;
-    expect(m).toContain('<prosody rate="75%"><phoneme alphabet="ipa" ph="mː">mmm</phoneme>');
+    expect(m).toContain('<prosody rate="75%"><phoneme alphabet="ipa" ph="mə">me</phoneme>');
+    expect(clipSource(clip.letter('l', 'sound'), pack).ssml).toContain('ph="lə">le<');
+    expect(clipSource(clip.letter('a', 'sound'), pack).ssml).toBe(
+      '<speak xml:lang="it-IT"><prosody rate="75%">a</prosody></speak>',
+    );
     expect(clipSource(clip.letter('m', 'sound-mid'), pack).ssml).toContain('rate="88%"');
     expect(clipSource(clip.letter('m', 'sound-fast'), pack).ssml).toContain(
       '<speak xml:lang="it-IT"><phoneme',
     );
-    expect(clipSource(clip.letter('p', 'sound'), pack).ssml).toContain('ph="p">p</phoneme>');
-    expect(letterSound('dz', 'z')).toEqual({ ipa: 'dz', fallback: 'z' });
-    expect(letterSound('a', 'a')).toEqual({ ipa: 'aː', fallback: 'aaa' });
+    expect(clipSource(clip.letter('p', 'sound'), pack).ssml).toContain('ph="pə">pe</phoneme>');
+    expect(letterSound('dz', 'z', false)).toEqual({ ipa: 'dzə', text: 'ze' });
+    expect(letterSound('a', 'a', true)).toEqual({ text: 'a' });
   });
 
   it('says letter names as spelled for a child (q → "cu")', () => {

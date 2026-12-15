@@ -129,7 +129,9 @@ export function meetCard(
     titleKey: 'meet.letterTitle',
     text: item.letter,
     label: label('letter', item.letter),
-    clips: { normal: sound, slow: sound },
+    clips: example
+      ? { normal: sound, slow: sound, after: clip.word(example.id) }
+      : { normal: sound, slow: sound },
     parts: example
       ? [{ text: example.text, label: label('word', example.text), clipId: clip.word(example.id) }]
       : [],

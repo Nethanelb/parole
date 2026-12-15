@@ -79,6 +79,8 @@ describe('suono-lettera', () => {
     const card = meetCard(item('m'), pack, (k, v) => `${k}:${v}`);
     expect(card.text).toBe('m');
     expect(card.clips.normal).toBe('it/letter/m/sound');
+    // "M … mano": the example word plays right after the sound.
+    expect(card.clips.after).toBe(`it/word/${exampleWord('m', pack)?.id}/normal`);
     expect(card.parts).toHaveLength(1);
     expect(card.emoji).toBeTruthy();
     expect(suonoLetteraGame.meetCard?.(item('m'), pack).label).toBe('Ascolta il suono della m');
