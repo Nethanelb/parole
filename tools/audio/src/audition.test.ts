@@ -26,7 +26,9 @@ describe('audition items', () => {
     for (const id of ['mano', 'nave', 'zaino', 'gnomo', 'chiave', 'palla', 'sole', 'sale', 'ma-no'])
       expect(ids).toContain(id);
     for (const s of ['m', 's', 'dz', 'v'])
-      expect(AUDITION_ITEMS.find((i) => i.id === `sound-${s}`)?.ssml).toContain(`ph="${s}"`);
+      expect(AUDITION_ITEMS.find((i) => i.id === `sound-${s}`)?.ssml).toMatch(
+        new RegExp(`ph="${s}ː?"`),
+      );
     expect(ids.filter((id) => id.startsWith('sentence-'))).toHaveLength(2);
   });
 });

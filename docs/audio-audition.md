@@ -38,6 +38,18 @@ Listen together with an Italian speaker, ideally on the phone she uses, at the v
 - **Praise.** `Bravissima!` should sound glad, not fake. She hears it a lot.
 - **Overall.** A friendly, young-sounding female voice is the default, but pick what she listens to best.
 
+## What the live run taught us (Azure, 2026-12-15)
+
+- **Rates.** Azure reads `rate="70%"` as "+70%" (faster), not "70% of normal". The Azure adapter rewrites our rates to signed changes (`-30%`), clamped to Azure's -50%…+100% (`azureRates`).
+- **Letter sounds** came out as a 0.1–0.3 s blip at normal speed. `phoneme()` now says them at 50% (Azure's slowest) and continuants carry a length mark (`mː`, `sː`, `vː`): about twice as long.
+- Azure pads short clips with silence to about 1.9 s; that's normal, not a truncation.
+- West Europe refused new Speech resources; the resource lives in **Sweden Central** (`swedencentral`).
+- To audition other voices: `pnpm audio:audition --voices "it-IT-ElsaNeural,it-IT-PierinaNeural"` (names as the run lists them).
+
+## The choice (2026-12-15)
+
+Azure, **Palmira** (`it-IT-PalmiraNeural`) as the primary voice and **Isabella** (`it-IT-IsabellaNeural`) as a second voice for words and sentences only (see `tools/audio/config.json`). Two voices help her recognise words from more than one speaker; instructions, hints, praise and letter sounds stay in one voice so the letter-to-sound link never wavers.
+
 ## Record the choice
 
 Write the vendor (`google` or `azure`) and the voice name in `tools/audio/config.json`, and in docs/TRACKER.md under the handoff notes. S18 generates every clip with that voice.
