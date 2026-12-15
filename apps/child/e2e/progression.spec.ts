@@ -24,6 +24,7 @@ async function playAllRight(page: Page): Promise<SessionSeen> {
       seen.meets += 1;
       await meet.click();
     } else {
+      await expect(main).toHaveAttribute('data-phase', 'playing');
       const correctId = (await page.locator('.game-stage').getAttribute('data-answer')) ?? '';
       expect(correctId).not.toBe('');
       seen.options.push(await page.locator('.game-stage .p-option').count());

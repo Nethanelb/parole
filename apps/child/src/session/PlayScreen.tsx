@@ -121,15 +121,17 @@ export async function saveSessionEnd(
 
 export function PlayScreen({ game }: { game: AnyGame }) {
   const [session, setSession] = useState(0);
-  const [loaded, setLoaded] = useState<Loaded | undefined>();
+  // Tagged with the session it was planned for: after "Ancora!" the previous plan must not be
+  // shown (for one render) before the new one loads.
+  const [state, setState] = useState<{ session: number; loaded: Loaded } | undefined>();
+  const loaded = state?.session === session ? state.loaded : undefined;
 
   useEffect(() => {
     let live = true;
-    setLoaded(undefined);
     // Sessions alternate the voice of words and sentences (Palmira, Isabella, …).
     player.nextVoice();
     loadSession(game)
-      .then((l) => live && setLoaded(l))
+      .then((l) => live && setState({ session, loaded: l }))
       .catch((error: unknown) => {
         console.warn('[parole] could not start the session', error);
         navigate({ name: 'home' });
