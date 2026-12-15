@@ -456,3 +456,82 @@ describe('rule: custom items (itemsFrom: custom)', () => {
     expect(build({ game: reading, position: position('s1') }, 1)).toEqual([]);
   });
 });
+
+describe('rule: custom preview (a custom game with allowsPreview)', () => {
+  // One letter-like item per stage letter: 3 per stage, s1…s6.
+  const letters: CustomItem[] = ['s1', 's2', 's3', 's4', 's5', 's6'].flatMap((stage) =>
+    [0, 1, 2].map((n) => ({ id: `sound:${stage}${n}`, stage, source: 'base' as const })),
+  );
+  const sounds: GameDef = {
+    id: 'suono-lettera',
+    eligible: () => letters,
+    allowsPreview: true,
+    itemsFrom: 'custom',
+  };
+  const stageOf = (id: string) => id.slice('sound:'.length, -1);
+  const scored = (plan: PlannedRound[]) => plan.filter((r) => r.role !== 'meet');
+
+  it('plays only reached items, plus at most one item of the next stage', () => {
+    let previews = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const plan = build({ game: sounds, progress: emptyProgress() }, seed);
+      expect(scored(plan)).toHaveLength(6);
+      const ahead = plan.filter((r) => r.role === 'preview');
+      expect(ahead.length).toBeLessThanOrEqual(1);
+      for (const r of plan) {
+        if (r.role === 'preview' || r.role === 'meet') expect(stageOf(r.itemId)).toBe('s4');
+        else expect(['s1', 's2', 's3']).toContain(stageOf(r.itemId));
+      }
+      previews += ahead.length;
+    }
+    // The default mix gives the 4 middle rounds 0.8 of a preview on average.
+    expect(previews).toBeGreaterThan(60);
+    expect(previews).toBeLessThan(95);
+  });
+
+  it('meets a new item first, never right before its preview, and keeps the sure wins', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const plan = build({ game: sounds, progress: emptyProgress() }, seed);
+      expect(plan[0]?.role).toBe('surewin');
+      expect(plan.at(-1)?.role).toBe('surewin');
+      const p = plan.findIndex((r) => r.role === 'preview');
+      if (p < 0) continue;
+      const m = plan.findIndex((r) => r.role === 'meet');
+      expect(m).toBeGreaterThan(0);
+      expect(plan[m]?.itemId).toBe(plan[p]?.itemId);
+      expect(plan[m]?.gameId).toBe('meet');
+      expect(p - m).toBeGreaterThanOrEqual(2);
+      for (let i = 1; i < plan.length; i++)
+        expect(
+          isPreviewClass(plan[i] as PlannedRound) && isPreviewClass(plan[i - 1] as PlannedRound),
+        ).toBe(false);
+    }
+  });
+
+  it('skips the meet for an item she has met', () => {
+    const met = letters.filter((l) => l.stage === 's4').map((l) => l.id);
+    for (let seed = 1; seed <= 50; seed++) {
+      const plan = build({ game: sounds, progress: learner({ met }) }, seed);
+      expect(plan.some((r) => r.role === 'meet')).toBe(false);
+      expect(plan).toHaveLength(6);
+    }
+  });
+
+  it('previews less often after a session that went badly, never without allowsPreview', () => {
+    const count = (over: Partial<SessionInput>) => {
+      let n = 0;
+      for (let seed = 1; seed <= 200; seed++)
+        n += build({ game: sounds, progress: emptyProgress(), ...over }, seed).filter(
+          (r) => r.role === 'preview',
+        ).length;
+      return n;
+    };
+    expect(count({ lastSessionStruggled: true })).toBeLessThan(count({}));
+    expect(count({ game: { ...sounds, allowsPreview: false } })).toBe(0);
+  });
+
+  it('has nothing to preview after the last stage', () => {
+    const plan = build({ game: sounds, position: position('s6') }, 3);
+    expect(plan.some(isPreviewClass)).toBe(false);
+  });
+});

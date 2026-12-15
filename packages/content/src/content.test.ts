@@ -27,6 +27,17 @@ describe('base pack (it)', () => {
     expect(validatePack(pack)).toEqual([]);
   });
 
+  it('has a letter sound with IPA for every letter the curriculum teaches (h is silent)', () => {
+    const sounds = new Map(
+      pack.letters.filter((l) => l.kind === 'sound').map((l) => [l.letter, l.ipa]),
+    );
+    const taught = pack.curriculum.flatMap((s) => s.letters).filter((l) => l !== 'h');
+    expect(taught).toHaveLength(20);
+    for (const l of taught) expect(sounds.get(l), l).toBeTruthy();
+    // No two letters share a sound (c is /k/, q stands for its /kw/).
+    expect(new Set(sounds.values()).size).toBe(sounds.size);
+  });
+
   it('holds the prototype content plus the S05 bank', () => {
     // 67 prototype words (50 reviewed) + 82 added in S05.
     expect(pack.words).toHaveLength(149);

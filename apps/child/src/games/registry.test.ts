@@ -16,18 +16,25 @@ describe('registry', () => {
     expect(GAMES.every((g) => curriculum.some((s) => s.id === g.minStage))).toBe(true);
   });
 
-  it('has 9 real games, shown by stage', () => {
+  it('has 11 real games, shown by stage', () => {
     const real = GAMES.filter((g) => g.id !== 'demo');
-    expect(real).toHaveLength(9);
+    expect(real).toHaveLength(11);
     const ids = (track: (typeof TRACKS)[number], stage: string) =>
       gamesForTrack(track, at(stage), curriculum, real).map((g) => g.id);
-    expect(ids('ascolto', 'm-p-l')).toEqual(['quale-parola', 'batti-sillabe']);
-    expect(ids('ascolto', 's-t-n')).toEqual(['quale-parola', 'fai-rima', 'batti-sillabe']);
-    expect(ids('lettere', 's-t-n')).toEqual(['che-lettera']);
-    expect(ids('lettere', 'r-d-f-v-b')).toEqual(['che-lettera', 'bdpq']);
+    expect(ids('ascolto', 'm-p-l')).toEqual(['quale-parola', 'batti-sillabe', 'robot-parla']);
+    expect(ids('ascolto', 's-t-n')).toEqual([
+      'quale-parola',
+      'fai-rima',
+      'batti-sillabe',
+      'robot-parla',
+    ]);
+    // Il suono della lettera covers the vowels: there is no separate vowel game.
+    expect(ids('lettere', 'vowels')).toEqual(['suono-lettera']);
+    expect(ids('lettere', 's-t-n')).toEqual(['suono-lettera', 'che-lettera']);
+    expect(ids('lettere', 'r-d-f-v-b')).toEqual(['suono-lettera', 'che-lettera', 'bdpq']);
     expect(ids('sillabe', 's-t-n')).toEqual(['costruisci-parola']);
     // M/N needs N, which comes at s-t-n.
-    expect(ids('lettere', 'm-p-l')).toEqual([]);
+    expect(ids('lettere', 'm-p-l')).toEqual(['suono-lettera']);
     expect(ids('parole', 'm-p-l')).toEqual(['dettato']);
     expect(ids('parole', 'doubles')).toEqual(['dettato', 'una-o-due']);
     expect(ids('frasi', 'r-d-f-v-b')).toEqual([]);
@@ -45,6 +52,12 @@ describe('registry', () => {
       );
       const items = reachedItems(g.eligible(words), pack, at(g.minStage));
       expect(items.length, g.id).toBeGreaterThanOrEqual(g.itemsFrom === 'custom' ? 4 : 2);
+    }
+  });
+
+  it('custom games that allow preview have a meet card', () => {
+    for (const g of GAMES) {
+      if (g.itemsFrom === 'custom' && g.allowsPreview) expect(g.meetCard, g.id).toBeDefined();
     }
   });
 

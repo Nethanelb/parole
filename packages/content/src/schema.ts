@@ -52,6 +52,15 @@ export const letterSoundSchema = z.object({
 });
 export type LetterSound = z.infer<typeof letterSoundSchema>;
 
+function isRegExp(src: string): boolean {
+  try {
+    new RegExp(src, 'u');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const languageConfigSchema = z.object({
   code: languageCodeSchema,
   dir: z.enum(['ltr', 'rtl']),
@@ -61,6 +70,13 @@ export const languageConfigSchema = z.object({
   alphabet: z.array(z.string().length(1)).min(1),
   /** Letters that only appear in loanwords (Italian: j k w x y). */
   foreignLetters: z.array(z.string().length(1)),
+  /**
+   * Regular expressions (matched on lower case) for spellings where letters and sounds are not
+   * one to one: soft C/G, H, GN, a double letter… Core's `isSimplyDecodable` uses them.
+   */
+  complexSpellings: z
+    .array(z.string().refine((src) => isRegExp(src), 'not a valid regular expression'))
+    .optional(),
   /** Letters whose sounds are easy to mix up, e.g. m/n. */
   confusablePairs: z.array(z.tuple([z.string(), z.string()])),
   /** How to make the sound of a letter (mouth position), keyed by letter. */

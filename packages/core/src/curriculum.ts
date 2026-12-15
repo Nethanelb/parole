@@ -49,17 +49,35 @@ export function currentWords(pack: SessionPack, pos: CurriculumPosition): PackWo
   return pack.words.filter((w) => w.source === 'notebook' || w.stage === pos.stageId);
 }
 
-/** Words from the next `PREVIEW_STAGES` stages (notebook words are current, never preview). */
-export function previewWords(pack: SessionPack, pos: CurriculumPosition): PackWord[] {
+/** The ids of the next `PREVIEW_STAGES` stages after hers. */
+function previewStageIds(pack: SessionPack, pos: CurriculumPosition): Set<string> {
   const cur = currentOrder(pack, pos);
-  const next = new Set(
+  return new Set(
     pack.curriculum
       .filter((s) => s.order > cur)
       .sort((a, b) => a.order - b.order)
       .slice(0, PREVIEW_STAGES)
       .map((s) => s.id),
   );
-  return pack.words.filter((w) => w.source !== 'notebook' && w.stage !== null && next.has(w.stage));
+}
+
+/** Words from the next `PREVIEW_STAGES` stages (notebook words are current, never preview). */
+export function previewWords(pack: SessionPack, pos: CurriculumPosition): PackWord[] {
+  return previewItems(
+    pack.words.filter((w) => w.source !== 'notebook'),
+    pack,
+    pos,
+  );
+}
+
+/** Items (e.g. a custom game's letters) whose stage is one of the next `PREVIEW_STAGES` stages. */
+export function previewItems<T extends PackWord>(
+  items: readonly T[],
+  pack: SessionPack,
+  pos: CurriculumPosition,
+): T[] {
+  const next = previewStageIds(pack, pos);
+  return items.filter((w) => w.stage !== null && next.has(w.stage));
 }
 
 /**

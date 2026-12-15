@@ -16,10 +16,19 @@ import {
 import { ColoredWord, Stars, TapButton } from '@parole/ui';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Calm } from '../calm/Calm';
-import type { AnswerOutcome, AnyGame, ClipResult, PlayClip, Round } from '../games/types';
+import type {
+  AnswerOutcome,
+  AnyGame,
+  ClipRef,
+  ClipResult,
+  MeetCard,
+  PlayClip,
+  PlaySequence,
+  Round,
+} from '../games/types';
 import { type MessageKey, t } from '../i18n';
 import { italianVowel } from './lang';
-import { MeetRound } from './MeetRound';
+import { MeetRound, wordMeetCard } from './MeetRound';
 
 /** What the runner knows about an attempt; the caller adds ids, time and pack version. */
 export type AttemptDraft = Pick<
@@ -38,6 +47,11 @@ export interface SessionRunnerProps {
   record: (draft: AttemptDraft) => Promise<Progress>;
   /** Must be a stable function (it is an effect dependency). */
   playClip: PlayClip;
+  /**
+   * Plays a clip sequence with gaps (the player's `playSequence`, which a newer clip cuts short).
+   * Default: `playClip` one after the other, waiting `gapMs` in between.
+   */
+  playSequence?: PlaySequence;
   /** First-try results of the scored rounds, in order, when the session ends. */
   onFinish: (firstTries: boolean[]) => void;
   onAgain: () => void;
@@ -49,6 +63,25 @@ export interface SessionRunnerProps {
 
 type Phase = 'playing' | 'won' | 'end';
 
+/** `playSequence` built from `playClip`, for callers (tests) without a player. */
+function sequenceOf(playClip: PlayClip): PlaySequence {
+  return async (ids, gapMs) => {
+    const results: ClipResult[] = [];
+    for (const [i, id] of ids.entries()) {
+      if (i > 0 && gapMs > 0) await new Promise((r) => setTimeout(r, gapMs));
+      const r = await playClip(id);
+      results.push(r);
+      if (r === 'stopped' || r === 'blocked') break;
+    }
+    return results;
+  };
+}
+
+/** One result for a whole sequence: missing if any clip was, else the last one's. */
+function sequenceResult(results: readonly ClipResult[]): ClipResult {
+  return results.includes('missing') ? 'missing' : (results.at(-1) ?? 'played');
+}
+
 /** Test builds expose the right answer so e2e tests can answer wrong, then right, on purpose. */
 const SHOW_ANSWER = import.meta.env.MODE === 'test';
 
@@ -56,6 +89,10 @@ export function SessionRunner(props: SessionRunnerProps) {
   const { game, pack, rng, record, playClip, onFinish, onAgain, onMenu } = props;
   const now = props.now ?? Date.now;
   const pauseMs = props.pauseMs ?? 1800;
+  const playSequence = useMemo(
+    () => props.playSequence ?? sequenceOf(playClip),
+    [props.playSequence, playClip],
+  );
 
   const [plan, setPlan] = useState<PlannedRound[]>(() => props.plan.slice());
   const [index, setIndex] = useState(0);
@@ -98,20 +135,29 @@ export function SessionRunner(props: SessionRunnerProps) {
     () => (item && !isMeet ? game.buildRound(item, { pack, rng }) : undefined),
     [index, planned?.itemId, isMeet],
   );
+  const meetCard: MeetCard | undefined = useMemo(() => {
+    if (!isMeet) return undefined;
+    if (word) return wordMeetCard(word);
+    return item && game.meetCard ? game.meetCard(item, pack) : undefined;
+  }, [index, planned?.itemId, isMeet]);
 
+  /** Plays one clip or a sequence, and remembers how it went (a missing clip shows the text). */
   const play = useCallback(
-    (id: string) =>
-      playClip(id).then((r) => {
-        setHeard(r);
-        return r;
-      }),
-    [playClip],
+    async (ref: ClipRef): Promise<ClipResult> => {
+      const r =
+        typeof ref === 'string'
+          ? await playClip(ref)
+          : sequenceResult(await playSequence(ref.ids, ref.gapMs));
+      setHeard(r);
+      return r;
+    },
+    [playClip, playSequence],
   );
 
   /** Plays clips one after the other; stops at the first one that can't play. */
-  const playInOrder = async (ids: readonly string[]) => {
-    for (const id of ids) {
-      const r = await play(id);
+  const playInOrder = async (refs: readonly ClipRef[]) => {
+    for (const ref of refs) {
+      const r = await play(ref);
       if (r === 'stopped' || r === 'blocked') return;
     }
   };
@@ -258,8 +304,8 @@ export function SessionRunner(props: SessionRunnerProps) {
           onAgain={onAgain}
           onMenu={onMenu}
         />
-      ) : isMeet && word ? (
-        <MeetRound key={index} word={word} playClip={playClip} onDone={onMeetDone} />
+      ) : meetCard ? (
+        <MeetRound key={index} card={meetCard} playClip={playClip} onDone={onMeetDone} />
       ) : round ? (
         <>
           <div class="row">

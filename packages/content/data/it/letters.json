@@ -107,5 +107,20 @@
     "letter": "u",
     "kind": "sound",
     "ipa": "u"
+  },
+  {
+    "letter": "c",
+    "kind": "sound",
+    "ipa": "k"
+  },
+  {
+    "letter": "g",
+    "kind": "sound",
+    "ipa": "ɡ"
+  },
+  {
+    "letter": "q",
+    "kind": "sound",
+    "ipa": "kw"
   }
 ]

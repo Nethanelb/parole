@@ -11,6 +11,16 @@ import type { MessageKey } from '../i18n';
 /** Same values as the audio player's `PlayResult`; games must not import the player. */
 export type ClipResult = 'played' | 'missing' | 'stopped' | 'blocked';
 export type PlayClip = (clipId: string) => Promise<ClipResult>;
+/** Plays clips one after another with `gapMs` between them (the player's `playSequence`). */
+export type PlaySequence = (clipIds: readonly string[], gapMs: number) => Promise<ClipResult[]>;
+
+/** Clips said one after another with a pause between them (e.g. a word sound by sound). */
+export interface ClipSequence {
+  ids: readonly string[];
+  gapMs: number;
+}
+/** One clip id, or a sequence of clips. */
+export type ClipRef = string | ClipSequence;
 
 /** What every round carries, so the runner can handle it the same way for every game. */
 export interface Round {
@@ -22,15 +32,15 @@ export interface Round {
    * `prompt` plays when the round starts, from "Ascolta" and after a correct answer;
    * `slow` plays from "Piano" and after a wrong answer.
    */
-  clipIds: { prompt: string; slow: string };
+  clipIds: { prompt: ClipRef; slow: ClipRef };
   /** Shown after a wrong answer, before the retry. */
   hintKey: MessageKey;
   /** Fills the `{name}` placeholders of `hintKey`. */
   hintParams?: Record<string, string>;
   /** Played one after the other after a first wrong answer, in place of `clipIds.slow`. */
-  hintClipIds?: readonly string[];
+  hintClipIds?: readonly ClipRef[];
   /** Played one after the other after a correct answer, in place of `clipIds.prompt`. */
-  winClipIds?: readonly string[];
+  winClipIds?: readonly ClipRef[];
   /** Default true. False: the prompt plays only from "Ascolta" (e.g. it would say the answer). */
   autoPlay?: boolean;
   /** Revealed with `<ColoredWord>` after a correct answer, and shown when a clip is missing. */
@@ -56,6 +66,20 @@ export interface GameViewProps<R extends Round> {
 }
 
 /**
+ * What a meet round shows ("Incontra"): nothing to get wrong. Tapping `text` alternates the
+ * `normal` and `slow` clips; each part (a syllable, an example word) plays its own clip.
+ */
+export interface MeetCard {
+  titleKey: MessageKey;
+  text: string;
+  /** Accessible name of the `text` button. */
+  label: string;
+  emoji?: string;
+  clips: { normal: string; slow: string };
+  parts: readonly { text: string; label: string; clipId: string }[];
+}
+
+/**
  * A game's item type `I` is a pack `Word`, except for `itemsFrom: 'custom'` games, which make
  * their own items and must provide `findItem`.
  */
@@ -72,6 +96,11 @@ export interface ChildGame<R extends Round = Round, I = Word> extends GameDef {
   buildRound(item: I, ctx: RoundContext): R;
   /** `custom` games only: the item with this id (word games' items are the pack's words). */
   findItem?(id: string, pack: LessonPack): I | undefined;
+  /**
+   * `custom` games that allow preview: the meet round for one of their items (word games use
+   * the word's own card).
+   */
+  meetCard?(item: I, pack: LessonPack): MeetCard;
   View: ComponentType<GameViewProps<R>>;
 }
 

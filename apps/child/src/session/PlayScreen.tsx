@@ -15,7 +15,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { navigate } from '../app/router';
 import { player } from '../audio';
 import { attemptsRepo, getActivePack, progressRepo, settingsRepo } from '../data';
-import type { AnyGame, PlayClip } from '../games/types';
+import type { AnyGame, PlayClip, PlaySequence } from '../games/types';
 import { t } from '../i18n';
 import { type AttemptDraft, SessionRunner } from './SessionRunner';
 
@@ -28,6 +28,7 @@ interface Loaded {
 }
 
 const playClip: PlayClip = (id) => player.play(id);
+const playSequence: PlaySequence = (ids, gapMs) => player.playSequence(ids, gapMs);
 
 async function load(game: AnyGame): Promise<Loaded> {
   const [pack, progress, position, mix, struggled, ids] = await Promise.all([
@@ -97,6 +98,7 @@ export function PlayScreen({ game }: { game: AnyGame }) {
       rng={loaded.rng}
       record={record}
       playClip={playClip}
+      playSequence={playSequence}
       onFinish={(firstTries) => {
         void settingsRepo
           .set('lastSessionStruggled', sessionWentBadly(firstTries))

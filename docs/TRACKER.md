@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S14** |
+| Next session | **S15** |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S14 (New: Il suono della lettera, Il robot parla): docs/sessions/S14-games-new-a.md.
-Context from the last session: 9 games are in; use core's GameIds `suono-lettera` and `robot-parla` (skills `letter-sound`, `blending`). Letter items can be `itemsFrom: 'custom'` with a `stage`: core's `reachedItems` already drops items past her stage, but custom sessions have no meet rounds, and games only get `playClip` (no sequence/gap), so both need small, tested framework changes (see S13 handoff).
+Do session S15 (New: Il treno delle sillabe, Separa le parole): docs/sessions/S15-games-new-b.md.
+Context from the last session: 11 games are in; use core's GameIds `treno-sillabe` and `separa-parole` (skills `syllable-reading`, `word-boundaries`). Custom games with `allowsPreview: true` now get one next-stage preview item plus a meet round from core (`addCustomPreview`) but must define `meetCard`; Round clip fields accept `{ ids, gapMs }` sequences (see S14 handoff).
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -71,8 +71,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S11 | [Games: Quale parola, Che lettera, Costruisci la parola](sessions/S11-games-a.md) | DONE |
 | S12 | [Games: Fai rima, Batti le sillabe, b d p q](sessions/S12-games-b.md) | DONE |
 | S13 | [Games: Dettato, Una o due, Leggi e trova](sessions/S13-games-c.md) | DONE |
-| S14 | [New: Il suono della lettera, Il robot parla](sessions/S14-games-new-a.md) | NEXT |
-| S15 | [New: Il treno delle sillabe, Separa le parole](sessions/S15-games-new-b.md) | TODO |
+| S14 | [New: Il suono della lettera, Il robot parla](sessions/S14-games-new-a.md) | DONE |
+| S15 | [New: Il treno delle sillabe, Separa le parole](sessions/S15-games-new-b.md) | NEXT |
 | S16 | [Word album, parent gate, local parent view](sessions/S16-album-parent-local.md) | TODO |
 | S17 | [Audio tools: TTS adapters and audition](sessions/S17-audio-audition.md) | TODO |
 | S18 | [Audio: generate, review page, real clips](sessions/S18-audio-generate.md) | TODO |
@@ -97,9 +97,13 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-15 | S11 | `quale-parola`, `che-lettera`, `costruisci-parola` (round.ts + View + index, unit tests), `games/shared.ts`, `ui` `<Slots>`/`<Tiles>`, `Round.hintParams`/`hintClipIds` in the runner, test-only `data-answer`; e2e `games/*.spec.ts` via `playSession` + `expectNoRed` | #11 |
 | 2026-12-15 | S12 | `fai-rima`, `batti-sillabe` (👏 per syllable), `bdpq` (custom letter items `see:b`/`hear:b`); core `GameDef.itemsFrom` + `sessionLength`, `CustomItem`, `buildCustomSession` (sure wins, weights, alternating kinds); `adjustAfterMiss(…, candidates)`; `Round.winClipIds`/`autoPlay`/`revealNote`, `ChildGame.findItem`; e2e for all 3 | #12 |
 | 2026-12-15 | S13 | `dettato` (letter tiles + confusable distractors, ⌫ undo, wrong spelling → `wrongChoice`), `una-o-due` (word game over `relations.doubles`), `leggi-trova` (custom sentence items, alternating word colours, no auto-play); core `reachedItems` (custom items with a stage wait for her stage); `--alt` token; e2e for all 3 (9 ported games) | #13 |
+| 2026-12-15 | S14 | `suono-lettera` (letter sounds, from `vowels`, previews next-stage letters via meet), `robot-parla` (sound-by-sound blending, pictures only); core `isSimplyDecodable` + `complexSpellings` in the language config, `previewItems`, `addCustomPreview`; letter sounds for c g q; runner `ClipRef` sequences (`playSequence`) and `MeetCard`/`meetCard`; e2e for both (11 games) | #14 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S14: custom games with `allowsPreview: true` get at most 1 preview item per session from the nearest next stage (`addCustomPreview`), with a meet round if not met: they must define `meetCard` (registry test). S15's syllable train can use this for "the next stage's consonant as preview". Clip fields in `Round` accept `{ ids, gapMs }` sequences (`ClipRef`); the runner plays them through the player's `playSequence`.
+- S14: `isSimplyDecodable` uses the language's `complexSpellings` regexes (Italian also excludes `z`, which is /ts/ or /dz/). Letter sounds: c /k/, g /ɡ/, q /kw/ (so c and q differ); h is silent and has no item. Suono-lettera options only use letters taught no later than the target letter (RoundContext has no position), so m has no N partner even at `s-t-n`.
+- S14: core ids kept (`suono-lettera`, `robot-parla`; the S14 file said `letter-sound`/`blending`, which are the skills). Robot options show pictures only (no word), aria-label = word. S16's album must skip `sound:x` ids too (they have a `:`).
 - S13: ids again follow core (`dettato`, `una-o-due`, `leggi-trova`; skill `double-letters`, not `doubles`). Una o due is a plain word game (`doubles[].correct` is a word id), so stages come free. Leggi e trova uses sentence `stage` (all tokens readable, stricter than "all `wordIds`") via core `reachedItems`, and starts at `c-g-hard` (only 2 sentences at `r-d-f-v-b`).
 - S13: Dettato tiles are lower case (as the rest of the app; the prototype used capitals); slots shrink to 36 px so 8 fit a phone row (not tap targets). Leggi e trova's first-miss hint plays `ui/riprova` (`hintClipIds`) so the sentence isn't read out; alternate words use a new `--alt` teal token, not the vowel/consonant colours.
 - For S14: custom sessions have no `meet` rounds, so "preview letter through meet" needs a core change; games only get `playClip` (no `playSequence`/gap), so Il robot parla needs a new `GameViewProps`/`Round` field. No vowel game was ever ported, so nothing to remove. S16's album must also skip sentence ids (`s001`, no `:`): show only ids that are pack words.
@@ -137,7 +141,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 - S00: prototype = claude.ai artifact slug `011308fe-8d30-45dc-9202-194debf6cbad` (read with the claude-artifacts `read_artifact` tool). S01 saves it to `prototype/index.html`.
 
 ## Follow-ups (found during work, not yet scheduled)
-- First run starts at stage `vowels`, where no word game can play. Until S16's stage picker, consider defaulting `position` to `m-p-l`, or a letters-only game for the vowels stage (S14's "Il suono della lettera").
+- First run starts at stage `vowels`: only Il suono della lettera plays there (S14). S16's stage picker should still ask the parents for her real stage.
 - Che lettera picks partners per word stage via a static `italianPack` in `games/shared.ts`; when a second language arrives, `eligible` needs the active pack (extend `GameDef.eligible` with the pack).
 - No Vitest coverage provider is installed (`@vitest/coverage-v8`); add one if we want coverage numbers in CI.
 
