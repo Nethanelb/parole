@@ -1,5 +1,5 @@
 import { loadLanguage } from '@parole/content';
-import type { CurriculumPosition } from '@parole/core';
+import { type CurriculumPosition, reachedItems } from '@parole/core';
 import { describe, expect, it } from 'vitest';
 import { demoGame } from './_demo';
 import { findGame, GAMES, gamesForTrack, stageReached, type TRACKS } from './registry';
@@ -16,9 +16,9 @@ describe('registry', () => {
     expect(GAMES.every((g) => curriculum.some((s) => s.id === g.minStage))).toBe(true);
   });
 
-  it('has 6 real games, shown by stage', () => {
+  it('has 9 real games, shown by stage', () => {
     const real = GAMES.filter((g) => g.id !== 'demo');
-    expect(real).toHaveLength(6);
+    expect(real).toHaveLength(9);
     const ids = (track: (typeof TRACKS)[number], stage: string) =>
       gamesForTrack(track, at(stage), curriculum, real).map((g) => g.id);
     expect(ids('ascolto', 'm-p-l')).toEqual(['quale-parola', 'batti-sillabe']);
@@ -28,17 +28,23 @@ describe('registry', () => {
     expect(ids('sillabe', 's-t-n')).toEqual(['costruisci-parola']);
     // M/N needs N, which comes at s-t-n.
     expect(ids('lettere', 'm-p-l')).toEqual([]);
+    expect(ids('parole', 'm-p-l')).toEqual(['dettato']);
+    expect(ids('parole', 'doubles')).toEqual(['dettato', 'una-o-due']);
+    expect(ids('frasi', 'r-d-f-v-b')).toEqual([]);
+    expect(ids('frasi', 'c-g-hard')).toEqual(['leggi-trova']);
   });
 
   it('every game has a session at its first stage', () => {
-    // Custom-item games ignore the words; word games need eligible words.
+    // Word games need eligible words; custom items must be reached (sentences have a stage).
+    const pack = loadLanguage('it');
     for (const g of GAMES) {
-      const words = loadLanguage('it').words.filter(
+      const words = pack.words.filter(
         (w) =>
           (curriculum.find((s) => s.id === w.stage)?.order ?? 99) <=
           (curriculum.find((s) => s.id === g.minStage)?.order ?? -1),
       );
-      expect(g.eligible(words).length, g.id).toBeGreaterThanOrEqual(2);
+      const items = reachedItems(g.eligible(words), pack, at(g.minStage));
+      expect(items.length, g.id).toBeGreaterThanOrEqual(g.itemsFrom === 'custom' ? 4 : 2);
     }
   });
 

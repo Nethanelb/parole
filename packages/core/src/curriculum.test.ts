@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { currentWords, earlierWords, previewWords, reviewWords } from './curriculum';
+import {
+  currentWords,
+  earlierWords,
+  type PackWord,
+  previewWords,
+  reachedItems,
+  reviewWords,
+} from './curriculum';
 import { computeProgress, emptyProgress } from './progress';
 import { attempt, position, testPack } from './testing';
 
@@ -42,5 +49,26 @@ describe('curriculum pools', () => {
     expect(rev.map((r) => r.word.id)).toEqual(['s1w1', 's1w4', 's2w0']);
     expect(rev.map((r) => r.weight)).toEqual([5, 4, 3]);
     expect(reviewWords(pack, position('s3'), emptyProgress())).toEqual([]);
+  });
+});
+
+describe('reachedItems', () => {
+  const pack = testPack();
+  const item = (id: string, stage: string | null): PackWord => ({ id, stage, source: 'base' });
+  const items = [
+    item('none', null),
+    item('a', 's2'),
+    item('b', 's3'),
+    item('c', 's4'),
+    item('x', 'nope'),
+  ];
+
+  it('keeps stage-less items and items at or before her stage', () => {
+    expect(ids(reachedItems(items, pack, position('s3')))).toEqual(['none', 'a', 'b']);
+    expect(ids(reachedItems(items, pack, position('s6')))).toEqual(['none', 'a', 'b', 'c']);
+  });
+
+  it('at an unknown stage only stage-less items are reached', () => {
+    expect(ids(reachedItems(items, pack, position('nowhere')))).toEqual(['none']);
   });
 });

@@ -6,6 +6,8 @@
   --line: #e6dcc0;
   --vow: #d6336c;
   --con: #1c64c8;
+  /* Every other word of a sentence (Leggi e trova); not a letter colour. */
+  --alt: #0b7285;
   --ok: #2f9e44;
   --accent: #ff922b;
   --soft: #fff0cf;
@@ -29,6 +31,7 @@
     --line: #3d4152;
     --vow: #ff7aa8;
     --con: #7fb2ff;
+    --alt: #66d9e8;
     --ok: #69db7c;
     --soft: #34374a;
     --focus: #7fb2ff;
