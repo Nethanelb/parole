@@ -1,0 +1,60 @@
+import { loadLanguage, type Word } from '@parole/content';
+import { createRng } from '@parole/core';
+import { describe, expect, it } from 'vitest';
+import { buildRound, eligible, firstLetter, knownPartners, letterStageOrder } from './round';
+
+const pack = loadLanguage('it');
+const word = (id: string): Word => {
+  const w = pack.words.find((x) => x.id === id);
+  if (!w) throw new Error(`${id} is missing from the pack`);
+  return w;
+};
+const order = (stageId: string | null) => pack.curriculum.find((s) => s.id === stageId)?.order;
+
+describe('che-lettera', () => {
+  it('keeps words whose first letter has a partner she knows by then', () => {
+    const words = eligible(pack.words, pack) as Word[];
+    expect(words.length).toBeGreaterThan(10);
+    for (const w of words) {
+      const partners = knownPartners(w, pack);
+      expect(partners.length).toBeGreaterThan(0);
+      for (const p of partners) {
+        expect(letterStageOrder(p, pack)).toBeLessThanOrEqual(order(w.stage) ?? -1);
+      }
+    }
+    // M/N words come in at s-t-n; S/Z only once Z is taught.
+    expect(words.some((w) => firstLetter(w) === 'm')).toBe(true);
+    for (const w of words.filter((x) => firstLetter(x) === 's')) {
+      expect(order(w.stage)).toBeGreaterThanOrEqual(order('z-q') ?? 0);
+    }
+  });
+
+  it('offers the first letter and its partner, and records the pair', () => {
+    const mano = word('mano');
+    for (let seed = 1; seed < 20; seed++) {
+      const round = buildRound(mano, { pack, rng: createRng(seed) });
+      expect(round.correctId).toBe('m');
+      expect(round.choices.map((c) => c.id).sort()).toEqual(['m', 'n']);
+      expect(round.choices.map((c) => c.text).sort()).toEqual(['M', 'N']);
+      expect(round.pair).toBe('M/N');
+      expect(round.hintKey).toBe('games.che-lettera.hint');
+      expect(round.hintParams?.hint).toContain('labbra');
+      expect(round.emoji).toBe(mano.emoji);
+    }
+  });
+
+  it('is pure: the same seed gives the same round', () => {
+    const one = buildRound(word('nave'), { pack, rng: createRng(5) });
+    expect(buildRound(word('nave'), { pack, rng: createRng(5) })).toEqual(one);
+  });
+
+  it('plays a word with no confusable first letter against a letter of the same kind', () => {
+    const pane = word('pane');
+    const round = buildRound(pane, { pack, rng: createRng(2) });
+    expect(round.correctId).toBe('p');
+    expect(round.choices).toHaveLength(2);
+    expect(new Set(round.choices.map((c) => c.id)).size).toBe(2);
+    expect(round.choices.some((c) => 'aeiou'.includes(c.id))).toBe(false);
+    expect(round.pair).toBeUndefined();
+  });
+});

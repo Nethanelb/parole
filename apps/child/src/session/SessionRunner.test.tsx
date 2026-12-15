@@ -40,7 +40,7 @@ const fakeGame: ChildGame<Round> = {
   ),
 };
 
-function setup(plan: PlannedRound[], history: Attempt[] = []) {
+function setup(plan: PlannedRound[], history: Attempt[] = [], game: ChildGame<Round> = fakeGame) {
   const drafts: AttemptDraft[] = [];
   const played: string[] = [];
   const onFinish = vi.fn();
@@ -60,7 +60,7 @@ function setup(plan: PlannedRound[], history: Attempt[] = []) {
   };
   render(
     <SessionRunner
-      game={fakeGame}
+      game={game}
       pack={pack}
       plan={plan}
       progress={computeProgress(history)}
@@ -135,6 +135,26 @@ describe('SessionRunner', () => {
       wrongChoice: 'wrong',
     });
     expect(drafts[0]?.responseMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it('fills the hint and plays its clips in order after a first wrong answer', async () => {
+    const game: ChildGame<Round> = {
+      ...fakeGame,
+      buildRound: (item, ctx) => ({
+        ...fakeGame.buildRound(item, ctx),
+        hintKey: 'games.quale-parola.hint',
+        hintParams: { a: 'sole', b: 'sale' },
+        hintClipIds: ['h/1', 'h/2'],
+      }),
+    };
+    const { played } = setup([round('sole'), round('sale')], [], game);
+    fireEvent.click(screen.getByRole('button', { name: 'wrong' }));
+    expect(screen.getByText('Quasi! Ascolta la differenza: sole … sale')).toBeTruthy();
+    await waitFor(() => expect(played.slice(-2)).toEqual(['h/1', 'h/2']));
+    // A second miss gets the plain retry hint and the slow clip.
+    fireEvent.click(screen.getByRole('button', { name: 'wrong' }));
+    expect(screen.getByText('Riprova, piano.')).toBeTruthy();
+    await waitFor(() => expect(played.at(-1)).toBe('s/sole'));
   });
 
   it('swaps in an easy known word after 2 misses and offers a pause after 3', async () => {

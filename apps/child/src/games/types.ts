@@ -25,6 +25,10 @@ export interface Round {
   clipIds: { prompt: string; slow: string };
   /** Shown after a wrong answer, before the retry. */
   hintKey: MessageKey;
+  /** Fills the `{name}` placeholders of `hintKey`. */
+  hintParams?: Record<string, string>;
+  /** Played one after the other after a first wrong answer, in place of `clipIds.slow`. */
+  hintClipIds?: readonly string[];
   /** Revealed with `<ColoredWord>` after a correct answer, and shown when a clip is missing. */
   revealText: string;
   /** The letter pair the round tests, e.g. "M/N" (core's `pairKey`). */

@@ -145,9 +145,9 @@ Repositories (each also has a `createXRepo(() => db)` factory, used by tests):
 ### Adding a game
 
 1. Add its id to `GameId` (and a `SkillId` if new) in `core/src/types.ts`.
-2. Create `apps/child/src/games/<id>/index.tsx` exporting a `ChildGame`: `eligible` (which words fit), `allowsPreview` (true only for easy listening/picture games), `track`, `skill`, `minStage` (the first stage whose letters it needs), `icon`.
-3. Write `buildRound` as a pure function of the word, pack and `rng` (no `Math.random`, no storage); fill `clipIds`, `hintKey`, `revealText`, and `pair` for letter-confusion games.
-4. Write the `View`: call `onAnswer(choiceId)` and shake the choice on `'retry'`. No timers, no red, no ✗. Tap targets ≥ 56 px, an accessible name on every choice.
+2. Create `apps/child/src/games/<id>/` with `round.ts` (pure `eligible` + `buildRound`), `View.tsx` and `index.ts` exporting a `ChildGame` (see `quale-parola/`). `games/shared.ts` has `isWord` (narrow core's `PackWord` to the full `Word`), `italianPack` (for `eligible`, which only gets the words) and `useShake`. The `ChildGame` sets: `eligible` (which words fit), `allowsPreview` (true only for easy listening/picture games), `track`, `skill`, `minStage` (the first stage whose letters it needs), `icon`.
+3. Write `buildRound` as a pure function of the word, pack and `rng` (no `Math.random`, no storage); fill `clipIds`, `hintKey` (+ `hintParams` for `{name}` placeholders, + `hintClipIds` to play several clips in order after the first miss), `revealText`, and `pair` for letter-confusion games. It must also cope with a word that isn't eligible: after 2 misses the runner swaps in an easy known word without checking the game.
+4. Write the `View`: call `onAnswer(choiceId)` and shake the choice on `'retry'` (multi-tap games call it once, when the answer is complete, e.g. `"ma-no"`; `<Slots>`/`<Tiles>` from `ui`). No timers, no red, no ✗. Tap targets ≥ 56 px, an accessible name on every choice.
 5. Add its strings (`games.<id>.title`, `.subtitle`, prompts, hints) to `src/i18n/it.json`. New spoken phrases go in `UI_CLIP_KEYS`, then `pnpm audio:placeholders`.
 6. Register it in `GAMES` in `games/registry.ts`.
-7. Tests: a unit test for `buildRound` (same seed → same round, correct choice present) and a Playwright test that plays it in airplane mode (see `e2e/session.spec.ts` and `e2e/helpers.ts`).
+7. Tests: a unit test for `buildRound` (same seed → same round, correct choice present) and `e2e/games/<id>.spec.ts` that plays it in airplane mode with `startOffline` + `playSession` from `e2e/helpers.ts`: the first round is answered wrong, then `expectNoRed`. Test builds put the right answer in the game stage's `data-answer`.

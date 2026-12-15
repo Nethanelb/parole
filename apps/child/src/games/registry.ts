@@ -1,6 +1,9 @@
 /** Every game the child app knows; the home menu is generated from this list. */
 import type { CurriculumPosition, PackStage, TrackId } from '@parole/core';
 import { demoGame } from './_demo';
+import { cheLetteraGame } from './che-lettera';
+import { costruisciParolaGame } from './costruisci-parola';
+import { qualeParolaGame } from './quale-parola';
 import type { AnyGame } from './types';
 
 /** Home screen order. */
@@ -9,7 +12,12 @@ export const TRACKS: readonly TrackId[] = ['ascolto', 'lettere', 'sillabe', 'par
 /** The demo game exists only in dev and test builds (`vite build --mode test` for e2e). */
 const WITH_DEMO = import.meta.env.DEV || import.meta.env.MODE === 'test';
 
-export const GAMES: readonly AnyGame[] = [...(WITH_DEMO ? [demoGame] : [])];
+export const GAMES: readonly AnyGame[] = [
+  qualeParolaGame,
+  cheLetteraGame,
+  costruisciParolaGame,
+  ...(WITH_DEMO ? [demoGame] : []),
+];
 
 export function findGame(id: string, games: readonly AnyGame[] = GAMES): AnyGame | undefined {
   return games.find((g) => g.id === id);

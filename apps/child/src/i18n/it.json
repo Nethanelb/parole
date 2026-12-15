@@ -41,5 +41,20 @@
   "meet.done": "Ho capito!",
   "games.demo.title": "Quale figura?",
   "games.demo.subtitle": "ascolta e tocca la figura",
-  "games.demo.question": "Quale parola senti?"
+  "games.demo.question": "Quale parola senti?",
+  "games.quale-parola.title": "Quale parola?",
+  "games.quale-parola.subtitle": "sole o sale? luna o lana?",
+  "games.quale-parola.question": "Quale parola senti?",
+  "games.quale-parola.hint": "Quasi! Ascolta la differenza: {a} … {b}",
+  "games.che-lettera.title": "Che lettera?",
+  "games.che-lettera.subtitle": "M o N? S o Z?",
+  "games.che-lettera.question": "Con quale lettera inizia?",
+  "games.che-lettera.hint": "Quasi! Ascolta bene. {hint}",
+  "games.costruisci-parola.title": "Costruisci la parola",
+  "games.costruisci-parola.subtitle": "metti le sillabe in fila",
+  "games.costruisci-parola.question": "Metti le sillabe in ordine",
+  "games.costruisci-parola.hint": "Quasi! Ascolta e riprova.",
+  "games.costruisci-parola.slots": "La parola",
+  "games.costruisci-parola.empty": "vuoto",
+  "games.costruisci-parola.tiles": "Le sillabe"
 }

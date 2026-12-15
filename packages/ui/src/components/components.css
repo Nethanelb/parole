@@ -78,3 +78,60 @@
   outline: 4px solid var(--focus);
   outline-offset: 3px;
 }
+
+.p-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.p-slot {
+  min-width: calc(var(--tap) * 1.4);
+  min-height: var(--tap);
+  padding: 6px 12px;
+  border: 3px dashed var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+}
+
+.p-slot--full {
+  border-style: solid;
+  background: var(--card);
+}
+
+.p-tiles {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.p-tile {
+  min-width: calc(var(--tap) * 1.4);
+  min-height: var(--tap);
+  padding: 8px 16px;
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+
+.p-tile:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.p-tile:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
