@@ -6,7 +6,12 @@
 import { type LanguageRules, openSyllables } from './lang';
 
 export type WordVariant = 'normal' | 'slow' | 'syl';
-export type LetterVariant = 'sound' | 'name';
+/**
+ * `sound` is the letter sound at learning speed (75%); `sound-mid` and `sound-fast` are the
+ * same sound quicker (88%, 100%), played as she masters the letter (see `speed.ts`).
+ */
+export type LetterVariant = 'sound' | 'sound-mid' | 'sound-fast' | 'name';
+export const SOUND_SPEED_VARIANTS = ['sound', 'sound-mid', 'sound-fast'] as const;
 
 export const WORD_VARIANTS: readonly WordVariant[] = ['normal', 'slow', 'syl'];
 
@@ -46,7 +51,7 @@ export const clip = clipsFor('it');
 export interface ClipPack {
   lang: string;
   words: readonly { id: string; syllables: readonly string[] }[];
-  letters: readonly { letter: string; kind: LetterVariant }[];
+  letters: readonly { letter: string; kind: 'sound' | 'name' }[];
   sentences: readonly { id: string }[];
   /** With a language, every open syllable (consonant + vowel) of its letters gets a clip. */
   language?: LanguageRules;
@@ -60,7 +65,9 @@ export function requiredClips(pack: ClipPack): string[] {
     for (const v of WORD_VARIANTS) ids.add(c.word(w.id, v));
     for (const s of w.syllables) ids.add(c.syllable(s));
   }
-  for (const l of pack.letters) ids.add(c.letter(l.letter, l.kind));
+  for (const l of pack.letters)
+    for (const v of l.kind === 'sound' ? SOUND_SPEED_VARIANTS : (['name'] as const))
+      ids.add(c.letter(l.letter, v));
   if (pack.language)
     for (const s of openSyllables(pack.letters, pack.language)) ids.add(c.syllable(s.text));
   for (const s of pack.sentences) ids.add(c.sentence(s.id));

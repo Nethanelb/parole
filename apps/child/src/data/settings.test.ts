@@ -10,6 +10,8 @@ describe('settingsRepo', () => {
     expect(await repo.get('mix')).toEqual(DEFAULT_MIX);
     expect(await repo.get('album')).toEqual([]);
     expect(await repo.get('position')).toMatchObject({ stageId: 'vowels', setBy: 'auto' });
+    expect(await repo.get('testMode')).toBe(false);
+    expect(await repo.get('letterCase')).toBe('upper');
   });
 
   it('stores values', async () => {

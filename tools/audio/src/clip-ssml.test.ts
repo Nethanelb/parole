@@ -21,9 +21,13 @@ describe('clipSource', () => {
     expect(syl.label).toBe('ma · no');
   });
 
-  it('holds letter sounds that can be held, at half speed, and keeps stops short', () => {
+  it('holds letter sounds that can be held, at 75/88/100%, and keeps stops short', () => {
     const m = clipSource(clip.letter('m', 'sound'), pack).ssml;
-    expect(m).toContain('<prosody rate="50%"><phoneme alphabet="ipa" ph="mː">mmm</phoneme>');
+    expect(m).toContain('<prosody rate="75%"><phoneme alphabet="ipa" ph="mː">mmm</phoneme>');
+    expect(clipSource(clip.letter('m', 'sound-mid'), pack).ssml).toContain('rate="88%"');
+    expect(clipSource(clip.letter('m', 'sound-fast'), pack).ssml).toContain(
+      '<speak xml:lang="it-IT"><phoneme',
+    );
     expect(clipSource(clip.letter('p', 'sound'), pack).ssml).toContain('ph="p">p</phoneme>');
     expect(letterSound('dz', 'z')).toEqual({ ipa: 'dz', fallback: 'z' });
     expect(letterSound('a', 'a')).toEqual({ ipa: 'aː', fallback: 'aaa' });

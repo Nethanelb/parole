@@ -10,9 +10,17 @@ import type { MessageKey } from '../i18n';
 
 /** Same values as the audio player's `PlayResult`; games must not import the player. */
 export type ClipResult = 'played' | 'missing' | 'stopped' | 'blocked';
-export type PlayClip = (clipId: string) => Promise<ClipResult>;
+/** `slow`: the 🐢 button or a hint, which keep letter sounds at learning speed. */
+export interface PlayOptions {
+  slow?: boolean;
+}
+export type PlayClip = (clipId: string, opts?: PlayOptions) => Promise<ClipResult>;
 /** Plays clips one after another with `gapMs` between them (the player's `playSequence`). */
-export type PlaySequence = (clipIds: readonly string[], gapMs: number) => Promise<ClipResult[]>;
+export type PlaySequence = (
+  clipIds: readonly string[],
+  gapMs: number,
+  opts?: PlayOptions,
+) => Promise<ClipResult[]>;
 
 /** Clips said one after another with a pause between them (e.g. a word sound by sound). */
 export interface ClipSequence {

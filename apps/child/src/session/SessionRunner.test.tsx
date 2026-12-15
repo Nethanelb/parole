@@ -66,8 +66,8 @@ function setup(plan: PlannedRound[], history: Attempt[] = [], game: ChildGame<Ro
       progress={computeProgress(history)}
       rng={createRng(1)}
       record={record}
-      playClip={async (id) => {
-        played.push(id);
+      playClip={async (id, opts) => {
+        played.push(opts?.slow ? `${id} (slow)` : id);
         return 'played';
       }}
       onFinish={onFinish}
@@ -123,7 +123,7 @@ describe('SessionRunner', () => {
     const { drafts, played } = setup([round('mano'), round('pane')]);
     fireEvent.click(screen.getByText('wrong'));
     expect(screen.getByText('Quasi! Ascolta ancora.')).toBeTruthy();
-    expect(played).toContain('s/mano');
+    expect(played).toContain('s/mano (slow)');
     fireEvent.click(screen.getByText('wrong'));
     expect(screen.getByText('Riprova, piano.')).toBeTruthy();
     fireEvent.click(screen.getByText('right'));
@@ -150,11 +150,13 @@ describe('SessionRunner', () => {
     const { played } = setup([round('sole'), round('sale')], [], game);
     fireEvent.click(screen.getByRole('button', { name: 'wrong' }));
     expect(screen.getByText('Quasi! Ascolta la differenza: sole … sale')).toBeTruthy();
-    await waitFor(() => expect(played.slice(-2)).toEqual(['h/1', 'h/2']));
+    // Hints are slow plays (letter sounds stay at learning speed); the prompt is not.
+    expect(played[0]).toBe('p/sole');
+    await waitFor(() => expect(played.slice(-2)).toEqual(['h/1 (slow)', 'h/2 (slow)']));
     // A second miss gets the plain retry hint and the slow clip.
     fireEvent.click(screen.getByRole('button', { name: 'wrong' }));
     expect(screen.getByText('Riprova, piano.')).toBeTruthy();
-    await waitFor(() => expect(played.at(-1)).toBe('s/sole'));
+    await waitFor(() => expect(played.at(-1)).toBe('s/sole (slow)'));
   });
 
   it('swaps in an easy known word after 2 misses and offers a pause after 3', async () => {
@@ -263,9 +265,11 @@ describe('SessionRunner', () => {
     const { played } = setup([round('mano')], [], robot);
     await waitFor(() => expect(played).toEqual(['m', 'a']));
     fireEvent.click(screen.getByText('wrong'));
-    await waitFor(() => expect(played).toEqual(['m', 'a', 'm', 'a', 'slow-word']));
+    await waitFor(() =>
+      expect(played).toEqual(['m', 'a', 'm (slow)', 'a (slow)', 'slow-word (slow)']),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Piano' }));
-    await waitFor(() => expect(played.slice(5)).toEqual(['m', 'a']));
+    await waitFor(() => expect(played.slice(5)).toEqual(['m (slow)', 'a (slow)']));
     fireEvent.click(screen.getByText('right'));
     await waitFor(() => expect(played.at(-1)).toBe('word'));
   });

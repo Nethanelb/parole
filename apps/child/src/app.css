@@ -840,3 +840,50 @@
   flex-direction: column;
   gap: 8px;
 }
+
+/* Capitals first (setting `letterCase`, default upper): Italian grade 1 reads stampato
+   maiuscolo. Every child screen, never the parent area. b d p q is about lower-case shapes,
+   so that game (and its reveal) keeps lower case. */
+:root[data-case="upper"] main:not(.parent) {
+  text-transform: uppercase;
+}
+/* Browsers reset text-transform on form controls: buttons (tiles, options) must inherit it. */
+:root[data-case="upper"] main:not(.parent) :is(button, input, select, textarea) {
+  text-transform: inherit;
+}
+:root[data-case="upper"] .game-bdpq .big-letter,
+:root[data-case="upper"] .game-bdpq .letter-option,
+:root[data-case="upper"] main.session:has(.game-bdpq) .reveal {
+  text-transform: none;
+}
+
+/* Parent test mode: nothing is saved. */
+.test-badge {
+  align-self: flex-start;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px dashed var(--ink);
+  font-size: 0.9rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.chips p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.chip.danger {
+  border-color: var(--ink);
+  font-weight: 700;
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

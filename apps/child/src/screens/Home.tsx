@@ -13,6 +13,8 @@ import { t } from '../i18n';
 
 export interface HomeProps {
   stars: number;
+  /** A parent is testing: a small badge says nothing is being saved. */
+  testMode?: boolean;
   position: CurriculumPosition;
   curriculum: readonly PackStage[];
   updateReady: boolean;
@@ -23,6 +25,7 @@ export interface HomeProps {
 
 export function Home({
   stars,
+  testMode = false,
   position,
   curriculum,
   updateReady,
@@ -41,6 +44,11 @@ export function Home({
         <h1>{t('app.title')}</h1>
         <Stars count={stars} label={t('stars.label', { n: stars })} />
       </header>
+      {testMode ? (
+        <p class="test-badge" role="status">
+          {t('home.testMode')}
+        </p>
+      ) : null}
       <PreloadBar />
       <button type="button" class="big album-btn" onClick={() => navigate({ name: 'album' })}>
         <span class="ic" aria-hidden="true">

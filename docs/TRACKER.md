@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S19** (her phone: install, checklist, M1 release) |
+| Next session | **S18b** (progression: harder as she gets better), then S19 |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S19 (Her phone: install, checklist, M1 release): docs/sessions/S19-m1-release.md.
-Context from the last session: S18 is DONE: the app plays real Azure audio (Palmira; Isabella alternates for words and sentences per session), 825 files, 4.7 MB, all still `pending` review in `pnpm audio:review` (not blocking). I hold the phone for the checklist: on first run check the "Preparo i suoni" bar reaches the end, then airplane mode. Note any clip that sounds wrong so we can flag it.
+Do session S18b (Progression: harder as she gets better): docs/sessions/S18b-progression.md.
+Context from the last session: from my phone test: replaying a game after right answers gives basically the same exercise. Capitals are now the default (lower case should come in as a difficulty step), letter sounds already speed up 75% → 100% per letter (core speed.ts: follow that pattern). Show me the proposed rules table first, then build.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -76,7 +76,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S16 | [Word album, parent gate, local parent view](sessions/S16-album-parent-local.md) | DONE |
 | S17 | [Audio tools: TTS adapters and audition](sessions/S17-audio-audition.md) | DONE |
 | S18 | [Audio: generate, review page, real clips](sessions/S18-audio-generate.md) | DONE |
-| S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | NEXT |
+| S18b | [Progression: harder as she gets better](sessions/S18b-progression.md) | NEXT |
+| S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | TODO |
 
 ### M1.5, M2, M3, M4
 Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own detailed file when M1 is done.
@@ -103,9 +104,11 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-15 | S17 (WIP) | `tools/audio` (`@parole/audio-tools`): `TtsAdapter` + Google (`text:synthesize`, MP3 24 kHz) / Azure (`cognitiveservices/v1`, 24 kHz mono MP3) / mock adapters over plain `fetch`, keys in headers + `redact`; `ssml.ts` (word, slow 70%, syllables 400 ms, IPA phoneme, sentence); `pnpm audio:audition` (20 items → per-voice MP3s + `index.html` grid with notes/pick in localStorage); `.env.example`, `config.json` (voice: null), `docs/audio-audition.md`. Built with the mock: no keys yet | #17 |
 | 2026-12-15 | S17 | Real Azure audition (Sweden Central; West Europe refused new resources): 12 Italian voices × 20 items. Live fixes with tests: Azure reads `rate="70%"` as +70% → `azureRates` rewrites to signed `-30%` (clamped −50…+100); letter sounds were 0.1–0.3 s blips → `phoneme()` at 50% + IPA length mark (`mː`). Parents chose **Palmira** (primary) + **Isabella** (words and sentences) → `config.json`; S18 file updated for two voices | #18 |
 | 2026-12-15 | S18 | `pnpm audio:generate` (825 Azure files = 653 clips + 172 Isabella variants, 4.7 MB; hash skip, retries, `human/` override, `pronunciation.json`), `mp3.ts` (frame reader: durations + trailing-silence trim, no ffmpeg), `mstts:silence`, `pnpm audio:review` (local page, keys A/F/Space), `pnpm audio:check` in `check` (fails up to `doubles`), manifest `variants` + player `nextVoice()` per session, placeholders removed, optional recording guide + checklist + `audio:import`; e2e waits for the full download, timeout 90 s | #20 |
+| 2026-12-15 | S18 fixes | Parent phone test: letter sounds 50% → **75% base, speeding up per letter** (core `speed.ts`: 2 right → 88%, 4 → 100%, a recent miss → 75%; 🐢 and hints always 75%; `sound-mid`/`sound-fast` clips, 865 files); **capitals by default** (`letterCase` setting + parent "Letters" card, CSS `text-transform`, b d p q stays lower case); parent **test mode** (nothing stored, "Prova" badge) and **clear practice history**; S18b written | #21 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S18 fixes (parent testing, 2026-12-15): parents want **capitals first** (Italian grade 1, stampato maiuscolo), lower case later as a difficulty step: S18b. Capitals are CSS only (`:root[data-case=upper] main:not(.parent)`, buttons need `text-transform: inherit`), so ids, answers and audio don't change. Letter sounds: 50% made L sound like an English "i"; parents want 75% that speeds up as she learns (done, `adaptClipId` in PlayScreen, fixed per session). Test mode / clear history live in the parent "Trying the games yourself" card. Listening page for the letter-sound candidates: https://claude.ai/artifact/Y5HVvRnzxCW4Rq22yiZ3ui (private).
 - S18: all 825 clips are `pending` review (`pnpm audio:review` → http://127.0.0.1:4310/; decisions go into `manifest.json`: commit it). Listen first to the **stop letter sounds** (b c d g p q t: IPA at 50%, may sound like "bi"/"pi") and `syl` clips. Fix a word with `packages/content/data/it/pronunciation.json`, then `pnpm audio:generate` remakes only that clip. Isabella variants exist for word `normal` and sentences only; `slow`/`syl`, letters, UI stay Palmira (decided: teaching aids, like hints).
 - S18: Azure trims padding for single words via `mstts:silence` (50/100 ms) but **ignores it for phrases** (still ~1.9 s): `trimTrailingSilence` cuts trailing MP3 frames below `global_gain` 145 (Azure noise floor ~120–139). Clip files are ASCII (`papà` → `pap_u00e0`, `clipFile`). Voice alternation: PlayScreen calls `player.nextVoice()` per session; flagged variants are skipped.
 - S18: e2e `waitForOfflineReady` now waits until every manifest file (variants too) is cached (the old `_silence.mp3` check never waited: a Promise is truthy); Playwright `timeout` is 90 s (real clips + 825-file download per test). No ffmpeg on this machine: `audio:import` is untested live (args are unit-tested).

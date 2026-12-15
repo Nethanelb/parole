@@ -15,4 +15,5 @@ export * from './lang';
 export * from './progress';
 export * from './rng';
 export * from './session';
+export * from './speed';
 export * from './types';

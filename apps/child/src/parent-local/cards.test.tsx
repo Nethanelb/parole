@@ -2,16 +2,57 @@ import { loadLanguage } from '@parole/content';
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { NotebookWord } from '../data';
+import { LettersCard } from './LettersCard';
 import { MixCard } from './MixCard';
 import { MIX_PRESETS } from './mix';
 import { NotebookCard } from './NotebookCard';
 import { StageCard } from './StageCard';
+import { TestingCard } from './TestingCard';
 import { TipsCard } from './TipsCard';
 
 afterEach(cleanup);
 const curriculum = loadLanguage('it').curriculum;
 
 describe('parent cards', () => {
+  it('LettersCard switches between capitals and lower case', () => {
+    const onChange = vi.fn();
+    render(<LettersCard letterCase="upper" onChange={onChange} saved={false} />);
+    expect(screen.getByRole('button', { name: 'CAPITALS' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'lower case' }));
+    expect(onChange).toHaveBeenCalledWith('lower');
+  });
+
+  it('TestingCard toggles test mode and clears only after a second tap', async () => {
+    const onTestMode = vi.fn();
+    const onClear = vi.fn(async () => {});
+    render(
+      <TestingCard testMode={false} attempts={12} onTestMode={onTestMode} onClear={onClear} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Test mode: off' }));
+    expect(onTestMode).toHaveBeenCalledWith(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear practice history…' }));
+    expect(onClear).not.toHaveBeenCalled();
+    expect(screen.getByText(/Delete all 12 stored answers/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear practice history…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete them' }));
+    await vi.waitFor(() => expect(screen.getByText('Practice history cleared.')).toBeTruthy());
+    expect(onClear).toHaveBeenCalledTimes(1);
+  });
+
+  it('TestingCard has nothing to clear without answers', () => {
+    render(<TestingCard testMode attempts={0} onTestMode={() => {}} onClear={async () => {}} />);
+    expect(screen.getByRole('button', { name: /Test mode: on/ }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(
+      (screen.getByRole('button', { name: 'Clear practice history…' }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+  });
+
   it('StageCard lists every stage and reports the choice', () => {
     const onChange = vi.fn();
     render(

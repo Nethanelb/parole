@@ -9,7 +9,13 @@ import {
   computeStage,
   type LessonPack,
 } from '@parole/content';
-import { clipsFor, openSyllables, requiredClips, UI_CLIP_KEYS } from '@parole/core';
+import {
+  clipsFor,
+  openSyllables,
+  requiredClips,
+  SOUND_SPEED_VARIANTS,
+  UI_CLIP_KEYS,
+} from '@parole/core';
 
 /**
  * `voice` → a short file suffix: `it-IT-IsabellaNeural` → `isabella`.
@@ -69,7 +75,8 @@ export function clipStageOrders(pack: LessonPack): Map<string, number> {
   }
   for (const l of pack.letters) {
     const st = pack.curriculum.find((s) => s.letters.includes(l.letter));
-    need(c.letter(l.letter, l.kind), st ? st.order : last);
+    for (const v of l.kind === 'sound' ? SOUND_SPEED_VARIANTS : (['name'] as const))
+      need(c.letter(l.letter, v), st ? st.order : last);
   }
   for (const s of openSyllables(pack.letters, pack.language))
     need(c.syllable(s.text), stageOf(computeStage({ text: s.text }, pack.curriculum, pack.lang)));

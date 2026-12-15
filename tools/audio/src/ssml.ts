@@ -37,10 +37,13 @@ export function syllables(parts: readonly string[], locale = DEFAULT_LOCALE): st
 }
 
 /**
- * Letter sounds are said at half speed: at normal speed Azure's voices gave a 0.1–0.3 s blip,
- * too short for a child to hear as "mmm" (live audition, S17). 50% is Azure's slowest rate.
+ * Letter sounds start at 75%: 50% (S17) stretched them until L sounded like an English "i"
+ * and A was unclean (parents, S18). Holdable sounds also get a length mark (`clip-ssml.ts`).
+ * The app speeds them up as she learns each letter: `LETTER_SOUND_RATES`.
  */
-export const LETTER_SOUND_RATE = 50;
+export const LETTER_SOUND_RATE = 75;
+/** Rate per letter-sound clip variant (core's `SOUND_SPEED_VARIANTS`). */
+export const LETTER_SOUND_RATES = { sound: 75, 'sound-mid': 88, 'sound-fast': 100 } as const;
 
 /**
  * A letter sound from IPA, at `LETTER_SOUND_RATE`; voices that ignore `<phoneme>` say the

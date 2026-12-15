@@ -83,3 +83,54 @@ test('her word album shows the words she met, offline', async ({ page }) => {
   await expect(stickers.first()).toBeVisible();
   await expect(page.getByText('Nuovo!')).toHaveCount(0);
 });
+
+test('test mode stores nothing, and clearing the history resets her answers', async ({ page }) => {
+  const quale = async (correctId: string, wrongFirst: boolean) => {
+    if (wrongFirst)
+      await page.locator(`.game-stage .p-option:not([aria-label="${correctId}"])`).click();
+    await page.locator(`.game-stage .p-option[aria-label="${correctId}"]`).click();
+  };
+  // A real session first, so there is something to clear.
+  const rounds = await playSession(page, /Quale parola\?/i, quale);
+
+  await openParent(page);
+  await expect(page.getByText(`Answers stored: ${rounds}`)).toBeVisible();
+  await page.getByRole('button', { name: 'Test mode: off' }).click();
+  await expect(page.getByRole('button', { name: /Test mode: on/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.goto('./');
+  await expect(page.getByText(/non si salva niente/i)).toBeVisible();
+  // Nothing new is stored in test mode.
+  await playSession(page, /Quale parola\?/i, quale, false);
+
+  await openParent(page);
+  await expect(page.getByText(`Answers stored: ${rounds}`)).toBeVisible();
+  await page.getByRole('button', { name: /Test mode: on/ }).click();
+  await page.getByRole('button', { name: 'Clear practice history…' }).click();
+  await page.getByRole('button', { name: 'Yes, delete them' }).click();
+  await expect(page.getByText('Practice history cleared.')).toBeVisible();
+  await expect(page.getByText('Answers stored: 0')).toBeVisible();
+  await page.goto('./');
+  await expect(page.getByText(/non si salva niente/i)).toHaveCount(0);
+});
+
+test('words show in capitals by default, lower case when the parents choose it', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveCSS('text-transform', 'uppercase');
+  // Buttons too (browsers reset text-transform on them).
+  await expect(page.getByRole('button', { name: /album/i })).toHaveCSS(
+    'text-transform',
+    'uppercase',
+  );
+  await openParent(page);
+  await expect(page.getByRole('heading', { name: 'Letters' })).toHaveCSS('text-transform', 'none');
+  await page.getByRole('button', { name: 'lower case' }).click();
+  await expect(page.locator('#p-letters ~ p[aria-live]')).toHaveText('Saved.');
+  await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('text-transform', 'none');
+});

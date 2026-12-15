@@ -34,7 +34,7 @@ describe('requiredClips', () => {
       for (const v of ['normal', 'slow', 'syl'] as const) expect(ids).toContain(clip.word(w.id, v));
       for (const s of w.syllables) expect(ids).toContain(clip.syllable(s));
     }
-    expect(ids).toContain('it/letter/m/sound');
+    for (const v of ['sound', 'sound-mid', 'sound-fast']) expect(ids).toContain(`it/letter/m/${v}`);
     expect(ids).toContain('it/letter/m/name');
     expect(ids).toContain('it/sentence/s012/normal');
     for (const k of UI_CLIP_KEYS) expect(ids).toContain(clip.ui(k));
@@ -43,7 +43,8 @@ describe('requiredClips', () => {
   it('is sorted and has no duplicates (shared syllable "ma" appears once)', () => {
     expect(ids).toEqual([...new Set(ids)].sort());
     expect(ids.filter((id) => id === 'it/syllable/ma')).toHaveLength(1);
-    expect(ids).toHaveLength(6 + 3 + 2 + 1 + UI_CLIP_KEYS.length);
+    // 6 word clips, 3 syllables, 3 sound speeds + 1 name, 1 sentence, the UI phrases.
+    expect(ids).toHaveLength(6 + 3 + 4 + 1 + UI_CLIP_KEYS.length);
   });
 });
 
