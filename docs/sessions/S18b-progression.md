@@ -39,3 +39,10 @@ Today she only sees the letters of the class stage the parents set (plus one pre
 
 ## Done when
 Two sessions in a row with all answers right don't look the same, the confidence rules still pass their tests, and the parents agreed the table.
+
+## Outcome (2026-12-15)
+Built to the rules table shown to the user at the start of the session (now in docs/architecture.md, "Progression"). Decisions:
+- **Class stage = floor**: checks move her own step (`unlocked`) ahead; parents can set it back. The spec's "suggest the next stage to the parents" was replaced by the parents' later wish to move on automatically.
+- Levels are **per item across games** (progress isn't kept per game); the parent card shows a per-game average.
+- The child's check is called **"Sfida"**: "Prova" was already the parents' test-mode badge.
+- New current items get a meet card (`meetNew`), so letters unlocked by a check are introduced before they're asked.

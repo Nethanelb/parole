@@ -112,3 +112,18 @@ describe('suono-lettera', () => {
     expect(previews).toBeGreaterThan(0);
   });
 });
+
+describe('levels (S18b)', () => {
+  it('level 3 offers 4 letters once she knows enough letters, levels 1-2 offer 3', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      expect(buildRound(item('l'), { pack, rng: createRng(seed) }).choices).toHaveLength(3);
+      expect(buildRound(item('l'), { pack, rng: createRng(seed), level: 2 }).choices).toHaveLength(
+        3,
+      );
+      const hard = buildRound(item('l'), { pack, rng: createRng(seed), level: 3 });
+      expect(hard.choices).toHaveLength(4);
+      expect(hard.choices).toContain('l');
+      expect(new Set(hard.choices).size).toBe(4);
+    }
+  });
+});

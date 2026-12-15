@@ -40,7 +40,12 @@ const fakeGame: ChildGame<Round> = {
   ),
 };
 
-function setup(plan: PlannedRound[], history: Attempt[] = [], game: ChildGame<Round> = fakeGame) {
+function setup(
+  plan: PlannedRound[],
+  history: Attempt[] = [],
+  game: ChildGame<Round> = fakeGame,
+  check = false,
+) {
   const drafts: AttemptDraft[] = [];
   const played: string[] = [];
   const onFinish = vi.fn();
@@ -74,6 +79,7 @@ function setup(plan: PlannedRound[], history: Attempt[] = [], game: ChildGame<Ro
       onAgain={vi.fn()}
       onMenu={vi.fn()}
       pauseMs={0}
+      check={check}
     />,
   );
   return { drafts, played, onFinish, writes: () => n };
@@ -325,5 +331,58 @@ describe('SessionRunner', () => {
     setup([]);
     expect(screen.getByText('Per questo gioco non ci sono ancora parole.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Menu' })).toBeTruthy();
+  });
+});
+
+describe('SessionRunner: levels and checks (S18b)', () => {
+  const right = (itemId: string, i: number): Attempt => ({
+    id: `h${itemId}${i}`,
+    deviceId: 'd',
+    childId: 'c',
+    ts: i,
+    packVersion: 1,
+    gameId: 'demo',
+    skill: 'demo',
+    itemId,
+    role: 'current',
+    correctFirstTry: true,
+    responseMs: 1000,
+  });
+
+  it('shows a level-3 item in lower case, a new one as usual', async () => {
+    const history = [0, 1, 2, 3].map((i) => right('mano', i));
+    setup([round('mano', 'surewin'), round('luna', 'surewin')], history);
+    const main = document.querySelector<HTMLElement>('main.session');
+    expect(main?.dataset.level).toBe('3');
+    expect(main?.dataset.roundCase).toBe('lower');
+    fireEvent.click(screen.getByText('right'));
+    await waitFor(() => expect(item()).toBe('luna'));
+    expect(main?.dataset.level).toBe('1');
+    expect(main?.dataset.roundCase).toBeUndefined();
+  });
+
+  const checkPlan = ['mano', 'luna', 'pane', 'mela', 'lama'].map((id) => round(id, 'check'));
+
+  async function answerAll(wrong: Set<number>) {
+    for (let i = 0; i < checkPlan.length; i++) {
+      await waitFor(() => expect(item()).toBe(checkPlan[i]?.itemId));
+      if (wrong.has(i)) fireEvent.click(screen.getByText('wrong'));
+      fireEvent.click(screen.getByText('right'));
+    }
+  }
+
+  it('a check shows its badge, and passing it says new letters are coming', async () => {
+    setup(checkPlan, [], fakeGame, true);
+    expect(screen.getByText(/Sfida: fai vedere/)).toBeTruthy();
+    await answerAll(new Set([2]));
+    expect(await screen.findByText(/Sfida superata/)).toBeTruthy();
+    expect(screen.queryByText(/Sfida: fai vedere/)).toBeNull();
+  });
+
+  it('a check with 2 misses kindly says we play a bit more first', async () => {
+    setup(checkPlan, [], fakeGame, true);
+    await answerAll(new Set([1, 3]));
+    expect(await screen.findByText(/Giochiamo ancora un po'/)).toBeTruthy();
+    expect(screen.queryByText(/Sfida superata/)).toBeNull();
   });
 });

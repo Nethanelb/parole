@@ -3,7 +3,7 @@
  * this device and the calm tips. Everything is read from and saved to this phone only.
  */
 import type { LessonPack } from '@parole/content';
-import type { CurriculumPosition, Progress } from '@parole/core';
+import { type CurriculumPosition, type Progress, playPosition } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
 import { applyLetterCase } from '../app/letterCase';
 import {
@@ -17,6 +17,7 @@ import {
   progressRepo,
   settingsRepo,
 } from '../data';
+import { GAMES } from '../games/registry';
 import { tp } from '../i18n';
 import { DeviceCard } from './DeviceCard';
 import { LettersCard } from './LettersCard';
@@ -27,6 +28,7 @@ import { ProgressCard } from './ProgressCard';
 import { StageCard } from './StageCard';
 import {
   confusedPairs,
+  levelRows,
   newWordsThisWeek,
   skillRows,
   timePlayedMs,
@@ -51,6 +53,8 @@ interface ParentData {
   missing: MissingClip[];
   testMode: boolean;
   letterCase: LetterCase;
+  /** The step she unlocked by passing checks (see core's `playPosition`). */
+  unlocked: string | undefined;
 }
 
 async function loadParentData(now: number): Promise<ParentData> {
@@ -66,6 +70,7 @@ async function loadParentData(now: number): Promise<ParentData> {
     missing,
     testMode,
     letterCase,
+    unlocked,
   ] = await Promise.all([
     getActivePack(),
     progressRepo.get(),
@@ -78,6 +83,7 @@ async function loadParentData(now: number): Promise<ParentData> {
     missingClipsRepo.all(),
     settingsRepo.get('testMode'),
     settingsRepo.get('letterCase'),
+    settingsRepo.get('unlocked'),
   ]);
   return {
     pack,
@@ -91,6 +97,7 @@ async function loadParentData(now: number): Promise<ParentData> {
     missing,
     testMode,
     letterCase,
+    unlocked,
   };
 }
 
@@ -126,6 +133,7 @@ export function ParentView({ onBack }: { onBack: () => void }) {
   }
 
   const { pack, progress } = data;
+  const play = playPosition(pack, data.position, data.unlocked);
   return (
     <main class="screen parent" lang="en">
       {header}
@@ -134,6 +142,13 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         curriculum={pack.curriculum}
         stageId={data.position.stageId}
         saved={stageSaved}
+        aheadId={play.stageId !== data.position.stageId ? play.stageId : undefined}
+        onSetBack={() => {
+          setData({ ...data, unlocked: undefined });
+          Promise.all([settingsRepo.set('unlocked', undefined), settingsRepo.set('checkWait', {})])
+            .then(() => setStageSaved(true))
+            .catch(warn('set her step back'));
+        }}
         onChange={(stageId) => {
           const position: CurriculumPosition = { stageId, setBy: 'parent', ts: Date.now() };
           setData({ ...data, position });
@@ -149,6 +164,7 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         pairs={confusedPairs(progress)}
         newThisWeek={newWordsThisWeek(progress, now)}
         minutesThisWeek={Math.round(timePlayedMs(data.weekTimestamps) / 60_000)}
+        levels={levelRows(progress, pack.words, GAMES)}
       />
       <LettersCard
         letterCase={data.letterCase}
@@ -194,6 +210,8 @@ export function ParentView({ onBack }: { onBack: () => void }) {
           await Promise.all([
             settingsRepo.set('album', []),
             settingsRepo.set('lastSessionStruggled', false),
+            settingsRepo.set('unlocked', undefined),
+            settingsRepo.set('checkWait', {}),
           ]);
           await reload();
         }}

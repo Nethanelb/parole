@@ -1,6 +1,6 @@
-/** Progress: first-try accuracy per skill, trickiest words, letter mix-ups, and this week. */
-import { tp } from '../i18n';
-import type { PairRow, SkillRow, TrickyWord } from './stats';
+/** Progress: first-try accuracy per skill, level per game, trickiest words, mix-ups, this week. */
+import { type MessageKey, t, tp } from '../i18n';
+import type { LevelRow, PairRow, SkillRow, TrickyWord } from './stats';
 
 export interface ProgressCardProps {
   skills: readonly SkillRow[];
@@ -8,6 +8,8 @@ export interface ProgressCardProps {
   pairs: readonly PairRow[];
   newThisWeek: number;
   minutesThisWeek: number;
+  /** Level per game she has played (S18b). */
+  levels?: readonly LevelRow[];
 }
 
 export function ProgressCard({
@@ -16,6 +18,7 @@ export function ProgressCard({
   pairs,
   newThisWeek,
   minutesThisWeek,
+  levels = [],
 }: ProgressCardProps) {
   return (
     <section class="card" aria-labelledby="p-progress">
@@ -52,6 +55,20 @@ export function ProgressCard({
           </div>
         ))}
       </div>
+      <h3>{tp('progress.levels')}</h3>
+      {levels.length > 0 ? (
+        <ul class="levels">
+          {levels.map((l) => (
+            <li key={l.gameId}>
+              <span lang="it">{t(`games.${l.gameId}.title` as MessageKey)}</span>:{' '}
+              {tp('progress.level', { n: l.level })}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="note">{tp('progress.levelsNone')}</p>
+      )}
+      <p class="note">{tp('progress.levelsHelp')}</p>
       {tricky.length > 0 ? (
         <p>
           <b>{tp('progress.tricky')}</b> {tricky.map((w) => `${w.text} (${w.misses})`).join(', ')}

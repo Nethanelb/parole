@@ -857,6 +857,23 @@
   text-transform: none;
 }
 
+/* Level 3 (core's LOWER_CASE_LEVEL): a word or letter she knows well in capitals comes back
+   in lower case, for that round only. */
+:root[data-case="upper"] main.session[data-round-case="lower"] {
+  text-transform: none;
+}
+
+/* A check ("Sfida") of her step: a friendly badge, never a timer. */
+.check-badge {
+  align-self: flex-start;
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--soft);
+  border: 2px solid var(--ink);
+  font-size: 1rem;
+}
+
 /* Parent test mode: nothing is saved. */
 .test-badge {
   align-self: flex-start;

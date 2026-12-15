@@ -5,6 +5,7 @@ import { attempt } from '../data/testing';
 import {
   confusedPairs,
   FIRST_ANSWER_MS,
+  levelRows,
   newWordsThisWeek,
   skillRows,
   timePlayedMs,
@@ -78,5 +79,30 @@ describe('parent stats', () => {
     expect(timePlayedMs([t + 60_000, t, t + 30_000, t + 3_600_000])).toBe(
       FIRST_ANSWER_MS + 60_000 + FIRST_ANSWER_MS,
     );
+  });
+});
+
+describe('levelRows (S18b)', () => {
+  const games = [
+    {
+      id: 'quale-parola',
+      eligible: (ws: readonly { id: string }[]) => ws.filter((w) => w.id !== 'x'),
+    },
+    { id: 'dettato', eligible: () => [] },
+  ];
+  const words = ['mano', 'luna', 'x'].map((id) => ({
+    id,
+    stage: 'm-p-l',
+    source: 'base' as const,
+  }));
+
+  it('averages the levels of the items she played, and skips unplayed games', () => {
+    const log = [
+      ...[1, 2, 3, 4].map(() => attempt({ itemId: 'mano', correctFirstTry: true })),
+      attempt({ itemId: 'luna', correctFirstTry: true }),
+    ];
+    expect(levelRows(computeProgress(log), words, games as never)).toEqual([
+      { gameId: 'quale-parola', level: 2 },
+    ]);
   });
 });

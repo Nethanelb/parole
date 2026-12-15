@@ -86,6 +86,8 @@ export interface SessionInput {
   lastSessionStruggled: boolean;
   /** Ids of words she misspelled in her notebook. */
   hard?: ReadonlySet<string>;
+  /** Meet new current items before their first round (`meetNewCurrent`); the app turns it on. */
+  meetNew?: boolean;
 }
 
 const NO_HARD: ReadonlySet<string> = new Set();
@@ -100,6 +102,61 @@ export function isMastered(progress: Progress, id: string): boolean {
 /** True once she has had the "meet" round for the word. */
 export function hasMet(progress: Progress, id: string): boolean {
   return (progress.words[id]?.meets ?? 0) > 0;
+}
+
+/** Share of `items` she has mastered, 0 to 1 (0 with no items). */
+export function masteredShare(progress: Progress, items: readonly PackWord[]): number {
+  if (items.length === 0) return 0;
+  return items.filter((w) => isMastered(progress, w.id)).length / items.length;
+}
+
+/** From this share of her step mastered, the preview share grows. */
+export const PREVIEW_BOOST_SHARE = 0.6;
+
+/**
+ * Rule: once ≥ 60% of her step is mastered, a quarter of the current share moves to preview,
+ * so mastered items make room for new ones.
+ */
+export function growPreview(mix: SessionMix, stepMastered: number): SessionMix {
+  if (stepMastered < PREVIEW_BOOST_SHARE) return { ...mix };
+  const moved = mix.current / 4;
+  return { ...mix, current: mix.current - moved, preview: mix.preview + moved };
+}
+
+/** New items met in one session through `meetNewCurrent`, at most. */
+export const MAX_NEW_MEETS = 2;
+
+/**
+ * Rule (learn): a current item she has never met (e.g. the letters of a step she just unlocked)
+ * gets a meet round right before its first round, up to `MAX_NEW_MEETS` per session. Never
+ * right after a preview or meet round (never 2 in a row), never before the first round.
+ * `canMeet` says which items have a meet card.
+ */
+export function meetNewCurrent(
+  plan: readonly PlannedRound[],
+  progress: Progress,
+  canMeet: (itemId: string) => boolean,
+): PlannedRound[] {
+  const out: PlannedRound[] = [];
+  let added = 0;
+  for (const round of plan) {
+    const prev = out.at(-1);
+    if (
+      added < MAX_NEW_MEETS &&
+      round.role === 'current' &&
+      prev &&
+      prev.role !== 'meet' &&
+      prev.role !== 'preview' &&
+      !hasMet(progress, round.itemId) &&
+      !out.some((r) => r.itemId === round.itemId) &&
+      canMeet(round.itemId)
+    ) {
+      out.push({ itemId: round.itemId, role: 'meet', gameId: 'meet' });
+      added += 1;
+    }
+    out.push(round);
+  }
+  return out;
 }
 
 /** Rule: if the last session went badly, half the preview share goes to current. */
@@ -286,15 +343,21 @@ export function buildSession(input: SessionInput): PlannedRound[] {
     // Custom items with a stage (sentences, letters) wait until she reaches it; games that
     // allow preview can show one item of the next stages, after a meet round.
     const items = game.eligible(pack.words);
-    return buildCustomSession(reachedItems(items, pack, position), {
+    const step = items.filter((w) => w.stage === position.stageId);
+    const plan = buildCustomSession(reachedItems(items, pack, position), {
       length: game.sessionLength ?? length,
       progress,
       rng,
       gameId: game.id,
       preview: game.allowsPreview ? previewItems(items, pack, position) : [],
-      mix: effectiveMix(input.mix ?? DEFAULT_MIX, input.lastSessionStruggled),
+      mix: growPreview(
+        effectiveMix(input.mix ?? DEFAULT_MIX, input.lastSessionStruggled),
+        masteredShare(progress, step),
+      ),
       stageOrder: (id) => pack.curriculum.find((s) => s.id === id)?.order ?? 0,
     });
+    // Only games that preview have meet cards for their items.
+    return input.meetNew && game.allowsPreview ? meetNewCurrent(plan, progress, () => true) : plan;
   }
   const gameId = game?.id;
   const weight = (w: PackWord) => wordWeight({ id: w.id, hard: hard.has(w.id) }, progress);
@@ -328,8 +391,12 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   // The middle rounds, split by the mix.
   const middle = Math.max(0, length - sureWins.length);
   const free = (ws: readonly PackWord[]) => ws.filter((w) => !used.has(w.id));
+  const step = current.filter((w) => w.source !== 'notebook');
   const counts = splitCounts(
-    effectiveMix(input.mix ?? DEFAULT_MIX, input.lastSessionStruggled),
+    growPreview(
+      effectiveMix(input.mix ?? DEFAULT_MIX, input.lastSessionStruggled),
+      masteredShare(progress, step),
+    ),
     middle,
     { current: free(current).length, review: free(review).length, preview: free(preview).length },
     rng,
@@ -354,7 +421,11 @@ export function buildSession(input: SessionInput): PlannedRound[] {
     ...pickedCurrent.map((w) => withGame({ itemId: w.id, role: 'current' }, gameId)),
     ...[...pickedReview, ...topUp].map((w) => withGame({ itemId: w.id, role: 'review' }, gameId)),
   ];
-  return arrangeRounds(sureWins, others, plan.rounds, rng);
+  // Every pack word has a meet card; notebook words are hers already.
+  const rounds = arrangeRounds(sureWins, others, plan.rounds, rng);
+  if (!input.meetNew) return rounds;
+  const base = new Set(pack.words.filter((w) => w.source !== 'notebook').map((w) => w.id));
+  return meetNewCurrent(rounds, progress, (id) => base.has(id));
 }
 
 export interface CustomSessionInput {

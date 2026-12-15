@@ -35,7 +35,7 @@ describe('che-lettera', () => {
       const round = buildRound(mano, { pack, rng: createRng(seed) });
       expect(round.correctId).toBe('m');
       expect(round.choices.map((c) => c.id).sort()).toEqual(['m', 'n']);
-      expect(round.choices.map((c) => c.text).sort()).toEqual(['M', 'N']);
+      expect(round.choices.map((c) => c.text).sort()).toEqual(['m', 'n']);
       expect(round.pair).toBe('M/N');
       expect(round.hintKey).toBe('games.che-lettera.hint');
       expect(round.hintParams?.hint).toContain('labbra');
@@ -56,5 +56,21 @@ describe('che-lettera', () => {
     expect(new Set(round.choices.map((c) => c.id)).size).toBe(2);
     expect(round.choices.some((c) => 'aeiou'.includes(c.id))).toBe(false);
     expect(round.pair).toBeUndefined();
+  });
+});
+
+describe('levels (S18b)', () => {
+  it('level 3 adds a third letter of the same kind, taught by the word stage', () => {
+    const words = eligible(pack.words, pack) as Word[];
+    for (const w of words) {
+      const hard = buildRound(w, { pack, rng: createRng(1), level: 3 });
+      const ids = hard.choices.map((c) => c.id);
+      expect(ids).toContain(hard.correctId);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids.length).toBeGreaterThanOrEqual(2);
+      for (const l of ids)
+        expect(letterStageOrder(l, pack) ?? 99).toBeLessThanOrEqual(order(w.stage) ?? 0);
+    }
+    expect(buildRound(word('mano'), { pack, rng: createRng(1), level: 3 }).choices).toHaveLength(3);
   });
 });

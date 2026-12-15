@@ -4,7 +4,7 @@
  * through `playClip`, and records what `onAnswer` reports.
  */
 import type { LessonPack, Word } from '@parole/content';
-import type { GameDef, Rng, SkillId, TrackId } from '@parole/core';
+import type { GameDef, Level, Rng, SkillId, TrackId } from '@parole/core';
 import type { ComponentType } from 'preact';
 import type { MessageKey } from '../i18n';
 
@@ -62,6 +62,12 @@ export interface Round {
 export interface RoundContext {
   pack: LessonPack;
   rng: Rng;
+  /**
+   * The item's level from her results (core's `itemLevel`, default 1): games make the round
+   * harder at a higher level (more choices, closer distractors). Lower case at level 3 is the
+   * runner's job.
+   */
+  level?: Level;
 }
 
 export type AnswerOutcome = 'correct' | 'retry';

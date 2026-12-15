@@ -67,3 +67,16 @@ describe('fai-rima', () => {
     expect(round.choices.map((c) => c.id)).toContain('mano');
   });
 });
+
+describe('levels (S18b)', () => {
+  it('level 3 adds a third wrong picture', () => {
+    const [first] = eligible(pack.words, pack);
+    const w = word(first?.id ?? '');
+    for (let seed = 1; seed <= 20; seed++) {
+      expect(buildRound(w, { pack, rng: createRng(seed) }).choices).toHaveLength(3);
+      const hard = buildRound(w, { pack, rng: createRng(seed), level: 3 });
+      expect(hard.choices).toHaveLength(4);
+      expect(hard.choices.map((c) => c.id)).toContain(hard.correctId);
+    }
+  });
+});

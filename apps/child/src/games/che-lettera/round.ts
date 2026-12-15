@@ -7,7 +7,7 @@ import type { Round, RoundContext } from '../types';
 export interface LetterChoice {
   /** Lower case. */
   id: string;
-  /** Shown upper case, as she writes them at school. */
+  /** Lower case: the letter case setting (capitals first) and level 3 decide how it shows. */
   text: string;
 }
 
@@ -51,7 +51,8 @@ export function eligible(items: readonly PackWord[], pack: LessonPack = italianP
  * A word that isn't eligible (the runner can bring in an easy known word after 2 misses) is
  * played against another letter of the same kind, with no pair recorded.
  */
-export function buildRound(item: Word, { pack, rng }: RoundContext): CheLetteraRound {
+/** Level 3 adds a third letter of the same kind (vowel or consonant) taught by the word's stage. */
+export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): CheLetteraRound {
   const first = firstLetter(item);
   const cfg = pack.language;
   let [other] = shuffle(rng, knownPartners(item, pack));
@@ -63,6 +64,19 @@ export function buildRound(item: Word, { pack, rng }: RoundContext): CheLetteraR
     [other] = shuffle(rng, sameKind);
   }
   const letters = other ? [first, other] : [first];
+  if (level >= 3 && other) {
+    const stage = pack.curriculum.find((s) => s.id === item.stage)?.order ?? 0;
+    const [third] = shuffle(
+      rng,
+      cfg.alphabet.filter(
+        (l) =>
+          !letters.includes(l) &&
+          isVowel(l, cfg) === isVowel(first, cfg) &&
+          (letterStageOrder(l, pack) ?? Number.POSITIVE_INFINITY) <= stage,
+      ),
+    );
+    if (third) letters.push(third);
+  }
   const hint = cfg.letterHints[first];
   const round: CheLetteraRound = {
     itemId: item.id,
@@ -71,7 +85,7 @@ export function buildRound(item: Word, { pack, rng }: RoundContext): CheLetteraR
     hintKey: hint ? 'games.che-lettera.hint' : 'hint.listenAgain',
     revealText: item.text,
     emoji: item.emoji,
-    choices: shuffle(rng, letters).map((l) => ({ id: l, text: l.toUpperCase() })),
+    choices: shuffle(rng, letters).map((l) => ({ id: l, text: l })),
   };
   if (hint) round.hintParams = { hint };
   if (isPair && other) round.pair = pairKey(first, other);

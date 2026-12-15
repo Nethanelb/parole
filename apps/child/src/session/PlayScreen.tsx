@@ -6,17 +6,29 @@ import type { LessonPack } from '@parole/content';
 import {
   adaptClipId,
   applyAttempt,
+  buildCheck,
   buildSession,
+  checkPassed,
+  checkReady,
   createRng,
+  nextStageId,
   type PlannedRound,
   type Progress,
   type Rng,
   sessionWentBadly,
+  stepItems,
 } from '@parole/core';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { navigate } from '../app/router';
 import { player } from '../audio';
-import { attemptsRepo, getActivePack, getHardWords, progressRepo, settingsRepo } from '../data';
+import {
+  attemptsRepo,
+  getActivePack,
+  getHardWords,
+  getPlayPosition,
+  progressRepo,
+  settingsRepo,
+} from '../data';
 import type { AnyGame, PlayClip, PlaySequence } from '../games/types';
 import { t } from '../i18n';
 import { type AttemptDraft, SessionRunner } from './SessionRunner';
@@ -29,6 +41,8 @@ export interface Loaded {
   ids: { childId: string; deviceId: string };
   /** A parent is testing: attempts are folded in memory only, never stored. */
   testMode: boolean;
+  /** This session is a check ("Sfida") of her step; passing it unlocks `next`. */
+  check?: { stageId: string; next: string };
 }
 
 /**
@@ -54,17 +68,26 @@ export async function loadSession(
   game: AnyGame,
   seed = Math.floor(Math.random() * 2 ** 32),
 ): Promise<Loaded> {
-  const [pack, progress, position, mix, struggled, ids, hard, testMode] = await Promise.all([
-    getActivePack(),
+  const pack = await getActivePack();
+  const [progress, position, mix, struggled, ids, hard, testMode, checkWait] = await Promise.all([
     progressRepo.get(),
-    settingsRepo.get('position'),
+    getPlayPosition(pack),
     settingsRepo.get('mix'),
     settingsRepo.get('lastSessionStruggled'),
     settingsRepo.ids(),
     getHardWords(),
     settingsRepo.get('testMode'),
+    settingsRepo.get('checkWait'),
   ]);
   const rng = createRng(seed);
+  // Learn → play → check → move on: once most of this game's items at her step are mastered,
+  // the session is a check (unless she just tried one in this game and needs a play first).
+  const step = stepItems(game.eligible(pack.words), position.stageId);
+  const next = nextStageId(pack, position.stageId);
+  if (next && checkWait[game.id] !== position.stageId && checkReady(progress, step)) {
+    const plan = buildCheck(step, progress, rng, game.id);
+    return { pack, progress, plan, rng, ids, testMode, check: { stageId: position.stageId, next } };
+  }
   const plan = buildSession({
     pack,
     progress,
@@ -74,8 +97,26 @@ export async function loadSession(
     rng,
     lastSessionStruggled: struggled,
     hard,
+    meetNew: true,
   });
   return { pack, progress, plan, rng, ids, testMode };
+}
+
+/**
+ * Saves what a finished session changes: whether it went badly, and for a check, the step she
+ * unlocked (passed) or that this game waits for a normal session before the next check.
+ */
+export async function saveSessionEnd(
+  gameId: string,
+  firstTries: readonly boolean[],
+  check: Loaded['check'],
+): Promise<void> {
+  await settingsRepo.set('lastSessionStruggled', sessionWentBadly(firstTries));
+  const wait = { ...(await settingsRepo.get('checkWait')) };
+  delete wait[gameId];
+  if (check && checkPassed(firstTries)) await settingsRepo.set('unlocked', check.next);
+  else if (check) wait[gameId] = check.stageId;
+  await settingsRepo.set('checkWait', wait);
 }
 
 export function PlayScreen({ game }: { game: AnyGame }) {
@@ -136,11 +177,12 @@ export function PlayScreen({ game }: { game: AnyGame }) {
       record={record}
       playClip={players.playClip}
       playSequence={players.playSequence}
+      check={!!loaded.check}
       onFinish={(firstTries) => {
         if (loaded.testMode) return;
-        void settingsRepo
-          .set('lastSessionStruggled', sessionWentBadly(firstTries))
-          .catch((error: unknown) => console.warn('[parole] could not save settings', error));
+        void saveSessionEnd(game.id, firstTries, loaded.check).catch((error: unknown) =>
+          console.warn('[parole] could not save settings', error),
+        );
       }}
       onAgain={() => setSession((n) => n + 1)}
       onMenu={() => navigate({ name: 'home' })}

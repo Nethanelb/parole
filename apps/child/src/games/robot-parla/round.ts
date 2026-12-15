@@ -11,6 +11,8 @@ import type { ClipSequence, Round, RoundContext } from '../types';
 export const MIN_LETTERS = 2;
 export const MAX_LETTERS = 5;
 export const CHOICES = 3;
+/** Pictures at level 3. */
+export const CHOICES_HARD = 4;
 /** Pause between sounds: the robot's normal pace, and the slow one (Piano and the hint). */
 export const GAP_MS = 350;
 export const SLOW_GAP_MS = 600;
@@ -43,7 +45,12 @@ export function sounds(word: Word, gapMs: number): ClipSequence {
  * Two other pictures (distinct emoji), the most alike first: same first letter, then same
  * length, so she has to listen to the whole word.
  */
-export function distractors(word: Word, pack: LessonPack, rng: RoundContext['rng']): Word[] {
+export function distractors(
+  word: Word,
+  pack: LessonPack,
+  rng: RoundContext['rng'],
+  choices = CHOICES,
+): Word[] {
   const alike = (w: Word) =>
     (w.text[0] === word.text[0] ? 2 : 0) + (w.text.length === word.text.length ? 1 : 0);
   const pool = shuffle(
@@ -52,15 +59,19 @@ export function distractors(word: Word, pack: LessonPack, rng: RoundContext['rng
   ).sort((a, b) => alike(b) - alike(a));
   const out: Word[] = [];
   for (const w of pool) {
-    if (out.length >= CHOICES - 1) break;
+    if (out.length >= choices - 1) break;
     if (!out.some((o) => o.emoji === w.emoji || o.text === w.text)) out.push(w);
   }
   return out;
 }
 
-/** Ineligible words (the runner's easy-word swap) still play: the robot spells what it can. */
-export function buildRound(item: Word, { pack, rng }: RoundContext): RobotParlaRound {
-  const options = [item, ...distractors(item, pack, rng)];
+/**
+ * Ineligible words (the runner's easy-word swap) still play: the robot spells what it can.
+ * Level 3: 4 pictures instead of 3.
+ */
+export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): RobotParlaRound {
+  const n = level >= 3 ? CHOICES_HARD : CHOICES;
+  const options = [item, ...distractors(item, pack, rng, n)];
   return {
     itemId: item.id,
     correctId: item.id,
