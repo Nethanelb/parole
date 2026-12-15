@@ -32,12 +32,15 @@ export function knownEasyWords(progress: Progress): string[] {
  * From 2 misses, the next round becomes a `surewin` on an easy known word not already in the plan,
  * played in the game of the missed round. If that round was a `meet`, its word's later `preview`
  * round goes too. The input plan is not changed.
+ * `candidates` limits the easy word to items the game can play (progress holds every game's
+ * items, e.g. letter items of b d p q, which a word game can't play, and the other way round).
  */
 export function adjustAfterMiss(
   plan: readonly PlannedRound[],
   index: number,
   missStreak: number,
   progress: Progress,
+  candidates?: ReadonlySet<string>,
 ): AdjustResult {
   const offerCalm = missStreak >= CALM_AFTER_MISSES;
   const next = plan[index + 1];
@@ -45,7 +48,9 @@ export function adjustAfterMiss(
     return { plan: plan.slice(), offerCalm };
   }
   const inPlan = new Set(plan.map((r) => r.itemId));
-  const easy = knownEasyWords(progress).find((id) => !inPlan.has(id));
+  const easy = knownEasyWords(progress).find(
+    (id) => !inPlan.has(id) && (!candidates || candidates.has(id)),
+  );
   if (!easy) return { plan: plan.slice(), offerCalm };
 
   const missedGame = plan[index]?.gameId;

@@ -2,7 +2,7 @@ import { loadLanguage } from '@parole/content';
 import type { CurriculumPosition } from '@parole/core';
 import { describe, expect, it } from 'vitest';
 import { demoGame } from './_demo';
-import { findGame, GAMES, gamesForTrack, stageReached, TRACKS } from './registry';
+import { findGame, GAMES, gamesForTrack, stageReached, type TRACKS } from './registry';
 import type { AnyGame } from './types';
 
 const curriculum = loadLanguage('it').curriculum;
@@ -16,15 +16,30 @@ describe('registry', () => {
     expect(GAMES.every((g) => curriculum.some((s) => s.id === g.minStage))).toBe(true);
   });
 
-  it('has one real game in each of the first 3 tracks from s-t-n', () => {
+  it('has 6 real games, shown by stage', () => {
     const real = GAMES.filter((g) => g.id !== 'demo');
-    const ids = (track: (typeof TRACKS)[number]) =>
-      gamesForTrack(track, at('s-t-n'), curriculum, real).map((g) => g.id);
-    expect(ids('ascolto')).toEqual(['quale-parola']);
-    expect(ids('lettere')).toEqual(['che-lettera']);
-    expect(ids('sillabe')).toEqual(['costruisci-parola']);
+    expect(real).toHaveLength(6);
+    const ids = (track: (typeof TRACKS)[number], stage: string) =>
+      gamesForTrack(track, at(stage), curriculum, real).map((g) => g.id);
+    expect(ids('ascolto', 'm-p-l')).toEqual(['quale-parola', 'batti-sillabe']);
+    expect(ids('ascolto', 's-t-n')).toEqual(['quale-parola', 'fai-rima', 'batti-sillabe']);
+    expect(ids('lettere', 's-t-n')).toEqual(['che-lettera']);
+    expect(ids('lettere', 'r-d-f-v-b')).toEqual(['che-lettera', 'bdpq']);
+    expect(ids('sillabe', 's-t-n')).toEqual(['costruisci-parola']);
     // M/N needs N, which comes at s-t-n.
-    expect(gamesForTrack('lettere', at('m-p-l'), curriculum, real)).toEqual([]);
+    expect(ids('lettere', 'm-p-l')).toEqual([]);
+  });
+
+  it('every game has a session at its first stage', () => {
+    // Custom-item games ignore the words; word games need eligible words.
+    for (const g of GAMES) {
+      const words = loadLanguage('it').words.filter(
+        (w) =>
+          (curriculum.find((s) => s.id === w.stage)?.order ?? 99) <=
+          (curriculum.find((s) => s.id === g.minStage)?.order ?? -1),
+      );
+      expect(g.eligible(words).length, g.id).toBeGreaterThanOrEqual(2);
+    }
   });
 
   it('hides games whose first stage is later than hers', () => {

@@ -51,6 +51,11 @@ describe('adjustAfterMiss', () => {
     expect(adjustAfterMiss(withSole, 1, 2, progress).plan[2]?.itemId).toBe('luna');
   });
 
+  it('only picks an easy item the game can play (candidates)', () => {
+    expect(adjustAfterMiss(plan, 2, 2, progress, new Set(['luna'])).plan[3]?.itemId).toBe('luna');
+    expect(adjustAfterMiss(plan, 2, 2, progress, new Set(['see:b'])).plan).toEqual(plan);
+  });
+
   it('leaves a sure win in place, and the plan alone if no easy word is known', () => {
     expect(adjustAfterMiss(plan, 3, 2, progress).plan).toEqual(plan);
     expect(adjustAfterMiss(plan, 1, 2, emptyProgress()).plan).toEqual(plan);

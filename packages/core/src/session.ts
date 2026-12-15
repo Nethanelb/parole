@@ -15,16 +15,37 @@ import {
   type SessionPack,
 } from './curriculum';
 import type { Progress } from './progress';
-import { type Rng, shuffle, weightedPick } from './rng';
+import { type Rng, randomInt, shuffle, weightedPick } from './rng';
 import type { AttemptRole, GameId } from './types';
+
+/**
+ * Where a game's items come from: pack words (the default), or items the game makes itself
+ * (`custom`, e.g. the letters b d p q), which have no curriculum stage.
+ */
+export type ItemsFrom = 'words' | 'custom';
 
 /** What the session builder needs to know about a game; the games themselves live in the app. */
 export interface GameDef {
   id: GameId;
-  /** The words this game can play with (e.g. only words with a double letter). */
+  /**
+   * The words this game can play with (e.g. only words with a double letter). For
+   * `itemsFrom: 'custom'` it ignores the words and returns the game's own items.
+   */
   eligible(items: readonly PackWord[]): PackWord[];
   /** Easy enough (listening, picture choice) for preview words. */
   allowsPreview: boolean;
+  /** Default `words`. */
+  itemsFrom?: ItemsFrom;
+  /** Scored rounds per session, for `custom` games only (default: the session's `length`). */
+  sessionLength?: number;
+}
+
+/**
+ * An item a `custom` game makes. Items of different `kind`s alternate in the session
+ * (e.g. b d p q alternates "see" and "hear" rounds).
+ */
+export interface CustomItem extends PackWord {
+  kind?: string;
 }
 
 /** Shares of the middle (non-sure-win) scored rounds; they don't have to add up to 1. */
@@ -259,6 +280,14 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   const { pack, progress, position, rng, game } = input;
   const length = input.length ?? DEFAULT_LENGTH;
   const hard = input.hard ?? NO_HARD;
+  if (game?.itemsFrom === 'custom') {
+    return buildCustomSession(game.eligible(pack.words), {
+      length: game.sessionLength ?? length,
+      progress,
+      rng,
+      gameId: game.id,
+    });
+  }
   const gameId = game?.id;
   const weight = (w: PackWord) => wordWeight({ id: w.id, hard: hard.has(w.id) }, progress);
 
@@ -318,4 +347,54 @@ export function buildSession(input: SessionInput): PlannedRound[] {
     ...[...pickedReview, ...topUp].map((w) => withGame({ itemId: w.id, role: 'review' }, gameId)),
   ];
   return arrangeRounds(sureWins, others, plan.rounds, rng);
+}
+
+export interface CustomSessionInput {
+  length: number;
+  progress: Progress;
+  rng: Rng;
+  gameId: GameId;
+}
+
+const kindOf = (item: PackWord): string => (item as CustomItem).kind ?? '';
+
+/**
+ * Plans a session of a `custom` game's own items (no curriculum, so no current / review /
+ * preview split and no meet rounds). The rules that still apply:
+ * - the first and last rounds are sure wins (a mastered item, else the easiest);
+ * - the middle rounds are `current`, drawn by `wordWeight` (items with errors come more often);
+ * - kinds alternate: round i has kind `kinds[(i + offset) % kinds.length]`;
+ * - an item comes back only once every item of its kind has been used, never twice in a row.
+ */
+export function buildCustomSession(
+  items: readonly PackWord[],
+  { length, progress, rng, gameId }: CustomSessionInput,
+): PlannedRound[] {
+  if (items.length === 0 || length <= 0) return [];
+  const kinds = [...new Set(items.map(kindOf))].sort();
+  const offset = randomInt(rng, kinds.length);
+  const weight = (w: PackWord) => wordWeight({ id: w.id, hard: false }, progress);
+  const used = new Set<string>();
+  const out: PlannedRound[] = [];
+  for (let i = 0; i < length; i++) {
+    const kind = kinds[(i + offset) % kinds.length];
+    const pool = items.filter((w) => kindOf(w) === kind);
+    const previous = out.at(-1)?.itemId;
+    let free = pool.filter((w) => !used.has(w.id));
+    if (free.length === 0) free = pool.filter((w) => w.id !== previous);
+    if (free.length === 0) free = pool;
+    const sure = i === 0 || i === length - 1;
+    const id = sure
+      ? pickSureWins(
+          free.filter((w) => isMastered(progress, w.id)),
+          easiest(free, progress),
+          rng,
+          1,
+        )[0]
+      : weightedPick(rng, free, weight).id;
+    if (id === undefined) continue;
+    used.add(id);
+    out.push({ itemId: id, role: sure ? 'surewin' : 'current', gameId });
+  }
+  return out;
 }

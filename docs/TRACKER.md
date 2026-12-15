@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S12** |
+| Next session | **S13** |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S12 (Games: Fai rima, Batti le sillabe, b d p q): docs/sessions/S12-games-b.md.
-Context from the last session: 3 real games are in; copy `apps/child/src/games/quale-parola/` (round.ts / View.tsx / index.ts, helpers in `games/shared.ts`) and `e2e/games/quale-parola.spec.ts` (`startOffline` + `playSession` + `expectNoRed`). Hints with values use `Round.hintParams`, multi-clip hints `hintClipIds`; `buildRound` must also handle ineligible words (the runner's easy-word swap ignores `eligible`).
+Do session S13 (Games: Dettato, Una o due, Leggi e trova): docs/sessions/S13-games-c.md.
+Context from the last session: 6 games are in; use core's Italian GameIds (`dettato`, `una-o-due`, `leggi-trova`; the S13 file's `build-syllables` folder is `games/costruisci-parola/`). Games that don't play pack words (sentences for Leggi e trova, maybe `relations.doubles`) can use `itemsFrom: 'custom'` + `findItem` like `games/bdpq/` (see architecture "Adding a game"), but `buildCustomSession` ignores stages: filter by her stage yourself or extend core with tests. Win/extra audio: `Round.winClipIds`, `autoPlay: false` (Leggi e trova must not auto-play).
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -69,8 +69,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S09 | [Audio player and manifest](sessions/S09-audio-player.md) | DONE |
 | S10 | [Game framework, session runner, home, calm corner, meet round](sessions/S10-game-framework.md) | DONE |
 | S11 | [Games: Quale parola, Che lettera, Costruisci la parola](sessions/S11-games-a.md) | DONE |
-| S12 | [Games: Fai rima, Batti le sillabe, b d p q](sessions/S12-games-b.md) | NEXT |
-| S13 | [Games: Dettato, Una o due, Leggi e trova](sessions/S13-games-c.md) | TODO |
+| S12 | [Games: Fai rima, Batti le sillabe, b d p q](sessions/S12-games-b.md) | DONE |
+| S13 | [Games: Dettato, Una o due, Leggi e trova](sessions/S13-games-c.md) | NEXT |
 | S14 | [New: Il suono della lettera, Il robot parla](sessions/S14-games-new-a.md) | TODO |
 | S15 | [New: Il treno delle sillabe, Separa le parole](sessions/S15-games-new-b.md) | TODO |
 | S16 | [Word album, parent gate, local parent view](sessions/S16-album-parent-local.md) | TODO |
@@ -95,9 +95,13 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-15 | S09 | `core/clips.ts` (clip ids, `requiredClips`), `audioManifestSchema`, `audio-assets` manifest (629 ids → one 1.3 KB silent MP3) + `pnpm audio:placeholders`, Vite copy to `audio/`, child `player` (pool, missing log + `clip-missing` event), first-run preload with progress bar, no-speech grep test, offline audio e2e | #9 |
 | 2026-12-15 | S10 | `games/types.ts` (`ChildGame`, `Round`), registry + `gamesForTrack`, `PlayScreen` + `SessionRunner` (dots, hint/retry, attempt at first answer, `adjustAfterMiss`, calm offer, end screen), `MeetRound`, `Calm`, home by track, dev/test-only demo game; core `sessionWentBadly`, 3 calm clips; `pnpm deps` bans data/audio imports in games; e2e session + calm offline; architecture "Adding a game" | #10 |
 | 2026-12-15 | S11 | `quale-parola`, `che-lettera`, `costruisci-parola` (round.ts + View + index, unit tests), `games/shared.ts`, `ui` `<Slots>`/`<Tiles>`, `Round.hintParams`/`hintClipIds` in the runner, test-only `data-answer`; e2e `games/*.spec.ts` via `playSession` + `expectNoRed` | #11 |
+| 2026-12-15 | S12 | `fai-rima`, `batti-sillabe` (👏 per syllable), `bdpq` (custom letter items `see:b`/`hear:b`); core `GameDef.itemsFrom` + `sessionLength`, `CustomItem`, `buildCustomSession` (sure wins, weights, alternating kinds); `adjustAfterMiss(…, candidates)`; `Round.winClipIds`/`autoPlay`/`revealNote`, `ChildGame.findItem`; e2e for all 3 | #12 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S12: game ids follow core's Italian `GameId`s again (`fai-rima`, `batti-sillabe`, `bdpq`; the S12 file said `rhyme`/`count-syllables`). The runner now limits the after-2-misses easy item to the game's `eligible` ids (`candidates`), so word games never get letter items and vice versa; ineligible-word fallbacks in `buildRound` are now only defensive.
+- S12: custom-item games: `itemsFrom: 'custom'`, `eligible` returns own items, `findItem`, `sessionLength` (bdpq = 8). Their item ids go into `progress.words` (no meets, so `newWordsMet` is untouched); S16's album must skip ids with a `:`. `bdpq` shows from `r-d-f-v-b` with all 4 letters (q isn't taught until `z-q`, as in the prototype); `see` rounds set `autoPlay: false`.
+- S12: Fai rima starts at `s-t-n` (m-p-l has one rhyming word). Distractors skip words with the target's last 3 letters (limone/lezione both end in -one). Win clips: `winClipIds` (rhyme: both words; syllables: the `syl` clip).
 - S11: game ids kept core's Italian `GameId`s (`quale-parola`, `che-lettera`, `costruisci-parola`; the S11 file said `minimal-pairs` etc.), skills `minimal-pairs`, `letter-confusion` (+ `pair`), `syllable-building`. Quale parola's target is the planned word (not rng), so meet/preview roles stay true; rng picks the pair.
 - S11: `buildRound` must handle ineligible words (the runner's easy-word swap ignores `eligible`): each game falls back (any other picture / a same-kind letter, no `pair`). Che lettera only uses partners taught at or before the word's stage, so it starts at `s-t-n` (M/N).
 - S11: e2e: `startOffline(page, context, stage)` + `playSession(page, /Title/, answer)`; `answer(correctId, wrongFirst)` reads `data-answer` (test builds only). `expectNoRed` ignores `.p-vow` (vowels are raspberry by design). Hints with values use `hintParams`; two-clip hints use `hintClipIds`.

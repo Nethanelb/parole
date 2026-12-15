@@ -1,8 +1,11 @@
 /** Every game the child app knows; the home menu is generated from this list. */
 import type { CurriculumPosition, PackStage, TrackId } from '@parole/core';
 import { demoGame } from './_demo';
+import { battiSillabeGame } from './batti-sillabe';
+import { bdpqGame } from './bdpq';
 import { cheLetteraGame } from './che-lettera';
 import { costruisciParolaGame } from './costruisci-parola';
+import { faiRimaGame } from './fai-rima';
 import { qualeParolaGame } from './quale-parola';
 import type { AnyGame } from './types';
 
@@ -14,7 +17,10 @@ const WITH_DEMO = import.meta.env.DEV || import.meta.env.MODE === 'test';
 
 export const GAMES: readonly AnyGame[] = [
   qualeParolaGame,
+  faiRimaGame,
+  battiSillabeGame,
   cheLetteraGame,
+  bdpqGame,
   costruisciParolaGame,
   ...(WITH_DEMO ? [demoGame] : []),
 ];
