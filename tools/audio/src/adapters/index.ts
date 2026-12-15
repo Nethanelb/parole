@@ -4,7 +4,7 @@ import { googleAdapter } from './google';
 import { mockAdapter } from './mock';
 import type { Fetch, TtsAdapter } from './types';
 
-export { AZURE_FORMAT, azureAdapter, azureSsml } from './azure';
+export { AZURE_FORMAT, azureAdapter, azureRates, azureSsml } from './azure';
 export { googleAdapter } from './google';
 export { mockAdapter } from './mock';
 export type { SynthRequest, TtsAdapter, VendorId, Voice, VoiceGender } from './types';

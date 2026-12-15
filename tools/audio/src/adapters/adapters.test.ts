@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { word } from '../ssml';
+import { slow, word } from '../ssml';
 import {
   AZURE_FORMAT,
   adaptersFromEnv,
   azureAdapter,
+  azureRates,
   azureSsml,
   googleAdapter,
   mockAdapter,
@@ -128,6 +129,18 @@ describe('azure adapter', () => {
     expect(call?.init?.body).toBe(azureSsml(word('mano'), 'it-IT-ElsaNeural'));
     expect(String(call?.init?.body)).toContain('<voice name="it-IT-ElsaNeural">mano</voice>');
     expect(String(call?.init?.body)).toContain('version="1.0"');
+  });
+
+  it('turns "70% of normal" into Azure\'s relative -30% (live fix: 70% was read as +70%)', () => {
+    expect(azureSsml(slow('mano'), 'v')).toContain('<prosody rate="-30%">mano</prosody>');
+    expect(azureRates('<prosody rate="50%">')).toBe('<prosody rate="-50%">');
+    expect(azureRates('<prosody rate="120%">')).toBe('<prosody rate="+20%">');
+    expect(azureRates('<prosody rate="100%">')).toBe('<prosody rate="+0%">');
+    expect(azureRates('<prosody rate="30%">')).toBe('<prosody rate="-50%">');
+    expect(azureRates('<prosody rate="-10%">')).toBe('<prosody rate="-10%">');
+    expect(azureRates('<prosody rate="slow">ab</prosody>')).toBe(
+      '<prosody rate="slow">ab</prosody>',
+    );
   });
 
   it('rejects a malformed region (it goes into the URL)', () => {

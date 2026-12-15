@@ -16,10 +16,12 @@ describe('ssml', () => {
       '<speak xml:lang="it-IT">ma<break time="400ms"/>no</speak>',
     );
   });
-  it('phoneme uses IPA with a fallback text', () => {
+  it('phoneme uses IPA with a fallback text, at half speed (live fix: sounds were a blip)', () => {
     expect(phoneme('dz', 'z')).toBe(
-      '<speak xml:lang="it-IT"><phoneme alphabet="ipa" ph="dz">z</phoneme></speak>',
+      '<speak xml:lang="it-IT"><prosody rate="50%">' +
+        '<phoneme alphabet="ipa" ph="dz">z</phoneme></prosody></speak>',
     );
+    expect(phoneme('mː', 'mmm')).toContain('ph="mː"');
   });
   it('sentence is one <s> and text is escaped', () => {
     expect(sentence('Tom & <Jerry>')).toBe(

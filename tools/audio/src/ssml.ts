@@ -36,10 +36,21 @@ export function syllables(parts: readonly string[], locale = DEFAULT_LOCALE): st
   return speak(parts.map(escapeXml).join(`<break time="${SYLLABLE_BREAK_MS}ms"/>`), locale);
 }
 
-/** A letter sound from IPA; voices that ignore `<phoneme>` say the fallback text instead. */
+/**
+ * Letter sounds are said at half speed: at normal speed Azure's voices gave a 0.1–0.3 s blip,
+ * too short for a child to hear as "mmm" (live audition, S17). 50% is Azure's slowest rate.
+ */
+export const LETTER_SOUND_RATE = 50;
+
+/**
+ * A letter sound from IPA, at `LETTER_SOUND_RATE`; voices that ignore `<phoneme>` say the
+ * fallback text instead. Give continuants a length mark (`mː`) to hold them longer.
+ */
 export function phoneme(ipa: string, fallbackText: string, locale = DEFAULT_LOCALE): string {
   return speak(
-    `<phoneme alphabet="ipa" ph="${escapeXml(ipa)}">${escapeXml(fallbackText)}</phoneme>`,
+    `<prosody rate="${LETTER_SOUND_RATE}%">` +
+      `<phoneme alphabet="ipa" ph="${escapeXml(ipa)}">${escapeXml(fallbackText)}</phoneme>` +
+      '</prosody>',
     locale,
   );
 }

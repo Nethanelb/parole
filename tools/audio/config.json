@@ -1,5 +1,8 @@
 {
-  "vendor": null,
-  "voice": null,
-  "note": "Not chosen yet: run `pnpm audio:audition` with real keys, listen with an Italian speaker, then write the vendor id (google | azure) and voice name here."
+  "vendor": "azure",
+  "region": "swedencentral",
+  "voice": "it-IT-PalmiraNeural",
+  "altVoices": ["it-IT-IsabellaNeural"],
+  "altVoiceKinds": ["word", "sentence"],
+  "note": "Chosen 2026-12-15 by the parents after the S17 audition. `voice` is primary: instructions, hints, praise and letter sounds always use it, so they never change. Words and sentences (`altVoiceKinds`) are also generated in each `altVoices` voice and alternate, so she gets used to more than one speaker."
 }

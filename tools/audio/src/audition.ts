@@ -42,13 +42,13 @@ export const AUDITION_ITEMS: readonly AuditionItem[] = [
     id: 'sound-m',
     label: '/m/',
     listenFor: 'a hummed sound, not "emme"',
-    ssml: phoneme('m', 'mmm'),
+    ssml: phoneme('mː', 'mmm'),
   },
   {
     id: 'sound-s',
     label: '/s/',
     listenFor: 'a hiss, not "esse"',
-    ssml: phoneme('s', 'sss'),
+    ssml: phoneme('sː', 'sss'),
   },
   {
     id: 'sound-dz',
@@ -60,7 +60,7 @@ export const AUDITION_ITEMS: readonly AuditionItem[] = [
     id: 'sound-v',
     label: '/v/',
     listenFor: 'a buzz, not "vu"',
-    ssml: phoneme('v', 'vvv'),
+    ssml: phoneme('vː', 'vvv'),
   },
   {
     id: 'name-emme',

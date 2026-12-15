@@ -25,7 +25,11 @@
 4. **The child app uses the real manifest:**
    - Remove the placeholder manifest from the build.
    - The content validator now **fails** if a clip needed by a word at or before the `doubles` stage is missing; later stages only warn.
-5. **Size check:** print the total size of the audio. Aim for under 15 MB for the base pack.
+5. **Two voices (parents' choice in S17):** `config.json` has a primary `voice` (Palmira) and `altVoices` (Isabella) for `altVoiceKinds` (`word`, `sentence`).
+   - Generate those kinds in every voice; the manifest needs a per-voice variant for each such clip id (e.g. `variants: [{ voice, file, … }]`), so `audioManifestSchema` and the child player change.
+   - The player alternates the voices for those clips (e.g. per session or per play); everything else (UI, hints, praise, letter sounds) always uses the primary voice.
+   - Decide and note: do the `slow` and `syl` word variants alternate too? Default: no, primary only (they are teaching aids, like hints).
+6. **Size check:** print the total size of the audio. Aim for under 15 MB for the base pack.
 
 ## Done when
 All required clips exist and the app plays real Italian audio offline. TRACKER notes how many clips are still pending review.

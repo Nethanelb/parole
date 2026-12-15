@@ -11,12 +11,28 @@ interface AzureVoice {
   VoiceType?: string;
 }
 
+/** Azure's slowest and fastest rates, as a relative change in percent. */
+const AZURE_RATE_MIN = -50;
+const AZURE_RATE_MAX = 100;
+
+/**
+ * Our SSML says `rate="70%"` meaning "70% of normal" (W3C, as Google reads it). Azure reads an
+ * unsigned percentage as a *change* (+70%: faster), found in the live audition, so rewrite it
+ * as a signed relative change (`-30%`), within Azure's range.
+ */
+export function azureRates(body: string): string {
+  return body.replace(/rate="(\d+(?:\.\d+)?)%"/g, (_, pct: string) => {
+    const change = Math.min(AZURE_RATE_MAX, Math.max(AZURE_RATE_MIN, Number(pct) - 100));
+    return `rate="${change >= 0 ? '+' : ''}${change}%"`;
+  });
+}
+
 /** Azure needs `version`, the namespace and a `<voice>` element around the body. */
 export function azureSsml(ssml: string, voiceName: string): string {
   const { body, locale } = unwrapSpeak(ssml);
   return (
     `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${locale}">` +
-    `<voice name="${escapeXml(voiceName)}">${body}</voice></speak>`
+    `<voice name="${escapeXml(voiceName)}">${azureRates(body)}</voice></speak>`
   );
 }
 
