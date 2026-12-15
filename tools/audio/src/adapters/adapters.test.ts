@@ -9,7 +9,7 @@ import {
   googleAdapter,
   mockAdapter,
 } from '.';
-import type { Voice } from './types';
+import { HttpError, type Voice } from './types';
 
 type Call = { url: string; init: RequestInit | undefined };
 
@@ -127,7 +127,7 @@ describe('azure adapter', () => {
       'Content-Type': 'application/ssml+xml',
     });
     expect(call?.init?.body).toBe(azureSsml(word('mano'), 'it-IT-ElsaNeural'));
-    expect(String(call?.init?.body)).toContain('<voice name="it-IT-ElsaNeural">mano</voice>');
+    expect(String(call?.init?.body)).toMatch(/<voice name="it-IT-ElsaNeural">.*mano<\/voice>/);
     expect(String(call?.init?.body)).toContain('version="1.0"');
   });
 
@@ -141,6 +141,23 @@ describe('azure adapter', () => {
     expect(azureRates('<prosody rate="slow">ab</prosody>')).toBe(
       '<prosody rate="slow">ab</prosody>',
     );
+  });
+
+  it("trims Azure's silence padding with mstts:silence (live fix: clips were ~1.9 s)", () => {
+    const ssml = azureSsml(word('mano'), 'v');
+    expect(ssml).toContain('xmlns:mstts="https://www.w3.org/2001/mstts"');
+    expect(ssml).toContain('<voice name="v"><mstts:silence type="Leading-exact" value="50ms"/>');
+    expect(ssml).toContain('<mstts:silence type="Tailing-exact" value="100ms"/>mano</voice>');
+    expect(azureAdapter(KEY, 'westeurope').settings).toContain('silence 50/100');
+  });
+
+  it('errors carry the HTTP status for retries', async () => {
+    const f = fakeFetch(() => new Response('slow down', { status: 429 }));
+    const err = await azureAdapter(KEY, 'westeurope', f.fn)
+      .synth({ ssml: word('mano'), voice })
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(HttpError);
+    expect((err as HttpError).status).toBe(429);
   });
 
   it('rejects a malformed region (it goes into the URL)', () => {

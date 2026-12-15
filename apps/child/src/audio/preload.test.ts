@@ -85,4 +85,23 @@ describe('preloadClips', () => {
     expect(markDone).not.toHaveBeenCalled();
     expect(fake.stored.has('/a/clips/a.mp3')).toBe(true);
   });
+
+  it('downloads the alt-voice variants too', async () => {
+    const m: AudioManifest = {
+      version: 1,
+      clips: {
+        'it/word/mano/normal': { ...entry('clips/m.mp3'), variants: [entry('clips/m.i.mp3')] },
+      },
+    };
+    const fake = fakeCaches();
+    const result = await preloadClips({
+      manifest: m,
+      caches: fake.caches,
+      done: undefined,
+      markDone: async () => {},
+      url: (f) => `/a/${f}`,
+    });
+    expect(result).toBe('done');
+    expect([...fake.stored].sort()).toEqual(['/a/clips/m.i.mp3', '/a/clips/m.mp3']);
+  });
 });

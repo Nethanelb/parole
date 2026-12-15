@@ -22,15 +22,19 @@ Requirements: Node 24 (see `.nvmrc`) and pnpm 11 (`corepack enable` picks the ve
 
 ```sh
 pnpm install
-pnpm check     # lint + typecheck + unit tests + dependency guard + content check
+pnpm check     # lint + typecheck + unit tests + dependency guard + content check + audio check
 pnpm format    # format code with Biome
 pnpm test      # unit tests only (Vitest)
 pnpm deps      # dependency guard only
 pnpm content:check  # validate lesson content (data/<lang>/*.json)
 pnpm content:stages # write computed curriculum stages into words/sentences JSON
 pnpm content:review # regenerate docs/review/word-bank-it.md (teacher review sheet)
-pnpm audio:placeholders # rewrite packages/audio-assets/manifest.json (every clip → one silent file)
 pnpm audio:audition     # voice audition: 20 items in each TTS voice → tools/audio/audition/index.html
+pnpm audio:generate     # make every clip with the chosen voices (needs tools/audio/.env); skips unchanged ones
+pnpm audio:review       # review page at http://127.0.0.1:4310/: play, approve or flag each clip
+pnpm audio:check        # every clip needed up to the "doubles" stage is real audio (part of pnpm check)
+pnpm audio:checklist    # optional: docs/review/recording-checklist-it.md for human recordings
+pnpm audio:import <dir> # optional: phone recordings → packages/audio-assets/human/ (needs ffmpeg)
 ```
 
 ## Local development
@@ -56,7 +60,7 @@ Design system: import `@parole/ui/styles.css` once per app. It brings the self-h
 
 Local storage: the child app keeps the attempts log, a progress snapshot, settings and notebook words in IndexedDB (Dexie) through the repositories in `apps/child/src/data/` (see [docs/architecture.md](docs/architecture.md#child-data-layer-s08)). To start over in a browser, clear the site data for the app's origin.
 
-Audio: the child app plays pre-generated clips by id (`it/word/mano/normal`, see `core/src/clips.ts`) from `packages/audio-assets/manifest.json`; the build copies the manifest and `clips/` to `audio/`. Until real audio arrives (S17–S18), every clip points at one silent file. On first run the app downloads all clip files into the `parole-audio-v1` cache with a progress bar. It never uses browser speech synthesis (a unit test greps for it); a missing clip is logged in `missingClips`. When the word bank changes, run `pnpm audio:placeholders` (a unit test fails if the manifest is stale). The speech tools live in `tools/audio` (`@parole/audio-tools`, Node only): Google and Azure TTS adapters over plain `fetch` plus a silent mock, SSML builders (word, slow, syllables, IPA letter sounds, sentence), and `pnpm audio:audition`, which needs keys in `tools/audio/.env` (see `.env.example`; never committed). How to run and judge the audition: [docs/audio-audition.md](docs/audio-audition.md); the chosen voices are in `tools/audio/config.json` (Azure: Palmira primary, Isabella alternating for words and sentences).
+Audio: the child app plays pre-generated clips by id (`it/word/mano/normal`, see `core/src/clips.ts`) from `packages/audio-assets/manifest.json`; the build copies the manifest and `clips/` to `audio/`. Since S18 every clip is real Italian audio (Azure: Palmira, plus Isabella for words and sentences, alternating per session), about 4.7 MB.On first run the app downloads all clip files into the `parole-audio-v1` cache with a progress bar. It never uses browser speech synthesis (a unit test greps for it); a missing clip is logged in `missingClips`. When the word bank changes, run `pnpm audio:generate` (only new or changed clips are made; a unit test and `pnpm audio:check` fail if the manifest is stale), then `pnpm audio:review`. Mispronounced words get an override in `packages/content/data/it/pronunciation.json`. Human recordings are optional: [docs/recording-guide.md](docs/recording-guide.md). The speech tools live in `tools/audio` (`@parole/audio-tools`, Node only): Google and Azure TTS adapters over plain `fetch` plus a silent mock, SSML builders (word, slow, syllables, IPA letter sounds, sentence), and `pnpm audio:audition`, which needs keys in `tools/audio/.env` (see `.env.example`; never committed). How to run and judge the audition: [docs/audio-audition.md](docs/audio-audition.md); the chosen voices are in `tools/audio/config.json` (Azure: Palmira primary, Isabella alternating for words and sentences).
 
 ## Deploy
 

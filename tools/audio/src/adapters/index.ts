@@ -4,10 +4,11 @@ import { googleAdapter } from './google';
 import { mockAdapter } from './mock';
 import type { Fetch, TtsAdapter } from './types';
 
-export { AZURE_FORMAT, azureAdapter, azureRates, azureSsml } from './azure';
+export { AZURE_FORMAT, AZURE_SILENCE, azureAdapter, azureRates, azureSsml } from './azure';
 export { googleAdapter } from './google';
 export { mockAdapter } from './mock';
 export type { SynthRequest, TtsAdapter, VendorId, Voice, VoiceGender } from './types';
+export { HttpError } from './types';
 
 /** The real vendors whose keys are set; the mock only when none is (or when asked for). */
 export function adaptersFromEnv(

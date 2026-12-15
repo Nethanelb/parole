@@ -2,7 +2,7 @@ import type { AudioManifest } from '@parole/content';
 import { describe, expect, it, vi } from 'vitest';
 import { createMissingClipsRepo } from '../data/missingClips';
 import { dbOnce } from '../data/testing';
-import { CLIP_MISSING, type ClipMissingEvent, createPlayer } from './player';
+import { CLIP_MISSING, type ClipMissingEvent, createPlayer, pickRecording } from './player';
 
 const entry = {
   file: 'clips/_silence.mp3',
@@ -134,5 +134,41 @@ describe('player', () => {
     expect(second.src).toBe('/audio/clips/_silence.mp3');
     player.stop();
     expect(await seq).toEqual(['played', 'stopped']);
+  });
+
+  it('alternates the voice of clips with variants once per session (nextVoice)', async () => {
+    const isabella = { ...entry, file: 'clips/mano.isabella.mp3', voice: 'it-IT-IsabellaNeural' };
+    const m: AudioManifest = {
+      version: 1,
+      clips: {
+        'it/word/mano/normal': { ...entry, file: 'clips/mano.mp3', variants: [isabella] },
+        'it/ui/riprova': { ...entry, file: 'clips/riprova.mp3' },
+      },
+    };
+    const { player, audios } = setup(m);
+    const srcOf = async (id: string) => {
+      const p = player.play(id);
+      await vi.waitFor(() => expect(audios.some((a) => !a.paused)).toBe(true));
+      const a = audios.find((x) => !x.paused) as FakeAudio;
+      a.end();
+      await p;
+      return a.src;
+    };
+    expect(await srcOf('it/word/mano/normal')).toBe('/audio/clips/mano.mp3');
+    player.nextVoice();
+    expect(await srcOf('it/word/mano/normal')).toBe('/audio/clips/mano.isabella.mp3');
+    expect(await srcOf('it/ui/riprova')).toBe('/audio/clips/riprova.mp3');
+    player.nextVoice();
+    expect(await srcOf('it/word/mano/normal')).toBe('/audio/clips/mano.mp3');
+  });
+});
+
+describe('pickRecording', () => {
+  const alt = { ...entry, file: 'b.mp3' };
+  it('skips flagged alt recordings', () => {
+    const e = { ...entry, file: 'a.mp3', variants: [{ ...alt, review: 'flagged' as const }] };
+    expect(pickRecording(e, 1).file).toBe('a.mp3');
+    expect(pickRecording({ ...e, variants: [alt] }, 1).file).toBe('b.mp3');
+    expect(pickRecording({ ...e, variants: [alt] }, 2).file).toBe('a.mp3');
   });
 });

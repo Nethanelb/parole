@@ -12,6 +12,7 @@ All lesson content lives in `packages/content/data/<lang>/` as JSON. The schemas
 | `letters.json` | Letter names (b → "bi") and letter sounds (IPA) |
 | `language.json` | Vowels, alphabet, foreign letters, confusable sound pairs, hints |
 | `curriculum.json` | Curriculum stages, in teaching order |
+| `pronunciation.json` | Audio fixes per clip id (read by `pnpm audio:generate`, not part of the pack) |
 
 `loadLanguage('it')` in `src/load.ts` puts them together into the base `LessonPack`. If you change the base content, bump `BASE_PACK_VERSION` in `load.ts`.
 
@@ -38,6 +39,21 @@ Append to `words.json`:
 - `emoji` is required: games show it as the picture.
 - `reviewed` stays `false` until a teacher or parent has checked the word and its syllables.
 - `stage` is the curriculum stage id. Don't type it: run `pnpm content:stages`, which works it out (see below). `content:check` fails if it doesn't match.
+- Then make its audio: `pnpm audio:generate` (only new clips are made), and listen in `pnpm audio:review`. `pnpm audio:check` fails while a word up to the `doubles` stage has no audio.
+
+## Fix a pronunciation
+
+If the review page flags a clip the voice says wrong, add an override to `pronunciation.json`, keyed by clip id, then run `pnpm audio:generate` (only that clip is remade):
+
+```json
+{
+  "it/word/zaino/normal": { "ipa": "ˈdzaino", "note": "z is voiced" },
+  "it/word/zaino/slow": { "ipa": "ˈdzaino" },
+  "it/word/ancora/syl": { "ssml": "<speak xml:lang=\"it-IT\">an<break time=\"400ms\"/>co<break time=\"400ms\"/>ra</speak>" }
+}
+```
+
+`ipa` keeps the clip's speed (slow is still 70%); `ssml` replaces the whole clip (needed for `syl`). An override applies to every voice of that clip.
 
 ## Add a minimal pair, rhyme group or double
 

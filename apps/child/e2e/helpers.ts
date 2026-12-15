@@ -11,10 +11,27 @@ export async function waitForOfflineReady(page: Page): Promise<void> {
       }),
     );
   });
-  await page.waitForFunction(async () => {
-    const cache = await caches.open('parole-audio-v1');
-    return (await cache.keys()).some((r) => r.url.endsWith('/audio/clips/_silence.mp3'));
-  });
+  // The first-run download is done when every clip file (alt voices too) is in the audio cache.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          type Rec = { file: string; variants?: { file: string }[] };
+          const res = await fetch('audio/manifest.json');
+          const { clips } = (await res.json()) as { clips: Record<string, Rec> };
+          const files = new Set(
+            Object.values(clips).flatMap((c) => [c.file, ...(c.variants ?? []).map((v) => v.file)]),
+          );
+          const cache = await caches.open('parole-audio-v1');
+          const cached = new Set(
+            (await cache.keys()).map((r) => decodeURIComponent(new URL(r.url).pathname)),
+          );
+          return [...files].filter((f) => ![...cached].some((p) => p.endsWith(`/audio/${f}`)))
+            .length;
+        }),
+      { timeout: 60_000, message: 'clip files still downloading' },
+    )
+    .toBe(0);
 }
 
 /** Runs `fn` on one object store of the app's IndexedDB database. */
