@@ -26,6 +26,13 @@ export interface SettingRow {
   value: unknown;
 }
 
+/** A word the parents typed from her notebook, plus what she wrote if she got it wrong. */
+export interface NotebookWord extends Word {
+  source: 'notebook';
+  /** Her misspelling, or '' if she wrote it right. A filled-in value marks the word as hard. */
+  wrote: string;
+}
+
 export interface MissingClip {
   clipId: string;
   count: number;
@@ -45,8 +52,8 @@ export class ParoleDb extends Dexie {
   attempts!: EntityTable<StoredAttempt, 'id'>;
   progress!: EntityTable<ProgressSnapshot, 'key'>;
   settings!: EntityTable<SettingRow, 'key'>;
-  /** Notebook words typed by the parents (S16), with `source: 'notebook'`. */
-  localWords!: EntityTable<Word, 'id'>;
+  /** Notebook words typed by the parents in the local parent view. */
+  localWords!: EntityTable<NotebookWord, 'id'>;
   missingClips!: EntityTable<MissingClip, 'clipId'>;
 
   constructor(name = DB_NAME, options?: DexieOptions) {

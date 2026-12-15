@@ -29,6 +29,11 @@ function show(stageId: string) {
 }
 
 describe('Home', () => {
+  it('has a big button for her word album', () => {
+    show('vowels');
+    expect(screen.getByRole('button', { name: /Il mio album/ })).toBeTruthy();
+  });
+
   it('shows a section per track with games, and hides empty tracks', () => {
     show('s-t-n');
     expect(screen.getByRole('heading', { name: 'Ascolto' })).toBeTruthy();

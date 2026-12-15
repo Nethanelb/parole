@@ -2,6 +2,8 @@
   "app.title": "Parole",
   "home.calm": "Respiriamo insieme",
   "home.calmSub": "un momento di calma",
+  "home.album": "Il mio album",
+  "home.albumSub": "le parole che hai incontrato",
   "home.parents": "Per mamma e papà",
   "track.ascolto": "Ascolto",
   "track.lettere": "Lettere",
@@ -18,7 +20,6 @@
   "calm.done": "Bravissima. Sbagliare è così che si impara. 💛",
   "calm.back": "Torniamo a giocare",
   "calm.exit": "Esci",
-  "placeholder.soon": "Presto qui ci sarà un gioco nuovo!",
   "nav.home": "Torna a casa",
   "session.loading": "Un momento…",
   "session.empty": "Per questo gioco non ci sono ancora parole.",
@@ -116,5 +117,9 @@
   "games.separa-parole.sentence": "La frase senza spazi",
   "games.separa-parole.gap": "Spazio tra {before} e {after}",
   "games.separa-parole.done": "Fatto",
-  "games.separa-parole.hint": "Quasi! Leggi piano, una parola alla volta. Guarda la freccia."
+  "games.separa-parole.hint": "Quasi! Leggi piano, una parola alla volta. Guarda la freccia.",
+  "album.title": "Il mio album delle parole",
+  "album.empty": "Il tuo album ti aspetta! Gioca e trova le prime figurine.",
+  "album.new": "Nuovo!",
+  "album.mastered": "Figurina d'oro"
 }

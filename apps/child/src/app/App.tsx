@@ -2,11 +2,12 @@ import { useRegisterSW } from 'virtual:pwa-register/preact';
 import { loadLanguage } from '@parole/content';
 import type { CurriculumPosition } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
+import { Album } from '../album/Album';
 import { Calm } from '../calm/Calm';
 import { progressRepo, settingsRepo } from '../data';
 import { findGame } from '../games/registry';
+import { ParentLocal } from '../parent-local/ParentLocal';
 import { Home } from '../screens/Home';
-import { Placeholder } from '../screens/Placeholder';
 import { PlayScreen } from '../session/PlayScreen';
 import { navigate, useRoute } from './router';
 
@@ -70,7 +71,9 @@ export function App() {
       const game = findGame(route.gameId);
       return game ? <PlayScreen game={game} /> : <GoHome />;
     }
+    case 'album':
+      return <Album />;
     case 'parent':
-      return <Placeholder title="app.title" />;
+      return <ParentLocal onBack={goHome} />;
   }
 }

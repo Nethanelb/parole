@@ -8,6 +8,7 @@ describe('parseRoute', () => {
     ['#/', { name: 'home' }],
     ['#/calm', { name: 'calm' }],
     ['#/calm/', { name: 'calm' }],
+    ['#/album', { name: 'album' }],
     ['#/parent', { name: 'parent' }],
     ['#/play/minpair', { name: 'play', gameId: 'minpair' }],
   ] as [string, Route][])('%s', (hash, expected) => {
@@ -24,6 +25,7 @@ describe('parseRoute', () => {
     const routes: Route[] = [
       { name: 'home' },
       { name: 'calm' },
+      { name: 'album' },
       { name: 'parent' },
       { name: 'play', gameId: 'b d p q' },
     ];

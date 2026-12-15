@@ -5,6 +5,13 @@ import { createProgressRepo } from './progress';
 import { attempt, dbOnce, testDb } from './testing';
 
 describe('attemptsRepo', () => {
+  it('lists attempts since a time, in log order', async () => {
+    const repo = createAttemptsRepo(dbOnce());
+    const [a, b, c] = [attempt({ ts: 30 }), attempt({ ts: 10 }), attempt({ ts: 20 })];
+    for (const x of [b, c, a]) await repo.add(x);
+    expect((await repo.since(20)).map((x) => x.ts)).toEqual([20, 30]);
+  });
+
   it('writes the attempt and the snapshot together', async () => {
     const db = testDb();
     const repo = createAttemptsRepo(() => db);

@@ -110,8 +110,8 @@ Dexie database `parole`, version 1 (`SCHEMA_V1` in `db.ts`):
 |---|---|---|
 | `attempts` | `&id, ts, synced, itemId` | the attempts log: core `Attempt` + `synced: 0\|1` |
 | `progress` | `&key` | one row `{ key: 'snapshot', progress, lastAttemptTs }`, a cache of `computeProgress` |
-| `settings` | `&key` | `{ key, value }`: `childId`, `deviceId`, `position`, `mix`, `album`, `parentPin`, `storagePersisted`, `audioPreloaded` |
-| `localWords` | `&id` | notebook words typed by the parents, content `Word` with `source: 'notebook'` (S16) |
+| `settings` | `&key` | `{ key, value }`: `childId`, `deviceId`, `position`, `mix`, `album` (word ids at her last album visit), `storagePersisted`, `audioPreloaded`, `lastSessionStruggled` |
+| `localWords` | `&id` | notebook words typed by the parents: `NotebookWord` = content `Word` + `wrote` (her misspelling, `''` if none) (S16) |
 | `missingClips` | `&clipId, count, lastTs` | audio clips that were missing at play time; `missingClipsRepo.record(clipId)` (S09) |
 
 Repositories (each also has a `createXRepo(() => db)` factory, used by tests):
@@ -120,7 +120,8 @@ Repositories (each also has a `createXRepo(() => db)` factory, used by tests):
 - `progressRepo.get()` returns the snapshot when `snapshot.progress.attempts` equals the number of rows; otherwise it rebuilds from the log and stores the result. `clear()` drops only the cache, never log rows.
 - `settingsRepo.get/set` are typed by `Settings` with defaults (`position`: first curriculum stage, `setBy: 'auto'`; `mix`: `DEFAULT_MIX`). `childId` and `deviceId` are `crypto.randomUUID()`s created once inside a transaction (`ids()`); they can't be `set`.
 - `requestPersistence()` (`persist.ts`) calls `navigator.storage.persist()` on first run and stores the answer (`true`/`false`, or `null` if unsupported) in `storagePersisted`. `main.tsx` calls it with `settingsRepo.ids()` after the first render; failures are logged and never block play.
-- `getActivePack()` (`pack.ts`) is the base `LessonPack` from `@parole/content` with `localWords` merged in: a notebook word replaces the base word with the same id, others are appended. The result can go straight into `buildSession` as its `SessionPack`.
+- `getActivePack()` (`pack.ts`) is the base `LessonPack` from `@parole/content` with `localWords` merged in: a notebook word replaces the base word with the same id, others are appended. The result can go straight into `buildSession` as its `SessionPack` (`wrote` is stripped). `getHardWords()` is the set of notebook ids with `wrote` filled in; PlayScreen passes it as `buildSession`'s `hard`.
+- `localWordsRepo.all/put/remove` (S16) edits notebook words; removing one keeps her attempts. `attemptsRepo.since(ts)` reads the log from a time (time played this week).
 
 **Schema changes.** Add `this.version(N).stores({...})` (repeating every kept store) with an `.upgrade()` if rows need rewriting; never edit version 1. `upgrade.test.ts` shows the pattern with a test-only v2. Tests use `fake-indexeddb` with a fresh `IDBFactory` per database (`src/data/testing.ts`).
 
@@ -152,3 +153,10 @@ Repositories (each also has a `createXRepo(() => db)` factory, used by tests):
 5. Add its strings (`games.<id>.title`, `.subtitle`, prompts, hints) to `src/i18n/it.json`. New spoken phrases go in `UI_CLIP_KEYS`, then `pnpm audio:placeholders`.
 6. Register it in `GAMES` in `games/registry.ts`.
 7. Tests: a unit test for `buildRound` (same seed → same round, correct choice present) and `e2e/games/<id>.spec.ts` that plays it in airplane mode with `startOffline` + `playSession` from `e2e/helpers.ts`: the first round is answered wrong, then `expectNoRed`. Test builds put the right answer in the game stage's `data-answer`.
+
+## Word album and local parent area (S16)
+
+- **Album** (`#/album`, `src/album/`): `albumStickers(progress, pack.words, seenBefore)` makes one sticker per **pack word** in `progress.words` (custom ids like `see:b`, `build:ma` and sentence ids like `s001` are skipped because only pack words are looked up), oldest first. States: `met` (no scored attempt yet, pale), `learning`, `mastered` (≥ 80% first try over ≥ 5 scored attempts, gold border). "Nuovo!" = not in setting `album`, which is rewritten on each visit. Tap plays `clip.word(id)`. No numbers, no mistakes.
+- **Gate** (`#/parent`, `parent-local/Gate.tsx`): hold 3 s (pointer or Enter/Space), then "What is seven plus five?" in English words; a wrong answer gives a new sum. No PIN. Leaving the page locks it again.
+- **Parent view** (`parent-local/ParentView.tsx`, English via `tp()` and `i18n/en.json`; tips in `i18n/tips.en.json`): class stage (`position`, `setBy: 'parent'`), progress (`stats.ts`: first-try accuracy per skill, trickiest pack words, letter pairs, new words this ISO week, time played estimated from answer gaps ≤ 5 min), practice mix (`mix.ts`: 3 linked sliders that sum to 100, presets Ripasso 70/30/0, Bilanciato 50/30/20, Avanti! 40/25/35; saved as fractions), notebook words (`notebook.ts` + `syllables.ts` for a first syllable guess), device (persistence, answers stored, top 10 missing clips, `VITE_APP_VERSION` from `vite.config.ts`), and the prototype's calm tips.
+- **Test hook**: test builds (`--mode test`) expose `window.__parole.plan(gameId, seed)` (`session/testHooks.ts`), which plans a session like PlayScreen without playing it; `e2e/parent.spec.ts` uses it.

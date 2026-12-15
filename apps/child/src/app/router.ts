@@ -2,7 +2,11 @@ import { useEffect, useState } from 'preact/hooks';
 
 /** Hash routes work on GitHub Pages without a 404 workaround. */
 export type Route =
-  { name: 'home' } | { name: 'play'; gameId: string } | { name: 'calm' } | { name: 'parent' };
+  | { name: 'home' }
+  | { name: 'play'; gameId: string }
+  | { name: 'calm' }
+  | { name: 'album' }
+  | { name: 'parent' };
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, '').replace(/\/+$/, '') || '/';
@@ -10,6 +14,7 @@ export function parseRoute(hash: string): Route {
   if (parts.length === 0) return { name: 'home' };
   const [head, arg] = parts;
   if (head === 'calm' && parts.length === 1) return { name: 'calm' };
+  if (head === 'album' && parts.length === 1) return { name: 'album' };
   if (head === 'parent' && parts.length === 1) return { name: 'parent' };
   if (head === 'play' && arg && parts.length === 2) {
     return { name: 'play', gameId: decodeURIComponent(arg) };
@@ -25,6 +30,8 @@ export function href(route: Route): string {
       return `#/play/${encodeURIComponent(route.gameId)}`;
     case 'calm':
       return '#/calm';
+    case 'album':
+      return '#/album';
     case 'parent':
       return '#/parent';
   }

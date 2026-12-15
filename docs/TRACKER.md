@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S16** |
+| Next session | **S17** |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S16 (Word album, parent gate, local parent view): docs/sessions/S16-album-parent-local.md.
-Context from the last session: all 13 M1 games are in. The album must show only ids that are pack words: custom items (`see:b`, `sound:m`, `build:ma`, `read:ma`) and sentence ids (`s001`) also land in `progress.words`. First run starts at stage `vowels` (only Il suono della lettera plays there), so the stage picker matters.
+Do session S17 (Audio tools: TTS adapters and audition): docs/sessions/S17-audio-audition.md.
+Context from the last session: S16 is merged (album, parent gate, local parent view). If tools/audio/.env has no Google or Azure TTS key yet, build with the mock adapter and mark S17 WIP, as its file says. The audio manifest has 653 clip ids today (core `requiredClips`); notebook words typed by the parents have no clips and fall back to showing the word.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -73,8 +73,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S13 | [Games: Dettato, Una o due, Leggi e trova](sessions/S13-games-c.md) | DONE |
 | S14 | [New: Il suono della lettera, Il robot parla](sessions/S14-games-new-a.md) | DONE |
 | S15 | [New: Il treno delle sillabe, Separa le parole](sessions/S15-games-new-b.md) | DONE |
-| S16 | [Word album, parent gate, local parent view](sessions/S16-album-parent-local.md) | NEXT |
-| S17 | [Audio tools: TTS adapters and audition](sessions/S17-audio-audition.md) | TODO |
+| S16 | [Word album, parent gate, local parent view](sessions/S16-album-parent-local.md) | DONE |
+| S17 | [Audio tools: TTS adapters and audition](sessions/S17-audio-audition.md) | NEXT |
 | S18 | [Audio: generate, review page, real clips](sessions/S18-audio-generate.md) | TODO |
 | S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | TODO |
 
@@ -99,9 +99,13 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-15 | S13 | `dettato` (letter tiles + confusable distractors, ⌫ undo, wrong spelling → `wrongChoice`), `una-o-due` (word game over `relations.doubles`), `leggi-trova` (custom sentence items, alternating word colours, no auto-play); core `reachedItems` (custom items with a stage wait for her stage); `--alt` token; e2e for all 3 (9 ported games) | #13 |
 | 2026-12-15 | S14 | `suono-lettera` (letter sounds, from `vowels`, previews next-stage letters via meet), `robot-parla` (sound-by-sound blending, pictures only); core `isSimplyDecodable` + `complexSpellings` in the language config, `previewItems`, `addCustomPreview`; letter sounds for c g q; runner `ClipRef` sequences (`playSequence`) and `MeetCard`/`meetCard`; e2e for both (11 games) | #14 |
 | 2026-12-15 | S15 | `treno-sillabe` (open syllables at their stage, `build`/`read` kinds alternate, previews next consonant via meet with the syllable family), `separa-parole` (2-5-word sentences without apostrophes, 56 px gap buttons, Fatto, hint arrow); core `openSyllables`/`plainVowels`, `requiredClips` adds every open syllable (653 clips), `noOpenSyllables` in the language config; e2e for both (13 games) | #15 |
+| 2026-12-15 | S16 | Word album (`#/album`, 📒 on home: met/learning/mastered stickers, "Nuovo!", pack words only), parent gate (hold 3 s + sum in English words), local parent view (`#/parent`, English `en.json`): class stage, progress per skill + tricky words + pairs + this week, linked mix sliders with presets, notebook words (`localWords` + `wrote` → hard), device, calm tips; `window.__parole.plan` test hook; e2e `parent.spec.ts` | #16 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S16: notebook words are `NotebookWord` (`Word` + `wrote`) in `localWords`; `getHardWords()` feeds `buildSession`'s `hard`. A notebook word is always `current` (or a sure win when the pool is tiny). They have no audio clips: the runner shows the word. The setting `parentPin` was dropped (gate has no PIN); `album` now means "ids at her last album visit".
+- S16: album "mastered" is word-level (≥ 80% first try over ≥ 5 scored attempts), stricter than core's `isMastered` (2 ok, no recent error), on purpose: gold should feel earned. Time played is estimated from attempt gaps (≤ 5 min, + 20 s per stretch): attempts have no duration.
+- S16: test builds expose `window.__parole.plan(gameId, seed)` (`session/testHooks.ts`); `e2e/helpers.ts` has `openParent` and `planSessions`. Files differing only in case break `tsc` on Windows (`album.ts` vs `Album.tsx`): logic lives in `stickers.ts` / `sum.ts`.
 - S15: core ids kept (`treno-sillabe`, `separa-parole`; the S15 file said `syllable-train`/`split-words`). Treno items are `build:ma`/`read:ma` (S16's album must skip them: they have a `:`); a syllable's stage is content's `computeStage` (`ca` at `c-g-hard`, `ce` at `c-g-soft`, `z*` at `z-q`; `q` skipped via `noOpenSyllables`). Build rounds are a real choice (the syllable plays, she hooks the right carriage; only carriages taught by then), not free play. Read rounds: 🔊 n plays a sound, 👍 picks it; "Ascolta" plays all sounds in order.
 - S15: Separa le parole reports her built sentence as the choice (`wrongChoice` = her spacing); the hint arrow marks the first missing gap, else her first extra one. Gaps are 56 px buttons overlapping 36 px-wide letters (they tiled wrong at narrower widths). Starts at `c-g-hard` (4 sentences), as Leggi e trova.
 - S14: custom games with `allowsPreview: true` get at most 1 preview item per session from the nearest next stage (`addCustomPreview`), with a meet round if not met: they must define `meetCard` (registry test). S15's syllable train can use this for "the next stage's consonant as preview". Clip fields in `Round` accept `{ ids, gapMs }` sequences (`ClipRef`); the runner plays them through the player's `playSequence`.
@@ -144,7 +148,8 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 - S00: prototype = claude.ai artifact slug `011308fe-8d30-45dc-9202-194debf6cbad` (read with the claude-artifacts `read_artifact` tool). S01 saves it to `prototype/index.html`.
 
 ## Follow-ups (found during work, not yet scheduled)
-- First run starts at stage `vowels`: only Il suono della lettera plays there (S14). S16's stage picker should still ask the parents for her real stage.
+- The local parent view (S16) will move to / sync with `apps/parent` in M2; the notebook form then gets photo reading.
+- The parent "What each game trains" tip is the prototype's text (asked to port it exactly); it doesn't name the 4 new games yet.
 - Che lettera picks partners per word stage via a static `italianPack` in `games/shared.ts`; when a second language arrives, `eligible` needs the active pack (extend `GameDef.eligible` with the pack).
 - No Vitest coverage provider is installed (`@vitest/coverage-v8`); add one if we want coverage numbers in CI.
 
@@ -152,4 +157,4 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 - [ ] Voice audition with an Italian speaker (before S17; needs Google Cloud and Azure TTS keys)
 - [ ] Native speaker records the core ~100 words and the letter sounds (before S18)
 - [ ] A teacher checks the word bank and curriculum map: **ready to send** (`docs/review/word-bank-it.md`, generated in S05)
-- [ ] Note which letter/stage her class is on right now (for S16)
+- [ ] **Set her class stage** in the app: home → "Per mamma e papà" → hold 3 s → Class stage (a new phone starts at the vowels)

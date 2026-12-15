@@ -1,0 +1,85 @@
+{
+  "title": "💛 Calm and confidence tips",
+  "note": "General guidance for families, not medical advice. Her specialist and school can tailor it.",
+  "sections": [
+    {
+      "summary": "When homework turns into tears",
+      "open": true,
+      "items": [
+        { "text": "Stop before she is frustrated. Ten calm minutes beat thirty tense ones." },
+        { "text": "Start with something she can win, then the hard bit, then end on an easy win." },
+        { "text": "Name the feeling first (\"this is frustrating\"), fix the task second." },
+        { "text": "Offer a choice: \"Which game first?\" Choice gives back a sense of control." },
+        { "text": "Use the 🌬️ corner together: breathe in for 4, out for 6, three times." }
+      ]
+    },
+    {
+      "summary": "When she says \"I'm stupid\" or \"I can't\"",
+      "items": [
+        { "text": "Say that reading is hard for her brain right now, not that she is not smart." },
+        {
+          "text": "You and her mother had the same difficulty: tell her that story and what helped you. It lands more than any reassurance."
+        },
+        {
+          "text": "Praise effort and strategy (\"you slowed down and sounded it out\"), not speed or correctness."
+        },
+        {
+          "text": "Treat mistakes as information: \"Your ears found a tricky one. Let's train it.\""
+        }
+      ]
+    },
+    {
+      "summary": "Before school tests or reading aloud",
+      "items": [
+        {
+          "text": "Ask the teacher not to make her read aloud cold in front of the class. Offer to practice the passage at home first."
+        },
+        {
+          "text": "Ask for oral checks, extra time, instructions read aloud, and spelling not marked down. A PDP can put this in writing once there is a diagnosis; ask the school what they can do before that."
+        },
+        {
+          "text": "Keep the morning calm: same routine, a short breathing moment, a kind goodbye line."
+        }
+      ]
+    },
+    {
+      "summary": "Keeping reading a pleasure",
+      "items": [
+        {
+          "text": "Read aloud to her every night, in whichever language, and listen to audiobooks. Stories build vocabulary and love of books while decoding catches up."
+        },
+        { "text": "Take turns reading a sentence each. Let her pick the book." },
+        { "text": "Keep French as stories, songs and talking for now." }
+      ]
+    },
+    {
+      "summary": "Signs she may be getting anxious",
+      "items": [
+        {
+          "text": "Stomachaches or headaches on school mornings, refusing homework, hiding reading, outbursts, trouble sleeping."
+        },
+        {
+          "text": "If you notice these, tell the teacher and her pediatrician or psychologist. Emotional support belongs alongside the reading support."
+        }
+      ]
+    },
+    {
+      "summary": "What each game trains",
+      "items": [
+        {
+          "lead": "Quale parola / Rime / Sillabe:",
+          "text": "hearing the sounds inside words (phonological awareness)."
+        },
+        {
+          "lead": "Che lettera / b d p q / Vocale:",
+          "text": "linking sounds to letters and telling mirror letters apart."
+        },
+        {
+          "lead": "Costruisci / Dettato / Una o due:",
+          "text": "spelling patterns, syllables and double letters."
+        },
+        { "lead": "Leggi e trova:", "text": "reading short sentences and understanding them." }
+      ]
+    }
+  ]
+}

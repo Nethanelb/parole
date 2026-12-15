@@ -14,12 +14,12 @@ import {
 import { useEffect, useState } from 'preact/hooks';
 import { navigate } from '../app/router';
 import { player } from '../audio';
-import { attemptsRepo, getActivePack, progressRepo, settingsRepo } from '../data';
+import { attemptsRepo, getActivePack, getHardWords, progressRepo, settingsRepo } from '../data';
 import type { AnyGame, PlayClip, PlaySequence } from '../games/types';
 import { t } from '../i18n';
 import { type AttemptDraft, SessionRunner } from './SessionRunner';
 
-interface Loaded {
+export interface Loaded {
   pack: LessonPack;
   progress: Progress;
   plan: PlannedRound[];
@@ -30,16 +30,21 @@ interface Loaded {
 const playClip: PlayClip = (id) => player.play(id);
 const playSequence: PlaySequence = (ids, gapMs) => player.playSequence(ids, gapMs);
 
-async function load(game: AnyGame): Promise<Loaded> {
-  const [pack, progress, position, mix, struggled, ids] = await Promise.all([
+/** Plans a session of `game` from what is stored (also the e2e test hook, see `testHooks.ts`). */
+export async function loadSession(
+  game: AnyGame,
+  seed = Math.floor(Math.random() * 2 ** 32),
+): Promise<Loaded> {
+  const [pack, progress, position, mix, struggled, ids, hard] = await Promise.all([
     getActivePack(),
     progressRepo.get(),
     settingsRepo.get('position'),
     settingsRepo.get('mix'),
     settingsRepo.get('lastSessionStruggled'),
     settingsRepo.ids(),
+    getHardWords(),
   ]);
-  const rng = createRng(Math.floor(Math.random() * 2 ** 32));
+  const rng = createRng(seed);
   const plan = buildSession({
     pack,
     progress,
@@ -48,6 +53,7 @@ async function load(game: AnyGame): Promise<Loaded> {
     game,
     rng,
     lastSessionStruggled: struggled,
+    hard,
   });
   return { pack, progress, plan, rng, ids };
 }
@@ -59,7 +65,7 @@ export function PlayScreen({ game }: { game: AnyGame }) {
   useEffect(() => {
     let live = true;
     setLoaded(undefined);
-    load(game)
+    loadSession(game)
       .then((l) => live && setLoaded(l))
       .catch((error: unknown) => {
         console.warn('[parole] could not start the session', error);

@@ -5,6 +5,10 @@ import { App } from './app/App';
 import { startPreload } from './audio';
 import { requestPersistence, settingsRepo } from './data';
 
+if (import.meta.env.MODE === 'test') {
+  void import('./session/testHooks').then((m) => m.installTestHooks());
+}
+
 const root = document.getElementById('app');
 if (root) render(<App />, root);
 
