@@ -42,7 +42,12 @@ export function alternates(id: string, kind: ClipKind, config: AudioConfig): boo
   return kind !== 'word' || id.endsWith('/normal');
 }
 
-/** Every file to make: one per clip in the primary voice, plus alt-voice variants. */
+/** The primary voice of a clip kind: `kindVoice` if set, else `voice`. */
+export function primaryVoice(kind: ClipKind, config: AudioConfig): string {
+  return config.kindVoice[kind] ?? config.voice;
+}
+
+/** Every file to make: one per clip in its kind's primary voice, plus alt-voice variants. */
 export function planJobs(
   ids: readonly string[],
   pack: LessonPack,
@@ -54,7 +59,12 @@ export function planJobs(
   for (const id of ids) {
     const src = clipSource(id, pack, overrides, locale);
     const base = { id, kind: src.kind, label: src.label, ssml: src.ssml };
-    jobs.push({ ...base, voice: config.voice, file: clipFile(id), primary: true });
+    jobs.push({
+      ...base,
+      voice: primaryVoice(src.kind, config),
+      file: clipFile(id),
+      primary: true,
+    });
     if (alternates(id, src.kind, config))
       for (const alt of config.altVoices)
         jobs.push({ ...base, voice: alt, file: clipFile(id, alt), primary: false });

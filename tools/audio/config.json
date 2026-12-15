@@ -1,8 +1,9 @@
 {
   "vendor": "azure",
   "region": "swedencentral",
-  "voice": "it-IT-PalmiraNeural",
+  "voice": "it-IT-Isabella:DragonHDLatestNeural",
+  "kindVoice": { "word": "it-IT-PalmiraNeural", "sentence": "it-IT-PalmiraNeural" },
   "altVoices": ["it-IT-IsabellaNeural"],
   "altVoiceKinds": ["word", "sentence"],
-  "note": "Chosen 2026-12-15 by the parents after the S17 audition. `voice` is primary: instructions, hints, praise and letter sounds always use it, so they never change. Words and sentences (`altVoiceKinds`) are also generated in each `altVoices` voice and alternate, so she gets used to more than one speaker."
+  "note": "Chosen by the parents. S17 audition: Palmira primary, Isabella alternating for words and sentences (she hears 2 speakers). 2026-12-15: Palmira can't roll the R (one tap even in \"rana\"); the parents picked Isabella HD as the best R, so `voice` (letter sounds, syllables, UI phrases: always this voice) is Isabella HD, and `kindVoice` keeps words and sentences in Palmira, alternating with Isabella as before."
 }

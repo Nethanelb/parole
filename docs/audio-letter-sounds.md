@@ -1,5 +1,10 @@
 # Letter sounds: how each one is made, and why
 
+> **Update (2026-12-15, fix 5): letters, syllables and UI phrases are Isabella HD** (`it-IT-Isabella:DragonHDLatestNeural`, `voice` in `tools/audio/config.json`); words and sentences stay Palmira + Isabella (`kindVoice`). Why: Palmira says every R as one short tap, even in "rana" and "terra", so her "ra re ri" was "not Italian enough". The parents heard 8 voices and picked Isabella HD as the best rolled R. Notes on the HD voice:
+> - It honours `<phoneme alphabet="ipa">` and signed prosody rates (`-25%`; a bare `75%` means *faster* in Azure, which `azureRates` already handles).
+> - Its viseme events don't match the text, so the viseme check below can't be used for it; use speech-to-text and the parents' ear.
+> - It's generative: each take differs, and on tiny inputs it sometimes adds sounds ("pi" came out 2.9 s). After generating, compare clip lengths with the previous voice and regenerate (`--only <id> --force`) any that are much longer. M, F and T single sounds stay ~1.5× Palmira's in every take.
+>
 > **Update (2026-12-15, fix 4): B D G Z L R V are said by their syllables.** The parents marked these 7 wrong in every form, so the games no longer play them alone. Il suono della lettera plays "ba … be … bi" (G: "ga … go … gu", so it stays hard) from the existing syllable clips (`bySyllables` in `packages/content/data/it/letters.json`), and Il robot parla says a word with one of them syllable by syllable ("lu … po"). This is how Italian classes teach consonants (fonosillabico). The parents refused other voices or recordings: everything stays Palmira. P T C Q M N S F keep the single sounds below, which the parents approved.
 >
 > What was tried and failed for the 7, so nobody repeats it:
