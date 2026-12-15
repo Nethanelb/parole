@@ -51,3 +51,17 @@ export const NO_PICTURE = '👂';
 
 /** A choice without its picture: the written word only, so only reading finds it. */
 export const withoutPicture = (c: PictureChoice): PictureChoice => ({ ...c, emoji: '' });
+
+/** Pause between the syllables that stand in for a letter's sound ("ba … be … bi"). */
+export const SYLLABLE_SOUND_GAP_MS = 300;
+
+/**
+ * Letters the voice can't say alone (content's `bySyllables`): the games say their syllables
+ * instead. Lower case letter → its syllables.
+ */
+export function syllableLetters(pack: LessonPack): Map<string, readonly string[]> {
+  const out = new Map<string, readonly string[]>();
+  for (const l of pack.letters)
+    if (l.kind === 'sound' && l.bySyllables) out.set(l.letter.toLowerCase(), l.bySyllables);
+  return out;
+}

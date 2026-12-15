@@ -49,6 +49,12 @@ export const letterSoundSchema = z.object({
   ipa: z.string().min(1),
   /** How the name is spelled out for a child, e.g. b → "bi". */
   say: z.string().min(1).optional(),
+  /**
+   * A sound the voice can't say alone (B D G Z L R V in Italian: it spells them out or adds a
+   * vowel, parents by ear, 2026-12-15): the games say its syllables instead, "ba, be, bi", as
+   * Italian classes teach them (fonosillabico). Open syllables that keep the letter's sound.
+   */
+  bySyllables: z.array(z.string().min(2)).min(1).optional(),
 });
 export type LetterSound = z.infer<typeof letterSoundSchema>;
 

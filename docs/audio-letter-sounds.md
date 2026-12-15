@@ -1,5 +1,14 @@
 # Letter sounds: how each one is made, and why
 
+> **Update (2026-12-15, fix 4): B D G Z L R V are said by their syllables.** The parents marked these 7 wrong in every form, so the games no longer play them alone. Il suono della lettera plays "ba … be … bi" (G: "ga … go … gu", so it stays hard) from the existing syllable clips (`bySyllables` in `packages/content/data/it/letters.json`), and Il robot parla says a word with one of them syllable by syllable ("lu … po"). This is how Italian classes teach consonants (fonosillabico). The parents refused other voices or recordings: everything stays Palmira. P T C Q M N S F keep the single sounds below, which the parents approved.
+>
+> What was tried and failed for the 7, so nobody repeats it:
+> - IPA alone (`b`), IPA held (`lll`), IPA + schwa (`bə`): wrong, or "la"/"ba".
+> - Cutting the consonant out of a word Palmira says (round 2: start of "banana", "rana"…): Azure's viseme timings lag the sound by ~50 ms, so the cut kept the vowel ("ba"). Round 3 cut on measured loudness + brightness (word ends "snob", "sud"; double letters "palla", "terra", "ovvio"), no vowel left by measurement, and still sounded wrong to the parents.
+> - Palmira can't say a lone syllable either: as plain text she reads some as letter names.
+>
+> **Syllable clips with an IPA override** (`pronunciation.json`): ba, be, pa, pu, ca, na, ra, den, uc. As plain text Palmira read them as letter names; the viseme sequence shows it ("ra" → e-r-e-a, "pa" → p-i-a, "na" → e-n-e-a, "den" → d-i-e-n-n-e); with `<phoneme alphabet="ipa">` they come out as consonant + vowel. The other 141 syllables have the same visemes either way (open/closed "o" and "z" = "ts" aside). Check a new syllable the same way before shipping it.
+
 Letter-sound clips (`it/letter/<x>/sound`, `sound-mid`, `sound-fast`) are made by `letterSound` in `tools/audio/src/clip-ssml.ts`, voice Palmira, at 75 / 88 / 100%. **Don't change one rule for all consonants without listening.** Two earlier fixes each broke a letter that way.
 
 | Kind | Letters | How it's made | Why |

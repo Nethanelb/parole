@@ -1,5 +1,5 @@
 import { loadLanguage, type Word } from '@parole/content';
-import { buildSession, createRng, emptyProgress } from '@parole/core';
+import { buildSession, createRng, emptyProgress, requiredClips } from '@parole/core';
 import { describe, expect, it } from 'vitest';
 import { robotParlaGame } from '.';
 import { buildRound, eligible, GAP_MS, SLOW_GAP_MS, soundLetters } from './round';
@@ -41,6 +41,20 @@ describe('robot-parla', () => {
     expect(round.winClipIds).toEqual(['it/word/mano/normal']);
     expect(GAP_MS).toBe(350);
     expect(SLOW_GAP_MS).toBe(600);
+  });
+
+  it('says a word with B D G Z L R V syllable by syllable (the voice spells those alone)', () => {
+    const lupo = robotWords.find((w) => /[bdglrvz]/.test(w.text));
+    if (!lupo) throw new Error('no robot word with a syllable letter');
+    const round = buildRound(lupo, { pack, rng: createRng(1) });
+    const syl = lupo.syllables.map((s) => `it/syllable/${s}`);
+    expect(round.clipIds.prompt).toEqual({ ids: syl, gapMs: GAP_MS });
+    expect(round.hintClipIds?.[0]).toEqual({ ids: syl, gapMs: SLOW_GAP_MS });
+    // Every syllable it says has a clip in the pack.
+    const clips = new Set(requiredClips(pack));
+    for (const w of robotWords)
+      for (const s of w.syllables)
+        expect(clips.has(`it/syllable/${s}`), `${w.id}: ${s}`).toBe(true);
   });
 
   it('every letter of every robot word has a sound clip in the pack', () => {

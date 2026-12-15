@@ -41,7 +41,8 @@
   {
     "letter": "z",
     "kind": "sound",
-    "ipa": "dz"
+    "ipa": "dz",
+    "bySyllables": ["za", "ze", "zi"]
   },
   {
     "letter": "f",
@@ -51,17 +52,20 @@
   {
     "letter": "v",
     "kind": "sound",
-    "ipa": "v"
+    "ipa": "v",
+    "bySyllables": ["va", "ve", "vi"]
   },
   {
     "letter": "b",
     "kind": "sound",
-    "ipa": "b"
+    "ipa": "b",
+    "bySyllables": ["ba", "be", "bi"]
   },
   {
     "letter": "d",
     "kind": "sound",
-    "ipa": "d"
+    "ipa": "d",
+    "bySyllables": ["da", "de", "di"]
   },
   {
     "letter": "p",
@@ -76,12 +80,14 @@
   {
     "letter": "l",
     "kind": "sound",
-    "ipa": "l"
+    "ipa": "l",
+    "bySyllables": ["la", "le", "li"]
   },
   {
     "letter": "r",
     "kind": "sound",
-    "ipa": "r"
+    "ipa": "r",
+    "bySyllables": ["ra", "re", "ri"]
   },
   {
     "letter": "a",
@@ -116,7 +122,8 @@
   {
     "letter": "g",
     "kind": "sound",
-    "ipa": "ɡ"
+    "ipa": "ɡ",
+    "bySyllables": ["ga", "go", "gu"]
   },
   {
     "letter": "q",

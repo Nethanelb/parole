@@ -1,7 +1,8 @@
 /**
  * Il robot parla (new): a friendly robot says a word sound by sound ("m-a-n-o") and she picks
  * its picture from 3. Blending only works when each letter is one sound, so the words are short
- * and simply decodable (core's `isSimplyDecodable`).
+ * and simply decodable (core's `isSimplyDecodable`). A word with a letter the voice can't say
+ * alone (B D G Z L R V, content's `bySyllables`) is said syllable by syllable ("lu-na").
  */
 import type { LessonPack, Word } from '@parole/content';
 import { clip, isSimplyDecodable, type PackWord, shuffle } from '@parole/core';
@@ -11,6 +12,7 @@ import {
   italianPack,
   type PictureChoice,
   pictureChoice,
+  syllableLetters,
   withoutPicture,
 } from '../shared';
 import type { ClipSequence, Round, RoundContext } from '../types';
@@ -44,8 +46,12 @@ export function eligible(items: readonly PackWord[], pack: LessonPack = italianP
   return items.filter((w) => isWord(w) && isRobotWord(w, pack));
 }
 
-export function sounds(word: Word, gapMs: number): ClipSequence {
-  return { ids: soundLetters(word.text).map((l) => clip.letter(l, 'sound')), gapMs };
+export function sounds(word: Word, gapMs: number, pack: LessonPack = italianPack): ClipSequence {
+  const letters = soundLetters(word.text);
+  const bySyllables = syllableLetters(pack);
+  if (letters.some((l) => bySyllables.has(l)))
+    return { ids: word.syllables.map((s) => clip.syllable(s)), gapMs };
+  return { ids: letters.map((l) => clip.letter(l, 'sound')), gapMs };
 }
 
 /**
@@ -85,10 +91,10 @@ export function buildRound(
   return {
     itemId: item.id,
     correctId: item.id,
-    clipIds: { prompt: sounds(item, GAP_MS), slow: sounds(item, SLOW_GAP_MS) },
+    clipIds: { prompt: sounds(item, GAP_MS, pack), slow: sounds(item, SLOW_GAP_MS, pack) },
     hintKey: 'games.robot-parla.hint',
     // The sounds again, slower, then the whole word said slowly.
-    hintClipIds: [sounds(item, SLOW_GAP_MS), clip.word(item.id, 'slow')],
+    hintClipIds: [sounds(item, SLOW_GAP_MS, pack), clip.word(item.id, 'slow')],
     winClipIds: [clip.word(item.id)],
     revealText: item.text,
     choices: shuffle(rng, options)
