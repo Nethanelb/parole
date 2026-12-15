@@ -43,12 +43,14 @@ describe('suono-lettera', () => {
     }
   });
 
-  it('says B D G Z L R V by their syllables, never alone (the voice spells them out)', () => {
+  it('says every consonant by its syllables, vowels alone (the voice adds vowels to lone consonants)', () => {
     const by = itemsFor(pack)
       .filter((i) => i.bySyllables)
       .map((i) => i.letter)
       .sort();
-    expect(by.join('')).toBe('bdglrvz');
+    expect(by.join('')).toBe('bcdfglmnpqrstvz');
+    // C and G keep their hard sound: never ce ci ge gi.
+    expect(item('c').bySyllables).toEqual(['ca', 'co', 'cu']);
     // G keeps its hard sound: ga go gu, never ge gi.
     expect(item('g').bySyllables).toEqual(['ga', 'go', 'gu']);
     const r = buildRound(item('l'), { pack, rng: createRng(1) });
@@ -58,9 +60,9 @@ describe('suono-lettera', () => {
     });
     // The hint plays the syllables again, then the example word.
     expect(r.hintClipIds?.[0]).toEqual(r.clipIds.prompt);
-    // M keeps its own sound.
-    expect(buildRound(item('m'), { pack, rng: createRng(1) }).clipIds.prompt).toBe(
-      'it/letter/m/sound',
+    // A vowel keeps its own sound.
+    expect(buildRound(item('a'), { pack, rng: createRng(1) }).clipIds.prompt).toBe(
+      'it/letter/a/sound',
     );
   });
 
@@ -74,7 +76,7 @@ describe('suono-lettera', () => {
     ]);
     expect(card.parts.at(-1)?.text.startsWith('l')).toBe(true);
     expect(card.clips.after).toBe(card.parts.at(-1)?.clipId);
-    expect(meetCard(item('m'), pack, (_k, v) => v, 0).clips.normal).toBe('it/letter/m/sound');
+    expect(meetCard(item('o'), pack, (_k, v) => v, 0).clips.normal).toBe('it/letter/o/sound');
   });
 
   it('only offers letters taught by the target letter stage, and never two with one sound', () => {
@@ -119,10 +121,13 @@ describe('suono-lettera', () => {
     expect(exampleWord('m', pack)?.text.startsWith('m')).toBe(true);
     const card = meetCard(item('m'), pack, (k, v) => `${k}:${v}`);
     expect(card.text).toBe('m');
-    expect(card.clips.normal).toBe('it/letter/m/sound');
-    // "M … mano": the example word plays right after the sound.
+    expect(card.clips.normal).toBe('it/syllable/ma');
+    // "ma … mano": the example word plays right after the first syllable.
     expect(card.clips.after).toBe(`it/word/${exampleWord('m', pack)?.id}/normal`);
-    expect(card.parts).toHaveLength(1);
+    // ma, me, mi, then the example word.
+    expect(card.parts).toHaveLength(4);
+    // A vowel meets with its own sound.
+    expect(meetCard(item('a'), pack, (_k, v) => v).clips.normal).toBe('it/letter/a/sound');
     expect(card.emoji).toBeTruthy();
     expect(suonoLetteraGame.meetCard?.(item('m'), pack).label).toBe('Ascolta il suono della m');
   });

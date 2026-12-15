@@ -77,6 +77,9 @@ export function clipStageOrders(pack: LessonPack): Map<string, number> {
     const st = pack.curriculum.find((s) => s.letters.includes(l.letter));
     for (const v of l.kind === 'sound' ? SOUND_SPEED_VARIANTS : (['name'] as const))
       need(c.letter(l.letter, v), st ? st.order : last);
+    // Syllables said in place of the letter's sound are needed when the letter is.
+    for (const syl of l.kind === 'sound' ? (l.bySyllables ?? []) : [])
+      need(c.syllable(syl), st ? st.order : last);
   }
   for (const s of openSyllables(pack.letters, pack.language))
     need(c.syllable(s.text), stageOf(computeStage({ text: s.text }, pack.curriculum, pack.lang)));

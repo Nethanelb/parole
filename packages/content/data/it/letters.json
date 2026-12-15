@@ -26,17 +26,20 @@
   {
     "letter": "m",
     "kind": "sound",
-    "ipa": "m"
+    "ipa": "m",
+    "bySyllables": ["ma", "me", "mi"]
   },
   {
     "letter": "n",
     "kind": "sound",
-    "ipa": "n"
+    "ipa": "n",
+    "bySyllables": ["na", "ne", "ni"]
   },
   {
     "letter": "s",
     "kind": "sound",
-    "ipa": "s"
+    "ipa": "s",
+    "bySyllables": ["sa", "se", "si"]
   },
   {
     "letter": "z",
@@ -47,7 +50,8 @@
   {
     "letter": "f",
     "kind": "sound",
-    "ipa": "f"
+    "ipa": "f",
+    "bySyllables": ["fa", "fe", "fi"]
   },
   {
     "letter": "v",
@@ -70,12 +74,14 @@
   {
     "letter": "p",
     "kind": "sound",
-    "ipa": "p"
+    "ipa": "p",
+    "bySyllables": ["pa", "pe", "pi"]
   },
   {
     "letter": "t",
     "kind": "sound",
-    "ipa": "t"
+    "ipa": "t",
+    "bySyllables": ["ta", "te", "ti"]
   },
   {
     "letter": "l",
@@ -117,7 +123,8 @@
   {
     "letter": "c",
     "kind": "sound",
-    "ipa": "k"
+    "ipa": "k",
+    "bySyllables": ["ca", "co", "cu"]
   },
   {
     "letter": "g",
@@ -128,6 +135,7 @@
   {
     "letter": "q",
     "kind": "sound",
-    "ipa": "kw"
+    "ipa": "kw",
+    "bySyllables": ["qua", "que", "qui"]
   }
 ]

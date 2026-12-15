@@ -1,5 +1,7 @@
 # Letter sounds: how each one is made, and why
 
+> **Update (2026-12-15, fix 6): every consonant is said by its syllables; the parents pick each take.** Isabella HD adds a vowel to every lone consonant (P → "pe", S → "se-se", F → "fe-fe": hiss/vowel strips in the clips), so all consonants have `bySyllables` now (C "ca co cu", Q "qua que qui"); vowels stay alone. Il robot parla always says words syllable by syllable. Because each HD take differs, `pnpm audio:takes --ids … --n 3` writes takes to `tools/audio/takes/` (git-ignored), the parents pick on the listening page, and `pnpm audio:pick id=n,…` puts the take in place (same `genHash`, so `audio:generate` keeps it; review `ok`). Never `--force` a picked clip.
+>
 > **Update (2026-12-15, fix 5): letters, syllables and UI phrases are Isabella HD** (`it-IT-Isabella:DragonHDLatestNeural`, `voice` in `tools/audio/config.json`); words and sentences stay Palmira + Isabella (`kindVoice`). Why: Palmira says every R as one short tap, even in "rana" and "terra", so her "ra re ri" was "not Italian enough". The parents heard 8 voices and picked Isabella HD as the best rolled R. Notes on the HD voice:
 > - It honours `<phoneme alphabet="ipa">` and signed prosody rates (`-25%`; a bare `75%` means *faster* in Azure, which `azureRates` already handles).
 > - Its viseme events don't match the text, so the viseme check below can't be used for it; use speech-to-text and the parents' ear.

@@ -32,9 +32,9 @@ describe('robot-parla', () => {
     expect(early.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('says the word sound by sound, slower on Piano and in the hint, then the slow word', () => {
+  it('says the word syllable by syllable, slower on Piano and in the hint, then the slow word', () => {
     const round = buildRound(word('mano'), { pack, rng: createRng(1) });
-    const sounds = ['m', 'a', 'n', 'o'].map((l) => `it/letter/${l}/sound`);
+    const sounds = ['ma', 'no'].map((s) => `it/syllable/${s}`);
     expect(round.clipIds.prompt).toEqual({ ids: sounds, gapMs: GAP_MS });
     expect(round.clipIds.slow).toEqual({ ids: sounds, gapMs: SLOW_GAP_MS });
     expect(round.hintClipIds).toEqual([{ ids: sounds, gapMs: SLOW_GAP_MS }, 'it/word/mano/slow']);

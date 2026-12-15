@@ -51,7 +51,8 @@ export const clip = clipsFor('it');
 export interface ClipPack {
   lang: string;
   words: readonly { id: string; syllables: readonly string[] }[];
-  letters: readonly { letter: string; kind: 'sound' | 'name' }[];
+  /** `bySyllables`: the syllables said in place of the letter's sound; each gets a clip. */
+  letters: readonly { letter: string; kind: 'sound' | 'name'; bySyllables?: readonly string[] }[];
   sentences: readonly { id: string }[];
   /** With a language, every open syllable (consonant + vowel) of its letters gets a clip. */
   language?: LanguageRules;
@@ -65,9 +66,11 @@ export function requiredClips(pack: ClipPack): string[] {
     for (const v of WORD_VARIANTS) ids.add(c.word(w.id, v));
     for (const s of w.syllables) ids.add(c.syllable(s));
   }
-  for (const l of pack.letters)
+  for (const l of pack.letters) {
     for (const v of l.kind === 'sound' ? SOUND_SPEED_VARIANTS : (['name'] as const))
       ids.add(c.letter(l.letter, v));
+    for (const s of l.bySyllables ?? []) ids.add(c.syllable(s));
+  }
   if (pack.language)
     for (const s of openSyllables(pack.letters, pack.language)) ids.add(c.syllable(s.text));
   for (const s of pack.sentences) ids.add(c.sentence(s.id));
