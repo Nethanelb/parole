@@ -53,6 +53,21 @@ function dirs() {
 const noSleep = async () => {};
 
 describe('planJobs', () => {
+  it("says a letter's syllables (bySyllables) in letterSyllableVoice, other syllables in kindVoice", () => {
+    const split: AudioConfig = {
+      ...config,
+      voice: 'it-IT-Isabella:DragonHDLatestNeural',
+      letterSyllableVoice: 'it-IT-Isabella:DragonHDLatestNeural',
+      kindVoice: { word: 'it-IT-PalmiraNeural', syllable: 'it-IT-PalmiraNeural' },
+    };
+    // "ma" is one of M's syllables; "den" only comes from a word (dente).
+    const jobs = planJobs([clip.syllable('ma'), clip.syllable('den')], pack, split);
+    expect(jobs.map((j) => [j.id, j.voice])).toEqual([
+      ['it/syllable/ma', 'it-IT-Isabella:DragonHDLatestNeural'],
+      ['it/syllable/den', 'it-IT-PalmiraNeural'],
+    ]);
+  });
+
   it('makes a kind in its own primary voice (kindVoice): letters in one, words in another', () => {
     const split: AudioConfig = {
       ...config,

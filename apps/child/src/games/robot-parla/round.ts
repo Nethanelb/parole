@@ -1,8 +1,8 @@
 /**
- * Il robot parla (new): a friendly robot says a word sound by sound ("m-a-n-o") and she picks
- * its picture from 3. Blending only works when each letter is one sound, so the words are short
- * and simply decodable (core's `isSimplyDecodable`). A word with a letter the voice can't say
- * alone (B D G Z L R V, content's `bySyllables`) is said syllable by syllable ("lu-na").
+ * Il robot parla (new): a friendly robot says a word syllable by syllable ("lu … na") and she
+ * picks its picture from 3. Consonants are taught by syllables (content's `bySyllables`: the
+ * voices add a vowel to a lone consonant), so the robot plays the word's own `syl` clip, one
+ * voice for the whole word. Words are short and simply decodable (core's `isSimplyDecodable`).
  */
 import type { LessonPack, Word } from '@parole/content';
 import { clip, isSimplyDecodable, type PackWord, shuffle } from '@parole/core';
@@ -12,19 +12,15 @@ import {
   italianPack,
   type PictureChoice,
   pictureChoice,
-  syllableLetters,
   withoutPicture,
 } from '../shared';
-import type { ClipSequence, Round, RoundContext } from '../types';
+import type { Round, RoundContext } from '../types';
 
 export const MIN_LETTERS = 2;
 export const MAX_LETTERS = 5;
 export const CHOICES = 3;
 /** Pictures at level 3. */
 export const CHOICES_HARD = 4;
-/** Pause between sounds: the robot's normal pace, and the slow one (Piano and the hint). */
-export const GAP_MS = 350;
-export const SLOW_GAP_MS = 600;
 
 export interface RobotParlaRound extends Round {
   choices: PictureChoice[];
@@ -46,12 +42,9 @@ export function eligible(items: readonly PackWord[], pack: LessonPack = italianP
   return items.filter((w) => isWord(w) && isRobotWord(w, pack));
 }
 
-export function sounds(word: Word, gapMs: number, pack: LessonPack = italianPack): ClipSequence {
-  const letters = soundLetters(word.text);
-  const bySyllables = syllableLetters(pack);
-  if (letters.some((l) => bySyllables.has(l)))
-    return { ids: word.syllables.map((s) => clip.syllable(s)), gapMs };
-  return { ids: letters.map((l) => clip.letter(l, 'sound')), gapMs };
+/** What the robot says: the word split into syllables, one clip in one voice ("lu … na"). */
+export function sounds(word: Word): string {
+  return clip.word(word.id, 'syl');
 }
 
 /**
@@ -91,10 +84,10 @@ export function buildRound(
   return {
     itemId: item.id,
     correctId: item.id,
-    clipIds: { prompt: sounds(item, GAP_MS, pack), slow: sounds(item, SLOW_GAP_MS, pack) },
+    clipIds: { prompt: sounds(item), slow: sounds(item) },
     hintKey: 'games.robot-parla.hint',
-    // The sounds again, slower, then the whole word said slowly.
-    hintClipIds: [sounds(item, SLOW_GAP_MS, pack), clip.word(item.id, 'slow')],
+    // The syllables again, then the whole word said slowly.
+    hintClipIds: [sounds(item), clip.word(item.id, 'slow')],
     winClipIds: [clip.word(item.id)],
     revealText: item.text,
     choices: shuffle(rng, options)

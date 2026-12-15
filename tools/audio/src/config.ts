@@ -23,6 +23,11 @@ export const audioConfigSchema = z.object({
    * syllables move to a voice that rolls its R while words keep their two speakers.
    */
   kindVoice: z.partialRecord(z.enum(CLIP_KINDS), z.string().min(1)).default({}),
+  /**
+   * The voice of the syllables that stand in for a letter's sound (content's `bySyllables`),
+   * when `kindVoice.syllable` gives the other syllables (from words) another voice.
+   */
+  letterSyllableVoice: z.string().min(1).optional(),
   note: z.string().optional(),
 });
 export type AudioConfig = z.infer<typeof audioConfigSchema>;

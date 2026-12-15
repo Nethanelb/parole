@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { clipFile } from '@parole/audio-assets';
 import type { AudioManifest, ClipEntry, ClipVariant, LessonPack } from '@parole/content';
+import { clipsFor } from '@parole/core';
 import { HttpError, type TtsAdapter, type Voice } from './adapters';
 import { clipSource, type Pronunciation } from './clip-ssml';
 import type { AudioConfig, ClipKind } from './config';
@@ -42,9 +43,24 @@ export function alternates(id: string, kind: ClipKind, config: AudioConfig): boo
   return kind !== 'word' || id.endsWith('/normal');
 }
 
-/** The primary voice of a clip kind: `kindVoice` if set, else `voice`. */
-export function primaryVoice(kind: ClipKind, config: AudioConfig): string {
+/**
+ * The primary voice of a clip: `letterSyllableVoice` for a letter's syllables (`bySyllables`),
+ * else `kindVoice` for its kind, else `voice`.
+ */
+export function primaryVoice(
+  kind: ClipKind,
+  config: AudioConfig,
+  isLetterSyllable = false,
+): string {
+  if (kind === 'syllable' && isLetterSyllable && config.letterSyllableVoice)
+    return config.letterSyllableVoice;
   return config.kindVoice[kind] ?? config.voice;
+}
+
+/** Every syllable a letter is said by (content's `bySyllables`), as clip ids. */
+function letterSyllableIds(pack: LessonPack): Set<string> {
+  const c = clipsFor(pack.lang);
+  return new Set(pack.letters.flatMap((l) => (l.bySyllables ?? []).map((s) => c.syllable(s))));
 }
 
 /** Every file to make: one per clip in its kind's primary voice, plus alt-voice variants. */
@@ -55,13 +71,14 @@ export function planJobs(
   overrides: Pronunciation = {},
 ): GenJob[] {
   const locale = voiceLocale(config.voice);
+  const letterSyllables = letterSyllableIds(pack);
   const jobs: GenJob[] = [];
   for (const id of ids) {
     const src = clipSource(id, pack, overrides, locale);
     const base = { id, kind: src.kind, label: src.label, ssml: src.ssml };
     jobs.push({
       ...base,
-      voice: primaryVoice(src.kind, config),
+      voice: primaryVoice(src.kind, config, letterSyllables.has(id)),
       file: clipFile(id),
       primary: true,
     });
