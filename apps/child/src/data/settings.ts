@@ -18,6 +18,8 @@ export interface Settings {
   storagePersisted: boolean | null | undefined;
   /** The audio manifest version whose clips are all in the `parole-audio-v1` cache, and when. */
   audioPreloaded: { version: number; ts: number } | undefined;
+  /** Whether the last finished session went badly (core's `sessionWentBadly`). */
+  lastSessionStruggled: boolean;
 }
 
 export type SettingKey = keyof Settings;
@@ -37,6 +39,7 @@ const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Sett
   parentPin: () => undefined,
   storagePersisted: () => undefined,
   audioPreloaded: () => undefined,
+  lastSessionStruggled: () => false,
 };
 
 function isIdKey(key: SettingKey): key is 'childId' | 'deviceId' {

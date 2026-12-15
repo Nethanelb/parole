@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adjustAfterMiss, knownEasyWords } from './adjust';
+import { adjustAfterMiss, knownEasyWords, sessionWentBadly } from './adjust';
 import { computeProgress, emptyProgress } from './progress';
 import type { PlannedRound } from './session';
 import { attempt } from './testing';
@@ -69,5 +69,21 @@ describe('adjustAfterMiss', () => {
     const r = adjustAfterMiss(withMeet, 1, 2, progress);
     expect(r.plan.map((x) => x.itemId)).toEqual(['mano', 'pane', 'sole', 'rana', 'mela']);
     expect(r.plan[2]).toEqual({ itemId: 'sole', role: 'surewin', gameId: 'quale-parola' });
+  });
+});
+
+describe('sessionWentBadly', () => {
+  it('is false for an empty or good session', () => {
+    expect(sessionWentBadly([])).toBe(false);
+    expect(sessionWentBadly([true, false, true, true, false, true])).toBe(false);
+  });
+
+  it('is true after 3 misses in a row, even if the rest went well', () => {
+    expect(sessionWentBadly([true, true, false, false, false, true, true, true, true])).toBe(true);
+  });
+
+  it('is true below half right on the first try', () => {
+    expect(sessionWentBadly([true, false, true, false, false, true, false])).toBe(true);
+    expect(sessionWentBadly([true, false, true, false])).toBe(false);
   });
 });

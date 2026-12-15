@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "clips": {
     "it/letter/a/sound": {
       "file": "clips/_silence.mp3",
@@ -1255,6 +1255,27 @@
       "review": "pending"
     },
     "it/ui/bravissima": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/ui/bravissima-calma": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/ui/espira": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/ui/inspira": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
       "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",

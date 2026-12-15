@@ -18,7 +18,9 @@ export type GameId =
   | 'suono-lettera'
   | 'robot-parla'
   | 'treno-sillabe'
-  | 'separa-parole';
+  | 'separa-parole'
+  /** The framework's demo game (dev and test builds only). */
+  | 'demo';
 
 /** What an attempt practises; mastery is tracked per skill. */
 export type SkillId =
@@ -35,7 +37,9 @@ export type SkillId =
   | 'letter-sound'
   | 'blending'
   | 'syllable-reading'
-  | 'word-boundaries';
+  | 'word-boundaries'
+  /** The demo game's skill (dev and test builds only). */
+  | 'demo';
 
 /** Why the session builder put the item in the session. */
 export type AttemptRole = 'surewin' | 'current' | 'review' | 'preview' | 'meet';

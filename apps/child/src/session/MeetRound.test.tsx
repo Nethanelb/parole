@@ -1,0 +1,50 @@
+import { loadLanguage } from '@parole/content';
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MeetRound } from './MeetRound';
+
+afterEach(cleanup);
+
+const word = loadLanguage('it').words.find((w) => w.id === 'mano');
+
+function setup() {
+  if (!word) throw new Error('mano is missing from the pack');
+  const played: string[] = [];
+  const onDone = vi.fn();
+  render(
+    <MeetRound
+      word={word}
+      playClip={async (id) => {
+        played.push(id);
+        return 'played';
+      }}
+      onDone={onDone}
+    />,
+  );
+  return { played, onDone };
+}
+
+describe('MeetRound', () => {
+  it('says the word, then plays syllables and the word normal then slow on taps', () => {
+    const { played } = setup();
+    expect(played).toEqual(['it/word/mano/normal']);
+    fireEvent.click(screen.getByRole('button', { name: 'Ascolta ma' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ascolta no' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ascolta mano' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ascolta mano' }));
+    expect(played.slice(1)).toEqual([
+      'it/syllable/ma',
+      'it/syllable/no',
+      'it/word/mano/normal',
+      'it/word/mano/slow',
+    ]);
+  });
+
+  it('has nothing to get wrong: "Ho capito!" finishes it once', () => {
+    const { onDone } = setup();
+    const done = screen.getByRole('button', { name: /Ho capito/ });
+    fireEvent.click(done);
+    fireEvent.click(done);
+    expect(onDone).toHaveBeenCalledOnce();
+  });
+});

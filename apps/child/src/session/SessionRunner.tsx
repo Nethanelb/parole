@@ -1,0 +1,322 @@
+/**
+ * Plays a planned session: one round after another, each in its game's View (or a meet round).
+ * The confidence rules are enforced here and in core: only the first try counts, a wrong
+ * answer gets a gentle hint and a retry, 2 misses in a row bring an easy word
+ * (`adjustAfterMiss`), 3 offer the calm corner. Every attempt is written before moving on.
+ */
+import type { LessonPack, Word } from '@parole/content';
+import {
+  type Attempt,
+  adjustAfterMiss,
+  clip,
+  type PlannedRound,
+  type Progress,
+  type Rng,
+} from '@parole/core';
+import { ColoredWord, Stars, TapButton } from '@parole/ui';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { Calm } from '../calm/Calm';
+import type { AnswerOutcome, AnyGame, ClipResult, PlayClip, Round } from '../games/types';
+import { type MessageKey, t } from '../i18n';
+import { italianVowel } from './lang';
+import { MeetRound } from './MeetRound';
+
+/** What the runner knows about an attempt; the caller adds ids, time and pack version. */
+export type AttemptDraft = Pick<
+  Attempt,
+  'gameId' | 'skill' | 'itemId' | 'role' | 'correctFirstTry' | 'wrongChoice' | 'pair' | 'responseMs'
+>;
+
+export interface SessionRunnerProps {
+  game: AnyGame;
+  pack: LessonPack;
+  plan: readonly PlannedRound[];
+  /** Progress when the session starts. */
+  progress: Progress;
+  rng: Rng;
+  /** Writes the attempt; resolves with the new progress once it is stored. */
+  record: (draft: AttemptDraft) => Promise<Progress>;
+  /** Must be a stable function (it is an effect dependency). */
+  playClip: PlayClip;
+  /** First-try results of the scored rounds, in order, when the session ends. */
+  onFinish: (firstTries: boolean[]) => void;
+  onAgain: () => void;
+  onMenu: () => void;
+  now?: () => number;
+  /** Pause after a correct answer before the next round. */
+  pauseMs?: number;
+}
+
+type Phase = 'playing' | 'won' | 'end';
+
+export function SessionRunner(props: SessionRunnerProps) {
+  const { game, pack, rng, record, playClip, onFinish, onAgain, onMenu } = props;
+  const now = props.now ?? Date.now;
+  const pauseMs = props.pauseMs ?? 1800;
+
+  const [plan, setPlan] = useState<PlannedRound[]>(() => props.plan.slice());
+  const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState<Phase>(props.plan.length === 0 ? 'end' : 'playing');
+  const [hint, setHint] = useState<MessageKey | undefined>();
+  const [offerCalm, setOfferCalm] = useState(false);
+  const [calmOpen, setCalmOpen] = useState(false);
+  const [heard, setHeard] = useState<ClipResult | undefined>();
+  const [stars, setStars] = useState(props.progress.stars);
+  const startStars = useRef(props.progress.stars).current;
+
+  const progress = useRef(props.progress);
+  const pending = useRef<Promise<unknown>>(Promise.resolve());
+  const tries = useRef(0);
+  const startTs = useRef(now());
+  const streak = useRef(0);
+  const firstTries = useRef<boolean[]>([]);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const words = useMemo(() => new Map(pack.words.map((w) => [w.id, w])), [pack]);
+  const planned = plan[index];
+  const word: Word | undefined = planned ? words.get(planned.itemId) : undefined;
+  const isMeet = planned?.role === 'meet';
+
+  // Built once per round; `buildRound` is pure, so the rng is only consumed here.
+  const round: Round | undefined = useMemo(
+    () => (word && !isMeet ? game.buildRound(word, { pack, rng }) : undefined),
+    [index, word?.id, isMeet],
+  );
+
+  const play = useCallback(
+    (id: string) =>
+      playClip(id).then((r) => {
+        setHeard(r);
+        return r;
+      }),
+    [playClip],
+  );
+
+  // A new round: reset its state and say the prompt. A layout effect, so it runs before she can
+  // tap the new round (a plain effect waits for the next frame).
+  useLayoutEffect(() => {
+    if (phase === 'end') return;
+    tries.current = 0;
+    startTs.current = now();
+    setHint(undefined);
+    setHeard(undefined);
+    if (round) void play(round.clipIds.prompt);
+  }, [index, round]);
+
+  const finish = () => {
+    setPhase('end');
+    onFinish(firstTries.current.slice());
+    void play(clip.ui('bravissima'));
+  };
+
+  /** Waits for the attempt to be stored, then moves to the next round. */
+  const advance = async (from: number, length: number) => {
+    try {
+      await pending.current;
+    } finally {
+      if (from + 1 >= length) finish();
+      else {
+        setIndex(from + 1);
+        setPhase('playing');
+      }
+    }
+  };
+
+  const save = (draft: AttemptDraft) => {
+    pending.current = record(draft)
+      .then((p) => {
+        progress.current = p;
+        setStars(p.stars);
+      })
+      .catch((error: unknown) => console.warn('[parole] could not save attempt', error));
+  };
+
+  const onAnswer = (choiceId: string): AnswerOutcome => {
+    if (phase !== 'playing' || !round || !planned) return 'retry';
+    const correct = choiceId === round.correctId;
+    tries.current += 1;
+    let current = plan;
+    if (tries.current === 1) {
+      firstTries.current.push(correct);
+      const draft: AttemptDraft = {
+        gameId: planned.gameId ?? game.id,
+        skill: game.skill,
+        itemId: round.itemId,
+        role: planned.role,
+        correctFirstTry: correct,
+        responseMs: Math.max(0, Math.round(now() - startTs.current)),
+      };
+      if (!correct) draft.wrongChoice = choiceId;
+      if (round.pair) draft.pair = round.pair;
+      save(draft);
+      if (correct) {
+        streak.current = 0;
+        setOfferCalm(false);
+      } else {
+        streak.current += 1;
+        const adjusted = adjustAfterMiss(plan, index, streak.current, progress.current);
+        current = adjusted.plan;
+        setPlan(current);
+        if (adjusted.offerCalm) setOfferCalm(true);
+      }
+    }
+    if (correct) {
+      setPhase('won');
+      setHint(undefined);
+      void play(round.clipIds.prompt);
+      const length = current.length;
+      timer.current = setTimeout(() => void advance(index, length), pauseMs);
+      return 'correct';
+    }
+    setHint(tries.current === 1 ? round.hintKey : 'hint.tryAgain');
+    void play(round.clipIds.slow);
+    return 'retry';
+  };
+
+  const onMeetDone = () => {
+    if (!planned || phase !== 'playing') return;
+    setPhase('won');
+    save({
+      gameId: 'meet',
+      skill: 'meet',
+      itemId: planned.itemId,
+      role: 'meet',
+      correctFirstTry: true,
+      responseMs: Math.max(0, Math.round(now() - startTs.current)),
+    });
+    void advance(index, plan.length);
+  };
+
+  const View = game.View;
+  return (
+    <main class="screen session" data-phase={phase} data-round={index}>
+      <header class="top">
+        <TapButton class="icon-btn" aria-label={t('nav.home')} onClick={onMenu}>
+          <span aria-hidden="true">←</span>
+        </TapButton>
+        <span
+          class="dots"
+          role="img"
+          aria-label={t('session.progress', {
+            n: Math.min(index + 1, plan.length),
+            total: plan.length,
+          })}
+        >
+          {plan.map((_, i) => (
+            <span
+              // Dots are positions, so the index is the key.
+              key={i}
+              class={`dot${i < index || phase === 'end' ? ' done' : i === index ? ' on' : ''}`}
+            />
+          ))}
+        </span>
+        <TapButton
+          class="icon-btn"
+          aria-label={t('session.calm')}
+          onClick={() => setCalmOpen(true)}
+        >
+          <span aria-hidden="true">🌬️</span>
+        </TapButton>
+        <Stars count={stars} label={t('stars.label', { n: stars })} />
+      </header>
+
+      {phase === 'end' ? (
+        <EndScreen
+          empty={plan.length === 0}
+          earned={stars - startStars}
+          onAgain={onAgain}
+          onMenu={onMenu}
+        />
+      ) : isMeet && word ? (
+        <MeetRound key={index} word={word} playClip={playClip} onDone={onMeetDone} />
+      ) : round ? (
+        <>
+          <div class="row">
+            <TapButton
+              aria-label={t('session.listen')}
+              data-audio={heard}
+              onClick={() => void play(round.clipIds.prompt)}
+            >
+              <span aria-hidden="true">🔊</span> {t('session.listen')}
+            </TapButton>
+            <TapButton aria-label={t('session.slow')} onClick={() => void play(round.clipIds.slow)}>
+              <span aria-hidden="true">🐢</span> {t('session.slow')}
+            </TapButton>
+          </div>
+          {heard === 'missing' && phase === 'playing' ? (
+            <p class="word-fallback">
+              <ColoredWord text={round.revealText} lang="it" isVowel={italianVowel} />
+            </p>
+          ) : null}
+          <fieldset class="game-stage" disabled={phase !== 'playing'}>
+            <View key={index} round={round} onAnswer={onAnswer} playClip={playClip} />
+          </fieldset>
+          <div class="feedback" aria-live="polite">
+            {phase === 'won' ? (
+              <div class="reveal">
+                <span class="reveal-star pop" role="img" aria-label={t('session.star')}>
+                  ⭐
+                </span>
+                <span class="reveal-word pop">
+                  <ColoredWord text={round.revealText} lang="it" isVowel={italianVowel} />
+                </span>
+              </div>
+            ) : hint ? (
+              <p class="hint">{t(hint)}</p>
+            ) : null}
+            {offerCalm && phase === 'playing' ? (
+              <div class="offer">
+                <span>{t('session.pause')}</span>
+                <TapButton onClick={() => setCalmOpen(true)}>
+                  <span aria-hidden="true">🌬️</span> {t('session.pauseYes')}
+                </TapButton>
+              </div>
+            ) : null}
+          </div>
+        </>
+      ) : null}
+
+      {calmOpen ? (
+        <Calm
+          playClip={playClip}
+          onClose={() => {
+            setCalmOpen(false);
+            setOfferCalm(false);
+          }}
+        />
+      ) : null}
+    </main>
+  );
+}
+
+function EndScreen(props: {
+  empty: boolean;
+  earned: number;
+  onAgain: () => void;
+  onMenu: () => void;
+}) {
+  return (
+    <div class="fin">
+      <div class="pic pop" aria-hidden="true">
+        {props.empty ? '🌱' : '🎉'}
+      </div>
+      {props.empty ? (
+        <p>{t('session.empty')}</p>
+      ) : (
+        <>
+          <h2>{t('end.title')}</h2>
+          <p>{t('end.stars', { n: props.earned })}</p>
+        </>
+      )}
+      <div class="row">
+        {props.empty ? null : (
+          <TapButton variant="primary" onClick={props.onAgain}>
+            {t('end.again')}
+          </TapButton>
+        )}
+        <TapButton onClick={props.onMenu}>{t('end.menu')}</TapButton>
+      </div>
+    </div>
+  );
+}

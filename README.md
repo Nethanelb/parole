@@ -48,7 +48,7 @@ End-to-end and offline tests use Playwright on a Pixel 7 profile:
 
 ```sh
 pnpm exec playwright install chromium   # once
-pnpm e2e                                # builds and previews the child app, then runs apps/*/e2e
+pnpm e2e                                # builds the child app with --mode test (keeps the demo game), previews it, runs apps/*/e2e
 ```
 
 Design system: import `@parole/ui/styles.css` once per app. It brings the self-hosted Andika font (from `@fontsource/andika`, never a CDN), the colour tokens from the prototype (cream background, pink vowels, blue consonants, dark mode), 56 px tap targets and a reduced-motion reset. Components: `TapButton`, `ColoredWord`, `Option`, `Stars`. Child UI text lives in `apps/child/src/i18n/it.json` and goes through `t(key)`.
@@ -67,6 +67,6 @@ Live app: https://nethanelb.github.io/parole/ (parent app: https://nethanelb.git
 
 ## Status
 
-Child app shell, PWA and design system in place (S02), checked by CI and deployed to GitHub Pages on every merge (S03). Content packs (S04–S05), core progress and session builder (S06–S07) the child's offline data layer (S08) and the audio player with placeholder clips (S09) are done; games come next.
+Child app shell, PWA and design system in place (S02), checked by CI and deployed to GitHub Pages on every merge (S03). Content packs (S04–S05), core progress and session builder (S06–S07) the child's offline data layer (S08) and the audio player with placeholder clips (S09) are done. The game framework (S10) is in: home menu by track, session runner with the confidence rules, meet round and calm corner, proven with a demo game that only exists in dev and test builds. Real games start in S11.
 
 Parole is a practice aid, not a diagnosis or treatment.

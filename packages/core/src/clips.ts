@@ -19,6 +19,9 @@ export const UI_CLIP_KEYS = [
   'ascolta',
   'ancora-una-volta',
   'respiriamo',
+  'inspira',
+  'espira',
+  'bravissima-calma',
 ] as const;
 export type UiClipKey = (typeof UI_CLIP_KEYS)[number];
 

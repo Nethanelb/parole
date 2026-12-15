@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S10** |
+| Next session | **S11** |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S10 (Game framework, session runner, home, calm corner, meet round): docs/sessions/S10-game-framework.md.
-Context from the last session: audio is ready: `player.play(clip.word(id))` from `src/audio` returns 'played' | 'missing' | 'stopped' | 'blocked' (show the word on 'missing'; start audio from a tap). New spoken phrases go in core's `UI_CLIP_KEYS` + `pnpm audio:placeholders`. Home's 🔊 button is used by `e2e/audio.spec.ts`; keep or move that test when rebuilding home.
+Do session S11 (Games: Quale parola, Che lettera, Costruisci la parola): docs/sessions/S11-games-a.md.
+Context from the last session: the game framework is in. Follow docs/architecture.md "Adding a game": each game is a `ChildGame` in `apps/child/src/games/<id>/`, registered in `GAMES`, with a pure `buildRound` and a `View` that only calls `onAnswer` (shake on 'retry'); copy `games/_demo/` and `e2e/session.spec.ts` (use `setStage` from `e2e/helpers.ts`: the default stage `vowels` has no words). Games must not import `src/data` or `src/audio` (`pnpm deps` checks).
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -67,8 +67,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S07 | [Core: session builder (mix and confidence rules)](sessions/S07-core-session-builder.md) | DONE |
 | S08 | [Child data layer (Dexie)](sessions/S08-data-layer.md) | DONE |
 | S09 | [Audio player and manifest](sessions/S09-audio-player.md) | DONE |
-| S10 | [Game framework, session runner, home, calm corner, meet round](sessions/S10-game-framework.md) | NEXT |
-| S11 | [Games: Quale parola, Che lettera, Costruisci la parola](sessions/S11-games-a.md) | TODO |
+| S10 | [Game framework, session runner, home, calm corner, meet round](sessions/S10-game-framework.md) | DONE |
+| S11 | [Games: Quale parola, Che lettera, Costruisci la parola](sessions/S11-games-a.md) | NEXT |
 | S12 | [Games: Fai rima, Batti le sillabe, b d p q](sessions/S12-games-b.md) | TODO |
 | S13 | [Games: Dettato, Una o due, Leggi e trova](sessions/S13-games-c.md) | TODO |
 | S14 | [New: Il suono della lettera, Il robot parla](sessions/S14-games-new-a.md) | TODO |
@@ -93,9 +93,13 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-15 | S07 | `core`: `curriculum.ts` (`SessionPack`, `CurriculumPosition`, current/preview/review pools), `session.ts` (`buildSession`, one exported function per rule), `adjust.ts` (`adjustAfterMiss`); simulated 200-session tests; architecture "How sessions are built" | #7 |
 | 2026-12-15 | S08 | `apps/child/src/data/`: Dexie `parole` v1 (5 stores), `attemptsRepo` (log row + snapshot in one tx), `progressRepo` (rebuild when stale), typed `settingsRepo`, `requestPersistence`, `getActivePack`, `missingClipsRepo`; fake-indexeddb tests incl. 1,000 attempts and a test-only v2 upgrade; `pnpm deps` now blocks Dexie imports outside `data/` | #8 |
 | 2026-12-15 | S09 | `core/clips.ts` (clip ids, `requiredClips`), `audioManifestSchema`, `audio-assets` manifest (629 ids → one 1.3 KB silent MP3) + `pnpm audio:placeholders`, Vite copy to `audio/`, child `player` (pool, missing log + `clip-missing` event), first-run preload with progress bar, no-speech grep test, offline audio e2e | #9 |
+| 2026-12-15 | S10 | `games/types.ts` (`ChildGame`, `Round`), registry + `gamesForTrack`, `PlayScreen` + `SessionRunner` (dots, hint/retry, attempt at first answer, `adjustAfterMiss`, calm offer, end screen), `MeetRound`, `Calm`, home by track, dev/test-only demo game; core `sessionWentBadly`, 3 calm clips; `pnpm deps` bans data/audio imports in games; e2e session + calm offline; architecture "Adding a game" | #10 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S10: a game = `ChildGame` in `src/games/<id>/` registered in `GAMES` (checklist in architecture.md "Adding a game"). Games get `{ round, onAnswer, playClip }` only; the runner plays `round.clipIds.prompt` at round start and owns 🔊/🐢, hints, reveal, recording and pacing. Games shake the wrong choice themselves on `'retry'`.
+- S10: the default stage `vowels` has **no readable words**, so word games are hidden and sessions would be empty there; e2e sets the stage to `s-t-n` in IndexedDB (`e2e/helpers.ts` `setStage`). The live site shows no games until S11 (the demo is dev/test only: `pnpm e2e` builds with `--mode test`).
+- S10: "went badly" = 3 first-try misses in a row or < 50% first-try right (`sessionWentBadly`, saved as setting `lastSessionStruggled`). Per-round reset in the runner is a `useLayoutEffect` on purpose (a plain effect let a fast tap see the previous round's tries). Component tests need `afterEach(cleanup)` (no Vitest globals).
 - S09: games import `player` and `clip` (`../audio`, `@parole/core`): `await player.play(clip.word(id))` resolves `'played'|'missing'|'stopped'|'blocked'`; on `'missing'` show the word (a `clip-missing` window event also fires). `'blocked'` = no user tap yet: start audio from a tap. New spoken phrases go in `UI_CLIP_KEYS`, then run `pnpm audio:placeholders` (a unit test fails on a stale manifest). Home has a temporary 🔊 button (`data-audio` = last result) that the audio e2e uses: keep it or move the test when S10 rebuilds home.
 - S09: the silent MP3 is hand-built (no encoder needed) and plays in Chromium. Unit tests that read files via `import.meta.url` need `// @vitest-environment node` (happy-dom's URL isn't `file:`).
 - S08: import storage only from `src/data` (index.ts); `pnpm deps` fails on `dexie`/`data/db` imports elsewhere in the child app. Repos are singletons on `getDb()`; tests use `createXRepo(dbOnce())` from `src/data/testing.ts` (fresh fake `IDBFactory` each). For S09, use `missingClipsRepo.record(clipId)`; add new settings (e.g. "audio preloaded") to `Settings` + `DEFAULTS` in `settings.ts`.
@@ -121,6 +125,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 - S00: prototype = claude.ai artifact slug `011308fe-8d30-45dc-9202-194debf6cbad` (read with the claude-artifacts `read_artifact` tool). S01 saves it to `prototype/index.html`.
 
 ## Follow-ups (found during work, not yet scheduled)
+- First run starts at stage `vowels`, where no word game can play. Until S16's stage picker, consider defaulting `position` to `m-p-l`, or a letters-only game for the vowels stage (S14's "Il suono della lettera").
 - No Vitest coverage provider is installed (`@vitest/coverage-v8`); add one if we want coverage numbers in CI.
 
 ## Waiting on the parents (not code)

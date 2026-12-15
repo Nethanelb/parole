@@ -132,3 +132,22 @@ Repositories (each also has a `createXRepo(() => db)` factory, used by tests):
 - **Player** (`apps/child/src/audio/player.ts`): `player.play(id)` → `'played' | 'missing' | 'stopped' | 'blocked'`, `playSequence(ids, gapMs)`, `stop()`. A pool of 3 `HTMLAudioElement`s; a new clip stops the current one (`'stopped'`). Not in the manifest, or a load error → `'missing'`: `missingClipsRepo.record(id)` plus a `clip-missing` window event (`detail.clipId`) so the UI shows the word. `'blocked'` = the browser refused to play before a tap (not logged).
 - **First-run download** (`preload.ts`): after the ids and persistence on startup, if online and `settings.audioPreloaded.version` ≠ manifest version, fetch each distinct clip file not yet cached into `parole-audio-v1`, 20 at a time; `PreloadBar` shows "Preparo i suoni… N%". Only a complete run sets `audioPreloaded`.
 - **No speech synthesis**: `src/audio/no-speech.test.ts` fails if `speechSynthesis` appears anywhere in `apps/child/src`.
+
+## Games and the session runner (S10)
+
+- **Contract** (`apps/child/src/games/types.ts`): `ChildGame<R>` extends core's `GameDef` (`id`, `eligible`, `allowsPreview`) with `track`, `skill`, `minStage`, `titleKey`, `subtitleKey`, `icon`, a pure `buildRound(word, { pack, rng })` and a `View`. Every `Round` carries `itemId`, `correctId`, `clipIds { prompt, slow }`, `hintKey`, `revealText` and optional `pair`. The View gets `{ round, onAnswer(choiceId) → 'correct'|'retry', playClip }`.
+- **Registry** (`games/registry.ts`): `GAMES`, `TRACKS` (home order), `findGame`, `gamesForTrack(track, position, curriculum)` (hides games whose `minStage` is later than her stage). The demo game (`games/_demo/`) is only in dev and `--mode test` builds; `pnpm e2e` builds with `--mode test`.
+- **Runner** (`session/PlayScreen.tsx` loads pack, progress and settings and calls `buildSession`; `session/SessionRunner.tsx` plays it): progress dots, "Ascolta"/"Piano" buttons for `clipIds` (the prompt also plays at round start; a `'missing'` clip shows the word), the View inside a `<fieldset>` that is disabled once the round is won. Correct → star pop, `<ColoredWord>` reveal, clip, next round after 1.8 s. Wrong → the game shakes the choice, the runner shows `hintKey` (then "Riprova, piano.") and plays the slow clip. The attempt is written at the **first** answer (`correctFirstTry`, `wrongChoice`, `responseMs` from round start) and the runner waits for the write before moving on. A first-try miss bumps the streak: `adjustAfterMiss` may swap the next round for an easy word, and at 3 the runner offers "Facciamo una pausa?". End screen: "Bravissima!", stars earned (from progress), "Ancora!" / "Menu"; `sessionWentBadly` (core) is saved as `lastSessionStruggled` for the next session's mix.
+- **Meet round** (`session/MeetRound.tsx`): emoji, the word (tap: normal, then slow) and its syllables (tap: `clip.syllable`), "Ho capito! ⭐". Recorded as `gameId`/`skill`/`role` = `meet`.
+- **Calm corner** (`calm/Calm.tsx`): in 4 s, out 6 s, 3 times, with `ui/inspira`, `ui/espira`, `ui/bravissima-calma`. Route `#/calm` from home; an overlay from the 🌬️ button inside a session (the session keeps its place).
+- `pnpm deps` fails if anything under `src/games/` imports `src/data` or `src/audio`.
+
+### Adding a game
+
+1. Add its id to `GameId` (and a `SkillId` if new) in `core/src/types.ts`.
+2. Create `apps/child/src/games/<id>/index.tsx` exporting a `ChildGame`: `eligible` (which words fit), `allowsPreview` (true only for easy listening/picture games), `track`, `skill`, `minStage` (the first stage whose letters it needs), `icon`.
+3. Write `buildRound` as a pure function of the word, pack and `rng` (no `Math.random`, no storage); fill `clipIds`, `hintKey`, `revealText`, and `pair` for letter-confusion games.
+4. Write the `View`: call `onAnswer(choiceId)` and shake the choice on `'retry'`. No timers, no red, no ✗. Tap targets ≥ 56 px, an accessible name on every choice.
+5. Add its strings (`games.<id>.title`, `.subtitle`, prompts, hints) to `src/i18n/it.json`. New spoken phrases go in `UI_CLIP_KEYS`, then `pnpm audio:placeholders`.
+6. Register it in `GAMES` in `games/registry.ts`.
+7. Tests: a unit test for `buildRound` (same seed → same round, correct choice present) and a Playwright test that plays it in airplane mode (see `e2e/session.spec.ts` and `e2e/helpers.ts`).
