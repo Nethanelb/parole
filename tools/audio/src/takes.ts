@@ -46,3 +46,10 @@ export function parsePicks(arg: string): [string, number][] {
       return [id, take];
     });
 }
+
+/** The `<speak>` document with its body inside `<lang xml:lang="it-IT">`, to keep a voice in Italian. */
+export function withLangTag(ssml: string, locale: string): string {
+  const m = /^(<speak[^>]*>)([\s\S]*)(<\/speak>)$/.exec(ssml);
+  if (!m) throw new Error('not one <speak> document');
+  return `${m[1]}<lang xml:lang="${locale}">${m[2]}</lang>${m[3]}`;
+}

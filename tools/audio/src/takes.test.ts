@@ -2,7 +2,7 @@
 import { silentMp3 } from '@parole/audio-assets';
 import type { AudioManifest } from '@parole/content';
 import { describe, expect, it } from 'vitest';
-import { applyPick, parsePicks, takeFile } from './takes';
+import { applyPick, parsePicks, takeFile, withLangTag } from './takes';
 
 const manifest: AudioManifest = {
   version: 7,
@@ -39,5 +39,12 @@ describe('takes', () => {
     ]);
     expect(() => parsePicks('it/syllable/ra=x')).toThrow(/bad pick/);
     expect(takeFile('it/syllable/ra', 1)).toBe('it/syllable/ra/1.mp3');
+  });
+
+  it('wraps the body in a lang tag', () => {
+    expect(withLangTag('<speak xml:lang="it-IT">le</speak>', 'it-IT')).toBe(
+      '<speak xml:lang="it-IT"><lang xml:lang="it-IT">le</lang></speak>',
+    );
+    expect(() => withLangTag('le', 'it-IT')).toThrow();
   });
 });

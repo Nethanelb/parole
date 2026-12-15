@@ -1,8 +1,10 @@
 /**
- * `pnpm audio:takes --ids it/syllable/ra,it/letter/a/sound [--n 3]`
+ * `pnpm audio:takes --ids it/syllable/ra,it/letter/a/sound [--n 3] [--lang-tag] [--from 4]`
  * Writes take 0 (the clip as it is now) and `n` new takes of each clip's primary recording to
  * tools/audio/takes/<id>/ (git-ignored), for the parents to pick from by ear. Changes nothing
- * in the app: `pnpm audio:pick` does that.
+ * in the app: `pnpm audio:pick` does that. `--lang-tag` wraps the text in `<lang xml:lang>` (the
+ * HD voice drifts into French or English on tiny words); `--from` numbers new takes from there,
+ * so an earlier batch is kept.
  */
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,13 +19,15 @@ import { readConfig } from './config';
 import { readEnv, redact } from './env';
 import { planJobs, voiceLocale } from './generate';
 import { trimTrailingSilence } from './mp3';
-import { TAKES_DIR, takeFile } from './takes';
+import { TAKES_DIR, takeFile, withLangTag } from './takes';
 
 const { values } = parseArgs({
   options: {
     lang: { type: 'string', default: 'it' },
     ids: { type: 'string' },
     n: { type: 'string', default: '3' },
+    'lang-tag': { type: 'boolean', default: false },
+    from: { type: 'string', default: '1' },
   },
 });
 const env = readEnv();
@@ -46,7 +50,9 @@ for (const job of jobs) {
     return p;
   };
   copyFileSync(join(PACKAGE_DIR, job.file), out(0));
-  for (let n = 1; n <= Number(values.n); n++) {
+  const ssml = values['lang-tag'] ? withLangTag(job.ssml, voiceLocale(job.voice)) : job.ssml;
+  const first = Number(values.from);
+  for (let n = first; n < first + Number(values.n); n++) {
     try {
       const voice = {
         vendor: adapter.id,
@@ -54,7 +60,7 @@ for (const job of jobs) {
         locale: voiceLocale(job.voice),
         gender: 'female' as const,
       };
-      writeFileSync(out(n), trimTrailingSilence(await adapter.synth({ ssml: job.ssml, voice })));
+      writeFileSync(out(n), trimTrailingSilence(await adapter.synth({ ssml, voice })));
     } catch (e) {
       console.error(
         `${job.id} take ${n}: ${redact(e instanceof Error ? e.message : String(e), env)}`,
