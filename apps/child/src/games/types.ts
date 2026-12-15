@@ -29,8 +29,14 @@ export interface Round {
   hintParams?: Record<string, string>;
   /** Played one after the other after a first wrong answer, in place of `clipIds.slow`. */
   hintClipIds?: readonly string[];
+  /** Played one after the other after a correct answer, in place of `clipIds.prompt`. */
+  winClipIds?: readonly string[];
+  /** Default true. False: the prompt plays only from "Ascolta" (e.g. it would say the answer). */
+  autoPlay?: boolean;
   /** Revealed with `<ColoredWord>` after a correct answer, and shown when a clip is missing. */
   revealText: string;
+  /** A plain line shown under the revealed text (e.g. how the letter is shaped). */
+  revealNote?: string;
   /** The letter pair the round tests, e.g. "M/N" (core's `pairKey`). */
   pair?: string;
 }
@@ -49,7 +55,11 @@ export interface GameViewProps<R extends Round> {
   playClip: PlayClip;
 }
 
-export interface ChildGame<R extends Round = Round> extends GameDef {
+/**
+ * A game's item type `I` is a pack `Word`, except for `itemsFrom: 'custom'` games, which make
+ * their own items and must provide `findItem`.
+ */
+export interface ChildGame<R extends Round = Round, I = Word> extends GameDef {
   track: TrackId;
   skill: SkillId;
   /** Curriculum stage id from which the game appears on the home screen. */
@@ -59,10 +69,12 @@ export interface ChildGame<R extends Round = Round> extends GameDef {
   /** An emoji. */
   icon: string;
   /** Pure: the same item, pack and rng state always give the same round. */
-  buildRound(item: Word, ctx: RoundContext): R;
+  buildRound(item: I, ctx: RoundContext): R;
+  /** `custom` games only: the item with this id (word games' items are the pack's words). */
+  findItem?(id: string, pack: LessonPack): I | undefined;
   View: ComponentType<GameViewProps<R>>;
 }
 
 /** A game of any round type, as the registry and runner hold them. */
 // biome-ignore lint/suspicious/noExplicitAny: the registry mixes round types; each game is typed where it is defined.
-export type AnyGame = ChildGame<any>;
+export type AnyGame = ChildGame<any, any>;

@@ -1,14 +1,10 @@
 /** Quale parola? (port of the prototype's `minpair`): hear a word, pick it from its minimal pair. */
 import type { LessonPack, Word } from '@parole/content';
 import { clip, type PackWord, shuffle } from '@parole/core';
-import { hasEmoji, isWord, italianPack } from '../shared';
+import { hasEmoji, isWord, italianPack, type PictureChoice } from '../shared';
 import type { Round, RoundContext } from '../types';
 
-export interface PictureChoice {
-  id: string;
-  emoji: string;
-  label: string;
-}
+export type { PictureChoice };
 
 export interface QualeParolaRound extends Round {
   choices: PictureChoice[];

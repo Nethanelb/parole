@@ -79,14 +79,24 @@ export function SessionRunner(props: SessionRunnerProps) {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const words = useMemo(() => new Map(pack.words.map((w) => [w.id, w])), [pack]);
+  // The easy item brought in after 2 misses must be one this game can play.
+  const candidates = useMemo(
+    () => new Set(game.eligible(pack.words).map((w) => w.id)),
+    [game, pack],
+  );
   const planned = plan[index];
   const word: Word | undefined = planned ? words.get(planned.itemId) : undefined;
   const isMeet = planned?.role === 'meet';
+  const item: unknown = planned
+    ? game.findItem
+      ? game.findItem(planned.itemId, pack)
+      : word
+    : undefined;
 
   // Built once per round; `buildRound` is pure, so the rng is only consumed here.
   const round: Round | undefined = useMemo(
-    () => (word && !isMeet ? game.buildRound(word, { pack, rng }) : undefined),
-    [index, word?.id, isMeet],
+    () => (item && !isMeet ? game.buildRound(item, { pack, rng }) : undefined),
+    [index, planned?.itemId, isMeet],
   );
 
   const play = useCallback(
@@ -114,7 +124,7 @@ export function SessionRunner(props: SessionRunnerProps) {
     startTs.current = now();
     setHint(undefined);
     setHeard(undefined);
-    if (round) void play(round.clipIds.prompt);
+    if (round && round.autoPlay !== false) void play(round.clipIds.prompt);
   }, [index, round]);
 
   const finish = () => {
@@ -168,7 +178,7 @@ export function SessionRunner(props: SessionRunnerProps) {
         setOfferCalm(false);
       } else {
         streak.current += 1;
-        const adjusted = adjustAfterMiss(plan, index, streak.current, progress.current);
+        const adjusted = adjustAfterMiss(plan, index, streak.current, progress.current, candidates);
         current = adjusted.plan;
         setPlan(current);
         if (adjusted.offerCalm) setOfferCalm(true);
@@ -177,7 +187,8 @@ export function SessionRunner(props: SessionRunnerProps) {
     if (correct) {
       setPhase('won');
       setHint(undefined);
-      void play(round.clipIds.prompt);
+      if (round.winClipIds?.length) void playInOrder(round.winClipIds);
+      else void play(round.clipIds.prompt);
       const length = current.length;
       timer.current = setTimeout(() => void advance(index, length), pauseMs);
       return 'correct';
@@ -284,6 +295,7 @@ export function SessionRunner(props: SessionRunnerProps) {
                 <span class="reveal-word pop">
                   <ColoredWord text={round.revealText} lang="it" isVowel={italianVowel} />
                 </span>
+                {round.revealNote ? <span class="reveal-note">{round.revealNote}</span> : null}
               </div>
             ) : hint ? (
               <p class="hint">{t(hint.key, hint.params)}</p>

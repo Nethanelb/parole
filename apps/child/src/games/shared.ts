@@ -11,6 +11,19 @@ export function isWord(w: PackWord): w is Word {
   return 'text' in w && 'syllables' in w && 'emoji' in w;
 }
 
+/** A picture with its word under it (Quale parola, Fai rima). */
+export interface PictureChoice {
+  id: string;
+  emoji: string;
+  label: string;
+}
+
+export const pictureChoice = (w: Word): PictureChoice => ({
+  id: w.id,
+  emoji: w.emoji,
+  label: w.text,
+});
+
 export const hasEmoji = (w: Word): boolean => w.emoji.trim().length > 0;
 
 /**

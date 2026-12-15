@@ -189,6 +189,61 @@ describe('SessionRunner', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
+  it('stays silent when autoPlay is off, and plays the win clips and note when right', async () => {
+    const game: ChildGame<Round> = {
+      ...fakeGame,
+      buildRound: (item, ctx) => ({
+        ...fakeGame.buildRound(item, ctx),
+        autoPlay: false,
+        winClipIds: ['w/1', 'w/2'],
+        revealNote: 'una nota',
+      }),
+    };
+    const { played } = setup([round('sole'), round('sale')], [], game);
+    expect(played).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'right' }));
+    expect(screen.getByText('una nota')).toBeTruthy();
+    await waitFor(() => expect(played).toEqual(['w/1', 'w/2']));
+  });
+
+  it('looks up custom items with findItem, and never swaps in an item the game cannot play', async () => {
+    const letters = new Set(['see:b', 'hear:d', 'see:p']);
+    const custom: ChildGame<Round, { id: string }> = {
+      ...fakeGame,
+      itemsFrom: 'custom',
+      eligible: () => [...letters].map((id) => ({ id, stage: null, source: 'base' as const })),
+      findItem: (id) => (letters.has(id) ? { id } : undefined),
+      buildRound: (item) => ({
+        itemId: item.id,
+        correctId: 'right',
+        clipIds: { prompt: `p/${item.id}`, slow: `s/${item.id}` },
+        hintKey: 'hint.listenAgain',
+        revealText: item.id,
+      }),
+    };
+    // "sole" is a known easy word, but a letter game can't play it.
+    const known: Attempt[] = [1, 2].map((i) => ({
+      id: `k${i}`,
+      deviceId: 'd',
+      childId: 'c',
+      ts: i,
+      gameId: 'demo' as const,
+      skill: 'demo' as const,
+      itemId: 'sole',
+      role: 'current' as const,
+      correctFirstTry: true,
+      responseMs: 1,
+      packVersion: 1,
+    }));
+    setup([round('see:b'), round('hear:d'), round('see:p')], known, custom as ChildGame<Round>);
+    for (const id of ['see:b', 'hear:d']) {
+      await waitFor(() => expect(item()).toBe(id));
+      fireEvent.click(screen.getByText('wrong'));
+      fireEvent.click(screen.getByText('right'));
+    }
+    await waitFor(() => expect(item()).toBe('see:p'));
+  });
+
   it('opens the calm corner with one tap from inside a game', () => {
     setup([round('mano')]);
     fireEvent.click(screen.getByRole('button', { name: 'Respiriamo' }));

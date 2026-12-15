@@ -200,8 +200,59 @@
 
 .reveal {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 14px;
+}
+
+.reveal-note {
+  flex-basis: 100%;
+  text-align: center;
+}
+
+.target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.target-word {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.big-letter {
+  font-size: 140px;
+  font-weight: 700;
+}
+
+.claps {
+  margin: 12px 0 0;
+  font-size: 2.4rem;
+  text-align: center;
+}
+
+/* One clap after another; the reduced-motion reset (ui motion.css) makes them appear at once. */
+.clap {
+  display: inline-block;
+  animation: clap 0.45s both;
+}
+
+@keyframes clap {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .reveal-star {

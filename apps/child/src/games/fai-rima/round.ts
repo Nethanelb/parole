@@ -1,0 +1,84 @@
+/** Fai rima (port of the prototype's `rhyme`): which picture rhymes with the word? */
+import type { LessonPack, Word } from '@parole/content';
+import { clip, type PackWord, shuffle } from '@parole/core';
+import { hasEmoji, isWord, italianPack, type PictureChoice, pictureChoice } from '../shared';
+import type { Round, RoundContext } from '../types';
+
+export interface FaiRimaRound extends Round {
+  /** The word to rhyme with, shown with its picture. */
+  target: PictureChoice;
+  choices: PictureChoice[];
+}
+
+/** How many wrong pictures a round offers. */
+export const DISTRACTORS = 2;
+
+/** Words that end the same way (last 3 letters) sound like a rhyme, even across groups. */
+export const rhymeEnding = (w: Word): string => w.text.toLowerCase().slice(-3);
+
+function wordsById(pack: LessonPack): Map<string, Word> {
+  return new Map(pack.words.map((w) => [w.id, w]));
+}
+
+/** The other words of `wordId`'s rhyme groups that have a picture. */
+export function matesOf(wordId: string, pack: LessonPack): Word[] {
+  const byId = wordsById(pack);
+  const ids = new Set(pack.relations.rhymeGroups.filter((g) => g.includes(wordId)).flat());
+  ids.delete(wordId);
+  return [...ids].map((id) => byId.get(id)).filter((w): w is Word => !!w && hasEmoji(w));
+}
+
+/** Words with a picture that have at least one rhyme mate with a picture. */
+export function eligible(items: readonly PackWord[], pack: LessonPack = italianPack): PackWord[] {
+  return items.filter((w) => isWord(w) && hasEmoji(w) && matesOf(w.id, pack).length > 0);
+}
+
+/**
+ * Pictures that don't rhyme with `item`: words from other rhyme groups first (as the prototype),
+ * then any other picture; never one ending like the word, never a picture already used.
+ */
+function distractors(item: Word, answer: Word, pack: LessonPack, rng: RoundContext['rng']) {
+  const byId = wordsById(pack);
+  const own = new Set(pack.relations.rhymeGroups.filter((g) => g.includes(item.id)).flat());
+  own.add(item.id);
+  const ending = rhymeEnding(item);
+  const fits = (w: Word | undefined): w is Word =>
+    !!w && !own.has(w.id) && hasEmoji(w) && rhymeEnding(w) !== ending;
+  const grouped = shuffle(
+    rng,
+    pack.relations.rhymeGroups
+      .flat()
+      .map((id) => byId.get(id))
+      .filter(fits),
+  );
+  const others = shuffle(rng, pack.words.filter(fits));
+  const out: Word[] = [];
+  const emojis = new Set([item.emoji, answer.emoji]);
+  for (const w of [...grouped, ...others]) {
+    if (out.length >= DISTRACTORS) break;
+    if (emojis.has(w.emoji)) continue;
+    emojis.add(w.emoji);
+    out.push(w);
+  }
+  return out;
+}
+
+/**
+ * The rng picks the rhyme among the word's mates. A word with no mate (the runner only brings
+ * in eligible easy words, but this keeps rounds safe) is its own answer.
+ */
+export function buildRound(item: Word, { pack, rng }: RoundContext): FaiRimaRound {
+  const [answer = item] = shuffle(rng, matesOf(item.id, pack));
+  const options = [answer, ...distractors(item, answer, pack, rng)];
+  return {
+    itemId: item.id,
+    correctId: answer.id,
+    clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
+    hintKey: 'games.fai-rima.hint',
+    hintParams: { word: item.text },
+    winClipIds: [clip.word(item.id), clip.word(answer.id)],
+    revealText: `${item.text} — ${answer.text}`,
+    target: pictureChoice(item),
+    choices: shuffle(rng, options).map(pictureChoice),
+  };
+}

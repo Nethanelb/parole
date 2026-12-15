@@ -4,7 +4,9 @@ import { computeProgress, emptyProgress, type Progress } from './progress';
 import { createRng } from './rng';
 import {
   arrangeRounds,
+  buildCustomSession,
   buildSession,
+  type CustomItem,
   DEFAULT_MIX,
   effectiveMix,
   type GameDef,
@@ -351,5 +353,92 @@ describe('buildSession: simulated learners', () => {
       lastSessionStruggled: false,
     });
     expectValid(plan, 3);
+  });
+});
+
+describe('rule: custom items (itemsFrom: custom)', () => {
+  const letters = ['b', 'd', 'p', 'q'];
+  const items: CustomItem[] = letters.flatMap((l) =>
+    ['see', 'hear'].map((kind) => ({ id: `${kind}:${l}`, stage: null, source: 'base', kind })),
+  );
+  const bdpq: GameDef = {
+    id: 'bdpq',
+    eligible: () => items,
+    allowsPreview: false,
+    itemsFrom: 'custom',
+    sessionLength: 8,
+  };
+  const kind = (r: PlannedRound | undefined) => r?.itemId.split(':')[0];
+
+  it("plays the game's own items, not words, for sessionLength rounds", () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const plan = build({ game: bdpq }, seed);
+      expect(plan).toHaveLength(8);
+      for (const r of plan) {
+        expect(items.map((i) => i.id)).toContain(r.itemId);
+        expect(r.gameId).toBe('bdpq');
+        expect(['surewin', 'current']).toContain(r.role);
+      }
+    }
+  });
+
+  it('starts and ends with a sure win, and has no meet or preview rounds', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const plan = build({ game: bdpq }, seed);
+      expect(plan[0]?.role).toBe('surewin');
+      expect(plan.at(-1)?.role).toBe('surewin');
+      expect(plan.some(isPreviewClass)).toBe(false);
+    }
+  });
+
+  it('alternates kinds', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const plan = build({ game: bdpq }, seed);
+      for (let i = 1; i < plan.length; i++) expect(kind(plan[i])).not.toBe(kind(plan[i - 1]));
+    }
+  });
+
+  it('uses every item before repeating one, and never repeats in a row', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const plan = buildCustomSession(items, {
+        length: 12,
+        progress: emptyProgress(),
+        rng: createRng(seed),
+        gameId: 'bdpq',
+      });
+      expect(new Set(plan.slice(0, 8).map((r) => r.itemId)).size).toBe(8);
+      for (let i = 1; i < plan.length; i++) expect(plan[i]?.itemId).not.toBe(plan[i - 1]?.itemId);
+    }
+  });
+
+  it('sure wins are mastered items when she has some', () => {
+    const progress = learner({ mastered: ['see:b', 'hear:d'] });
+    for (let seed = 1; seed <= 30; seed++) {
+      const plan = build({ game: bdpq, progress }, seed);
+      expect(['see:b', 'hear:d']).toContain(plan[0]?.itemId);
+    }
+  });
+
+  it('items with errors come more often', () => {
+    const progress = learner({ errors: ['see:q'] });
+    const count = (p: Progress) => {
+      let n = 0;
+      for (let seed = 1; seed <= 200; seed++) {
+        const plan = buildCustomSession(items, {
+          length: 4,
+          progress: p,
+          rng: createRng(seed),
+          gameId: 'bdpq',
+        });
+        n += plan.slice(1, -1).filter((r) => r.itemId === 'see:q').length;
+      }
+      return n;
+    };
+    expect(count(progress)).toBeGreaterThan(count(emptyProgress()));
+  });
+
+  it('is deterministic, and empty without items', () => {
+    expect(build({ game: bdpq }, 9)).toEqual(build({ game: bdpq }, 9));
+    expect(build({ game: { ...bdpq, eligible: () => [] } }, 1)).toEqual([]);
   });
 });
