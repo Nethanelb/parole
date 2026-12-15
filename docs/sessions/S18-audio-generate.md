@@ -18,7 +18,7 @@
 2. **Review page** (`pnpm audio:review`): a small local server (node:http) that serves a page listing every clip, filterable by status and kind.
    - Each clip has ▶︎, **Approve** and **Flag** (with a note).
    - Changes are written back to `manifest.json`. Keyboard shortcuts (space plays, A approves, F flags) make reviewing 500 clips quick.
-3. **Recording guide** (`docs/recording-guide.md`): how a native speaker records `human/<id>.mp3` on a phone.
+3. **Recording guide** (`docs/recording-guide.md`): how a native speaker records `human/<id>.mp3` on a phone. *Optional for now:* the parents approved Palmira's TTS letter sounds (2026-12-15), so no recordings are planned; keep the guide short, for replacing a flagged clip later.
    - A quiet room, 15 cm from the phone, one take per file, half a second of silence at each end, and the letter **sounds**, not the names.
    - A generated checklist of the core ~100 word ids plus all letter-sound ids, by stage.
    - `pnpm audio:import <folder>` normalises loudness and trims silence (ffmpeg) into `human/`.

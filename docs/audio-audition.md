@@ -48,7 +48,7 @@ Listen together with an Italian speaker, ideally on the phone she uses, at the v
 
 ## The choice (2026-12-15)
 
-Azure, **Palmira** (`it-IT-PalmiraNeural`) as the primary voice and **Isabella** (`it-IT-IsabellaNeural`) as a second voice for words and sentences only (see `tools/audio/config.json`). Two voices help her recognise words from more than one speaker; instructions, hints, praise and letter sounds stay in one voice so the letter-to-sound link never wavers.
+Azure, **Palmira** (`it-IT-PalmiraNeural`) as the primary voice and **Isabella** (`it-IT-IsabellaNeural`) as a second voice for words and sentences only (see `tools/audio/config.json`). Two voices help her recognise words from more than one speaker; instructions, hints, praise and letter sounds stay in one voice so the letter-to-sound link never wavers. The parents found Palmira's letter sounds fine, so no human recordings are planned for now.
 
 ## Record the choice
 
