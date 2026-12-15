@@ -16,9 +16,9 @@ describe('registry', () => {
     expect(GAMES.every((g) => curriculum.some((s) => s.id === g.minStage))).toBe(true);
   });
 
-  it('has 11 real games, shown by stage', () => {
+  it('has 13 real games, shown by stage', () => {
     const real = GAMES.filter((g) => g.id !== 'demo');
-    expect(real).toHaveLength(11);
+    expect(real).toHaveLength(13);
     const ids = (track: (typeof TRACKS)[number], stage: string) =>
       gamesForTrack(track, at(stage), curriculum, real).map((g) => g.id);
     expect(ids('ascolto', 'm-p-l')).toEqual(['quale-parola', 'batti-sillabe', 'robot-parla']);
@@ -32,13 +32,13 @@ describe('registry', () => {
     expect(ids('lettere', 'vowels')).toEqual(['suono-lettera']);
     expect(ids('lettere', 's-t-n')).toEqual(['suono-lettera', 'che-lettera']);
     expect(ids('lettere', 'r-d-f-v-b')).toEqual(['suono-lettera', 'che-lettera', 'bdpq']);
-    expect(ids('sillabe', 's-t-n')).toEqual(['costruisci-parola']);
+    expect(ids('sillabe', 'm-p-l')).toEqual(['treno-sillabe', 'costruisci-parola']);
     // M/N needs N, which comes at s-t-n.
     expect(ids('lettere', 'm-p-l')).toEqual(['suono-lettera']);
     expect(ids('parole', 'm-p-l')).toEqual(['dettato']);
     expect(ids('parole', 'doubles')).toEqual(['dettato', 'una-o-due']);
     expect(ids('frasi', 'r-d-f-v-b')).toEqual([]);
-    expect(ids('frasi', 'c-g-hard')).toEqual(['leggi-trova']);
+    expect(ids('frasi', 'c-g-hard')).toEqual(['leggi-trova', 'separa-parole']);
   });
 
   it('every game has a session at its first stage', () => {

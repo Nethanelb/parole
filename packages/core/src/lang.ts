@@ -15,6 +15,8 @@ export interface LanguageRules {
    * are not one to one, e.g. Italian "c[ei]" (soft C), "gn", or "(.)\\1" (a double letter).
    */
   complexSpellings?: readonly string[];
+  /** Consonants never followed straight by a vowel (Italian q is always "qu"). */
+  noOpenSyllables?: readonly string[];
 }
 
 export type LetterKind = 'vowel' | 'consonant' | 'other';
@@ -78,4 +80,38 @@ export function isSimplyDecodable(word: string, cfg: LanguageRules): boolean {
     if (!LETTER.test(ch) || cfg.foreignLetters?.includes(ch)) return false;
   }
   return !(cfg.complexSpellings ?? []).some((src) => new RegExp(src, 'u').test(lower));
+}
+
+/** A consonant followed by a vowel: the syllables of the Italian method (ma me mi mo mu). */
+export interface OpenSyllable {
+  consonant: string;
+  vowel: string;
+  /** Lower case, e.g. "ma". */
+  text: string;
+}
+
+/** The plain vowels (no accents), in config order. */
+export function plainVowels(cfg: LanguageRules): string[] {
+  return cfg.vowels.filter((v) => v.normalize('NFD').length === 1);
+}
+
+/**
+ * Every consonant + plain vowel pair, for the consonants among `letters` that have a sound
+ * (in their order, no duplicates), except the language's `noOpenSyllables`.
+ */
+export function openSyllables(
+  letters: readonly { letter: string; kind: string }[],
+  cfg: LanguageRules,
+): OpenSyllable[] {
+  const vowels = plainVowels(cfg);
+  const consonants: string[] = [];
+  for (const l of letters) {
+    const c = l.letter.toLowerCase();
+    if (l.kind !== 'sound' || letterKind(c, cfg) !== 'consonant') continue;
+    if (cfg.noOpenSyllables?.includes(c) || consonants.includes(c)) continue;
+    consonants.push(c);
+  }
+  return consonants.flatMap((consonant) =>
+    vowels.map((vowel) => ({ consonant, vowel, text: consonant + vowel })),
+  );
 }

@@ -10,7 +10,9 @@ import { faiRimaGame } from './fai-rima';
 import { leggiTrovaGame } from './leggi-trova';
 import { qualeParolaGame } from './quale-parola';
 import { robotParlaGame } from './robot-parla';
+import { separaParoleGame } from './separa-parole';
 import { suonoLetteraGame } from './suono-lettera';
+import { trenoSillabeGame } from './treno-sillabe';
 import type { AnyGame } from './types';
 import { unaODueGame } from './una-o-due';
 
@@ -24,6 +26,7 @@ export const GAMES: readonly AnyGame[] = [
   qualeParolaGame,
   faiRimaGame,
   battiSillabeGame,
+  trenoSillabeGame,
   robotParlaGame,
   suonoLetteraGame,
   cheLetteraGame,
@@ -32,6 +35,7 @@ export const GAMES: readonly AnyGame[] = [
   dettatoGame,
   unaODueGame,
   leggiTrovaGame,
+  separaParoleGame,
   ...(WITH_DEMO ? [demoGame] : []),
 ];
 

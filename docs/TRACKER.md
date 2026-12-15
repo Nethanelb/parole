@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S15** |
+| Next session | **S16** |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S15 (New: Il treno delle sillabe, Separa le parole): docs/sessions/S15-games-new-b.md.
-Context from the last session: 11 games are in; use core's GameIds `treno-sillabe` and `separa-parole` (skills `syllable-reading`, `word-boundaries`). Custom games with `allowsPreview: true` now get one next-stage preview item plus a meet round from core (`addCustomPreview`) but must define `meetCard`; Round clip fields accept `{ ids, gapMs }` sequences (see S14 handoff).
+Do session S16 (Word album, parent gate, local parent view): docs/sessions/S16-album-parent-local.md.
+Context from the last session: all 13 M1 games are in. The album must show only ids that are pack words: custom items (`see:b`, `sound:m`, `build:ma`, `read:ma`) and sentence ids (`s001`) also land in `progress.words`. First run starts at stage `vowels` (only Il suono della lettera plays there), so the stage picker matters.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -72,8 +72,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S12 | [Games: Fai rima, Batti le sillabe, b d p q](sessions/S12-games-b.md) | DONE |
 | S13 | [Games: Dettato, Una o due, Leggi e trova](sessions/S13-games-c.md) | DONE |
 | S14 | [New: Il suono della lettera, Il robot parla](sessions/S14-games-new-a.md) | DONE |
-| S15 | [New: Il treno delle sillabe, Separa le parole](sessions/S15-games-new-b.md) | NEXT |
-| S16 | [Word album, parent gate, local parent view](sessions/S16-album-parent-local.md) | TODO |
+| S15 | [New: Il treno delle sillabe, Separa le parole](sessions/S15-games-new-b.md) | DONE |
+| S16 | [Word album, parent gate, local parent view](sessions/S16-album-parent-local.md) | NEXT |
 | S17 | [Audio tools: TTS adapters and audition](sessions/S17-audio-audition.md) | TODO |
 | S18 | [Audio: generate, review page, real clips](sessions/S18-audio-generate.md) | TODO |
 | S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | TODO |
@@ -98,9 +98,12 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-15 | S12 | `fai-rima`, `batti-sillabe` (👏 per syllable), `bdpq` (custom letter items `see:b`/`hear:b`); core `GameDef.itemsFrom` + `sessionLength`, `CustomItem`, `buildCustomSession` (sure wins, weights, alternating kinds); `adjustAfterMiss(…, candidates)`; `Round.winClipIds`/`autoPlay`/`revealNote`, `ChildGame.findItem`; e2e for all 3 | #12 |
 | 2026-12-15 | S13 | `dettato` (letter tiles + confusable distractors, ⌫ undo, wrong spelling → `wrongChoice`), `una-o-due` (word game over `relations.doubles`), `leggi-trova` (custom sentence items, alternating word colours, no auto-play); core `reachedItems` (custom items with a stage wait for her stage); `--alt` token; e2e for all 3 (9 ported games) | #13 |
 | 2026-12-15 | S14 | `suono-lettera` (letter sounds, from `vowels`, previews next-stage letters via meet), `robot-parla` (sound-by-sound blending, pictures only); core `isSimplyDecodable` + `complexSpellings` in the language config, `previewItems`, `addCustomPreview`; letter sounds for c g q; runner `ClipRef` sequences (`playSequence`) and `MeetCard`/`meetCard`; e2e for both (11 games) | #14 |
+| 2026-12-15 | S15 | `treno-sillabe` (open syllables at their stage, `build`/`read` kinds alternate, previews next consonant via meet with the syllable family), `separa-parole` (2-5-word sentences without apostrophes, 56 px gap buttons, Fatto, hint arrow); core `openSyllables`/`plainVowels`, `requiredClips` adds every open syllable (653 clips), `noOpenSyllables` in the language config; e2e for both (13 games) |  |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S15: core ids kept (`treno-sillabe`, `separa-parole`; the S15 file said `syllable-train`/`split-words`). Treno items are `build:ma`/`read:ma` (S16's album must skip them: they have a `:`); a syllable's stage is content's `computeStage` (`ca` at `c-g-hard`, `ce` at `c-g-soft`, `z*` at `z-q`; `q` skipped via `noOpenSyllables`). Build rounds are a real choice (the syllable plays, she hooks the right carriage; only carriages taught by then), not free play. Read rounds: 🔊 n plays a sound, 👍 picks it; "Ascolta" plays all sounds in order.
+- S15: Separa le parole reports her built sentence as the choice (`wrongChoice` = her spacing); the hint arrow marks the first missing gap, else her first extra one. Gaps are 56 px buttons overlapping 36 px-wide letters (they tiled wrong at narrower widths). Starts at `c-g-hard` (4 sentences), as Leggi e trova.
 - S14: custom games with `allowsPreview: true` get at most 1 preview item per session from the nearest next stage (`addCustomPreview`), with a meet round if not met: they must define `meetCard` (registry test). S15's syllable train can use this for "the next stage's consonant as preview". Clip fields in `Round` accept `{ ids, gapMs }` sequences (`ClipRef`); the runner plays them through the player's `playSequence`.
 - S14: `isSimplyDecodable` uses the language's `complexSpellings` regexes (Italian also excludes `z`, which is /ts/ or /dz/). Letter sounds: c /k/, g /ɡ/, q /kw/ (so c and q differ); h is silent and has no item. Suono-lettera options only use letters taught no later than the target letter (RoundContext has no position), so m has no N partner even at `s-t-n`.
 - S14: core ids kept (`suono-lettera`, `robot-parla`; the S14 file said `letter-sound`/`blending`, which are the skills). Robot options show pictures only (no word), aria-label = word. S16's album must skip `sound:x` ids too (they have a `:`).

@@ -77,6 +77,11 @@ export const languageConfigSchema = z.object({
   complexSpellings: z
     .array(z.string().refine((src) => isRegExp(src), 'not a valid regular expression'))
     .optional(),
+  /**
+   * Consonants never followed straight by a vowel, so they make no open syllable (Italian q is
+   * always "qu"). Core's `openSyllables` skips them.
+   */
+  noOpenSyllables: z.array(z.string().length(1)).optional(),
   /** Letters whose sounds are easy to mix up, e.g. m/n. */
   confusablePairs: z.array(z.tuple([z.string(), z.string()])),
   /** How to make the sound of a letter (mouth position), keyed by letter. */
