@@ -34,5 +34,17 @@
   "it/syllable/uc": {
     "ipa": "utʃ",
     "note": "Plain text was spelled out as letter names (e.g. \"ra\" as \"erre-a\"); visemes checked 2026-12-15"
+  },
+  "it/syllable/go": {
+    "ipa": "ɡo",
+    "note": "Isabella HD drifted into English/French on the plain text; parents marked it wrong, 2026-12-15"
+  },
+  "it/syllable/pe": {
+    "ipa": "pe",
+    "note": "Isabella HD drifted into English/French on the plain text; parents marked it wrong, 2026-12-15"
+  },
+  "it/syllable/co": {
+    "ipa": "ko",
+    "note": "Isabella HD drifted into English/French on the plain text; parents marked it wrong, 2026-12-15"
   }
 }

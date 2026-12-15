@@ -1,13 +1,13 @@
 {
-  "version": 102,
+  "version": 110,
   "clips": {
     "it/letter/a/sound": {
       "file": "clips/it/letter/a/sound.mp3",
-      "durationMs": 768,
-      "sha256": "a6b2c9d840822ed8d50de67384e349e0939b9c29d9ae144a601e0d92a40bfc0d",
+      "durationMs": 504,
+      "sha256": "3f210afa59fb75b9c519b1b890da0f9e0474f75ad6cca96b576d02dd42d592f7",
       "source": "tts",
       "voice": "it-IT-Isabella:DragonHDLatestNeural",
-      "review": "pending",
+      "review": "ok",
       "genHash": "9104a019fb7b90430f853be97062b38f3d0b83ca0145ac7b07f3a5372b514da8"
     },
     "it/letter/a/sound-fast": {
@@ -1300,12 +1300,12 @@
     },
     "it/syllable/co": {
       "file": "clips/it/syllable/co.mp3",
-      "durationMs": 528,
-      "sha256": "a3e16dca0ae18066c849d75e1755b64c875c7c640a8e16c7380a032cb99e6399",
+      "durationMs": 504,
+      "sha256": "0f851b2e2645cd77512eeeba110ea24df906b3b8a17cb144969ec9353c8e1475",
       "source": "tts",
       "voice": "it-IT-Isabella:DragonHDLatestNeural",
       "review": "pending",
-      "genHash": "5bb034b8f3a3acfcd56d74fae5f8a211369b610769c57b40dbd116ed91ebb063"
+      "genHash": "e0ec0031c0108734fea55439a3a2089e0e8f9c7c7b88d1d49ceb540fae09d44e"
     },
     "it/syllable/cu": {
       "file": "clips/it/syllable/cu.mp3",
@@ -1345,11 +1345,11 @@
     },
     "it/syllable/den": {
       "file": "clips/it/syllable/den.mp3",
-      "durationMs": 792,
-      "sha256": "c2797e18271f7ee6d7c9b55cb25b72b652877b890bfa15fd4a0f0a7b622afcd0",
+      "durationMs": 768,
+      "sha256": "a036f741ac10e701a5b38788778babfad1c09d130a89160511ab60621d614602",
       "source": "tts",
       "voice": "it-IT-Isabella:DragonHDLatestNeural",
-      "review": "pending",
+      "review": "ok",
       "genHash": "5b0f281d66e8f742b69e1a58a97ce85d3586f3f5fa909f43a71754a693358468"
     },
     "it/syllable/di": {
@@ -1633,12 +1633,12 @@
     },
     "it/syllable/go": {
       "file": "clips/it/syllable/go.mp3",
-      "durationMs": 624,
-      "sha256": "4ee983854f6190f6f5c7e0d4a9cf2a02ebb718fde022afc3a7bf8854d85410fe",
+      "durationMs": 528,
+      "sha256": "d9ba545479520858f6a83167edaa6f5a0f943e4735b7ec2a950f29da2ad18e77",
       "source": "tts",
       "voice": "it-IT-Isabella:DragonHDLatestNeural",
       "review": "pending",
-      "genHash": "0317809221e06d0867c9fe176eeb0a7552d5db64a99ff4a5c74c6800158eda53"
+      "genHash": "363bac72d6851f564a17bbae694e448208cf0404cf655c506d2f9dd62658e8ec"
     },
     "it/syllable/gu": {
       "file": "clips/it/syllable/gu.mp3",
@@ -1696,11 +1696,11 @@
     },
     "it/syllable/le": {
       "file": "clips/it/syllable/le.mp3",
-      "durationMs": 576,
-      "sha256": "ccc6b4d8e4ea8943ab95d7d62828308ccd74534afc462a9d9fa5802b76a51217",
+      "durationMs": 480,
+      "sha256": "c565ec99cd270ff7a6bcd2a51c241ffa73d5ac1e441a31bf9a9ecab14548ec69",
       "source": "tts",
       "voice": "it-IT-Isabella:DragonHDLatestNeural",
-      "review": "pending",
+      "review": "ok",
       "genHash": "b43fffb21da8dddd3d6aa93f17ff36e67572e0ee21eac567e6959b4fb1471275"
     },
     "it/syllable/li": {
@@ -1912,12 +1912,12 @@
     },
     "it/syllable/pe": {
       "file": "clips/it/syllable/pe.mp3",
-      "durationMs": 576,
-      "sha256": "c9d3417ec7b3aac9ebb3533d9725a8cb51551fcee86137e91c1fef0dc1cf4631",
+      "durationMs": 456,
+      "sha256": "c5b12e774f5b051b147b0a25393280ca737b146b6ff7c1b43b4e759c10288a09",
       "source": "tts",
       "voice": "it-IT-Isabella:DragonHDLatestNeural",
       "review": "pending",
-      "genHash": "32d9a304c561838dac64c91bd7af92143c883df4e9b4380573d8a77174e2e467"
+      "genHash": "2a0077ce2f200b20ed08e945475eaa89bf39df580f95e5572838073db837584a"
     },
     "it/syllable/pel": {
       "file": "clips/it/syllable/pel.mp3",
@@ -2012,10 +2012,10 @@
     "it/syllable/qui": {
       "file": "clips/it/syllable/qui.mp3",
       "durationMs": 480,
-      "sha256": "57a81bbf10aad62d0a2b5af57014c0df181f35ddb5aea59228205cff2e4a665e",
+      "sha256": "056312542ae27037ddb9eabba852012e23d0507cfc359cb47e0a5b9457ddb261",
       "source": "tts",
       "voice": "it-IT-Isabella:DragonHDLatestNeural",
-      "review": "pending",
+      "review": "ok",
       "genHash": "f3ca8059cdbebc5bb099e5ca89ff1f8a7f791fab3ad9bd3c231eea6f26670002"
     },
     "it/syllable/ra": {
@@ -2038,11 +2038,11 @@
     },
     "it/syllable/re": {
       "file": "clips/it/syllable/re.mp3",
-      "durationMs": 672,
-      "sha256": "cb227bfe2baa02eaf3f4def83b282ae5d3eb10a3d9eaebe15811fda16238bcc8",
+      "durationMs": 528,
+      "sha256": "f402f1db7c6fb4bc90bf066d6d5c86f98c955c502db19dacb9b61269dcf3150a",
       "source": "tts",
       "voice": "it-IT-Isabella:DragonHDLatestNeural",
-      "review": "pending",
+      "review": "ok",
       "genHash": "dfa30eed255c6b7097688260c477aa7603097c785c8ca48054f3ac39e94713a4"
     },
     "it/syllable/ri": {
