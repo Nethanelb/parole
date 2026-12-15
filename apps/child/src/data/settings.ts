@@ -25,6 +25,16 @@ export interface Settings {
    * maiuscolo), so capitals by default; parents switch to lower case when school does.
    */
   letterCase: LetterCase;
+  /**
+   * The step she unlocked by passing a check ("Sfida"), a curriculum stage id. She plays at
+   * the later of this and `position` (core's `playPosition`): the class stage is a floor.
+   */
+  unlocked: string | undefined;
+  /**
+   * Games whose last check she didn't pass, with the step it was for: that game offers the
+   * check again only after one normal session.
+   */
+  checkWait: Partial<Record<string, string>>;
 }
 
 export type LetterCase = 'upper' | 'lower';
@@ -48,6 +58,8 @@ const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Sett
   lastSessionStruggled: () => false,
   testMode: () => false,
   letterCase: () => 'upper',
+  unlocked: () => undefined,
+  checkWait: () => ({}),
 };
 
 function isIdKey(key: SettingKey): key is 'childId' | 'deviceId' {

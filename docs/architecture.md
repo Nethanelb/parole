@@ -169,3 +169,17 @@ Repositories (each also has a `createXRepo(() => db)` factory, used by tests):
 
 - **Letter case**: setting `letterCase` (`upper` by default: Italian grade 1 reads capitals). `App` sets `data-case` on `<html>` on every screen change; `app.css` uppercases every child screen (`main:not(.parent)`, form controls need `text-transform: inherit`). CSS only: ids, answers, clips and `aria-label`s are unchanged. b d p q keeps lower case (its letters and its reveal). The parent "Letters" card switches it.
 - **Test mode**: setting `testMode`. PlayScreen then folds attempts into an in-memory progress (the session still adapts) and stores nothing; `lastSessionStruggled` isn't written; home shows a "Prova" badge. **Clear practice history** (`attemptsRepo.clearAll`, two taps) deletes all attempts and the snapshot and resets `album` and `lastSessionStruggled`; stage, mix and notebook words stay.
+
+## Progression: learn → play → check → move on (S18b)
+
+Rules live in `core/src/progression.ts` (plus `masteredShare`, `growPreview`, `meetNewCurrent` in `session.ts`), each with a unit test.
+
+| Phase | Rule |
+|---|---|
+| Her step | Setting `unlocked` (a stage id) holds the step she reached by passing checks. Sessions and home use `playPosition(pack, position, unlocked)`: the later of the two. The class stage (`position`) is a **floor**. Parents see her step in the Class stage card and can set it back (clears `unlocked` and `checkWait`). |
+| Learn | `buildSession({ meetNew: true })` (PlayScreen turns it on): an unmet current item gets a meet round right before its first round, at most `MAX_NEW_MEETS` (2) per session, never right after a preview/meet, never before round 1. Word games: every base word; custom games: only `allowsPreview` games (they have `meetCard`). |
+| Play | Per-item level, `itemLevel`: 1 new → 2 at 2 right → 3 at 4 right (same thresholds as `speed.ts`); a recent miss drops one level. The runner passes `level` in `RoundContext` and, from `LOWER_CASE_LEVEL` (3), sets `data-round-case="lower"` on `main.session` (CSS undoes the capitals for that round). Levels are fixed for the session, like the letter-sound speed. From 60% of the step mastered, `growPreview` moves a quarter of the current share to preview. |
+| Check ("Sfida") | `checkReady`: ≥ 80% of the game's items at her step mastered (≥ 3 items) and a next stage exists. PlayScreen then plans `buildCheck` (5 rounds, role `check`, a mastered sure win first, every item before repeats). The runner shows a badge and the result at the end. |
+| Move on | `checkPassed`: ≤ 1 first-try miss → `unlocked` = next stage (all games). Not passed → `checkWait[gameId] = stage`: that game offers the check again after one normal session (`saveSessionEnd`). Test mode saves neither. |
+
+What a level changes per game (`RoundContext.level`, default 1): Il suono della lettera 3 → 4 letters (L3); Il robot parla 3 → 4 pictures (L3); Quale parola + a third picture, same first letter when possible (L3, the hint still names the pair); Che lettera + a third letter of the same kind taught by the word's stage (L3; choices are lower-case text, CSS shows capitals); Fai rima 2 → 3 wrong pictures (L3); Dettato 2 → 3 extra letters (from L2). Every game except b d p q shows level-3 items in lower case when capitals are the default. Parent Progress card: average level per played game (`levelRows`).

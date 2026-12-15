@@ -1,6 +1,6 @@
 /** What the parent view's Progress card shows, computed from progress and the attempts log. */
 import type { Word } from '@parole/content';
-import { isoWeek, type Progress, type SkillId } from '@parole/core';
+import { averageLevel, isoWeek, type PackWord, type Progress, type SkillId } from '@parole/core';
 
 /** Skills in the order the card lists them (the meet round and the demo game are not skills). */
 export const PARENT_SKILLS = [
@@ -101,4 +101,30 @@ export function timePlayedMs(timestamps: readonly number[]): number {
     total += gap <= PLAY_GAP_MS ? gap : FIRST_ANSWER_MS;
   });
   return total;
+}
+
+export interface LevelRow {
+  gameId: string;
+  /** Average level (1 to 3) of the game's items she has played, one decimal. */
+  level: number;
+}
+
+/**
+ * Her level per game (S18b): the average of core's `itemLevel` over the game's items she has
+ * played. Games she hasn't played yet are left out. `games` give each game's items.
+ */
+export function levelRows(
+  progress: Progress,
+  words: readonly PackWord[],
+  games: readonly { id: string; eligible(items: readonly PackWord[]): PackWord[] }[],
+): LevelRow[] {
+  const out: LevelRow[] = [];
+  for (const g of games) {
+    const level = averageLevel(
+      progress,
+      g.eligible(words).map((w) => w.id),
+    );
+    if (level !== undefined) out.push({ gameId: g.id, level: Math.round(level * 10) / 10 });
+  }
+  return out;
 }

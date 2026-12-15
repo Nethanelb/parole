@@ -11,6 +11,8 @@ import { hasEmoji, italianPack } from '../shared';
 import type { MeetCard, Round, RoundContext } from '../types';
 
 export const CHOICES = 3;
+/** Choices at level 3 (she knows the letter well). */
+export const CHOICES_HARD = 4;
 
 export interface SuonoLetteraItem extends CustomItem {
   /** Lower case. */
@@ -60,11 +62,16 @@ export function findItem(id: string, pack: LessonPack): SuonoLetteraItem | undef
 }
 
 /**
- * The 3 letters: the target, its confusable partner when the curriculum teaches it no later
+ * `n` letters (3): the target, its confusable partner when the curriculum teaches it no later
  * than the target, and letters taught no later than the target (so ones she knows). Never two
  * letters with the same sound.
  */
-export function choicesFor(item: SuonoLetteraItem, pack: LessonPack, rng: RoundContext['rng']) {
+export function choicesFor(
+  item: SuonoLetteraItem,
+  pack: LessonPack,
+  rng: RoundContext['rng'],
+  n = CHOICES,
+) {
   const order = new Map(pack.curriculum.map((s) => [s.id, s.order]));
   const upTo = order.get(item.stage) ?? 0;
   const known = itemsFor(pack).filter(
@@ -79,13 +86,17 @@ export function choicesFor(item: SuonoLetteraItem, pack: LessonPack, rng: RoundC
     rng,
     known.filter((i) => i.letter !== partner).map((i) => i.letter),
   );
-  const picked = [item.letter, ...(partner ? [partner] : []), ...others].slice(0, CHOICES);
+  const picked = [item.letter, ...(partner ? [partner] : []), ...others].slice(0, n);
   return { partner, choices: shuffle(rng, picked) };
 }
 
-export function buildRound(item: SuonoLetteraItem, { pack, rng }: RoundContext): SuonoLetteraRound {
+/** Level 3: 4 letters instead of 3 (when she knows enough letters). */
+export function buildRound(
+  item: SuonoLetteraItem,
+  { pack, rng, level = 1 }: RoundContext,
+): SuonoLetteraRound {
   const sound = clip.letter(item.letter, 'sound');
-  const { partner, choices } = choicesFor(item, pack, rng);
+  const { partner, choices } = choicesFor(item, pack, rng, level >= 3 ? CHOICES_HARD : CHOICES);
   const mouth = pack.language.letterHints[item.letter];
   const round: SuonoLetteraRound = {
     itemId: item.id,

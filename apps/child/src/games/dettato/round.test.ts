@@ -1,7 +1,15 @@
 import { loadLanguage, type Word } from '@parole/content';
 import { createRng } from '@parole/core';
 import { describe, expect, it } from 'vitest';
-import { buildRound, DISTRACTORS, distractors, eligible, lettersOf, MAX_LETTERS } from './round';
+import {
+  buildRound,
+  DISTRACTORS,
+  DISTRACTORS_HARD,
+  distractors,
+  eligible,
+  lettersOf,
+  MAX_LETTERS,
+} from './round';
 
 const pack = loadLanguage('it');
 const word = (id: string): Word => {
@@ -53,5 +61,17 @@ describe('dettato', () => {
   it('is pure: the same seed gives the same round', () => {
     const one = buildRound(word('gatto'), { pack, rng: createRng(4) });
     expect(buildRound(word('gatto'), { pack, rng: createRng(4) })).toEqual(one);
+  });
+});
+
+describe('levels (S18b)', () => {
+  it('from level 2 there are 3 letters that are not in the word', () => {
+    const w = word('mela');
+    for (let seed = 1; seed <= 20; seed++) {
+      const easy = buildRound(w, { pack, rng: createRng(seed) });
+      expect(easy.tiles).toHaveLength(easy.size + DISTRACTORS);
+      const hard = buildRound(w, { pack, rng: createRng(seed), level: 2 });
+      expect(hard.tiles).toHaveLength(hard.size + DISTRACTORS_HARD);
+    }
   });
 });

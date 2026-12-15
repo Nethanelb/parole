@@ -33,7 +33,8 @@ export function eligible(items: readonly PackWord[], pack: LessonPack = italianP
  * the rng picks which of its pairs to play when it has several. A word with no pair (the runner
  * can bring in an easy known word after 2 misses) is played against any other picture.
  */
-export function buildRound(item: Word, { pack, rng }: RoundContext): QualeParolaRound {
+/** Level 3 adds a third picture, one that starts like the word when there is one. */
+export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): QualeParolaRound {
   const [pair] = shuffle(rng, pairsOf(item.id, pack));
   let other = pair?.[1];
   if (!other) {
@@ -43,6 +44,16 @@ export function buildRound(item: Word, { pack, rng }: RoundContext): QualeParola
     [other] = shuffle(rng, pictures);
   }
   const options = other ? [item, other] : [item];
+  if (level >= 3 && other) {
+    const first = item.text[0];
+    const extra = shuffle(
+      rng,
+      pack.words.filter(
+        (w) => hasEmoji(w) && !options.some((o) => o.id === w.id || o.emoji === w.emoji),
+      ),
+    ).sort((a, b) => Number(b.text[0] === first) - Number(a.text[0] === first))[0];
+    if (extra) options.push(extra);
+  }
   const round: QualeParolaRound = {
     itemId: item.id,
     correctId: item.id,
@@ -53,8 +64,8 @@ export function buildRound(item: Word, { pack, rng }: RoundContext): QualeParola
   };
   if (other) {
     // The pair in a fixed order (the order of the choices on screen), so the hint is the same
-    // whichever word is the target.
-    const [a, b] = round.choices;
+    // whichever word is the target. A level-3 third picture is not part of the pair.
+    const [a, b] = round.choices.filter((c) => c.id === item.id || c.id === other.id);
     if (a && b) {
       round.hintKey = 'games.quale-parola.hint';
       round.hintParams = { a: a.label, b: b.label };

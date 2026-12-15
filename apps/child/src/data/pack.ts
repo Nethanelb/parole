@@ -1,6 +1,8 @@
 /** The pack sessions are built from: the base pack plus the parents' notebook words. */
 import { type LessonPack, loadLanguage, type Word } from '@parole/content';
+import { type CurriculumPosition, playPosition } from '@parole/core';
 import { getDb, type NotebookWord, type ParoleDb } from './db';
+import { settingsRepo } from './settings';
 
 let base: LessonPack | undefined;
 
@@ -34,4 +36,13 @@ export async function getActivePack(source: () => ParoleDb = getDb): Promise<Les
 export async function getHardWords(source: () => ParoleDb = getDb): Promise<Set<string>> {
   const local = await source().localWords.toArray();
   return new Set(local.filter((w) => w.wrote.trim() !== '').map((w) => w.id));
+}
+
+/** The stage she plays at: the later of the class stage and the step she unlocked. */
+export async function getPlayPosition(pack?: LessonPack): Promise<CurriculumPosition> {
+  const [position, unlocked] = await Promise.all([
+    settingsRepo.get('position'),
+    settingsRepo.get('unlocked'),
+  ]);
+  return playPosition(pack ?? basePack(), position, unlocked);
 }

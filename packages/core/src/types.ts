@@ -41,8 +41,11 @@ export type SkillId =
   /** The demo game's skill (dev and test builds only). */
   | 'demo';
 
-/** Why the session builder put the item in the session. */
-export type AttemptRole = 'surewin' | 'current' | 'review' | 'preview' | 'meet';
+/**
+ * Why the session builder put the item in the session. `check`: a round of a step's check
+ * ("Sfida"), which unlocks the next step when she passes it.
+ */
+export type AttemptRole = 'surewin' | 'current' | 'review' | 'preview' | 'meet' | 'check';
 
 /**
  * One answer to one item: a row of the attempts log, the source of truth for progress.

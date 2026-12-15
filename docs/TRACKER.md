@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S18b** (progression: learn → play → check → move on), then S18c (stats + adaptive focus), then S19 |
+| Next session | **S18c** (stats + adaptive focus), then S19 |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S18b (Progression: harder as she gets better): docs/sessions/S18b-progression.md.
-Context from the last session: from my phone test: replaying a game after right answers gives basically the same exercise. Capitals are now the default (lower case should come in as a difficulty step), letter sounds already speed up 75% → 100% per letter (core speed.ts: follow that pattern). The model I want: learn → play → a short check ("test") → move on to new letters/words automatically (I only ever saw A E I O U L P). Show me the proposed rules table first, then build.
+Do session S18c (Measure, focus where she needs it, don't reward memory): docs/sessions/S18c-adaptive-focus.md.
+Context from the last session: S18b added per-item levels (core progression.ts, itemLevel 1/2/3), the "Sfida" check (role `check`, ≥ 80% of a game's step mastered, ≤ 1 miss unlocks the next stage into setting `unlocked`; class stage is a floor) and meet cards for new current items. Build S18c's need score and "don't reward memory" on top of those (e.g. check rounds without pictures). Show me the proposed stats and need rules first, then build.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -76,8 +76,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S16 | [Word album, parent gate, local parent view](sessions/S16-album-parent-local.md) | DONE |
 | S17 | [Audio tools: TTS adapters and audition](sessions/S17-audio-audition.md) | DONE |
 | S18 | [Audio: generate, review page, real clips](sessions/S18-audio-generate.md) | DONE |
-| S18b | [Progression: harder as she gets better](sessions/S18b-progression.md) | NEXT |
-| S18c | [Measure, focus where she needs it, don't reward memory](sessions/S18c-adaptive-focus.md) | TODO |
+| S18b | [Progression: harder as she gets better](sessions/S18b-progression.md) | DONE |
+| S18c | [Measure, focus where she needs it, don't reward memory](sessions/S18c-adaptive-focus.md) | NEXT |
 | S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | TODO |
 
 ### M1.5, M2, M3, M4
@@ -107,9 +107,13 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-15 | S18 | `pnpm audio:generate` (825 Azure files = 653 clips + 172 Isabella variants, 4.7 MB; hash skip, retries, `human/` override, `pronunciation.json`), `mp3.ts` (frame reader: durations + trailing-silence trim, no ffmpeg), `mstts:silence`, `pnpm audio:review` (local page, keys A/F/Space), `pnpm audio:check` in `check` (fails up to `doubles`), manifest `variants` + player `nextVoice()` per session, placeholders removed, optional recording guide + checklist + `audio:import`; e2e waits for the full download, timeout 90 s | #20 |
 | 2026-12-15 | S18 fixes | Parent phone test: letter sounds 50% → **75% base, speeding up per letter** (core `speed.ts`: 2 right → 88%, 4 → 100%, a recent miss → 75%; 🐢 and hints always 75%; `sound-mid`/`sound-fast` clips, 865 files); **capitals by default** (`letterCase` setting + parent "Letters" card, CSS `text-transform`, b d p q stays lower case); parent **test mode** (nothing stored, "Prova" badge) and **clear practice history**; S18b written | #21 |
 | 2026-12-15 | S18 fixes 2 | Phone test round 2: vowel sounds said plainly (the `aː` length mark sounded "a-a"), consonants with a light vowel like French phonics ("le", `lə`: a held `lː` sounded "il"); a new letter's meet card says "L … lama" (`MeetCard.clips.after`); S18b now built around the parents' learn → play → check → move-on loop; S18c written (time/tries stats, focus on weak letters, don't count picture memory as learning) | #22 |
+| 2026-12-15 | S18b | Rules table agreed first. Core `progression.ts`: `itemLevel` (1/2/3 at 2 and 4 right, a recent miss −1), `playPosition` (class stage = floor, setting `unlocked` moves her ahead), `checkReady`/`buildCheck`/`checkPassed` (≥ 80% of a game's step items mastered → 5-round "Sfida", ≤ 1 miss unlocks the next stage), `growPreview`, `meetNewCurrent` (`meetNew`); runner `level` in `RoundContext` + lower case at level 3; 6 games harder per level; parent: her step + set back, level per game; e2e `progression.spec.ts` (vowels → check → M P L) | #23 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S18b: the check is per game (`checkReady` over `stepItems(game.eligible(words), stage)`), the unlock is global (`unlocked`). A failed check sets `checkWait[gameId]`; any finished normal session of that game clears it. Role `check` is a new `AttemptRole` (scored normally). The child word is **"Sfida"** ("Prova" = parents' test mode). S18c's "check rounds without the picture" can key off `PlannedRound.role === 'check'`; the runner only knows `check` as a prop today.
+- S18b: fixed a PlayScreen race: after "Ancora!" the new runner briefly mounted with the *previous* plan (state is now tagged with its session number). e2e on this machine: don't run `--repeat-each` with several workers (each test downloads 865 clips; everything times out).
+- S18b: levels are per item (not per game) and fixed for a session (`props.progress` at start). Lower case = `data-round-case="lower"` on `main.session` (CSS, ids unchanged); che-lettera choices are now lower-case text (CSS capitalises them), so they follow `letterCase`. `buildSession` adds meets for unmet current items only with `meetNew: true` (old tests describe preview rules without it).
 - S18 fixes 2: letter sounds are now vowel = plain text, consonant = IPA `Cə` (text "Ce" as fallback), at 75/88/100%. Robot parla blends these sounds too ("me-a-ne-o"): if the parents find that confusing, give Robot parla its own held sounds. Not yet confirmed by ear on the phone.
 - S18 fixes (parent testing, 2026-12-15): parents want **capitals first** (Italian grade 1, stampato maiuscolo), lower case later as a difficulty step: S18b. Capitals are CSS only (`:root[data-case=upper] main:not(.parent)`, buttons need `text-transform: inherit`), so ids, answers and audio don't change. Letter sounds: 50% made L sound like an English "i"; parents want 75% that speeds up as she learns (done, `adaptClipId` in PlayScreen, fixed per session). Test mode / clear history live in the parent "Trying the games yourself" card. Listening page for the letter-sound candidates: https://claude.ai/artifact/Y5HVvRnzxCW4Rq22yiZ3ui (private).
 - S18: all 825 clips are `pending` review (`pnpm audio:review` → http://127.0.0.1:4310/; decisions go into `manifest.json`: commit it). Listen first to the **stop letter sounds** (b c d g p q t: IPA at 50%, may sound like "bi"/"pi") and `syl` clips. Fix a word with `packages/content/data/it/pronunciation.json`, then `pnpm audio:generate` remakes only that clip. Isabella variants exist for word `normal` and sentences only; `slow`/`syl`, letters, UI stay Palmira (decided: teaching aids, like hints).
@@ -175,4 +179,5 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 - [x] ~~Native speaker records the core ~100 words and the letter sounds~~: not needed for now, Palmira's TTS letter sounds are fine (parents, 2026-12-15); revisit if a clip gets flagged
 - [ ] Listen to the 825 clips in `pnpm audio:review` (an Italian speaker; ~30 min with the A key). Not blocking: the app already plays them
 - [ ] A teacher checks the word bank and curriculum map: **ready to send** (`docs/review/word-bank-it.md`, generated in S05)
+- [ ] Phone-test S18b: play Il suono della lettera at the vowels with right answers until the ⭐ "Sfida" comes up; after passing it, M P L should be met and played (the parent Class stage card then shows her own step)
 - [ ] **Set her class stage** in the app: home → "Per mamma e papà" → hold 3 s → Class stage (a new phone starts at the vowels)

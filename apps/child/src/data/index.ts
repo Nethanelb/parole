@@ -3,7 +3,7 @@ export { type AttemptsRepo, attemptsRepo } from './attempts';
 export type { MissingClip, NotebookWord } from './db';
 export { type LocalWordsRepo, localWordsRepo } from './localWords';
 export { type MissingClipsRepo, missingClipsRepo } from './missingClips';
-export { getActivePack, getHardWords } from './pack';
+export { getActivePack, getHardWords, getPlayPosition } from './pack';
 export { requestPersistence } from './persist';
 export { type ProgressRepo, progressRepo } from './progress';
 export {

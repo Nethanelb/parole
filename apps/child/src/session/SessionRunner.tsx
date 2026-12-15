@@ -8,7 +8,10 @@ import type { LessonPack, Word } from '@parole/content';
 import {
   type Attempt,
   adjustAfterMiss,
+  checkPassed,
   clip,
+  itemLevel,
+  LOWER_CASE_LEVEL,
   type PlannedRound,
   type Progress,
   type Rng,
@@ -64,6 +67,8 @@ export interface SessionRunnerProps {
   now?: () => number;
   /** Pause after a correct answer before the next round. */
   pauseMs?: number;
+  /** The session is a check ("Sfida"): a badge while playing, and the result at the end. */
+  check?: boolean;
 }
 
 type Phase = 'playing' | 'won' | 'end';
@@ -109,6 +114,7 @@ export function SessionRunner(props: SessionRunnerProps) {
   const [calmOpen, setCalmOpen] = useState(false);
   const [heard, setHeard] = useState<ClipResult | undefined>();
   const [stars, setStars] = useState(props.progress.stars);
+  const [checkResult, setCheckResult] = useState<'passed' | 'notYet' | undefined>();
   const startStars = useRef(props.progress.stars).current;
 
   const progress = useRef(props.progress);
@@ -135,9 +141,13 @@ export function SessionRunner(props: SessionRunnerProps) {
       : word
     : undefined;
 
+  // Her level for the item, from her results when the session started (fixed for the session,
+  // like the letter-sound speed). From level 3 the round is shown in lower case.
+  const level = planned ? itemLevel(props.progress, planned.itemId) : 1;
+  const lowerCase = !isMeet && level >= LOWER_CASE_LEVEL;
   // Built once per round; `buildRound` is pure, so the rng is only consumed here.
   const round: Round | undefined = useMemo(
-    () => (item && !isMeet ? game.buildRound(item, { pack, rng }) : undefined),
+    () => (item && !isMeet ? game.buildRound(item, { pack, rng, level }) : undefined),
     [index, planned?.itemId, isMeet],
   );
   const meetCard: MeetCard | undefined = useMemo(() => {
@@ -180,6 +190,7 @@ export function SessionRunner(props: SessionRunnerProps) {
 
   const finish = () => {
     setPhase('end');
+    if (props.check) setCheckResult(checkPassed(firstTries.current) ? 'passed' : 'notYet');
     onFinish(firstTries.current.slice());
     void play(clip.ui('bravissima'));
   };
@@ -271,7 +282,14 @@ export function SessionRunner(props: SessionRunnerProps) {
 
   const View = game.View;
   return (
-    <main class="screen session" data-phase={phase} data-round={index}>
+    <main
+      class="screen session"
+      data-phase={phase}
+      data-round={index}
+      data-level={round ? level : undefined}
+      data-round-case={lowerCase && phase !== 'end' ? 'lower' : undefined}
+      data-check={props.check ? (checkResult ?? 'playing') : undefined}
+    >
       <header class="top">
         <TapButton class="icon-btn" aria-label={t('nav.home')} onClick={onMenu}>
           <span aria-hidden="true">←</span>
@@ -302,9 +320,16 @@ export function SessionRunner(props: SessionRunnerProps) {
         <Stars count={stars} label={t('stars.label', { n: stars })} />
       </header>
 
+      {props.check && phase !== 'end' ? (
+        <p class="check-badge">
+          <span aria-hidden="true">⭐</span> {t('check.badge')}
+        </p>
+      ) : null}
+
       {phase === 'end' ? (
         <EndScreen
           empty={plan.length === 0}
+          check={checkResult}
           earned={stars - startStars}
           onAgain={onAgain}
           onMenu={onMenu}
@@ -381,6 +406,8 @@ export function SessionRunner(props: SessionRunnerProps) {
 
 function EndScreen(props: {
   empty: boolean;
+  /** The result of a check: passing unlocks new letters and words. */
+  check?: 'passed' | 'notYet';
   earned: number;
   onAgain: () => void;
   onMenu: () => void;
@@ -388,13 +415,18 @@ function EndScreen(props: {
   return (
     <div class="fin">
       <div class="pic pop" aria-hidden="true">
-        {props.empty ? '🌱' : '🎉'}
+        {props.empty ? '🌱' : props.check === 'passed' ? '🏅' : '🎉'}
       </div>
       {props.empty ? (
         <p>{t('session.empty')}</p>
       ) : (
         <>
           <h2>{t('end.title')}</h2>
+          {props.check ? (
+            <p class="check-result">
+              {t(props.check === 'passed' ? 'check.passed' : 'check.notYet')}
+            </p>
+          ) : null}
           <p>{t('end.stars', { n: props.earned })}</p>
         </>
       )}

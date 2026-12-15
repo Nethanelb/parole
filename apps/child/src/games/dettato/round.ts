@@ -12,6 +12,8 @@ import type { Round, RoundContext } from '../types';
 export const MAX_LETTERS = 8;
 /** Letters that are not in the word. */
 export const DISTRACTORS = 2;
+/** Letters not in the word from level 2. */
+export const DISTRACTORS_HARD = 3;
 
 export interface LetterTile {
   /** `a0`… for the word's letters (by position), `d0`… for distractors: equal letters stay distinct. */
@@ -41,22 +43,29 @@ export function eligible(items: readonly PackWord[]): PackWord[] {
  * Letters not in the word: first the confusable partners of its letters (m → n), then random
  * letters of the alphabet.
  */
-export function distractors(item: Word, pack: LessonPack, rng: RoundContext['rng']): string[] {
+export function distractors(
+  item: Word,
+  pack: LessonPack,
+  rng: RoundContext['rng'],
+  n = DISTRACTORS,
+): string[] {
   const inWord = new Set(lettersOf(item));
   const partners = [...inWord].flatMap((l) => confusableOf(l, pack.language));
   const out: string[] = [];
   for (const l of [...shuffle(rng, partners), ...shuffle(rng, pack.language.alphabet)]) {
-    if (out.length >= DISTRACTORS) break;
+    if (out.length >= n) break;
     if (!inWord.has(l) && !out.includes(l)) out.push(l);
   }
   return out;
 }
 
-export function buildRound(item: Word, { pack, rng }: RoundContext): DettatoRound {
+/** Level 2 and up: 3 letters that are not in the word instead of 2. */
+export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): DettatoRound {
   const letters = lettersOf(item);
+  const n = level >= 2 ? DISTRACTORS_HARD : DISTRACTORS;
   const tiles: LetterTile[] = [
     ...letters.map((letter, i) => ({ id: `a${i}`, letter })),
-    ...distractors(item, pack, rng).map((letter, i) => ({ id: `d${i}`, letter })),
+    ...distractors(item, pack, rng, n).map((letter, i) => ({ id: `d${i}`, letter })),
   ];
   return {
     itemId: item.id,

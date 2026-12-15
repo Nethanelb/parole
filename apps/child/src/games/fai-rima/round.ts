@@ -12,6 +12,8 @@ export interface FaiRimaRound extends Round {
 
 /** How many wrong pictures a round offers. */
 export const DISTRACTORS = 2;
+/** Wrong pictures at level 3. */
+export const DISTRACTORS_HARD = 3;
 
 /** Words that end the same way (last 3 letters) sound like a rhyme, even across groups. */
 export const rhymeEnding = (w: Word): string => w.text.toLowerCase().slice(-3);
@@ -37,7 +39,13 @@ export function eligible(items: readonly PackWord[], pack: LessonPack = italianP
  * Pictures that don't rhyme with `item`: words from other rhyme groups first (as the prototype),
  * then any other picture; never one ending like the word, never a picture already used.
  */
-function distractors(item: Word, answer: Word, pack: LessonPack, rng: RoundContext['rng']) {
+function distractors(
+  item: Word,
+  answer: Word,
+  pack: LessonPack,
+  rng: RoundContext['rng'],
+  n: number,
+) {
   const byId = wordsById(pack);
   const own = new Set(pack.relations.rhymeGroups.filter((g) => g.includes(item.id)).flat());
   own.add(item.id);
@@ -55,7 +63,7 @@ function distractors(item: Word, answer: Word, pack: LessonPack, rng: RoundConte
   const out: Word[] = [];
   const emojis = new Set([item.emoji, answer.emoji]);
   for (const w of [...grouped, ...others]) {
-    if (out.length >= DISTRACTORS) break;
+    if (out.length >= n) break;
     if (emojis.has(w.emoji)) continue;
     emojis.add(w.emoji);
     out.push(w);
@@ -65,11 +73,12 @@ function distractors(item: Word, answer: Word, pack: LessonPack, rng: RoundConte
 
 /**
  * The rng picks the rhyme among the word's mates. A word with no mate (the runner only brings
- * in eligible easy words, but this keeps rounds safe) is its own answer.
+ * in eligible easy words, but this keeps rounds safe) is its own answer. Level 3: 3 wrong pictures.
  */
-export function buildRound(item: Word, { pack, rng }: RoundContext): FaiRimaRound {
+export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): FaiRimaRound {
   const [answer = item] = shuffle(rng, matesOf(item.id, pack));
-  const options = [answer, ...distractors(item, answer, pack, rng)];
+  const n = level >= 3 ? DISTRACTORS_HARD : DISTRACTORS;
+  const options = [answer, ...distractors(item, answer, pack, rng, n)];
   return {
     itemId: item.id,
     correctId: answer.id,

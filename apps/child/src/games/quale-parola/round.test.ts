@@ -49,3 +49,19 @@ describe('quale-parola', () => {
     expect(a?.emoji).not.toBe(b?.emoji);
   });
 });
+
+describe('levels (S18b)', () => {
+  it('level 3 adds a third picture; the hint still names the pair', () => {
+    const [first] = eligible(pack.words, pack);
+    const w = word(first?.id ?? '');
+    for (let seed = 1; seed <= 20; seed++) {
+      expect(buildRound(w, { pack, rng: createRng(seed) }).choices).toHaveLength(2);
+      const hard = buildRound(w, { pack, rng: createRng(seed), level: 3 });
+      expect(hard.choices).toHaveLength(3);
+      const pair = pairsOf(w.id, pack).map(([, b]) => b.text);
+      const names = [hard.hintParams?.a, hard.hintParams?.b];
+      expect(names).toContain(w.text);
+      expect(names.some((n) => pair.includes(n ?? ''))).toBe(true);
+    }
+  });
+});

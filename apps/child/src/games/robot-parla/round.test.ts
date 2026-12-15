@@ -81,3 +81,15 @@ describe('robot-parla', () => {
     for (const r of plan) expect(ok.has(r.itemId), r.itemId).toBe(true);
   });
 });
+
+describe('levels (S18b)', () => {
+  it('level 3 shows 4 pictures, all different', () => {
+    const w = robotWords[0] as Word;
+    for (let seed = 1; seed <= 20; seed++) {
+      expect(buildRound(w, { pack, rng: createRng(seed) }).choices).toHaveLength(3);
+      const hard = buildRound(w, { pack, rng: createRng(seed), level: 3 });
+      expect(hard.choices).toHaveLength(4);
+      expect(new Set(hard.choices.map((c) => c.emoji)).size).toBe(4);
+    }
+  });
+});

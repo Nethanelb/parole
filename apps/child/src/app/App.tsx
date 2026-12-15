@@ -4,7 +4,7 @@ import type { CurriculumPosition } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
 import { Album } from '../album/Album';
 import { Calm } from '../calm/Calm';
-import { progressRepo, settingsRepo } from '../data';
+import { getPlayPosition, progressRepo, settingsRepo } from '../data';
 import { findGame } from '../games/registry';
 import { ParentLocal } from '../parent-local/ParentLocal';
 import { Home } from '../screens/Home';
@@ -26,7 +26,7 @@ function useHomeData(active: boolean): HomeData | undefined {
   useEffect(() => {
     if (!active) return;
     let live = true;
-    Promise.all([progressRepo.get(), settingsRepo.get('position'), settingsRepo.get('testMode')])
+    Promise.all([progressRepo.get(), getPlayPosition(), settingsRepo.get('testMode')])
       .then(
         ([progress, position, testMode]) =>
           live && setData({ stars: progress.stars, position, testMode }),
