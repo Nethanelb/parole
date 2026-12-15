@@ -1,0 +1,112 @@
+import { loadLanguage } from '@parole/content';
+import { buildSession, createRng, emptyProgress } from '@parole/core';
+import { describe, expect, it } from 'vitest';
+import { suonoLetteraGame } from '.';
+import { buildRound, eligible, exampleWord, findItem, itemsFor, meetCard } from './round';
+
+const pack = loadLanguage('it');
+const item = (letter: string) => {
+  const i = findItem(`sound:${letter}`, pack);
+  if (!i) throw new Error(`${letter} has no item`);
+  return i;
+};
+const stageOrder = (id: string) => pack.curriculum.find((s) => s.id === id)?.order ?? 0;
+
+describe('suono-lettera', () => {
+  it('has one item per taught letter with a sound, at its stage, vowels first', () => {
+    const items = itemsFor(pack);
+    expect(items.map((i) => i.letter).join('')).toBe('aeioulmpnstbdfrvcgqz');
+    expect(item('a').stage).toBe('vowels');
+    expect(item('m').stage).toBe('m-p-l');
+    expect(item('c').stage).toBe('c-g-hard');
+    // h is silent: no item.
+    expect(findItem('sound:h', pack)).toBeUndefined();
+    expect(eligible([], pack)).toEqual(items);
+    expect(findItem('mano', pack)).toBeUndefined();
+  });
+
+  it('plays the sound (never the name) and has the letter among 3 distinct choices', () => {
+    for (const i of itemsFor(pack)) {
+      for (let seed = 1; seed < 15; seed++) {
+        const round = buildRound(i, { pack, rng: createRng(seed) });
+        expect(round.clipIds.prompt).toBe(`it/letter/${i.letter}/sound`);
+        expect(round.correctId).toBe(i.letter);
+        expect(round.choices).toHaveLength(3);
+        expect(new Set(round.choices).size).toBe(3);
+        expect(round.choices).toContain(i.letter);
+      }
+    }
+  });
+
+  it('only offers letters taught by the target letter stage, and never two with one sound', () => {
+    for (const i of itemsFor(pack)) {
+      for (let seed = 1; seed < 15; seed++) {
+        const round = buildRound(i, { pack, rng: createRng(seed) });
+        for (const c of round.choices)
+          expect(stageOrder(item(c).stage)).toBeLessThanOrEqual(stageOrder(i.stage));
+        const ipas = round.choices.map((c) => item(c).ipa);
+        expect(new Set(ipas).size).toBe(3);
+      }
+    }
+  });
+
+  it('includes the confusable partner when it is taught, and records the pair', () => {
+    for (let seed = 1; seed < 15; seed++) {
+      const n = buildRound(item('n'), { pack, rng: createRng(seed) });
+      expect(n.choices).toContain('m');
+      expect(n.pair).toBe('M/N');
+      // m comes before n: no partner yet, so no pair.
+      expect(buildRound(item('m'), { pack, rng: createRng(seed) }).pair).toBeUndefined();
+    }
+    expect(buildRound(item('v'), { pack, rng: createRng(1) }).choices).toContain('f');
+  });
+
+  it('hints with how the mouth makes the sound when the language says', () => {
+    const m = buildRound(item('m'), { pack, rng: createRng(1) });
+    expect(m.hintKey).toBe('games.suono-lettera.hint');
+    expect(m.hintParams?.hint).toMatch(/labbra/);
+    expect(m.revealNote).toMatch(/labbra/);
+    expect(buildRound(item('a'), { pack, rng: createRng(1) }).hintKey).toBe('hint.listenAgain');
+  });
+
+  it('is pure', () => {
+    const one = buildRound(item('s'), { pack, rng: createRng(4) });
+    expect(buildRound(item('s'), { pack, rng: createRng(4) })).toEqual(one);
+  });
+
+  it('meets a new letter with its sound and an easy example word', () => {
+    expect(exampleWord('m', pack)?.text.startsWith('m')).toBe(true);
+    const card = meetCard(item('m'), pack, (k, v) => `${k}:${v}`);
+    expect(card.text).toBe('m');
+    expect(card.clips.normal).toBe('it/letter/m/sound');
+    expect(card.parts).toHaveLength(1);
+    expect(card.emoji).toBeTruthy();
+    expect(suonoLetteraGame.meetCard?.(item('m'), pack).label).toBe('Ascolta il suono della m');
+  });
+
+  it('at the vowels stage, plays vowels and may preview m p l through a meet', () => {
+    let previews = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const plan = buildSession({
+        pack,
+        progress: emptyProgress(),
+        position: { stageId: 'vowels', setBy: 'auto', ts: 0 },
+        game: suonoLetteraGame,
+        rng: createRng(seed),
+        lastSessionStruggled: false,
+      });
+      expect(plan.filter((r) => r.role !== 'meet')).toHaveLength(6);
+      for (const r of plan) {
+        const letter = r.itemId.slice('sound:'.length);
+        if (r.role === 'preview' || r.role === 'meet') {
+          expect(['m-p-l', 's-t-n']).toContain(item(letter).stage);
+        } else expect(item(letter).stage).toBe('vowels');
+      }
+      if (plan.some((r) => r.role === 'preview')) {
+        previews += 1;
+        expect(plan.some((r) => r.role === 'meet')).toBe(true);
+      }
+    }
+    expect(previews).toBeGreaterThan(0);
+  });
+});

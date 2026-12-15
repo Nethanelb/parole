@@ -1,7 +1,7 @@
 import { loadLanguage } from '@parole/content';
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MeetRound } from './MeetRound';
+import { MeetRound, wordMeetCard } from './MeetRound';
 
 afterEach(cleanup);
 
@@ -13,7 +13,7 @@ function setup() {
   const onDone = vi.fn();
   render(
     <MeetRound
-      word={word}
+      card={wordMeetCard(word)}
       playClip={async (id) => {
         played.push(id);
         return 'played';

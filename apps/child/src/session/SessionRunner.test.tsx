@@ -244,6 +244,70 @@ describe('SessionRunner', () => {
     await waitFor(() => expect(item()).toBe('see:p'));
   });
 
+  it('plays clip sequences for the prompt, the hint and Piano', async () => {
+    const robot: ChildGame<Round> = {
+      ...fakeGame,
+      buildRound: (item) => ({
+        itemId: item.id,
+        correctId: 'right',
+        clipIds: {
+          prompt: { ids: ['m', 'a'], gapMs: 5 },
+          slow: { ids: ['m', 'a'], gapMs: 10 },
+        },
+        hintKey: 'hint.listenAgain',
+        hintClipIds: [{ ids: ['m', 'a'], gapMs: 10 }, 'slow-word'],
+        winClipIds: ['word'],
+        revealText: item.text,
+      }),
+    };
+    const { played } = setup([round('mano')], [], robot);
+    await waitFor(() => expect(played).toEqual(['m', 'a']));
+    fireEvent.click(screen.getByText('wrong'));
+    await waitFor(() => expect(played).toEqual(['m', 'a', 'm', 'a', 'slow-word']));
+    fireEvent.click(screen.getByRole('button', { name: 'Piano' }));
+    await waitFor(() => expect(played.slice(5)).toEqual(['m', 'a']));
+    fireEvent.click(screen.getByText('right'));
+    await waitFor(() => expect(played.at(-1)).toBe('word'));
+  });
+
+  it("shows a custom game's meet card for its preview item and records the meet", async () => {
+    const letters = new Set(['sound:a', 'sound:m']);
+    const custom: ChildGame<Round, { id: string }> = {
+      ...fakeGame,
+      itemsFrom: 'custom',
+      eligible: () => [...letters].map((id) => ({ id, stage: null, source: 'base' as const })),
+      findItem: (id) => (letters.has(id) ? { id } : undefined),
+      buildRound: (item) => ({
+        itemId: item.id,
+        correctId: 'right',
+        clipIds: { prompt: `p/${item.id}`, slow: `s/${item.id}` },
+        hintKey: 'hint.listenAgain',
+        revealText: item.id,
+      }),
+      meetCard: (item) => ({
+        titleKey: 'meet.letterTitle',
+        text: item.id.slice(-1),
+        label: `Ascolta ${item.id}`,
+        clips: { normal: `n/${item.id}`, slow: `n/${item.id}` },
+        parts: [],
+      }),
+    };
+    const { drafts, played } = setup(
+      [round('sound:a'), round('sound:m', 'meet'), round('sound:m', 'preview')],
+      [],
+      custom as ChildGame<Round>,
+    );
+    fireEvent.click(screen.getByText('right'));
+    await waitFor(() => expect(screen.getByText('Una lettera nuova!')).toBeTruthy());
+    expect(played).toContain('n/sound:m');
+    fireEvent.click(screen.getByRole('button', { name: /Ho capito/ }));
+    await waitFor(() => expect(item()).toBe('sound:m'));
+    expect(drafts.map((d) => [d.itemId, d.role])).toEqual([
+      ['sound:a', 'current'],
+      ['sound:m', 'meet'],
+    ]);
+  });
+
   it('opens the calm corner with one tap from inside a game', () => {
     setup([round('mano')]);
     fireEvent.click(screen.getByRole('button', { name: 'Respiriamo' }));

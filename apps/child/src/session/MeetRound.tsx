@@ -1,59 +1,74 @@
 /**
- * "Incontra la parola": the first round for a preview word. She sees the picture and the word
- * split into syllables, taps to hear them, and moves on with "Ho capito!". Nothing to get wrong.
+ * "Incontra la parola": the first round for a preview item. She sees the picture and the word
+ * split into syllables (or a new letter and an example word), taps to hear them, and moves on
+ * with "Ho capito!". Nothing to get wrong.
  */
 import type { Word } from '@parole/content';
 import { clip } from '@parole/core';
 import { ColoredWord, TapButton } from '@parole/ui';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { PlayClip } from '../games/types';
+import type { MeetCard, PlayClip } from '../games/types';
 import { t } from '../i18n';
 import { italianVowel } from './lang';
 
+/** A word's meet card: the picture, the word and its syllables. */
+export function wordMeetCard(word: Word): MeetCard {
+  return {
+    titleKey: 'meet.title',
+    text: word.text,
+    label: t('meet.word', { word: word.text }),
+    emoji: word.emoji,
+    clips: { normal: clip.word(word.id), slow: clip.word(word.id, 'slow') },
+    parts: word.syllables.map((syl) => ({
+      text: syl,
+      label: t('meet.syllable', { syl }),
+      clipId: clip.syllable(syl),
+    })),
+  };
+}
+
 export interface MeetRoundProps {
-  word: Word;
+  card: MeetCard;
   playClip: PlayClip;
   onDone: () => void;
 }
 
-export function MeetRound({ word, playClip, onDone }: MeetRoundProps) {
-  // Taps on the word alternate: normal, then slow, then normal…
+export function MeetRound({ card, playClip, onDone }: MeetRoundProps) {
+  // Taps on the text alternate: normal, then slow, then normal…
   const slowNext = useRef(false);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    void playClip(clip.word(word.id));
-  }, [word.id, playClip]);
+    void playClip(card.clips.normal);
+  }, [card.clips.normal, playClip]);
 
-  const hearWord = () => {
-    const variant = slowNext.current ? 'slow' : 'normal';
+  const hear = () => {
+    const id = slowNext.current ? card.clips.slow : card.clips.normal;
     slowNext.current = !slowNext.current;
-    void playClip(clip.word(word.id, variant));
+    void playClip(id);
   };
 
   return (
     <div class="meet">
-      <p class="game-question">{t('meet.title')}</p>
-      <div class="pic" aria-hidden="true">
-        {word.emoji}
-      </div>
-      <TapButton
-        class="meet-word"
-        aria-label={t('meet.word', { word: word.text })}
-        onClick={hearWord}
-      >
-        <ColoredWord text={word.text} lang="it" isVowel={italianVowel} />
+      <p class="game-question">{t(card.titleKey)}</p>
+      {card.emoji ? (
+        <div class="pic" aria-hidden="true">
+          {card.emoji}
+        </div>
+      ) : null}
+      <TapButton class="meet-word" aria-label={card.label} onClick={hear}>
+        <ColoredWord text={card.text} lang="it" isVowel={italianVowel} />
       </TapButton>
       <div class="meet-syllables">
-        {word.syllables.map((syl, i) => (
+        {card.parts.map((part, i) => (
           <TapButton
-            // Syllables never reorder, so the index is a stable key.
+            // Parts never reorder, so the index is a stable key.
             key={i}
             class="meet-syllable"
-            aria-label={t('meet.syllable', { syl })}
-            onClick={() => void playClip(clip.syllable(syl))}
+            aria-label={part.label}
+            onClick={() => void playClip(part.clipId)}
           >
-            <ColoredWord text={syl} lang="it" isVowel={italianVowel} />
+            <ColoredWord text={part.text} lang="it" isVowel={italianVowel} />
           </TapButton>
         ))}
       </div>

@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "clips": {
     "it/letter/a/sound": {
       "file": "clips/_silence.mp3",
@@ -16,6 +16,13 @@
       "review": "pending"
     },
     "it/letter/b/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/c/sound": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
       "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
@@ -44,6 +51,13 @@
       "review": "pending"
     },
     "it/letter/f/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/g/sound": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
       "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
@@ -100,6 +114,13 @@
       "review": "pending"
     },
     "it/letter/q/name": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/q/sound": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
       "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",

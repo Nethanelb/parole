@@ -10,6 +10,7 @@ import {
   currentWords,
   earlierWords,
   type PackWord,
+  previewItems,
   previewWords,
   reachedItems,
   reviewWords,
@@ -282,12 +283,17 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   const length = input.length ?? DEFAULT_LENGTH;
   const hard = input.hard ?? NO_HARD;
   if (game?.itemsFrom === 'custom') {
-    // Custom items with a stage (sentences) wait until she reaches it.
-    return buildCustomSession(reachedItems(game.eligible(pack.words), pack, position), {
+    // Custom items with a stage (sentences, letters) wait until she reaches it; games that
+    // allow preview can show one item of the next stages, after a meet round.
+    const items = game.eligible(pack.words);
+    return buildCustomSession(reachedItems(items, pack, position), {
       length: game.sessionLength ?? length,
       progress,
       rng,
       gameId: game.id,
+      preview: game.allowsPreview ? previewItems(items, pack, position) : [],
+      mix: effectiveMix(input.mix ?? DEFAULT_MIX, input.lastSessionStruggled),
+      stageOrder: (id) => pack.curriculum.find((s) => s.id === id)?.order ?? 0,
     });
   }
   const gameId = game?.id;
@@ -356,6 +362,12 @@ export interface CustomSessionInput {
   progress: Progress;
   rng: Rng;
   gameId: GameId;
+  /** Items of the next stages (only for games that allow preview); at most one is played. */
+  preview?: readonly PackWord[];
+  /** Decides how often a session has a preview item (default `DEFAULT_MIX`). */
+  mix?: SessionMix;
+  /** Stage order, so the preview comes from the nearest stage first. */
+  stageOrder?: (stageId: string) => number;
 }
 
 const kindOf = (item: PackWord): string => (item as CustomItem).kind ?? '';
@@ -367,11 +379,24 @@ const kindOf = (item: PackWord): string => (item as CustomItem).kind ?? '';
  * - the first and last rounds are sure wins (a mastered item, else the easiest);
  * - the middle rounds are `current`, drawn by `wordWeight` (items with errors come more often);
  * - kinds alternate: round i has kind `kinds[(i + offset) % kinds.length]`;
- * - an item comes back only once every item of its kind has been used, never twice in a row.
+ * - an item comes back only once every item of its kind has been used, never twice in a row;
+ * - with `preview` items, see `addCustomPreview`.
  */
 export function buildCustomSession(
   items: readonly PackWord[],
-  { length, progress, rng, gameId }: CustomSessionInput,
+  input: CustomSessionInput,
+): PlannedRound[] {
+  const { length, progress, rng, gameId } = input;
+  const plan = customRounds(items, length, progress, rng, gameId);
+  return input.preview?.length ? addCustomPreview(plan, items, input.preview, input) : plan;
+}
+
+function customRounds(
+  items: readonly PackWord[],
+  length: number,
+  progress: Progress,
+  rng: Rng,
+  gameId: GameId,
 ): PlannedRound[] {
   if (items.length === 0 || length <= 0) return [];
   const kinds = [...new Set(items.map(kindOf))].sort();
@@ -398,6 +423,51 @@ export function buildCustomSession(
     if (id === undefined) continue;
     used.add(id);
     out.push({ itemId: id, role: sure ? 'surewin' : 'current', gameId });
+  }
+  return out;
+}
+
+/**
+ * Rules for a custom game's preview item (e.g. the letter of the next stage):
+ * - at most one per session; how often follows the mix's preview share of the middle rounds
+ *   (so less often after a session that went badly);
+ * - it comes from the nearest stage that has preview items;
+ * - it replaces a middle round (of its kind when it can), so sure wins stay first and last;
+ * - if she hasn't met it, a `meet` round comes first, with at least one other round in between
+ *   (never 2 preview-class rounds in a row). Too short a session for that gets no preview.
+ */
+export function addCustomPreview(
+  plan: readonly PlannedRound[],
+  items: readonly PackWord[],
+  preview: readonly PackWord[],
+  { progress, rng, gameId, mix = DEFAULT_MIX, stageOrder = () => 0 }: CustomSessionInput,
+): PlannedRound[] {
+  const middle = plan.length - 2;
+  if (middle < 1 || preview.length === 0) return plan.slice();
+  const counts = splitCounts(mix, middle, { current: middle, review: 0, preview: 1 }, rng);
+  if (counts.preview < 1) return plan.slice();
+
+  const order = (w: PackWord) => (w.stage === null ? 0 : stageOrder(w.stage));
+  const nearest = Math.min(...preview.map(order));
+  const item = shuffle(
+    rng,
+    preview.filter((w) => order(w) === nearest),
+  )[0] as PackWord;
+  const met = hasMet(progress, item.id);
+  // Middle indexes the preview can replace: after a meet needs one round before it (index ≥ 2).
+  const slots = Array.from({ length: middle }, (_, i) => i + 1).filter((i) => met || i >= 2);
+  if (slots.length === 0) return plan.slice();
+  const kinds = new Map(items.map((w) => [w.id, kindOf(w)]));
+  const sameKind = slots.filter((i) => kinds.get(plan[i]?.itemId ?? '') === kindOf(item));
+  const pool = sameKind.length > 0 ? sameKind : slots;
+  const at = pool[randomInt(rng, pool.length)] as number;
+
+  const out = plan.slice();
+  out[at] = { itemId: item.id, role: 'preview', gameId };
+  if (!met) {
+    // The meet goes in any gap from after the first sure win up to one round before the preview.
+    const meetAt = 1 + randomInt(rng, at - 1);
+    out.splice(meetAt, 0, { itemId: item.id, role: 'meet', gameId: 'meet' });
   }
   return out;
 }

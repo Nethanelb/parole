@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { confusableOf, isVowel, type LanguageRules, pairKey, splitColored } from './lang';
+import {
+  confusableOf,
+  isSimplyDecodable,
+  isVowel,
+  type LanguageRules,
+  pairKey,
+  splitColored,
+} from './lang';
 
 const it_: LanguageRules = {
   vowels: Array.from('aeiouàèéìíîòóùú'),
@@ -63,5 +70,42 @@ describe('pairKey', () => {
   it('is upper case and order-independent', () => {
     expect(pairKey('n', 'm')).toBe('M/N');
     expect(pairKey('M', 'n')).toBe('M/N');
+  });
+});
+
+describe('isSimplyDecodable', () => {
+  const rules: LanguageRules = {
+    ...it_,
+    foreignLetters: ['j', 'k', 'w', 'x', 'y'],
+    complexSpellings: ['c[eièéì]', 'g[eièéì]', 'h', 'gn', 'gl', 'sc', 'qu', 'z', '(.)\\1'],
+  };
+  it('accepts words whose letters each make one sound', () => {
+    for (const w of ['mano', 'luna', 'pane', 'casa', 'gufo', 'topo', 'Sole', 'però'])
+      expect(isSimplyDecodable(w, rules)).toBe(true);
+  });
+  it('rejects soft C and G, h, gn, gl, sc, qu, z and double letters', () => {
+    for (const w of [
+      'cena',
+      'cielo',
+      'gelato',
+      'giro',
+      'chiave',
+      'ghiro',
+      'gnomo',
+      'foglia',
+      'scena',
+      'quadro',
+      'zero',
+      'gatto',
+      'palla',
+    ])
+      expect(isSimplyDecodable(w, rules), w).toBe(false);
+  });
+  it('rejects foreign letters, spaces, apostrophes and empty text', () => {
+    for (const w of ['koala', 'yogurt', "l'ape", 'il re', ''])
+      expect(isSimplyDecodable(w, rules), w).toBe(false);
+  });
+  it('accepts everything a language without rules spells with letters', () => {
+    expect(isSimplyDecodable('gnocchi', it_)).toBe(true);
   });
 });
