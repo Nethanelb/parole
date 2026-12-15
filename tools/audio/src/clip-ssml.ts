@@ -40,18 +40,29 @@ export function readPronunciation(lang: string, path = pronunciationPath(lang)):
   return pronunciationSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
 }
 
+/** Consonant sounds that can be held ("mmmm", "llll"); every other consonant is a stop. */
+export const HOLDABLE_SOUNDS: ReadonlySet<string> = new Set(['m', 'n', 'l', 'r', 's', 'f', 'v']);
+
 /**
- * How a letter sound is said (parents, S18 phone test):
- * - a vowel plainly, as the vowel itself: an IPA length mark (`aː`) came out as "a-a";
- * - a consonant with a light vowel after it, as in French phonics ("le", "me", "pe"): a held
- *   `lː` came out as "il". Returns IPA, or none for plain text.
+ * How a letter sound is said. Every rule here was checked by ear by the parents or by
+ * speech-to-text on the candidates (see docs/audio-letter-sounds.md); don't change one rule for
+ * all consonants without listening again:
+ * - a vowel plainly, as the vowel itself (`aː` came out as "a-a");
+ * - a stop (p t b d c g q z) as its IPA alone, short: the parents confirmed P this way (#21);
+ *   `pə` came out as "pa" (Italian has no schwa) and `pp` as two bursts;
+ * - a holdable sound (m n l r s f v) as its IPA written three times, `lll`: one smooth held
+ *   sound with no vowel. `lː` came out as "il", `lə` as "la", and plain text "llll" as
+ *   separate bursts.
+ * Returns IPA, or none for plain text.
  */
 export function letterSound(
   ipa: string,
   letter: string,
   isVowel: boolean,
 ): { ipa?: string; text: string } {
-  return isVowel ? { text: letter } : { ipa: `${ipa}ə`, text: `${letter}e` };
+  if (isVowel) return { text: letter };
+  if (HOLDABLE_SOUNDS.has(ipa)) return { ipa: ipa.repeat(3), text: letter.repeat(3) };
+  return { ipa, text: letter };
 }
 
 export interface ClipSource {

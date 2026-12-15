@@ -23,8 +23,8 @@ describe('clipSource', () => {
 
   it('says consonants with a light vowel ("le") and vowels plainly, at 75/88/100%', () => {
     const m = clipSource(clip.letter('m', 'sound'), pack).ssml;
-    expect(m).toContain('<prosody rate="75%"><phoneme alphabet="ipa" ph="mə">me</phoneme>');
-    expect(clipSource(clip.letter('l', 'sound'), pack).ssml).toContain('ph="lə">le<');
+    expect(m).toContain('<prosody rate="75%"><phoneme alphabet="ipa" ph="mmm">mmm</phoneme>');
+    expect(clipSource(clip.letter('l', 'sound'), pack).ssml).toContain('ph="lll">lll<');
     expect(clipSource(clip.letter('a', 'sound'), pack).ssml).toBe(
       '<speak xml:lang="it-IT"><prosody rate="75%">a</prosody></speak>',
     );
@@ -32,8 +32,14 @@ describe('clipSource', () => {
     expect(clipSource(clip.letter('m', 'sound-fast'), pack).ssml).toContain(
       '<speak xml:lang="it-IT"><phoneme',
     );
-    expect(clipSource(clip.letter('p', 'sound'), pack).ssml).toContain('ph="pə">pe</phoneme>');
-    expect(letterSound('dz', 'z', false)).toEqual({ ipa: 'dzə', text: 'ze' });
+    expect(clipSource(clip.letter('p', 'sound'), pack).ssml).toContain('ph="p">p</phoneme>');
+    // Stops alone (P was confirmed by ear), holdable sounds held without a vowel (S18 fixes 3).
+    expect(letterSound('dz', 'z', false)).toEqual({ ipa: 'dz', text: 'z' });
+    expect(letterSound('kw', 'q', false)).toEqual({ ipa: 'kw', text: 'q' });
+    expect(letterSound('s', 's', false)).toEqual({ ipa: 'sss', text: 'sss' });
+    for (const ipa of ['m', 'n', 'l', 'r', 's', 'f', 'v']) {
+      expect(letterSound(ipa, ipa, false).ipa).not.toMatch(/[əːa-z]*[əː]/);
+    }
     expect(letterSound('a', 'a', true)).toEqual({ text: 'a' });
   });
 
