@@ -27,7 +27,8 @@ const word = (id: string): Word => ({
 describe('parent stats', () => {
   const progress = computeProgress([
     attempt({ itemId: 'mano', skill: 'letter-confusion', pair: 'M/N', correctFirstTry: false }),
-    attempt({ itemId: 'mano', skill: 'letter-confusion', pair: 'M/N' }),
+    // An hour after the miss, so it counts (not "remembered").
+    attempt({ itemId: 'mano', skill: 'letter-confusion', pair: 'M/N', ts: Date.UTC(2027, 0, 1) }),
     attempt({ itemId: 'nave', skill: 'letter-confusion', pair: 'M/N', correctFirstTry: false }),
     attempt({ itemId: 'see:b', skill: 'mirror-letters', correctFirstTry: false }),
     attempt({ itemId: 'pipa', role: 'meet', skill: 'meet' }),

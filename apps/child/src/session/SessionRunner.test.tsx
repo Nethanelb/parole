@@ -386,3 +386,67 @@ describe('SessionRunner: levels and checks (S18b)', () => {
     expect(screen.queryByText(/Sfida superata/)).toBeNull();
   });
 });
+
+describe('SessionRunner: measuring and pictures (S18c)', () => {
+  /** Like `fakeGame`, but shows a picture unless the runner asks to hide it. */
+  const FakeView = fakeGame.View;
+  const pictureGame: ChildGame<Round> = {
+    ...fakeGame,
+    buildRound: (it, ctx) => ({
+      ...fakeGame.buildRound(it, ctx),
+      picture: !ctx.noPicture,
+    }),
+    View: (props: GameViewProps<Round>) => (
+      <div>
+        <p data-testid="picture">{props.round.picture ? 'yes' : 'no'}</p>
+        <FakeView {...props} />
+      </div>
+    ),
+  };
+  const right = (itemId: string, i: number): Attempt => ({
+    id: `m${itemId}${i}`,
+    deviceId: 'd',
+    childId: 'c',
+    ts: i,
+    packVersion: 1,
+    gameId: 'demo',
+    skill: 'demo',
+    itemId,
+    role: 'current',
+    correctFirstTry: true,
+    responseMs: 1000,
+  });
+
+  it('records one attempt per round, once won, with her number of tries', async () => {
+    const { drafts } = setup([round('mano', 'surewin'), round('luna', 'surewin')], [], pictureGame);
+    fireEvent.click(screen.getByText('wrong'));
+    fireEvent.click(screen.getByText('wrong'));
+    expect(drafts).toEqual([]);
+    fireEvent.click(screen.getByText('right'));
+    await waitFor(() => expect(item()).toBe('luna'));
+    fireEvent.click(screen.getByText('right'));
+    await screen.findByRole('heading', { name: 'Bravissima!' });
+    expect(
+      drafts.map((d) => [d.itemId, d.correctFirstTry, d.wrongChoice, d.tries, d.pictureShown]),
+    ).toEqual([
+      ['mano', false, 'wrong', 3, true],
+      ['luna', true, undefined, 1, true],
+    ]);
+  });
+
+  it('still saves the attempt when she leaves the round half-way', () => {
+    const { drafts } = setup([round('mano', 'surewin'), round('luna', 'surewin')]);
+    fireEvent.click(screen.getByText('wrong'));
+    cleanup();
+    expect(drafts.map((d) => [d.itemId, d.correctFirstTry, d.tries])).toEqual([['mano', false, 1]]);
+  });
+
+  it('a check round hides the picture from level 2, other rounds keep it', async () => {
+    const history = [0, 1].map((i) => right('mano', i));
+    setup([round('mano', 'check'), round('luna', 'check')], history, pictureGame, true);
+    expect(screen.getByTestId('picture').textContent).toBe('no');
+    fireEvent.click(screen.getByText('right'));
+    await waitFor(() => expect(item()).toBe('luna'));
+    expect(screen.getByTestId('picture').textContent).toBe('yes'); // level 1: new item
+  });
+});

@@ -10,6 +10,18 @@ export const MASTERY_WINDOW = 20;
 export const PREVIEW_GRACE = 3;
 /** An error stops counting as recent after this many later correct answers on the same word. */
 export const ERROR_AGING = 3;
+/**
+ * A first-try right answer this soon after a miss on the same item is "remembered", not
+ * learned (she may recall the picture or the answer she was just shown): it earns a star but
+ * doesn't count for mastery, levels or error aging.
+ */
+export const REMEMBER_WINDOW_MS = 30 * 60_000;
+/** How many recent tries and answer times are kept per item. */
+export const ITEM_RECENT = 5;
+/** How many recent answer times are kept per skill (her usual speed). */
+export const SKILL_RECENT_MS = 30;
+/** Bumped when `Progress` changes shape, so stored snapshots are rebuilt from the log. */
+export const PROGRESS_SHAPE = 2;
 
 export interface WordProgress {
   /** Every attempt on the word, meets included. */
@@ -28,6 +40,14 @@ export interface WordProgress {
   appearances: number;
   /** Attempts with the `preview` role. */
   previewAppearances: number;
+  /** Time of the last scored first-try miss; 0 if none. */
+  lastKoTs: number;
+  /** Right answers that came too soon after a miss to count (`REMEMBER_WINDOW_MS`). */
+  remembered: number;
+  /** `tries` of the last `ITEM_RECENT` scored attempts that recorded it, oldest first. */
+  recentTries: number[];
+  /** `responseMs` of the last `ITEM_RECENT` scored attempts, oldest first. */
+  recentMs: number[];
 }
 
 export interface SkillProgress {
@@ -37,6 +57,8 @@ export interface SkillProgress {
   recent: boolean[];
   /** Share of `recent` that is correct, 0 to 1; 0 when there is nothing yet. */
   mastery: number;
+  /** `responseMs` of the last `SKILL_RECENT_MS` scored attempts: her usual speed. */
+  recentMs: number[];
 }
 
 export interface PairProgress {
@@ -45,6 +67,8 @@ export interface PairProgress {
 }
 
 export interface Progress {
+  /** `PROGRESS_SHAPE` when computed; an older stored snapshot lacks it. */
+  shape: number;
   words: Record<string, WordProgress>;
   skills: Partial<Record<SkillId, SkillProgress>>;
   /** Letter confusions, keyed like "M/N". */
@@ -60,6 +84,7 @@ export interface Progress {
 
 export function emptyProgress(): Progress {
   return {
+    shape: PROGRESS_SHAPE,
     words: {},
     skills: {},
     pairs: {},
@@ -98,9 +123,16 @@ export function applyAttempt(progress: Progress, attempt: Attempt): Progress {
     attemptIds: { ...progress.attemptIds },
   };
   const w = next.words[attempt.itemId];
-  if (w) next.words[attempt.itemId] = { ...w, okAfterRecentKo: w.okAfterRecentKo.slice() };
+  if (w)
+    next.words[attempt.itemId] = {
+      ...w,
+      okAfterRecentKo: w.okAfterRecentKo.slice(),
+      recentTries: w.recentTries.slice(),
+      recentMs: w.recentMs.slice(),
+    };
   const s = next.skills[attempt.skill];
-  if (s) next.skills[attempt.skill] = { ...s, recent: s.recent.slice() };
+  if (s)
+    next.skills[attempt.skill] = { ...s, recent: s.recent.slice(), recentMs: s.recentMs.slice() };
   const pr = attempt.pair ? next.pairs[attempt.pair] : undefined;
   if (attempt.pair && pr) next.pairs[attempt.pair] = { ...pr };
   foldInto(next, attempt);
@@ -128,6 +160,10 @@ function foldInto(p: Progress, a: Attempt): void {
       meets: 0,
       appearances: 0,
       previewAppearances: 0,
+      lastKoTs: 0,
+      remembered: 0,
+      recentTries: [],
+      recentMs: [],
     };
     p.words[a.itemId] = word;
   }
@@ -151,6 +187,23 @@ function foldInto(p: Progress, a: Attempt): void {
   if (a.role === 'preview') word.previewAppearances += 1;
   if (firstPreview) p.stars += 1;
 
+  pushRecent(word.recentMs, a.responseMs, ITEM_RECENT);
+  if (a.tries !== undefined) pushRecent(word.recentTries, a.tries, ITEM_RECENT);
+
+  let skill = p.skills[a.skill];
+  if (!skill) {
+    skill = { ok: 0, ko: 0, recent: [], mastery: 0, recentMs: [] };
+    p.skills[a.skill] = skill;
+  }
+  pushRecent(skill.recentMs, a.responseMs, SKILL_RECENT_MS);
+
+  // Rule: right too soon after a miss on the same item = remembered: a star, nothing else.
+  if (a.correctFirstTry && word.lastKoTs > 0 && a.ts - word.lastKoTs < REMEMBER_WINDOW_MS) {
+    word.remembered += 1;
+    p.stars += 1;
+    return;
+  }
+
   if (a.correctFirstTry) {
     word.ok += 1;
     p.stars += 1;
@@ -158,15 +211,11 @@ function foldInto(p: Progress, a: Attempt): void {
     word.okAfterRecentKo = counts.filter((n) => n < ERROR_AGING);
   } else {
     word.ko += 1;
+    word.lastKoTs = a.ts;
     word.okAfterRecentKo.push(0);
   }
   word.koRecent = word.okAfterRecentKo.length;
 
-  let skill = p.skills[a.skill];
-  if (!skill) {
-    skill = { ok: 0, ko: 0, recent: [], mastery: 0 };
-    p.skills[a.skill] = skill;
-  }
   if (a.correctFirstTry) skill.ok += 1;
   else skill.ko += 1;
   if (a.correctFirstTry || !graced) {
@@ -181,6 +230,11 @@ function foldInto(p: Progress, a: Attempt): void {
     if (a.correctFirstTry) pair.ok += 1;
     else pair.ko += 1;
   }
+}
+
+function pushRecent(list: number[], value: number, max: number): void {
+  list.push(value);
+  if (list.length > max) list.shift();
 }
 
 /** ISO 8601 week of a timestamp, in UTC, e.g. "2026-W51". */

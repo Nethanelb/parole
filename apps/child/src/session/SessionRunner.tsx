@@ -2,7 +2,8 @@
  * Plays a planned session: one round after another, each in its game's View (or a meet round).
  * The confidence rules are enforced here and in core: only the first try counts, a wrong
  * answer gets a gentle hint and a retry, 2 misses in a row bring an easy word
- * (`adjustAfterMiss`), 3 offer the calm corner. Every attempt is written before moving on.
+ * (`adjustAfterMiss`), 3 offer the calm corner. Every attempt is written before moving on: once
+ * the round is won (with her number of tries), or when she leaves it half-way.
  */
 import type { LessonPack, Word } from '@parole/content';
 import {
@@ -10,6 +11,7 @@ import {
   adjustAfterMiss,
   checkPassed,
   clip,
+  hidePicture,
   itemLevel,
   LOWER_CASE_LEVEL,
   type PlannedRound,
@@ -17,7 +19,7 @@ import {
   type Rng,
 } from '@parole/core';
 import { ColoredWord, Stars, TapButton } from '@parole/ui';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Calm } from '../calm/Calm';
 import type {
   AnswerOutcome,
@@ -41,7 +43,16 @@ import { MeetRound, wordMeetCard } from './MeetRound';
 /** What the runner knows about an attempt; the caller adds ids, time and pack version. */
 export type AttemptDraft = Pick<
   Attempt,
-  'gameId' | 'skill' | 'itemId' | 'role' | 'correctFirstTry' | 'wrongChoice' | 'pair' | 'responseMs'
+  | 'gameId'
+  | 'skill'
+  | 'itemId'
+  | 'role'
+  | 'correctFirstTry'
+  | 'wrongChoice'
+  | 'pair'
+  | 'responseMs'
+  | 'tries'
+  | 'pictureShown'
 >;
 
 export interface SessionRunnerProps {
@@ -123,8 +134,9 @@ export function SessionRunner(props: SessionRunnerProps) {
   const startTs = useRef(now());
   const streak = useRef(0);
   const firstTries = useRef<boolean[]>([]);
+  /** The round's attempt after a wrong first try: saved once she gets it (or leaves). */
+  const draft = useRef<AttemptDraft | undefined>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
 
   const words = useMemo(() => new Map(pack.words.map((w) => [w.id, w])), [pack]);
   // The easy item brought in after 2 misses must be one this game can play.
@@ -145,15 +157,22 @@ export function SessionRunner(props: SessionRunnerProps) {
   // like the letter-sound speed). From level 3 the round is shown in lower case.
   const level = planned ? itemLevel(props.progress, planned.itemId) : 1;
   const lowerCase = !isMeet && level >= LOWER_CASE_LEVEL;
+  // A check round at level ≥ 2 hides the picture: only reading gets it right (S18c).
+  const noPicture = hidePicture(planned?.role, level);
   // Built once per round; `buildRound` is pure, so the rng is only consumed here.
   const round: Round | undefined = useMemo(
-    () => (item && !isMeet ? game.buildRound(item, { pack, rng, level }) : undefined),
+    () =>
+      item && !isMeet
+        ? game.buildRound(item, { pack, rng, level, noPicture, pairs: props.progress.pairs })
+        : undefined,
     [index, planned?.itemId, isMeet],
   );
+  // The n-th meet of an item shows its n-th example (rotating, so no picture is "the" answer).
+  const meets = planned ? (props.progress.words[planned.itemId]?.meets ?? 0) : 0;
   const meetCard: MeetCard | undefined = useMemo(() => {
     if (!isMeet) return undefined;
     if (word) return wordMeetCard(word);
-    return item && game.meetCard ? game.meetCard(item, pack) : undefined;
+    return item && game.meetCard ? game.meetCard(item, pack, meets) : undefined;
   }, [index, planned?.itemId, isMeet]);
 
   /** Plays one clip or a sequence, and remembers how it went (a missing clip shows the text). */
@@ -208,14 +227,31 @@ export function SessionRunner(props: SessionRunnerProps) {
     }
   };
 
-  const save = (draft: AttemptDraft) => {
-    pending.current = record(draft)
+  const save = (attempt: AttemptDraft) => {
+    pending.current = record(attempt)
       .then((p) => {
         progress.current = p;
         setStars(p.stars);
       })
       .catch((error: unknown) => console.warn('[parole] could not save attempt', error));
   };
+
+  /** Saves the round's attempt if it is still waiting (she left before getting it right). */
+  const flush = () => {
+    const d = draft.current;
+    draft.current = undefined;
+    if (d) save({ ...d, tries: tries.current });
+  };
+  const flushRef = useRef(flush);
+  flushRef.current = flush;
+  // A layout effect: registered right after the first render, so leaving early still saves.
+  useLayoutEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      flushRef.current();
+    },
+    [],
+  );
 
   const onAnswer = (choiceId: string): AnswerOutcome => {
     if (phase !== 'playing' || !round || !planned) return 'retry';
@@ -224,17 +260,18 @@ export function SessionRunner(props: SessionRunnerProps) {
     let current = plan;
     if (tries.current === 1) {
       firstTries.current.push(correct);
-      const draft: AttemptDraft = {
+      const first: AttemptDraft = {
         gameId: planned.gameId ?? game.id,
         skill: game.skill,
         itemId: round.itemId,
         role: planned.role,
         correctFirstTry: correct,
         responseMs: Math.max(0, Math.round(now() - startTs.current)),
+        pictureShown: round.picture === true,
       };
-      if (!correct) draft.wrongChoice = choiceId;
-      if (round.pair) draft.pair = round.pair;
-      save(draft);
+      if (!correct) first.wrongChoice = choiceId;
+      if (round.pair) first.pair = round.pair;
+      draft.current = first;
       if (correct) {
         streak.current = 0;
         setOfferCalm(false);
@@ -247,6 +284,7 @@ export function SessionRunner(props: SessionRunnerProps) {
       }
     }
     if (correct) {
+      flush();
       setPhase('won');
       setHint(undefined);
       if (round.winClipIds?.length) void playInOrder(round.winClipIds);

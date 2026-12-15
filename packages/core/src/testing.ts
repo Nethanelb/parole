@@ -10,7 +10,8 @@ export function attempt(over: Partial<Attempt> = {}): Attempt {
     id: `a${String(counter).padStart(5, '0')}`,
     deviceId: 'd1',
     childId: 'c1',
-    ts: Date.UTC(2026, 11, 14, 10) + counter * 1000,
+    // An hour apart: further than `REMEMBER_WINDOW_MS`, so a hit after a miss counts.
+    ts: Date.UTC(2026, 11, 14, 10) + counter * 3_600_000,
     gameId: 'quale-parola',
     skill: 'minimal-pairs',
     itemId: 'mano',

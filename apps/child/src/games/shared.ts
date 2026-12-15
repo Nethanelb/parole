@@ -45,3 +45,9 @@ export function useShake(ms = 400): [string | undefined, (id: string) => void] {
   };
   return [shaking, shake];
 }
+
+/** Shown in place of the item's picture when a round hides it (a check round at level ≥ 2). */
+export const NO_PICTURE = '👂';
+
+/** A choice without its picture: the written word only, so only reading finds it. */
+export const withoutPicture = (c: PictureChoice): PictureChoice => ({ ...c, emoji: '' });

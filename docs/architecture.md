@@ -58,6 +58,20 @@ The attempts log is the single source of truth: progress is always derived from 
 - `pnpm e2e` = Playwright (`playwright.config.ts`, project `android` = Pixel 7) against the built child app; specs live in `apps/*/e2e/`.
 - Line endings are LF everywhere (`.gitattributes`).
 
+## Measure, focus, don't reward memory (S18c)
+
+Rules in `core/src/adaptive.ts` (need), `progress.ts` (remembered) and `progression.ts` (checks), unit-tested in `need.test.ts`.
+
+| What | Rule |
+|---|---|
+| Measured | `Attempt.tries` (taps until right; fewer if she left the round) and `pictureShown`, both optional so old rows stay valid; `responseMs` as before. The runner saves the attempt once the round is **won** (or when she leaves it half-way, from a layout-effect cleanup). Time is a quiet signal: never shown to her, never a timer, never fewer stars. |
+| Remembered | A first-try right answer < `REMEMBER_WINDOW_MS` (30 min) after a scored miss on the same item: `remembered` += 1 and a star, but no `ok`, no error aging, nothing for skill mastery, pairs or levels. Next day it counts as normal. |
+| Kept per item / skill | `WordProgress.lastKoTs`, `remembered`, `recentTries` and `recentMs` (last 5); `SkillProgress.recentMs` (last 30). `Progress.shape` = `PROGRESS_SHAPE` (2): a stored snapshot of another shape is rebuilt from the log. |
+| Need | `itemNeed = (wordWeight + extraTries + slowness + staleness) × (isSolid ? 0.5 : 1)`. `extraTries` = mean(tries − 1), max 2. `slowness`: item median time vs her median for the game's skill (`GameDef.skill`): > 1.5× → 0.5, > 2× → 1 (needs ≥ 3 item and ≥ 10 skill times). `staleness`: +0.25 a day after 3 days unseen, max 1 (`SessionInput.now`; default her last answer). `isSolid` = mastered and not slow. |
+| Using it | `buildSession` and custom sessions draw current/review items by `itemNeed` (was `wordWeight`); sure wins, previews and the after-miss swap are unchanged. Letter games take the look-alike she mixes up most (`byConfusion` over `progress.pairs`, passed as `RoundContext.pairs`). `focusItems` lists what comes next (parent view). |
+| Against pictures | `hidePicture(role, level)`: a `check` round at level ≥ 2 sets `RoundContext.noPicture`; single-picture games show 👂 (`NO_PICTURE`), picture-choice games show written words (`withoutPicture`); Leggi e trova keeps its pictures (they are the meaning). `buildCheck`'s first bag is least-practised first. Meet cards rotate the example word (`meetCard(item, pack, variant = meets)`), Il suono della lettera's hint plays the sound + a random example word. Every game with a choice list moves the answer (`games/picture.test.ts`); Treno build carriages are shuffled. |
+| Parents | "How she is learning" card (`parent-local/learning.ts` from the whole log): per letter (`sound:x`, `see:x`, `hear:x`) recent vs earlier first-try %, tries, typical time and trend, status (needs practice / getting there / solid); focus sentence; week-by-week history (answers, first try, tries, time). |
+
 ## Child app shell (S02)
 
 - Vite + Preact, base `/parole/` (`BASE_PATH` overrides). Hash router in `apps/child/src/app/router.ts`: `#/`, `#/play/:gameId`, `#/calm`, `#/parent`.
@@ -75,7 +89,7 @@ All pure and deterministic; everything random takes an `Rng`.
 | `rng.ts` | `createRng(seed)` (mulberry32), `shuffle`, `pick`, `weightedPick` |
 | `lang.ts` | `LanguageRules` (the slice of content's `LanguageConfig` core needs, so a full config can be passed in), `isVowel`, `confusableOf`, `splitColored`, `pairKey` ("M/N") |
 | `progress.ts` | `computeProgress(attempts)` and `applyAttempt(progress, attempt)`: per-word counts, per-skill mastery (first-try accuracy, last 20), letter-pair confusions, stars, new words met per ISO week (UTC) |
-| `adaptive.ts` | `wordWeight(word, progress)` = `1 + hard*3 + 2 per recent error + 0.5 per aged error` |
+| `adaptive.ts` | `wordWeight(word, progress)` = `1 + hard*3 + 2 per recent error + 0.5 per aged error`; `isMastered`; the need score `itemNeed` and its parts (S18c, see below) |
 
 - `computeProgress` sorts by `(ts, id)` and skips duplicate ids, so row order and re-synced rows don't change the result. `applyAttempt` expects attempts in that order (as during play) and returns a new object.
 - Preview grace: a miss in a word's first 3 `preview` appearances counts in `ko` but is left out of skill mastery.

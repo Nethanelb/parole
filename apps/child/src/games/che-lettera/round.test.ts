@@ -74,3 +74,28 @@ describe('levels (S18b)', () => {
     expect(buildRound(word('mano'), { pack, rng: createRng(1), level: 3 }).choices).toHaveLength(3);
   });
 });
+
+describe('che-lettera look-alikes (S18c)', () => {
+  it('plays the letter against the partner she mixes up most', () => {
+    // Italian has one look-alike per letter; a language with two (d: b and p) shows the order.
+    const two = {
+      ...pack,
+      language: {
+        ...pack.language,
+        confusablePairs: [...pack.language.confusablePairs, ['d', 'p'] as [string, string]],
+      },
+    };
+    const w = (eligible(two.words, two) as Word[]).find(
+      (x) =>
+        firstLetter(x) === 'd' &&
+        knownPartners(x, two).includes('b') &&
+        knownPartners(x, two).length > 1,
+    );
+    expect(w).toBeDefined();
+    const pairs = { 'B/D': { ok: 1, ko: 4 } };
+    for (let seed = 1; seed <= 20; seed++) {
+      const round = buildRound(w as Word, { pack: two, rng: createRng(seed), pairs });
+      expect(round.pair).toBe('B/D');
+    }
+  });
+});

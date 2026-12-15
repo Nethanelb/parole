@@ -4,7 +4,10 @@
  * of current, review and preview words. A new preview word also gets a "meet" round (nothing
  * to get wrong) before its first game; meet rounds come on top of `length`.
  */
-import { wordWeight } from './adaptive';
+import { isMastered, itemNeed, type NeedOptions, wordWeight } from './adaptive';
+
+export { isMastered, MASTERED_OK } from './adaptive';
+
 import {
   type CurriculumPosition,
   currentWords,
@@ -18,7 +21,7 @@ import {
 } from './curriculum';
 import type { Progress } from './progress';
 import { type Rng, randomInt, shuffle, weightedPick } from './rng';
-import type { AttemptRole, GameId } from './types';
+import type { AttemptRole, GameId, SkillId } from './types';
 
 /**
  * Where a game's items come from: pack words (the default), or items the game makes itself
@@ -40,6 +43,8 @@ export interface GameDef {
   itemsFrom?: ItemsFrom;
   /** Scored rounds per session, for `custom` games only (default: the session's `length`). */
   sessionLength?: number;
+  /** What the game practises: her time is compared with her usual time at this skill. */
+  skill?: SkillId;
 }
 
 /**
@@ -61,8 +66,6 @@ export type MixRole = keyof SessionMix;
 
 export const DEFAULT_MIX: SessionMix = { current: 0.5, review: 0.3, preview: 0.2 };
 export const DEFAULT_LENGTH = 6;
-/** A word is mastered after this many first-try correct answers, with no recent error. */
-export const MASTERED_OK = 2;
 
 export interface PlannedRound {
   itemId: string;
@@ -88,16 +91,12 @@ export interface SessionInput {
   hard?: ReadonlySet<string>;
   /** Meet new current items before their first round (`meetNewCurrent`); the app turns it on. */
   meetNew?: boolean;
+  /** Now (epoch ms), for days unseen in `itemNeed`; default her last answer. */
+  now?: number;
 }
 
 const NO_HARD: ReadonlySet<string> = new Set();
 const ROLES: readonly MixRole[] = ['current', 'review', 'preview'];
-
-/** At least `MASTERED_OK` first-try correct answers and no recent error. */
-export function isMastered(progress: Progress, id: string): boolean {
-  const w = progress.words[id];
-  return !!w && w.ok >= MASTERED_OK && w.koRecent === 0;
-}
 
 /** True once she has had the "meet" round for the word. */
 export function hasMet(progress: Progress, id: string): boolean {
@@ -355,12 +354,15 @@ export function buildSession(input: SessionInput): PlannedRound[] {
         masteredShare(progress, step),
       ),
       stageOrder: (id) => pack.curriculum.find((s) => s.id === id)?.order ?? 0,
+      need: { skill: game.skill, now: input.now },
     });
     // Only games that preview have meet cards for their items.
     return input.meetNew && game.allowsPreview ? meetNewCurrent(plan, progress, () => true) : plan;
   }
   const gameId = game?.id;
-  const weight = (w: PackWord) => wordWeight({ id: w.id, hard: hard.has(w.id) }, progress);
+  // Rule (S18c): current and review items are drawn by need (errors, tries, speed, days unseen).
+  const needOpts: NeedOptions = { skill: game?.skill, now: input.now };
+  const weight = (w: PackWord) => itemNeed({ id: w.id, hard: hard.has(w.id) }, progress, needOpts);
 
   const eligibleIds = new Set((game ? game.eligible(pack.words) : pack.words).map((w) => w.id));
   const ok = (w: PackWord) => eligibleIds.has(w.id);
@@ -408,9 +410,8 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   const currentN = counts.current + counts.preview - plan.words.length;
   const reviewN = counts.review;
 
-  const reviewWeight = new Map(review.map((w) => [w.id, weight(w)]));
   const pickedCurrent = drawWeighted(rng, current, currentN, used, weight);
-  const pickedReview = drawWeighted(rng, review, reviewN, used, (w) => reviewWeight.get(w.id) ?? 1);
+  const pickedReview = drawWeighted(rng, review, reviewN, used, weight);
   // Short pools: current tops up from review and earlier words, review from current.
   const shortCurrent = currentN - pickedCurrent.length;
   const shortReview = reviewN - pickedReview.length;
@@ -439,6 +440,8 @@ export interface CustomSessionInput {
   mix?: SessionMix;
   /** Stage order, so the preview comes from the nearest stage first. */
   stageOrder?: (stageId: string) => number;
+  /** How middle rounds weigh items (`itemNeed`). */
+  need?: NeedOptions;
 }
 
 const kindOf = (item: PackWord): string => (item as CustomItem).kind ?? '';
@@ -448,7 +451,7 @@ const kindOf = (item: PackWord): string => (item as CustomItem).kind ?? '';
  * meet rounds; `buildSession` first drops items whose stage she hasn't reached). The rules that
  * still apply:
  * - the first and last rounds are sure wins (a mastered item, else the easiest);
- * - the middle rounds are `current`, drawn by `wordWeight` (items with errors come more often);
+ * - the middle rounds are `current`, drawn by `itemNeed` (items she finds hard come more often);
  * - kinds alternate: round i has kind `kinds[(i + offset) % kinds.length]`;
  * - an item comes back only once every item of its kind has been used, never twice in a row;
  * - with `preview` items, see `addCustomPreview`.
@@ -458,7 +461,7 @@ export function buildCustomSession(
   input: CustomSessionInput,
 ): PlannedRound[] {
   const { length, progress, rng, gameId } = input;
-  const plan = customRounds(items, length, progress, rng, gameId);
+  const plan = customRounds(items, length, progress, rng, gameId, input.need);
   return input.preview?.length ? addCustomPreview(plan, items, input.preview, input) : plan;
 }
 
@@ -468,11 +471,12 @@ function customRounds(
   progress: Progress,
   rng: Rng,
   gameId: GameId,
+  need: NeedOptions = {},
 ): PlannedRound[] {
   if (items.length === 0 || length <= 0) return [];
   const kinds = [...new Set(items.map(kindOf))].sort();
   const offset = randomInt(rng, kinds.length);
-  const weight = (w: PackWord) => wordWeight({ id: w.id, hard: false }, progress);
+  const weight = (w: PackWord) => itemNeed({ id: w.id, hard: false }, progress, need);
   const used = new Set<string>();
   const out: PlannedRound[] = [];
   for (let i = 0; i < length; i++) {

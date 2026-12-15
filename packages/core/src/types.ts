@@ -68,6 +68,11 @@ export interface Attempt {
   wrongChoice?: string;
   /** The letter pair the item tests, e.g. "M/N" (see `pairKey`). */
   pair?: string;
+  /** Time to the first answer. A quiet signal only: never shown to her, never a timer. */
   responseMs: number;
+  /** Taps until right (1 = first try); fewer if she left the round before getting it. */
+  tries?: number;
+  /** The round showed the item's picture (a picture can be remembered rather than read). */
+  pictureShown?: boolean;
   packVersion: number;
 }

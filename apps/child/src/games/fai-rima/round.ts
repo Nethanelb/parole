@@ -1,7 +1,14 @@
 /** Fai rima (port of the prototype's `rhyme`): which picture rhymes with the word? */
 import type { LessonPack, Word } from '@parole/content';
 import { clip, type PackWord, shuffle } from '@parole/core';
-import { hasEmoji, isWord, italianPack, type PictureChoice, pictureChoice } from '../shared';
+import {
+  hasEmoji,
+  isWord,
+  italianPack,
+  type PictureChoice,
+  pictureChoice,
+  withoutPicture,
+} from '../shared';
 import type { Round, RoundContext } from '../types';
 
 export interface FaiRimaRound extends Round {
@@ -75,7 +82,10 @@ function distractors(
  * The rng picks the rhyme among the word's mates. A word with no mate (the runner only brings
  * in eligible easy words, but this keeps rounds safe) is its own answer. Level 3: 3 wrong pictures.
  */
-export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): FaiRimaRound {
+export function buildRound(
+  item: Word,
+  { pack, rng, level = 1, noPicture = false }: RoundContext,
+): FaiRimaRound {
   const [answer = item] = shuffle(rng, matesOf(item.id, pack));
   const n = level >= 3 ? DISTRACTORS_HARD : DISTRACTORS;
   const options = [answer, ...distractors(item, answer, pack, rng, n)];
@@ -87,7 +97,10 @@ export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): 
     hintParams: { word: item.text },
     winClipIds: [clip.word(item.id), clip.word(answer.id)],
     revealText: `${item.text} — ${answer.text}`,
-    target: pictureChoice(item),
-    choices: shuffle(rng, options).map(pictureChoice),
+    target: noPicture ? withoutPicture(pictureChoice(item)) : pictureChoice(item),
+    choices: shuffle(rng, options)
+      .map(pictureChoice)
+      .map((c) => (noPicture ? withoutPicture(c) : c)),
+    picture: !noPicture,
   };
 }

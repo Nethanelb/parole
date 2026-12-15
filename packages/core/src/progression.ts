@@ -14,7 +14,7 @@ import type { Progress } from './progress';
 import { type Rng, shuffle } from './rng';
 import { easiest, isMastered, masteredShare, type PlannedRound, pickSureWins } from './session';
 import { SOUND_FAST_OK, SOUND_MID_OK } from './speed';
-import type { GameId } from './types';
+import type { AttemptRole, GameId } from './types';
 
 export type Level = 1 | 2 | 3;
 
@@ -74,6 +74,8 @@ export const CHECK_READY_SHARE = 0.8;
 export const CHECK_MIN_ITEMS = 3;
 /** Scored rounds in a check. */
 export const CHECK_LENGTH = 5;
+/** From this level a check round hides the item's picture, so only reading gets it right. */
+export const CHECK_NO_PICTURE_LEVEL: Level = 2;
 /** First-try misses allowed to pass a check. */
 export const CHECK_MAX_MISSES = 1;
 
@@ -84,8 +86,9 @@ export function checkReady(progress: Progress, items: readonly PackWord[]): bool
 
 /**
  * Rule: a check is `CHECK_LENGTH` rounds of the step's items, role `check`: a sure win first
- * (a mastered item), then every other item before any comes back, never the same item twice in
- * a row. No meet and no preview rounds.
+ * (a mastered item), then every other item (least practised first) before any comes back, never
+ * the same item twice in a row. No meet and no preview rounds. Games show check rounds at
+ * level ≥ 2 without their picture (`CHECK_NO_PICTURE_LEVEL`).
  */
 export function buildCheck(
   items: readonly PackWord[],
@@ -97,11 +100,13 @@ export function buildCheck(
   const mastered = items.filter((w) => isMastered(progress, w.id));
   const [first] = pickSureWins(mastered, easiest(items, progress), rng, 1);
   const ids: string[] = first ? [first] : [];
-  // The first bag leaves out the sure win; later bags hold every item.
+  // The first bag leaves out the sure win and starts with the items she has practised least
+  // (S18c: so a pass means reading, not drilled answers); later bags hold every item.
+  const played = (id: string) => progress.words[id]?.appearances ?? 0;
   let bag = shuffle(
     rng,
     items.map((w) => w.id).filter((id) => id !== first),
-  );
+  ).sort((x, y) => played(x) - played(y));
   while (ids.length < CHECK_LENGTH) {
     if (bag.length === 0)
       bag = shuffle(
@@ -123,4 +128,9 @@ export function checkPassed(firstTries: readonly boolean[]): boolean {
     firstTries.length >= CHECK_MIN_ITEMS &&
     firstTries.filter((ok) => !ok).length <= CHECK_MAX_MISSES
   );
+}
+
+/** Rule (S18c): a check round at level ≥ 2 hides the picture, so only reading gets it right. */
+export function hidePicture(role: AttemptRole | undefined, level: Level): boolean {
+  return role === 'check' && level >= CHECK_NO_PICTURE_LEVEL;
 }

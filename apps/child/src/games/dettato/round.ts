@@ -5,7 +5,7 @@
  */
 import type { LessonPack, Word } from '@parole/content';
 import { clip, confusableOf, type PackWord, shuffle } from '@parole/core';
-import { hasEmoji, isWord } from '../shared';
+import { hasEmoji, isWord, NO_PICTURE } from '../shared';
 import type { Round, RoundContext } from '../types';
 
 /** Longer words make too many tiles for a phone screen. */
@@ -60,7 +60,10 @@ export function distractors(
 }
 
 /** Level 2 and up: 3 letters that are not in the word instead of 2. */
-export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): DettatoRound {
+export function buildRound(
+  item: Word,
+  { pack, rng, level = 1, noPicture = false }: RoundContext,
+): DettatoRound {
   const letters = lettersOf(item);
   const n = level >= 2 ? DISTRACTORS_HARD : DISTRACTORS;
   const tiles: LetterTile[] = [
@@ -73,7 +76,8 @@ export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): 
     clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
     hintKey: 'games.dettato.hint',
     revealText: item.text,
-    emoji: item.emoji,
+    emoji: noPicture ? NO_PICTURE : item.emoji,
+    picture: !noPicture,
     size: letters.length,
     tiles: shuffle(rng, tiles),
   };

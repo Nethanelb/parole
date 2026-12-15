@@ -904,3 +904,27 @@
   opacity: 0.5;
   cursor: default;
 }
+
+/* How she is learning (S18c): small tables, scroll sideways on narrow phones. */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table.learning {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.8rem;
+}
+
+table.learning caption {
+  text-align: left;
+  padding-bottom: 4px;
+}
+
+table.learning th,
+table.learning td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
