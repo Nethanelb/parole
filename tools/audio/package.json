@@ -1,0 +1,12 @@
+{
+  "name": "@parole/audio-tools",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@parole/audio-assets": "workspace:*"
+  }
+}

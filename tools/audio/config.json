@@ -1,0 +1,5 @@
+{
+  "vendor": null,
+  "voice": null,
+  "note": "Not chosen yet: run `pnpm audio:audition` with real keys, listen with an Italian speaker, then write the vendor id (google | azure) and voice name here."
+}

@@ -1,0 +1,60 @@
+/** Azure AI Speech over REST (`cognitiveservices/v1`), key in a header. */
+import { escapeXml, unwrapSpeak } from '../ssml';
+import { ensureOk, type Fetch, matchesLang, type TtsAdapter, type Voice } from './types';
+
+export const AZURE_FORMAT = 'audio-24khz-48kbitrate-mono-mp3';
+
+interface AzureVoice {
+  ShortName: string;
+  Locale: string;
+  Gender?: string;
+  VoiceType?: string;
+}
+
+/** Azure needs `version`, the namespace and a `<voice>` element around the body. */
+export function azureSsml(ssml: string, voiceName: string): string {
+  const { body, locale } = unwrapSpeak(ssml);
+  return (
+    `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${locale}">` +
+    `<voice name="${escapeXml(voiceName)}">${body}</voice></speak>`
+  );
+}
+
+export function azureAdapter(key: string, region: string, fetchFn: Fetch = fetch): TtsAdapter {
+  if (!/^[a-z0-9]+$/i.test(region)) throw new Error('AZURE_SPEECH_REGION looks wrong');
+  const base = `https://${region}.tts.speech.microsoft.com/cognitiveservices`;
+  const auth = { 'Ocp-Apim-Subscription-Key': key };
+  return {
+    id: 'azure',
+    async listVoices(lang) {
+      const res = await fetchFn(`${base}/voices/list`, { headers: auth });
+      await ensureOk(res, 'Azure listVoices');
+      const voices = (await res.json()) as AzureVoice[];
+      return voices
+        .filter((v) => matchesLang(v.Locale, lang))
+        .map(
+          (v): Voice => ({
+            vendor: 'azure',
+            name: v.ShortName,
+            locale: v.Locale,
+            gender: v.Gender === 'Female' ? 'female' : v.Gender === 'Male' ? 'male' : 'neutral',
+            ...(v.VoiceType ? { kind: v.VoiceType } : {}),
+          }),
+        );
+    },
+    async synth({ ssml, voice }) {
+      const res = await fetchFn(`${base}/v1`, {
+        method: 'POST',
+        headers: {
+          ...auth,
+          'Content-Type': 'application/ssml+xml',
+          'X-Microsoft-OutputFormat': AZURE_FORMAT,
+          'User-Agent': 'parole-audio-tools',
+        },
+        body: azureSsml(ssml, voice.name),
+      });
+      await ensureOk(res, `Azure synth (${voice.name})`);
+      return new Uint8Array(await res.arrayBuffer());
+    },
+  };
+}
