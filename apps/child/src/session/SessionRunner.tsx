@@ -49,6 +49,9 @@ export interface SessionRunnerProps {
 
 type Phase = 'playing' | 'won' | 'end';
 
+/** Test builds expose the right answer so e2e tests can answer wrong, then right, on purpose. */
+const SHOW_ANSWER = import.meta.env.MODE === 'test';
+
 export function SessionRunner(props: SessionRunnerProps) {
   const { game, pack, rng, record, playClip, onFinish, onAgain, onMenu } = props;
   const now = props.now ?? Date.now;
@@ -57,7 +60,9 @@ export function SessionRunner(props: SessionRunnerProps) {
   const [plan, setPlan] = useState<PlannedRound[]>(() => props.plan.slice());
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>(props.plan.length === 0 ? 'end' : 'playing');
-  const [hint, setHint] = useState<MessageKey | undefined>();
+  const [hint, setHint] = useState<
+    { key: MessageKey; params?: Record<string, string> } | undefined
+  >();
   const [offerCalm, setOfferCalm] = useState(false);
   const [calmOpen, setCalmOpen] = useState(false);
   const [heard, setHeard] = useState<ClipResult | undefined>();
@@ -92,6 +97,14 @@ export function SessionRunner(props: SessionRunnerProps) {
       }),
     [playClip],
   );
+
+  /** Plays clips one after the other; stops at the first one that can't play. */
+  const playInOrder = async (ids: readonly string[]) => {
+    for (const id of ids) {
+      const r = await play(id);
+      if (r === 'stopped' || r === 'blocked') return;
+    }
+  };
 
   // A new round: reset its state and say the prompt. A layout effect, so it runs before she can
   // tap the new round (a plain effect waits for the next frame).
@@ -169,8 +182,14 @@ export function SessionRunner(props: SessionRunnerProps) {
       timer.current = setTimeout(() => void advance(index, length), pauseMs);
       return 'correct';
     }
-    setHint(tries.current === 1 ? round.hintKey : 'hint.tryAgain');
-    void play(round.clipIds.slow);
+    if (tries.current === 1) {
+      setHint({ key: round.hintKey, params: round.hintParams });
+      if (round.hintClipIds?.length) void playInOrder(round.hintClipIds);
+      else void play(round.clipIds.slow);
+    } else {
+      setHint({ key: 'hint.tryAgain' });
+      void play(round.clipIds.slow);
+    }
     return 'retry';
   };
 
@@ -249,7 +268,11 @@ export function SessionRunner(props: SessionRunnerProps) {
               <ColoredWord text={round.revealText} lang="it" isVowel={italianVowel} />
             </p>
           ) : null}
-          <fieldset class="game-stage" disabled={phase !== 'playing'}>
+          <fieldset
+            class="game-stage"
+            disabled={phase !== 'playing'}
+            data-answer={SHOW_ANSWER ? round.correctId : undefined}
+          >
             <View key={index} round={round} onAnswer={onAnswer} playClip={playClip} />
           </fieldset>
           <div class="feedback" aria-live="polite">
@@ -263,7 +286,7 @@ export function SessionRunner(props: SessionRunnerProps) {
                 </span>
               </div>
             ) : hint ? (
-              <p class="hint">{t(hint)}</p>
+              <p class="hint">{t(hint.key, hint.params)}</p>
             ) : null}
             {offerCalm && phase === 'playing' ? (
               <div class="offer">

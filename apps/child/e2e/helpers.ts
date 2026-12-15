@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 /** Waits until the service worker controls the page and the first-run clip download is done. */
 export async function waitForOfflineReady(page: Page): Promise<void> {
@@ -56,4 +56,79 @@ export async function setStage(page: Page, stageId: string): Promise<void> {
 
 export async function countAttempts(page: Page): Promise<number> {
   return withStore<number>(page, 'attempts', 'readonly', 'count');
+}
+
+/** Opens the app, waits for offline readiness, sets the stage and goes offline. */
+export async function startOffline(page: Page, context: BrowserContext, stageId: string) {
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Parole', level: 1 })).toBeVisible();
+  await waitForOfflineReady(page);
+  await setStage(page, stageId);
+  await context.setOffline(true);
+  await page.reload();
+}
+
+/** No ✗ and nothing red on screen (vowel letters aside): mistakes only get a gentle hint. */
+export async function expectNoRed(page: Page): Promise<void> {
+  const main = page.locator('main.session');
+  await expect(main).not.toContainText(/[✗✘❌×]/);
+  const reds = await main.evaluate((root) => {
+    const isRed = (color: string) => {
+      const m = color.match(/rgba?\((\d+), (\d+), (\d+)/);
+      if (!m) return false;
+      const [r, g, b] = [Number(m[1]), Number(m[2]), Number(m[3])];
+      return r > 180 && g < 110 && b < 110;
+    };
+    // Vowels have their own fixed raspberry colour: that is letter colouring, not an error.
+    return Array.from(root.querySelectorAll<HTMLElement>('*:not(.p-vow)'))
+      .filter((el) => {
+        const s = getComputedStyle(el);
+        return [s.color, s.backgroundColor, s.borderTopColor].some(isRed);
+      })
+      .map((el) => el.className);
+  });
+  expect(reds).toEqual([]);
+}
+
+/**
+ * Plays one game's session to the end screen. `answer(answerId, wrongFirst)` answers a round;
+ * the first scored round is answered wrong first, and the test checks for a gentle hint.
+ * Test builds put the right answer in the game stage's `data-answer`.
+ */
+export async function playSession(
+  page: Page,
+  title: RegExp,
+  answer: (correctId: string, wrongFirst: boolean) => Promise<void>,
+): Promise<number> {
+  await page.getByRole('button', { name: title }).click();
+  const main = page.locator('main.session');
+  await expect(main).toBeVisible();
+
+  let rounds = 0;
+  let missed = false;
+  for (let guard = 0; guard < 30; guard++) {
+    if ((await main.getAttribute('data-phase')) === 'end') break;
+    const round = (await main.getAttribute('data-round')) ?? '';
+    const meet = page.getByRole('button', { name: /Ho capito/ });
+    if (await meet.isVisible()) {
+      await meet.click();
+    } else {
+      const correctId = (await page.locator('.game-stage').getAttribute('data-answer')) ?? '';
+      expect(correctId).not.toBe('');
+      await answer(correctId, !missed);
+      missed = true;
+      await expect(page.locator('.reveal')).toBeVisible();
+    }
+    rounds += 1;
+    await page.waitForFunction((r) => {
+      const m = document.querySelector<HTMLElement>('main.session');
+      return !!m && (m.dataset.round !== r || m.dataset.phase === 'end');
+    }, round);
+  }
+
+  await expect(page.getByRole('heading', { name: 'Bravissima!' })).toBeVisible();
+  expect(missed).toBe(true);
+  expect(rounds).toBeGreaterThanOrEqual(6);
+  expect(await countAttempts(page)).toBe(rounds);
+  return rounds;
 }

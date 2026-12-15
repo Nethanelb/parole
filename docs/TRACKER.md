@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S11** |
+| Next session | **S12** |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S11 (Games: Quale parola, Che lettera, Costruisci la parola): docs/sessions/S11-games-a.md.
-Context from the last session: the game framework is in. Follow docs/architecture.md "Adding a game": each game is a `ChildGame` in `apps/child/src/games/<id>/`, registered in `GAMES`, with a pure `buildRound` and a `View` that only calls `onAnswer` (shake on 'retry'); copy `games/_demo/` and `e2e/session.spec.ts` (use `setStage` from `e2e/helpers.ts`: the default stage `vowels` has no words). Games must not import `src/data` or `src/audio` (`pnpm deps` checks).
+Do session S12 (Games: Fai rima, Batti le sillabe, b d p q): docs/sessions/S12-games-b.md.
+Context from the last session: 3 real games are in; copy `apps/child/src/games/quale-parola/` (round.ts / View.tsx / index.ts, helpers in `games/shared.ts`) and `e2e/games/quale-parola.spec.ts` (`startOffline` + `playSession` + `expectNoRed`). Hints with values use `Round.hintParams`, multi-clip hints `hintClipIds`; `buildRound` must also handle ineligible words (the runner's easy-word swap ignores `eligible`).
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -68,8 +68,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S08 | [Child data layer (Dexie)](sessions/S08-data-layer.md) | DONE |
 | S09 | [Audio player and manifest](sessions/S09-audio-player.md) | DONE |
 | S10 | [Game framework, session runner, home, calm corner, meet round](sessions/S10-game-framework.md) | DONE |
-| S11 | [Games: Quale parola, Che lettera, Costruisci la parola](sessions/S11-games-a.md) | NEXT |
-| S12 | [Games: Fai rima, Batti le sillabe, b d p q](sessions/S12-games-b.md) | TODO |
+| S11 | [Games: Quale parola, Che lettera, Costruisci la parola](sessions/S11-games-a.md) | DONE |
+| S12 | [Games: Fai rima, Batti le sillabe, b d p q](sessions/S12-games-b.md) | NEXT |
 | S13 | [Games: Dettato, Una o due, Leggi e trova](sessions/S13-games-c.md) | TODO |
 | S14 | [New: Il suono della lettera, Il robot parla](sessions/S14-games-new-a.md) | TODO |
 | S15 | [New: Il treno delle sillabe, Separa le parole](sessions/S15-games-new-b.md) | TODO |
@@ -94,9 +94,13 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-15 | S08 | `apps/child/src/data/`: Dexie `parole` v1 (5 stores), `attemptsRepo` (log row + snapshot in one tx), `progressRepo` (rebuild when stale), typed `settingsRepo`, `requestPersistence`, `getActivePack`, `missingClipsRepo`; fake-indexeddb tests incl. 1,000 attempts and a test-only v2 upgrade; `pnpm deps` now blocks Dexie imports outside `data/` | #8 |
 | 2026-12-15 | S09 | `core/clips.ts` (clip ids, `requiredClips`), `audioManifestSchema`, `audio-assets` manifest (629 ids → one 1.3 KB silent MP3) + `pnpm audio:placeholders`, Vite copy to `audio/`, child `player` (pool, missing log + `clip-missing` event), first-run preload with progress bar, no-speech grep test, offline audio e2e | #9 |
 | 2026-12-15 | S10 | `games/types.ts` (`ChildGame`, `Round`), registry + `gamesForTrack`, `PlayScreen` + `SessionRunner` (dots, hint/retry, attempt at first answer, `adjustAfterMiss`, calm offer, end screen), `MeetRound`, `Calm`, home by track, dev/test-only demo game; core `sessionWentBadly`, 3 calm clips; `pnpm deps` bans data/audio imports in games; e2e session + calm offline; architecture "Adding a game" | #10 |
+| 2026-12-15 | S11 | `quale-parola`, `che-lettera`, `costruisci-parola` (round.ts + View + index, unit tests), `games/shared.ts`, `ui` `<Slots>`/`<Tiles>`, `Round.hintParams`/`hintClipIds` in the runner, test-only `data-answer`; e2e `games/*.spec.ts` via `playSession` + `expectNoRed` | #11 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S11: game ids kept core's Italian `GameId`s (`quale-parola`, `che-lettera`, `costruisci-parola`; the S11 file said `minimal-pairs` etc.), skills `minimal-pairs`, `letter-confusion` (+ `pair`), `syllable-building`. Quale parola's target is the planned word (not rng), so meet/preview roles stay true; rng picks the pair.
+- S11: `buildRound` must handle ineligible words (the runner's easy-word swap ignores `eligible`): each game falls back (any other picture / a same-kind letter, no `pair`). Che lettera only uses partners taught at or before the word's stage, so it starts at `s-t-n` (M/N).
+- S11: e2e: `startOffline(page, context, stage)` + `playSession(page, /Title/, answer)`; `answer(correctId, wrongFirst)` reads `data-answer` (test builds only). `expectNoRed` ignores `.p-vow` (vowels are raspberry by design). Hints with values use `hintParams`; two-clip hints use `hintClipIds`.
 - S10: a game = `ChildGame` in `src/games/<id>/` registered in `GAMES` (checklist in architecture.md "Adding a game"). Games get `{ round, onAnswer, playClip }` only; the runner plays `round.clipIds.prompt` at round start and owns 🔊/🐢, hints, reveal, recording and pacing. Games shake the wrong choice themselves on `'retry'`.
 - S10: the default stage `vowels` has **no readable words**, so word games are hidden and sessions would be empty there; e2e sets the stage to `s-t-n` in IndexedDB (`e2e/helpers.ts` `setStage`). The live site shows no games until S11 (the demo is dev/test only: `pnpm e2e` builds with `--mode test`).
 - S10: "went badly" = 3 first-try misses in a row or < 50% first-try right (`sessionWentBadly`, saved as setting `lastSessionStruggled`). Per-round reset in the runner is a `useLayoutEffect` on purpose (a plain effect let a fast tap see the previous round's tries). Component tests need `afterEach(cleanup)` (no Vitest globals).
@@ -126,6 +130,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 
 ## Follow-ups (found during work, not yet scheduled)
 - First run starts at stage `vowels`, where no word game can play. Until S16's stage picker, consider defaulting `position` to `m-p-l`, or a letters-only game for the vowels stage (S14's "Il suono della lettera").
+- Che lettera picks partners per word stage via a static `italianPack` in `games/shared.ts`; when a second language arrives, `eligible` needs the active pack (extend `GameDef.eligible` with the pack).
 - No Vitest coverage provider is installed (`@vitest/coverage-v8`); add one if we want coverage numbers in CI.
 
 ## Waiting on the parents (not code)

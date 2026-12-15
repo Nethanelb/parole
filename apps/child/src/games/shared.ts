@@ -1,0 +1,34 @@
+/** Small helpers the games share. Pure, except `useShake` (a Preact hook). */
+import { type LessonPack, loadLanguage, type Word } from '@parole/content';
+import type { PackWord } from '@parole/core';
+import { useEffect, useRef, useState } from 'preact/hooks';
+
+/**
+ * `eligible` gets core's `PackWord`s; at run time they are the pack's full `Word`s.
+ * This narrows them so a game can read the text, syllables and emoji.
+ */
+export function isWord(w: PackWord): w is Word {
+  return 'text' in w && 'syllables' in w && 'emoji' in w;
+}
+
+export const hasEmoji = (w: Word): boolean => w.emoji.trim().length > 0;
+
+/**
+ * The Italian pack, for `eligible`, which only gets the words (version 1 is Italian only).
+ * Relations, letters and curriculum are the same in every Italian pack; notebook words are not,
+ * so rounds always use the pack the runner passes in.
+ */
+export const italianPack: LessonPack = loadLanguage('it');
+
+/** Shakes one choice for a moment after a wrong answer; never red. */
+export function useShake(ms = 400): [string | undefined, (id: string) => void] {
+  const [shaking, setShaking] = useState<string | undefined>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const shake = (id: string) => {
+    clearTimeout(timer.current);
+    setShaking(id);
+    timer.current = setTimeout(() => setShaking(undefined), ms);
+  };
+  return [shaking, shake];
+}
