@@ -130,6 +130,7 @@ test('words show in capitals by default, lower case when the parents choose it',
   await openParent(page);
   await expect(page.getByRole('heading', { name: 'Letters' })).toHaveCSS('text-transform', 'none');
   await page.getByRole('button', { name: 'lower case' }).click();
+  await expect(page.locator('#p-letters ~ p[aria-live]')).toHaveText('Saved.');
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('text-transform', 'none');
 });

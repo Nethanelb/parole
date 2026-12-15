@@ -5,9 +5,11 @@ import { tp } from '../i18n';
 export interface LettersCardProps {
   letterCase: LetterCase;
   onChange: (c: LetterCase) => void;
+  /** True once the choice is stored. */
+  saved: boolean;
 }
 
-export function LettersCard({ letterCase, onChange }: LettersCardProps) {
+export function LettersCard({ letterCase, onChange, saved }: LettersCardProps) {
   const options: { id: LetterCase; label: string }[] = [
     { id: 'upper', label: tp('letters.upper') },
     { id: 'lower', label: tp('letters.lower') },
@@ -29,6 +31,9 @@ export function LettersCard({ letterCase, onChange }: LettersCardProps) {
         ))}
       </div>
       <p class="note">{tp('letters.help')}</p>
+      <p class="note" aria-live="polite">
+        {saved ? tp('parent.saved') : ''}
+      </p>
     </section>
   );
 }

@@ -16,7 +16,7 @@ const curriculum = loadLanguage('it').curriculum;
 describe('parent cards', () => {
   it('LettersCard switches between capitals and lower case', () => {
     const onChange = vi.fn();
-    render(<LettersCard letterCase="upper" onChange={onChange} />);
+    render(<LettersCard letterCase="upper" onChange={onChange} saved={false} />);
     expect(screen.getByRole('button', { name: 'CAPITALS' }).getAttribute('aria-pressed')).toBe(
       'true',
     );

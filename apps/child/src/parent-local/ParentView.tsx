@@ -100,6 +100,7 @@ const warn = (what: string) => (error: unknown) =>
 export function ParentView({ onBack }: { onBack: () => void }) {
   const [data, setData] = useState<ParentData | undefined>();
   const [stageSaved, setStageSaved] = useState(false);
+  const [caseSaved, setCaseSaved] = useState(false);
   const [now] = useState(() => Date.now());
 
   const reload = () => loadParentData(now).then(setData).catch(warn('load the parent view'));
@@ -151,10 +152,15 @@ export function ParentView({ onBack }: { onBack: () => void }) {
       />
       <LettersCard
         letterCase={data.letterCase}
+        saved={caseSaved}
         onChange={(letterCase) => {
           setData({ ...data, letterCase });
+          setCaseSaved(false);
           applyLetterCase(letterCase);
-          settingsRepo.set('letterCase', letterCase).catch(warn('save the letter case'));
+          settingsRepo
+            .set('letterCase', letterCase)
+            .then(() => setCaseSaved(true))
+            .catch(warn('save the letter case'));
         }}
       />
       <MixCard
