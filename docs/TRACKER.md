@@ -49,7 +49,7 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
 Do session S18 (Audio: generate, review page, real clips): docs/sessions/S18-audio-generate.md.
-Context from the last session: S17 is DONE. tools/audio/.env has a working Azure key (region swedencentral). Voices are in tools/audio/config.json: Palmira primary, Isabella alternates for words and sentences only (step 5 of the S18 file). Live Azure quirks already handled: `azureRates` (70% → -30%) and slow letter sounds in `phoneme()`; Azure pads clips with ~1.9 s silence.
+Context from the last session: S17 is DONE. tools/audio/.env has a working Azure key (region swedencentral). Voices are in tools/audio/config.json: Palmira primary, Isabella alternates for words and sentences only (step 5 of the S18 file). Parents approved Palmira's letter sounds: no human recordings for now (keep the `human/` override, make the recording guide short and optional). Live Azure quirks already handled: `azureRates` (70% → -30%) and slow letter sounds in `phoneme()`; Azure pads clips with ~1.9 s silence.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -105,7 +105,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
-- S17 (done): voice = Azure `it-IT-PalmiraNeural` (primary: UI, hints, praise, letter sounds), `altVoices: [it-IT-IsabellaNeural]` for `altVoiceKinds: [word, sentence]` (parents want her to hear 2 speakers). S18 must add per-voice variants to the manifest + player alternation (step 5 of its file). Azure region `swedencentral` (in `.env` and `config.json`). Azure pads short clips with silence to ~1.9 s: trim it in S18 if it delays games. Parents didn't judge letter sounds yet: keep the human-recording fallback.
+- S17 (done): voice = Azure `it-IT-PalmiraNeural` (primary: UI, hints, praise, letter sounds), `altVoices: [it-IT-IsabellaNeural]` for `altVoiceKinds: [word, sentence]` (parents want her to hear 2 speakers). S18 must add per-voice variants to the manifest + player alternation (step 5 of its file). Azure region `swedencentral` (in `.env` and `config.json`). Azure pads short clips with silence to ~1.9 s: trim it in S18 if it delays games. Parents approved Palmira's letter sounds (2026-12-15): no human recordings for now; keep the `human/` override in S18 so they can be added later.
 - S17 (WIP): no keys existed, so only the mock was run (grid checked in Chromium). To finish: put keys in `tools/audio/.env`, run `pnpm audio:audition`, check Google/Azure accept the SSML (Azure needs `<voice>`: `azureSsml`; the region is validated because it goes in the URL), listen with an Italian speaker, write vendor + voice in `tools/audio/config.json` and here. Fix any adapter surprise with a unit test (tests use a fake `fetch`).
 - S17: `pickVoices` defaults to ≤ 4 per vendor (Google Neural2/Wavenet, Azure `VoiceType: Neural`; female first); `--voices`/`--all`/`--force`/`--mock`. Re-runs reuse existing MP3s. Letter sounds use `<phoneme alphabet="ipa">` with a fallback text (`mmm`, `sss`): if no voice honours IPA, plan human recordings for letter sounds before S18. `tools/audio` is in root `tsconfig` references and Vitest `projects` (explicitly, not `tools/*`, because `check-deps.mjs` sits there).
 - S16: notebook words are `NotebookWord` (`Word` + `wrote`) in `localWords`; `getHardWords()` feeds `buildSession`'s `hard`. A notebook word is always `current` (or a sure win when the pool is tiny). They have no audio clips: the runner shows the word. The setting `parentPin` was dropped (gate has no PIN); `album` now means "ids at her last album visit".
@@ -160,6 +160,6 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 
 ## Waiting on the parents (not code)
 - [x] Voice audition with an Italian speaker (2026-12-15): Azure, Palmira primary + Isabella for words and sentences
-- [ ] Native speaker records the core ~100 words and the letter sounds (before S18)
+- [x] ~~Native speaker records the core ~100 words and the letter sounds~~: not needed for now, Palmira's TTS letter sounds are fine (parents, 2026-12-15); revisit if a clip gets flagged
 - [ ] A teacher checks the word bank and curriculum map: **ready to send** (`docs/review/word-bank-it.md`, generated in S05)
 - [ ] **Set her class stage** in the app: home → "Per mamma e papà" → hold 3 s → Class stage (a new phone starts at the vowels)
