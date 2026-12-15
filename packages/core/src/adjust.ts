@@ -63,3 +63,22 @@ export function adjustAfterMiss(
   }
   return { plan: out, offerCalm };
 }
+
+/** Below this share of first-try correct answers, a session went badly. */
+export const STRUGGLE_FIRST_TRY_SHARE = 0.5;
+
+/**
+ * Rule: a session "went badly" (so the next one has fewer preview words, see `effectiveMix`) if
+ * it had `CALM_AFTER_MISSES` misses in a row, or fewer than half its scored rounds right on the
+ * first try. `firstTries` holds the first-try result of each scored round, in order (no meets).
+ */
+export function sessionWentBadly(firstTries: readonly boolean[]): boolean {
+  if (firstTries.length === 0) return false;
+  let streak = 0;
+  for (const ok of firstTries) {
+    streak = ok ? 0 : streak + 1;
+    if (streak >= CALM_AFTER_MISSES) return true;
+  }
+  const share = firstTries.filter(Boolean).length / firstTries.length;
+  return share < STRUGGLE_FIRST_TRY_SHARE;
+}

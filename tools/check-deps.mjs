@@ -6,6 +6,7 @@
 //   - ui depends on nothing in the repo
 //   - no package depends on an app
 //   - in the child app, only src/data/ imports dexie or data/db (games never touch storage)
+//   - in the child app, src/games/ never imports src/data or src/audio (the runner does that)
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -77,6 +78,18 @@ for (const path of sourceFiles(childSrc)) {
   if (STORAGE_IMPORT.test(readFileSync(path, 'utf8'))) {
     const rel = path.slice(root.length + 1).replaceAll('\\', '/');
     errors.push(`${rel}: only apps/child/src/data/ may import dexie or data/db; use the repos`);
+  }
+}
+
+const gamesDir = join(childSrc, 'games');
+const GAME_FORBIDDEN = /(?:from|import)\s*\(?\s*['"](?:\.\.\/)+(data|audio)(?:\/[^'"]*)?['"]/;
+for (const path of sourceFiles(gamesDir)) {
+  const match = readFileSync(path, 'utf8').match(GAME_FORBIDDEN);
+  if (match) {
+    const rel = path.slice(root.length + 1).replaceAll('\\', '/');
+    errors.push(
+      `${rel}: games must not import src/${match[1]}; they get items and playClip from the session runner`,
+    );
   }
 }
 

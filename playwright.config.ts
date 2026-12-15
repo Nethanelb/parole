@@ -15,7 +15,8 @@ export default defineConfig({
   },
   projects: [{ name: 'android', use: { ...devices['Pixel 7'] } }],
   webServer: {
-    command: 'pnpm --filter child build && pnpm --filter child preview',
+    // `--mode test` keeps the demo game (src/games/registry.ts); the deployed build has no demo.
+    command: 'pnpm --filter child build --mode test && pnpm --filter child preview',
     url: `http://localhost:${PORT}/parole/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

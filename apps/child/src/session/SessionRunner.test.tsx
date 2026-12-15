@@ -1,0 +1,186 @@
+import { loadLanguage } from '@parole/content';
+import { type Attempt, computeProgress, createRng, type PlannedRound } from '@parole/core';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ChildGame, GameViewProps, Round } from '../games/types';
+import { type AttemptDraft, SessionRunner } from './SessionRunner';
+
+const pack = loadLanguage('it');
+
+afterEach(cleanup);
+
+/** A game with a "right" and a "wrong" button, showing which word the round is about. */
+const fakeGame: ChildGame<Round> = {
+  id: 'demo',
+  skill: 'demo',
+  track: 'ascolto',
+  minStage: 'm-p-l',
+  titleKey: 'games.demo.title',
+  subtitleKey: 'games.demo.subtitle',
+  icon: '🧪',
+  allowsPreview: true,
+  eligible: (items) => items.slice(),
+  buildRound: (item) => ({
+    itemId: item.id,
+    correctId: 'right',
+    clipIds: { prompt: `p/${item.id}`, slow: `s/${item.id}` },
+    hintKey: 'hint.listenAgain',
+    revealText: item.text,
+  }),
+  View: ({ round, onAnswer }: GameViewProps<Round>) => (
+    <div>
+      <p data-testid="item">{round.itemId}</p>
+      <button type="button" onClick={() => onAnswer('right')}>
+        right
+      </button>
+      <button type="button" onClick={() => onAnswer('wrong')}>
+        wrong
+      </button>
+    </div>
+  ),
+};
+
+function setup(plan: PlannedRound[], history: Attempt[] = []) {
+  const drafts: AttemptDraft[] = [];
+  const played: string[] = [];
+  const onFinish = vi.fn();
+  let n = 0;
+  const record = async (draft: AttemptDraft) => {
+    drafts.push(draft);
+    const rows: Attempt[] = drafts.map((d, i) => ({
+      id: `t${i}`,
+      deviceId: 'd',
+      childId: 'c',
+      ts: 1000 + i,
+      packVersion: 1,
+      ...d,
+    }));
+    n += 1;
+    return computeProgress([...history, ...rows]);
+  };
+  render(
+    <SessionRunner
+      game={fakeGame}
+      pack={pack}
+      plan={plan}
+      progress={computeProgress(history)}
+      rng={createRng(1)}
+      record={record}
+      playClip={async (id) => {
+        played.push(id);
+        return 'played';
+      }}
+      onFinish={onFinish}
+      onAgain={vi.fn()}
+      onMenu={vi.fn()}
+      pauseMs={0}
+    />,
+  );
+  return { drafts, played, onFinish, writes: () => n };
+}
+
+const round = (itemId: string, role: PlannedRound['role'] = 'current'): PlannedRound => ({
+  itemId,
+  role,
+  gameId: role === 'meet' ? 'meet' : 'demo',
+});
+
+const item = () => screen.getByTestId('item').textContent;
+
+describe('SessionRunner', () => {
+  it('plays every round, records one attempt per round and meet, and ends on Bravissima', async () => {
+    const { drafts, played, onFinish } = setup([
+      round('mano', 'surewin'),
+      round('pane', 'meet'),
+      round('pane', 'preview'),
+      round('luna', 'surewin'),
+    ]);
+    expect(item()).toBe('mano');
+    fireEvent.click(screen.getByText('right'));
+    expect(await screen.findByRole('img', { name: 'Una stella!' })).toBeTruthy();
+
+    fireEvent.click(await screen.findByRole('button', { name: /Ho capito/ }));
+    await waitFor(() => expect(item()).toBe('pane'));
+    fireEvent.click(screen.getByText('right'));
+    await waitFor(() => expect(item()).toBe('luna'));
+    fireEvent.click(screen.getByText('right'));
+
+    expect(await screen.findByRole('heading', { name: 'Bravissima!' })).toBeTruthy();
+    expect(drafts.map((d) => [d.itemId, d.role, d.gameId, d.correctFirstTry])).toEqual([
+      ['mano', 'surewin', 'demo', true],
+      ['pane', 'meet', 'meet', true],
+      ['pane', 'preview', 'demo', true],
+      ['luna', 'surewin', 'demo', true],
+    ]);
+    expect(onFinish).toHaveBeenCalledWith([true, true, true]);
+    expect(played).toContain('p/mano');
+    expect(played).toContain('it/ui/bravissima');
+    // mano, the meet, pane's first preview (+1) and luna: 5 stars.
+    expect(screen.getByText('Hai finito! Stelle di oggi: 5')).toBeTruthy();
+  });
+
+  it('gives a hint and a retry after a wrong answer; only the first try counts', async () => {
+    const { drafts, played } = setup([round('mano'), round('pane')]);
+    fireEvent.click(screen.getByText('wrong'));
+    expect(screen.getByText('Quasi! Ascolta ancora.')).toBeTruthy();
+    expect(played).toContain('s/mano');
+    fireEvent.click(screen.getByText('wrong'));
+    expect(screen.getByText('Riprova, piano.')).toBeTruthy();
+    fireEvent.click(screen.getByText('right'));
+    await waitFor(() => expect(item()).toBe('pane'));
+    expect(drafts).toHaveLength(1);
+    expect(drafts[0]).toMatchObject({
+      itemId: 'mano',
+      correctFirstTry: false,
+      wrongChoice: 'wrong',
+    });
+    expect(drafts[0]?.responseMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it('swaps in an easy known word after 2 misses and offers a pause after 3', async () => {
+    const known: Attempt[] = [1, 2].map((i) => ({
+      id: `k${i}`,
+      deviceId: 'd',
+      childId: 'c',
+      ts: i,
+      gameId: 'demo' as const,
+      skill: 'demo' as const,
+      itemId: 'sole',
+      role: 'current' as const,
+      correctFirstTry: true,
+      responseMs: 1,
+      packVersion: 1,
+    }));
+    setup([round('mano'), round('pane'), round('luna'), round('nave')], known);
+    const missThenRight = async (expected: string) => {
+      await waitFor(() => expect(item()).toBe(expected));
+      fireEvent.click(screen.getByText('wrong'));
+      fireEvent.click(screen.getByText('right'));
+    };
+    await missThenRight('mano');
+    await missThenRight('pane');
+    // 2 misses: luna was replaced by the easy known word.
+    await waitFor(() => expect(item()).toBe('sole'));
+    expect(screen.queryByText('Facciamo una pausa?')).toBeNull();
+    fireEvent.click(screen.getByText('wrong'));
+    // 3 misses in a row: a pause is offered, one tap away.
+    expect(screen.getByText('Facciamo una pausa?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Sì, respiriamo' }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
+  it('opens the calm corner with one tap from inside a game', () => {
+    setup([round('mano')]);
+    fireEvent.click(screen.getByRole('button', { name: 'Respiriamo' }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Esci' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(item()).toBe('mano');
+  });
+
+  it('shows a friendly message when there is nothing to play', () => {
+    setup([]);
+    expect(screen.getByText('Per questo gioco non ci sono ancora parole.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Menu' })).toBeTruthy();
+  });
+});
