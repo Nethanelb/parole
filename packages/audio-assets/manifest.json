@@ -1,5 +1,5 @@
 {
-  "version": 10,
+  "version": 11,
   "clips": {
     "it/letter/a/sound": {
       "file": "clips/it/letter/a/sound.mp3",
@@ -39,57 +39,57 @@
     },
     "it/letter/b/sound": {
       "file": "clips/it/letter/b/sound.mp3",
-      "durationMs": 696,
-      "sha256": "fa980af6092e0975f835eecdad988564c6d9199457fc6931e305a739054ca358",
+      "durationMs": 600,
+      "sha256": "13eea755e5e9a0e0f07775ded8fc0935a329d4fd28a467916dcb23d0b8b7cb58",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "d2d42146cead308fb4dc752c6d372a0266fa0574c08c2eec99c60bb175361fbe"
+      "genHash": "24fe583bd7b8a3b4ead98fbf5f7cf19d3703a45223858a88757392f1d7e344c5"
     },
     "it/letter/b/sound-fast": {
       "file": "clips/it/letter/b/sound-fast.mp3",
-      "durationMs": 576,
-      "sha256": "000852489a174fd0ab45b2d77218b09ca4f49f4712b8a7c181cb98f336c1d252",
+      "durationMs": 528,
+      "sha256": "fa9a424812db2c17728f13ad7725f66a44e5b1eca387c65009457f7b50e90694",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "09421776c10078ff055ca8d45d63d58206d5a1593e053a561a83c0d96d7c61a2"
+      "genHash": "ca0ee7b968689529b32bd56cf59aa7682b14730ac13c9970b6cff81a71f94052"
     },
     "it/letter/b/sound-mid": {
       "file": "clips/it/letter/b/sound-mid.mp3",
-      "durationMs": 624,
-      "sha256": "b16658b089d5660b548ac03a14124dc219ba8667b606a8dbba472ff9ef65c9e4",
+      "durationMs": 576,
+      "sha256": "96bf49a275b8457f0357eb72f8216ccbee178475ff32ee557179e767d2961fe9",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "5afb2f05e0c9594f9e0550d4c1c29ea20db394329e3eee2518be0f9a25f9d1ee"
+      "genHash": "339fe27f0f40dad9827e22859c24ea31c2a8a94f124460c256e4eb936c86fc0a"
     },
     "it/letter/c/sound": {
       "file": "clips/it/letter/c/sound.mp3",
-      "durationMs": 552,
-      "sha256": "c5c417c5a7bc81165204a6b1d2b94e10048570d7e1641a7d0465868fb2b9b1fb",
+      "durationMs": 456,
+      "sha256": "98561993ba91d9f874a7c884a1450f5936a0da29ca152ae8bf52b4d1a0a62e9e",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "2bb5ca157ed8658fdf334e6bf88abeba7f3fcd30896726fc9566c6d1e9c09f24"
+      "genHash": "16ed566fcfa955e3f44fd93daa3c49a8c79508a9269c073582ac9106e8de3287"
     },
     "it/letter/c/sound-fast": {
       "file": "clips/it/letter/c/sound-fast.mp3",
-      "durationMs": 456,
-      "sha256": "1920e169812ddf15090ffc5d7570719f6029ef1c330fcd620847276d99148c4e",
+      "durationMs": 408,
+      "sha256": "729eada9846e342ddaed909b6913593056fea3903ea20408f4b79b37ec74db35",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "bf64b3e20a6c7fa6a04396f9fe9399353d7464c05b61e33a4e1c7cb63426363e"
+      "genHash": "1b44499256a60576d9282af5200096d29b3a9f42c0402b6cb442ae7ca9ac28b3"
     },
     "it/letter/c/sound-mid": {
       "file": "clips/it/letter/c/sound-mid.mp3",
-      "durationMs": 504,
-      "sha256": "f37bfd454668af016f951796f853be514d778c52cf4bce8dc0caf42de6f4c335",
+      "durationMs": 432,
+      "sha256": "5ac36ab980c4b6799d6dcc2556e3327de176c88d9af5370bc4a728ab1bf3519e",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "f8b374beb30b50032c0151e588531ca882fae21a5ddb693d387299ad6055463b"
+      "genHash": "7cc971a81a4f0cde69e985d93fee81f8a14193216060854b125172bc7c68754e"
     },
     "it/letter/d/name": {
       "file": "clips/it/letter/d/name.mp3",
@@ -103,29 +103,29 @@
     "it/letter/d/sound": {
       "file": "clips/it/letter/d/sound.mp3",
       "durationMs": 648,
-      "sha256": "49a032bd690adbb70add8c4c6d45c088a827d75735cfa73c0f92c298d9937a90",
+      "sha256": "a7bba6b819eeb7f0f6a8a7079f1c4c49e56e942077ce22bea678d6740582e85f",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "8fead174624dca0190e23f30893ea16529b12eebce70d03c24b7452af52f8103"
+      "genHash": "74245324d3a5efc926a19fea9411b5105f82af610caa8e951dde340803b56a6f"
     },
     "it/letter/d/sound-fast": {
       "file": "clips/it/letter/d/sound-fast.mp3",
-      "durationMs": 552,
-      "sha256": "ef64cc20db0f92163d8e6646d8c8a3667aaaa33174ede17a2b5580c88eb985a3",
+      "durationMs": 504,
+      "sha256": "83eca792de738fee25562da4f31001461768350d3527f807aadbf37276fad86b",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "8769a17dbaabb28c0d94b81cea074f3ed89dab9a2b9181873f6a29af297dc989"
+      "genHash": "da0cc714c664b76b3500d5826eb2793ddb1455bc8e2c90fb2d4da03c64bb544e"
     },
     "it/letter/d/sound-mid": {
       "file": "clips/it/letter/d/sound-mid.mp3",
-      "durationMs": 600,
-      "sha256": "b21a829080ca8a32c92b7fa69c060f246632041b1e1b9abd776b8aab5b7bb7ba",
+      "durationMs": 576,
+      "sha256": "6ed7781ed8e4227468cf8b01b9edcd43e307d41e4a16af6a814cba515d75a22a",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "1606f053614cdf6a84054bf2f0f18a0c4991c594ba9da9d30564ce545eda6a89"
+      "genHash": "decdb87becf1737164440c5a6caa26f27e88c9656b9f879271d6f0fc23b6468a"
     },
     "it/letter/e/sound": {
       "file": "clips/it/letter/e/sound.mp3",
@@ -156,57 +156,57 @@
     },
     "it/letter/f/sound": {
       "file": "clips/it/letter/f/sound.mp3",
-      "durationMs": 672,
-      "sha256": "25d1f6cca1e6658fff330c73925916d1e998c8cdcb358b3b480cb60e1af5c992",
+      "durationMs": 864,
+      "sha256": "37c77f87bea7b3b6e0f01d4d6a34155cf436bbfb67b8de83955f7abcce3ee716",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "ec56b9c5b5f52021089b511c5423dbe37c360040e7f2f6e6fc1295f560f9b743"
+      "genHash": "e2848090f4cb8c4cba4d1ca750103832e4fdb129d31ad22d4125ebee51f3a5ab"
     },
     "it/letter/f/sound-fast": {
       "file": "clips/it/letter/f/sound-fast.mp3",
-      "durationMs": 528,
-      "sha256": "b765ffb1074932b6034ba2019bfa47911db05b0aac6520863801f3ea033560eb",
+      "durationMs": 720,
+      "sha256": "9979962264a4450868293d2929a8bde4520579d4555144bb1459bf99e7d1f2c2",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "684d38bdabbd496c2d6e611e6bec045f4c6e27f1da45c6b18757d3cc37a889b1"
+      "genHash": "db3e4d9b2d8ea94fc73c4b1450dbe51291d3259b931017df1be8320b4bdd5895"
     },
     "it/letter/f/sound-mid": {
       "file": "clips/it/letter/f/sound-mid.mp3",
-      "durationMs": 600,
-      "sha256": "43c070aa49b0894b7d4f6702406a2697de6ae6e0d947f64e9a138915c8d3568b",
+      "durationMs": 792,
+      "sha256": "1894082c66f96153edbea921868f3d9f29dc05e602d365351be6a228ab2f73e0",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "5b43cc924a918e9bb7c1d7a3970a27cc1880a0688b2a5624a3bd009113bc507b"
+      "genHash": "1755a7a3b9f157d8fffcc754a35678f1f2b997778673626a5be67abc32b92e0a"
     },
     "it/letter/g/sound": {
       "file": "clips/it/letter/g/sound.mp3",
-      "durationMs": 672,
-      "sha256": "bc8e979f42f597fd9d51e783bc14f745371db613b65e17d30b4d8c452931dc83",
+      "durationMs": 576,
+      "sha256": "7859e916e494df0205745c8321cd04e2b4beac71c9d78331a4615b4ad1b4698a",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "57e04947df0ba3a3c4c2255dc3cf91e00996f79f2729e3010fa9b751ce3f7c5c"
+      "genHash": "ff8295314efb93d91750d7100629be80e277e314f984ddd56002f1ef1e6714ac"
     },
     "it/letter/g/sound-fast": {
       "file": "clips/it/letter/g/sound-fast.mp3",
-      "durationMs": 576,
-      "sha256": "359fd43541a52bdd1d361536db2f790e474f598c1c51849a01f275a40e41296a",
+      "durationMs": 480,
+      "sha256": "53a77537d6d30923be1b36b2c7b87045c07d1fe9e42a55f7fb522c85831d8095",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "bf26ed743eef78036caf4e9081915ba1890609f3ac41b1773f0af041b6412712"
+      "genHash": "a09e430f992db39d1d8070150b0ae6e5a829a079195a21a24d0c84c77e697e82"
     },
     "it/letter/g/sound-mid": {
       "file": "clips/it/letter/g/sound-mid.mp3",
-      "durationMs": 600,
-      "sha256": "d4f34d9323058f57a1d9952ff1bbbdb9fa296676379b78e7e034fcb248e5cec1",
+      "durationMs": 528,
+      "sha256": "5197e431b9393dbd3e969a810b4453b993000f07f8397e07fd921b518f3a4534",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "9d6a0cdafa44ab0d8091f90ee5536d1e38687c50db124a5771b1eb584b5da1d4"
+      "genHash": "e0355d9dc72dbe9b9f93c75cffed27bccb67f0836783705d32dc1615de6e51dd"
     },
     "it/letter/i/sound": {
       "file": "clips/it/letter/i/sound.mp3",
@@ -237,84 +237,84 @@
     },
     "it/letter/l/sound": {
       "file": "clips/it/letter/l/sound.mp3",
-      "durationMs": 624,
-      "sha256": "fdeebec166e0c45444e3cf6672b4a5deb3fa6b6d741638fff6e3f584c26c78a6",
+      "durationMs": 864,
+      "sha256": "3eb18586ef861f34c88ca7b2d9468cb01ecce9e7f0f19174c9058d0e4f0b10cb",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "500d2043f7eb86f1384289d70cbea99f514a0a1a1b0f63819d7bf0ba55f4e73e"
+      "genHash": "772e3d250db258ed03e531f5297b22bb9b9594723ceb59ec8130bb7ef2f62555"
     },
     "it/letter/l/sound-fast": {
       "file": "clips/it/letter/l/sound-fast.mp3",
-      "durationMs": 528,
-      "sha256": "b68971e95afd01784266f65357fa25d47608e8d214218cda59cc37512368bdc4",
+      "durationMs": 720,
+      "sha256": "1027d2e7fca469013ea61be31066c5c48b265c7bfb97995f2156e260fdc95eb3",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "44a9be5e05873ad2f1d93db2a2a0837697b51972d7bb2b25dcb15f10ac43efe7"
+      "genHash": "3dbd84d164bb7871ce1c04149c040c870d25baf34afb032b5599fd04f4621e04"
     },
     "it/letter/l/sound-mid": {
       "file": "clips/it/letter/l/sound-mid.mp3",
-      "durationMs": 576,
-      "sha256": "c461852e08adbb3622c4eedc9d21ce58aa9ed37eca42280ec3ae399207141b08",
+      "durationMs": 792,
+      "sha256": "86cfdfbe814c2aa260fe69c28f428354b1b6a1061d9990cd493236f2906ee810",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "5edb4b32d8b8b44b2b86fc2db1e957d3107e3e1e9147951486dd0a5b6c9f6de5"
+      "genHash": "6b6a95869ed5d0f9b735c5b9ca75cd2fda249a5ab06986333ea873d7069b96f2"
     },
     "it/letter/m/sound": {
       "file": "clips/it/letter/m/sound.mp3",
-      "durationMs": 648,
-      "sha256": "a64c2d81dc40e8aad7204515ef093028e63242897e24a1627dae66b5b7bbfd00",
+      "durationMs": 840,
+      "sha256": "334c528c5f58db63eddcdfad4831a1587203fa49bce6f147d7a63c8800befc16",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "de684b894260b8a30a0e2a5e51a6ca59bcbec5ea775b6a27429579a189ba3f72"
+      "genHash": "2dddc50800384195ca18382e211a3939836b5c929bac23fb5751bd3f99d40860"
     },
     "it/letter/m/sound-fast": {
       "file": "clips/it/letter/m/sound-fast.mp3",
-      "durationMs": 528,
-      "sha256": "19ecf79c84541031f31d189fbca7ece99195e73f640bfb93befeb04fb0e948d5",
+      "durationMs": 720,
+      "sha256": "ddffcc0f9ffa6716e9ba599190b12e5adfc016643b9ff93f180b96f8813e475f",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "078115aa03dfd4ff617045551f4c5ae2947fad47e8377f696604473b458ffc02"
+      "genHash": "315664a53302f6b7c1211f4991eb1f70d533284d75295be295614201c57a2a84"
     },
     "it/letter/m/sound-mid": {
       "file": "clips/it/letter/m/sound-mid.mp3",
-      "durationMs": 576,
-      "sha256": "1923444ac5b5f90303eefd1f1d04409384a397efafac783ce8bce526685c4a60",
+      "durationMs": 768,
+      "sha256": "d6771918b778563ee522303be18d49d919cfa19ed96ea487e7ab983ee9acb8a0",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "ef2f813023e5027553c71cacd02ba16a5b2f718af504aaad6c3e63d5055c88cb"
+      "genHash": "b65ebe603e352d730aa02860659d6c136a9e29351e6c961aee8543e9d74dbadd"
     },
     "it/letter/n/sound": {
       "file": "clips/it/letter/n/sound.mp3",
-      "durationMs": 600,
-      "sha256": "c9d131455949b1de8a0c1e8ac23789eb6c3f4d39965e447bc2a8a35116bb25bf",
+      "durationMs": 768,
+      "sha256": "988763d8702dac8fbd46e3d17c7a8fdeb0b6759343ece87c0d9b39cca9def8ae",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "f3b1b9ad0f472940201227d8831ae469c1bf4514472f9685a6bd83f5fb82e5bf"
+      "genHash": "a4c04a53d1ab8947c02eca7ccfbf36efd4cc572e113f793bfb9f183112d94e50"
     },
     "it/letter/n/sound-fast": {
       "file": "clips/it/letter/n/sound-fast.mp3",
-      "durationMs": 504,
-      "sha256": "d7d453715cea94e49ac48d4359831b4f25373079ac069995190cbaa25ebab0d1",
+      "durationMs": 624,
+      "sha256": "2297d985a90b900f69d15d3874a5da6e30456e5db4aeff45c12641ab8c2d845d",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "798b23c038982be71070ffb0278b8c5fb72ae127e284ce73eb207ac0e4267b73"
+      "genHash": "9409ef71fa2e99d635ea7916d8abddaf82108a0b1a37e54c9b58faadea10b49d"
     },
     "it/letter/n/sound-mid": {
       "file": "clips/it/letter/n/sound-mid.mp3",
-      "durationMs": 552,
-      "sha256": "da9b5f9109bac1eb4979b7dc4c2c306e4e384a43f58c2272ad93b72d8003f893",
+      "durationMs": 672,
+      "sha256": "85d426f1336ece833203b6a06e9440baee3270601bde1859aec2040500a4e849",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "9c82fd37dc7527ba95422ca1497eaf8e9d63595c739be5e60b2ef5d6a421e43f"
+      "genHash": "c450135abb3626e38627e9ae05934b7de2511035e363e7ef8159b61595c3c330"
     },
     "it/letter/o/sound": {
       "file": "clips/it/letter/o/sound.mp3",
@@ -354,30 +354,30 @@
     },
     "it/letter/p/sound": {
       "file": "clips/it/letter/p/sound.mp3",
-      "durationMs": 528,
-      "sha256": "76ffe599f0cd2b4dd8b726c49e6fe89cf1fa4844ed9fb5e9b3da8a01ba3a37b9",
+      "durationMs": 384,
+      "sha256": "1f32e15f91e1f9bd421bcd7561f54335410d5a0d485bab5b5f457f70c8405f6f",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "1a4c02c2875ef6bd138f9430019d287c210a2d7ca86b9506048185007d17ae35"
+      "genHash": "f409f790ca31c095eb32ecccc91b5c78e83cc198aacdb23235b1c9c88f37d3d8"
     },
     "it/letter/p/sound-fast": {
       "file": "clips/it/letter/p/sound-fast.mp3",
-      "durationMs": 480,
-      "sha256": "97e1a4927568c991b4ab03000b2a987cdc713753e7bf279c63106e107fb6b27a",
+      "durationMs": 336,
+      "sha256": "3e0ee5b229710e6e77bd51b77789292f0b6d2926cb8d9ae0bae295240f641691",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "8abc6a793a08077511b071ab072374491bbb9d1c7c6fe1ec5788bf0d3b1984e4"
+      "genHash": "a2e985b27061bd3c532eeb567090a960411e9969a511c666ace8a679509d4ad8"
     },
     "it/letter/p/sound-mid": {
       "file": "clips/it/letter/p/sound-mid.mp3",
-      "durationMs": 504,
-      "sha256": "9597111c5ac5ea9bdefc1fde70b3f932d6ecf885dd351b0683f98a389732290a",
+      "durationMs": 336,
+      "sha256": "e219f1990c4d538a1885d715438ce0328a1ec7d3b774ae70e83987a85c826a9e",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "cc5e22320994a2fc6a8a5153afd1c98fdb361a6bc03748d53e181dc8d4c7ee56"
+      "genHash": "38263c0763905cd081bb8197319586adda7e73ffe009ea390d4d5a18ce832179"
     },
     "it/letter/q/name": {
       "file": "clips/it/letter/q/name.mp3",
@@ -391,110 +391,110 @@
     "it/letter/q/sound": {
       "file": "clips/it/letter/q/sound.mp3",
       "durationMs": 576,
-      "sha256": "f0a9a7c235b4188853b3cf2fda3ea4fd4096fddd241067f9b6730744bd66faa8",
+      "sha256": "d1a76ea529d5dff52956d1e8c3e2824e7ce8d9aba3ff046921ad24fc69a883f1",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "47b075b6151f4a83eee2230f285dab49379dad4807ca6e24fb35af33f9e408b6"
+      "genHash": "ceb0b9b8b0501ccb41608b5ab8cec85992d3073423f8ac092b288e6e5ba169b0"
     },
     "it/letter/q/sound-fast": {
       "file": "clips/it/letter/q/sound-fast.mp3",
-      "durationMs": 504,
-      "sha256": "ac02a45e9def911f58a26587de0bc997b7feebde2a313a60a7f8b6190ea3a7fb",
+      "durationMs": 480,
+      "sha256": "761c44a778a9cf2fc391fb8ebb611cdf5c6fac157bc6fa61de7a163c2ca2b7c2",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "d8d63b031848d4da7b648bb86dbd179b51c9b20213f0104745835589138fcf4a"
+      "genHash": "a58b10ca7732e337d2fcde371e8b76a9d29f9516b449968c90ff13bb01142e90"
     },
     "it/letter/q/sound-mid": {
       "file": "clips/it/letter/q/sound-mid.mp3",
       "durationMs": 528,
-      "sha256": "ae107c9737446447b2d7da1739e2f154409b80f6774084855274e191c65a5eb8",
+      "sha256": "4f2300630721e92a28b214c986eccdb49bdbcdadeb54e9961eaca64f51a4e909",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "8f8b8baef78bf3b05f7493125eb46d22cca68b783416ba0793c7995e227bf0f3"
+      "genHash": "bba500823576ec1f7a96bd268e9208a36717a75858169eb634fb7b4e77431d3f"
     },
     "it/letter/r/sound": {
       "file": "clips/it/letter/r/sound.mp3",
-      "durationMs": 600,
-      "sha256": "24182f9fe3effc9e52a099dc943109815c72eaaad7dac480219de9d569e8ac63",
+      "durationMs": 768,
+      "sha256": "280e70748b1c1e74dffe3d6863ec7a574c394a0d504c24e4e3523ff6a5bb883e",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "d15111678204bd81227aa0459020351b8d566f7e65299ab1b9f12c60194843ee"
+      "genHash": "8ee05d4c44c680d16afd4cabdf61f56d0f6ba4c1adf4371cc8f404686de95eba"
     },
     "it/letter/r/sound-fast": {
       "file": "clips/it/letter/r/sound-fast.mp3",
-      "durationMs": 504,
-      "sha256": "9962ecedfbd0d219e64bde71b1d79902fab63eb63f428484b0becdadcdbf6d08",
+      "durationMs": 600,
+      "sha256": "7b603bf6b0082a7eb6a3da210204f1969c6d1e66d71573db80d3098359383244",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "cf072716ae4259ecfa21a097c2d5b7bf4cbc3ab7c9ee4af88db94bf987373754"
+      "genHash": "a73ffc815efaf419b8ac4e81dd3e8a566150a4d297053fb1f25bbc222b7fb0b9"
     },
     "it/letter/r/sound-mid": {
       "file": "clips/it/letter/r/sound-mid.mp3",
-      "durationMs": 552,
-      "sha256": "f50b31c2bda270ea585d8cb91ef49729bed7cccfbf5cb41e8f485b858c43cdf7",
+      "durationMs": 672,
+      "sha256": "3990d7163ea0478eb4f943d8a995f3c19de9e326332b401b1d70324cdb71b951",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "ea0e9395a1e6987a85cd2cf6848511afdf3a6ec82a6aae8896db2271302c367d"
+      "genHash": "a1cc6a19bdb8a0f5279eeb20807eb875fcafa49e7ea692af19ce34419200f53c"
     },
     "it/letter/s/sound": {
       "file": "clips/it/letter/s/sound.mp3",
-      "durationMs": 672,
-      "sha256": "94740d1c4e151697e81d602a9601aa3fea01e59403cb4e99594c824c4fca24da",
+      "durationMs": 792,
+      "sha256": "affc047d3f4dd638cb670c0cc0e26f9eae4573cba889c03bd72fd7da61a747ab",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "2506a1f59c904ce873380e3f1a178c7f06cd421a998b3a3be3e5b9627dba1332"
+      "genHash": "ecb7550b648586d068d51e290ce9e7c4972d52e17fafb7d9343d209fe8fb343c"
     },
     "it/letter/s/sound-fast": {
       "file": "clips/it/letter/s/sound-fast.mp3",
-      "durationMs": 528,
-      "sha256": "0ec2c271e1226192fd5c124c8738c7ce0545836dccf21d999fdd38149e27ec91",
+      "durationMs": 648,
+      "sha256": "1f4b2d649efa3dbdcb74576a904df3a742585bbe2f9c8e43f05d28e78b6eade3",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "5ee751857b22f069375847dcea0eba2b7ccd2a9fe0c648343a68d984db967e2b"
+      "genHash": "51f1c53bc0b575da976df9c5d3af186a56ab87d57bd3b6d057498867c4ab8fd0"
     },
     "it/letter/s/sound-mid": {
       "file": "clips/it/letter/s/sound-mid.mp3",
-      "durationMs": 600,
-      "sha256": "b27a767a842d51a193d6cf599a32f2c565a37ad8e06e28e39650569ef744c46f",
+      "durationMs": 720,
+      "sha256": "f52c0ea0b37dc45570883873e33e98eb23fbc9c1ec1112d0e52379a72cc8895b",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "f95c457512e2b193e2d7ff8aa70cd17751d81690d9c810234ec4442aab682a6f"
+      "genHash": "a09acd6592c9ba69a1574e9c131446e42beb9e79c49a70e34842628bdfae9e64"
     },
     "it/letter/t/sound": {
       "file": "clips/it/letter/t/sound.mp3",
-      "durationMs": 528,
-      "sha256": "28892217a54e9300692284f47c4f2968ba34e7d89eaa0c787a7798045a0dc6a5",
+      "durationMs": 360,
+      "sha256": "f0c5f8ad67194ce9378a9cdea3262cbbb3272f4befc8ea65bf3672df6bdcefbd",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "ba8093ec6676a2f99a1e8a6cf9cbbdf6affd658b8deedd50b49338783642116e"
+      "genHash": "cde5463fdf1ac3a639095d2c9ebcf690637a6c43f59a1be9392b56f9cc206793"
     },
     "it/letter/t/sound-fast": {
       "file": "clips/it/letter/t/sound-fast.mp3",
-      "durationMs": 456,
-      "sha256": "0c19602cff5928a306ab5bc05869cc239e7e8c7eb991988b00dacecdc2889ddd",
+      "durationMs": 312,
+      "sha256": "b7535aa2fa2267f7b4061e53de173e16292476ed6be0c884771b945bf80c545e",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "ef40911bf3e46fdf898dfae361f03c8da36a9fc4354d10f90fa4fff17ae03eba"
+      "genHash": "9064c6f191a6c9034578ebe0ae76113da6dd154bbce1f1cf746e76a9f4262460"
     },
     "it/letter/t/sound-mid": {
       "file": "clips/it/letter/t/sound-mid.mp3",
-      "durationMs": 480,
-      "sha256": "ae2e317a8d14517f59bff584b117f16167a73b871349f61c8e2ac20a1ba362ae",
+      "durationMs": 336,
+      "sha256": "6771473cb6ddf0b1f2d4358bddb23f7c871328ade0f6a85a4412d11829cd96f4",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "fcc904c909b1c28a69f88c81a44b63e36b858e306de8fefbb792666e898647db"
+      "genHash": "821b1d093eb87ed728e9d6363fd931838ac93c7f0ec8a3d5c4b449ec4e4874ec"
     },
     "it/letter/u/sound": {
       "file": "clips/it/letter/u/sound.mp3",
@@ -525,57 +525,57 @@
     },
     "it/letter/v/sound": {
       "file": "clips/it/letter/v/sound.mp3",
-      "durationMs": 624,
-      "sha256": "bad4324b227bd5259c76172a10a55d82c2d22e3b0200c981051b1d0ab61d7fc3",
+      "durationMs": 888,
+      "sha256": "99bb940e5a6a81e6cfdcc74d12bc78a18e47399ee70620750d55e144ddcb87f7",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "51434e62d9c17400bd2abde125eb305547acf1f0aa9836a6f9b100d7036d10d9"
+      "genHash": "ff06bce9bd4978f29fab26efc49144be292f741c37e30605f546f781d764b87a"
     },
     "it/letter/v/sound-fast": {
       "file": "clips/it/letter/v/sound-fast.mp3",
-      "durationMs": 528,
-      "sha256": "24645f69a5a827c0d2a51a4a759603c9b3cfe2461397162b883bd3689f9b7f96",
+      "durationMs": 720,
+      "sha256": "e9dfac80ed0a7b75974eab12a270769b494882f9a8d7d49f64d46139fe7312b2",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "8d9fedddcbc18d0920df5a72dc3190df92e0fa13d58740b0eb812925bc3e4212"
+      "genHash": "901cbd7af7520e684133cef54aee5752a94f5895890eb4e740369347b041ddf1"
     },
     "it/letter/v/sound-mid": {
       "file": "clips/it/letter/v/sound-mid.mp3",
-      "durationMs": 576,
-      "sha256": "9693ebdff5580edc509af1c0cad8f3de2c04b0a9831781956d00591c31ed65a5",
+      "durationMs": 792,
+      "sha256": "9aebfb9f5e4923976c6e6e1523b9983d500230f541284ae2195f5ceef5dd1529",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "9a8caf43710483e13ed80d0744a835f733e991c23f098cd52198be10585de6e8"
+      "genHash": "9cb372dd12d97fe1297bb0b068239e3df6883af596b05c463587f735e137bb51"
     },
     "it/letter/z/sound": {
       "file": "clips/it/letter/z/sound.mp3",
-      "durationMs": 768,
-      "sha256": "5bf6eccc0d548b1eb4a2d480b87cfb1a30d88d23dea46e45673a6a83338e7ee6",
+      "durationMs": 696,
+      "sha256": "dab47a579a2089cf3c19e73f210027f208b4d7ba1acf0fa7a4b24e05bbcaf0fa",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "5112c6e947c410356ad8ca3e04d89cd403515a74fe94b1b39814525ea40ca858"
+      "genHash": "42e4a82d44e33337a5eab53cbcbbd7a0dae2636fb831fc1d2d583c1b90afded3"
     },
     "it/letter/z/sound-fast": {
       "file": "clips/it/letter/z/sound-fast.mp3",
-      "durationMs": 648,
-      "sha256": "3bdd0210c0203e01d433ce10001b519dce1d8c4751c67b24c161e8849284feeb",
+      "durationMs": 576,
+      "sha256": "92dbd4dd0939e5ba222d24ec0a6ed1a8e145017cc41ac79b72f3a8710a1e019d",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "b2ef54f871cc08e7b467e14e55d3180958bfc1acda44f5924738538706d85d05"
+      "genHash": "5380b045a12d6a6bf82e9b3d052e3db6ea9a3cf92a9b2f26a35d32d47b6660ee"
     },
     "it/letter/z/sound-mid": {
       "file": "clips/it/letter/z/sound-mid.mp3",
-      "durationMs": 696,
-      "sha256": "0d00ecc66e4995f653a5bdae93d9f2250e005265d120ba058bdd91162f32cc18",
+      "durationMs": 648,
+      "sha256": "6b178b55627d0cdc99eff59e7cd12c6cd93cdbcee5e40c4138a710e5237b5ea3",
       "source": "tts",
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
-      "genHash": "e6e4b6b9db28ce1cf2ae750c3690095e0db92c7f758d1a578b1c40b51fa2e4c1"
+      "genHash": "6e735252bd2402a2ba5f1e04c51e4fb0b8ab76b1bc2415d54c80d5295a54cb57"
     },
     "it/sentence/s001/normal": {
       "file": "clips/it/sentence/s001/normal.mp3",
