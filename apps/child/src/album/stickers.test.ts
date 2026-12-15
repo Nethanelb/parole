@@ -18,6 +18,7 @@ const word = (id: string): Word => ({
 const wp = (ok: number, ko: number): WordProgress => ({
   ...{ seen: ok + ko + 1, koRecent: 0, okAfterRecentKo: [], firstSeenTs: 0, lastTs: 0 },
   ...{ meets: 1, appearances: ok + ko, previewAppearances: 0, ok, ko },
+  ...{ lastKoTs: 0, remembered: 0, recentTries: [], recentMs: [] },
 });
 
 describe('stickerState', () => {

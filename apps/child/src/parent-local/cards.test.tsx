@@ -2,6 +2,7 @@ import { loadLanguage } from '@parole/content';
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { NotebookWord } from '../data';
+import { LearningCard } from './LearningCard';
 import { LettersCard } from './LettersCard';
 import { MixCard } from './MixCard';
 import { MIX_PRESETS } from './mix';
@@ -100,5 +101,40 @@ describe('parent cards', () => {
     render(<TipsCard />);
     expect(screen.getByText(/not medical advice/)).toBeTruthy();
     expect(screen.getByText('When homework turns into tears')).toBeTruthy();
+  });
+});
+
+describe('LearningCard (S18c)', () => {
+  it('shows the focus, the letter table and the history in plain words', () => {
+    render(
+      <LearningCard
+        letters={[
+          {
+            letter: 'n',
+            answers: 10,
+            recentPct: 60,
+            earlierPct: 20,
+            avgTries: 1.4,
+            typicalMs: 2000,
+            trend: 'faster',
+            status: 'needs',
+          },
+        ]}
+        weeks={[{ week: '2027-W01', answers: 12, pct: 75, avgTries: 1.2, typicalMs: 1800 }]}
+        focus={['N', 'mano']}
+        topPair="M/N"
+      />,
+    );
+    expect(screen.getByTestId('focus').textContent).toContain('N, mano, the pair M/N');
+    expect(screen.getByText('Needs practice:')).toBeTruthy();
+    expect(screen.getByRole('rowheader', { name: 'N' })).toBeTruthy();
+    expect(screen.getByText(/before: 20%/)).toBeTruthy();
+    expect(screen.getByText('2027-W01')).toBeTruthy();
+  });
+
+  it('says what will show before there is data', () => {
+    render(<LearningCard letters={[]} weeks={[]} focus={[]} />);
+    expect(screen.getByText(/once she has played the letter games/)).toBeTruthy();
+    expect(screen.getByText(/after her first session/)).toBeTruthy();
   });
 });

@@ -92,5 +92,7 @@ export function buildRound(item: SentenceItem, { pack, rng }: RoundContext): Leg
     revealText: s.text,
     words: s.text.split(/\s+/).filter(Boolean),
     choices: shuffle(rng, [s, ...others]).map((o) => option(o, pack)),
+    // The pictures are the meaning she reads for: kept even in a check (S18c).
+    picture: true,
   };
 }

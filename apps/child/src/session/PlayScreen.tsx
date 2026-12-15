@@ -98,6 +98,8 @@ export async function loadSession(
     lastSessionStruggled: struggled,
     hard,
     meetNew: true,
+    // For days unseen in the need score (an item she hasn't seen for days comes back).
+    now: Date.now(),
   });
   return { pack, progress, plan, rng, ids, testMode };
 }

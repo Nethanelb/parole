@@ -1,7 +1,7 @@
 /** Quale parola? (port of the prototype's `minpair`): hear a word, pick it from its minimal pair. */
 import type { LessonPack, Word } from '@parole/content';
 import { clip, type PackWord, shuffle } from '@parole/core';
-import { hasEmoji, isWord, italianPack, type PictureChoice } from '../shared';
+import { hasEmoji, isWord, italianPack, type PictureChoice, withoutPicture } from '../shared';
 import type { Round, RoundContext } from '../types';
 
 export type { PictureChoice };
@@ -34,7 +34,10 @@ export function eligible(items: readonly PackWord[], pack: LessonPack = italianP
  * can bring in an easy known word after 2 misses) is played against any other picture.
  */
 /** Level 3 adds a third picture, one that starts like the word when there is one. */
-export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): QualeParolaRound {
+export function buildRound(
+  item: Word,
+  { pack, rng, level = 1, noPicture = false }: RoundContext,
+): QualeParolaRound {
   const [pair] = shuffle(rng, pairsOf(item.id, pack));
   let other = pair?.[1];
   if (!other) {
@@ -60,7 +63,10 @@ export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): 
     clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
     hintKey: 'hint.listenAgain',
     revealText: item.text,
-    choices: shuffle(rng, options).map((w) => ({ id: w.id, emoji: w.emoji, label: w.text })),
+    choices: shuffle(rng, options)
+      .map((w) => ({ id: w.id, emoji: w.emoji, label: w.text }))
+      .map((c) => (noPicture ? withoutPicture(c) : c)),
+    picture: !noPicture,
   };
   if (other) {
     // The pair in a fixed order (the order of the choices on screen), so the hint is the same

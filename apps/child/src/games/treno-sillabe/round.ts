@@ -141,7 +141,9 @@ export function buildRound(item: TrenoItem, { pack, rng }: RoundContext): TrenoR
       // There is no slow syllable clip: both buttons say it.
       clipIds: { prompt: said, slow: said },
       hintKey: 'games.treno-sillabe.buildHint',
-      choices: carriages(item, pack),
+      // Shuffled (S18c): in vowel order "ma" would always be first, a place to remember, not
+      // a syllable to read. The meet card keeps the vowel order.
+      choices: shuffle(rng, carriages(item, pack)),
     };
   }
   const { partner, choices } = sounds(item, pack, rng);

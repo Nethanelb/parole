@@ -13,9 +13,11 @@ export function FaiRimaView({ round, onAnswer }: GameViewProps<FaiRimaRound>) {
   return (
     <div class="game-fai-rima">
       <div class="target">
-        <div class="pic" aria-hidden="true">
-          {round.target.emoji}
-        </div>
+        {round.target.emoji ? (
+          <div class="pic" aria-hidden="true">
+            {round.target.emoji}
+          </div>
+        ) : null}
         <p class="target-word">
           <ColoredWord text={round.target.label} lang="it" isVowel={italianVowel} />
         </p>

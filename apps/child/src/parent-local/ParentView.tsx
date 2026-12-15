@@ -3,12 +3,13 @@
  * this device and the calm tips. Everything is read from and saved to this phone only.
  */
 import type { LessonPack } from '@parole/content';
-import { type CurriculumPosition, type Progress, playPosition } from '@parole/core';
+import { type Attempt, type CurriculumPosition, type Progress, playPosition } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
 import { applyLetterCase } from '../app/letterCase';
 import {
   attemptsRepo,
   getActivePack,
+  getHardWords,
   type LetterCase,
   localWordsRepo,
   type MissingClip,
@@ -20,7 +21,9 @@ import {
 import { GAMES } from '../games/registry';
 import { tp } from '../i18n';
 import { DeviceCard } from './DeviceCard';
+import { LearningCard } from './LearningCard';
 import { LettersCard } from './LettersCard';
+import { focusNext, letterRows, weeklyHistory } from './learning';
 import { MixCard } from './MixCard';
 import { type MixPercent, toMix, toPercent } from './mix';
 import { NotebookCard } from './NotebookCard';
@@ -49,6 +52,9 @@ interface ParentData {
   words: NotebookWord[];
   weekTimestamps: number[];
   attempts: number;
+  /** The whole attempts log: the statistics and history are computed from it. */
+  log: Attempt[];
+  hard: ReadonlySet<string>;
   persisted: boolean | null | undefined;
   missing: MissingClip[];
   testMode: boolean;
@@ -64,35 +70,40 @@ async function loadParentData(now: number): Promise<ParentData> {
     position,
     mix,
     words,
-    week,
+    log,
     attempts,
     persisted,
     missing,
     testMode,
     letterCase,
     unlocked,
+    hard,
   ] = await Promise.all([
     getActivePack(),
     progressRepo.get(),
     settingsRepo.get('position'),
     settingsRepo.get('mix'),
     localWordsRepo.all(),
-    attemptsRepo.since(weekStart(now)),
+    attemptsRepo.all(),
     attemptsRepo.count(),
     settingsRepo.get('storagePersisted'),
     missingClipsRepo.all(),
     settingsRepo.get('testMode'),
     settingsRepo.get('letterCase'),
     settingsRepo.get('unlocked'),
+    getHardWords(),
   ]);
+  const from = weekStart(now);
   return {
     pack,
     progress,
     position,
     mix: toPercent(mix),
     words,
-    weekTimestamps: week.map((a) => a.ts),
+    weekTimestamps: log.filter((a) => a.ts >= from).map((a) => a.ts),
     attempts,
+    log,
+    hard,
     persisted,
     missing,
     testMode,
@@ -165,6 +176,12 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         newThisWeek={newWordsThisWeek(progress, now)}
         minutesThisWeek={Math.round(timePlayedMs(data.weekTimestamps) / 60_000)}
         levels={levelRows(progress, pack.words, GAMES)}
+      />
+      <LearningCard
+        letters={letterRows(data.log, progress, now)}
+        weeks={weeklyHistory(data.log)}
+        focus={focusNext(progress, pack.words, now, data.hard)}
+        topPair={confusedPairs(progress)[0]?.pair}
       />
       <LettersCard
         letterCase={data.letterCase}

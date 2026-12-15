@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S18c** (stats + adaptive focus), then S19 |
+| Next session | **S19** (her phone: install, checklist, M1 release) |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S18c (Measure, focus where she needs it, don't reward memory): docs/sessions/S18c-adaptive-focus.md.
-Context from the last session: S18b added per-item levels (core progression.ts, itemLevel 1/2/3), the "Sfida" check (role `check`, ≥ 80% of a game's step mastered, ≤ 1 miss unlocks the next stage into setting `unlocked`; class stage is a floor) and meet cards for new current items. Build S18c's need score and "don't reward memory" on top of those (e.g. check rounds without pictures). Show me the proposed stats and need rules first, then build.
+Do session S19 (Her phone: install, checklist, M1 release): docs/sessions/S19-m1-release.md.
+Context from the last session: S18c added tries/pictureShown per attempt (saved when the round is won), the need score (core `itemNeed`: errors, extra tries, slower than her own median, days unseen; halved when solid), "remembered" answers (right < 30 min after a miss: star, no mastery), pictureless Sfida rounds at level ≥ 2, rotating example words, and the parent "How she is learning" card (per letter, week by week, focus). Add these to the manual checklist (a miss on a letter → hint "come all'inizio di …"; parent card fills in).
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -77,8 +77,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S17 | [Audio tools: TTS adapters and audition](sessions/S17-audio-audition.md) | DONE |
 | S18 | [Audio: generate, review page, real clips](sessions/S18-audio-generate.md) | DONE |
 | S18b | [Progression: harder as she gets better](sessions/S18b-progression.md) | DONE |
-| S18c | [Measure, focus where she needs it, don't reward memory](sessions/S18c-adaptive-focus.md) | NEXT |
-| S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | TODO |
+| S18c | [Measure, focus where she needs it, don't reward memory](sessions/S18c-adaptive-focus.md) | DONE |
+| S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | NEXT |
 
 ### M1.5, M2, M3, M4
 Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own detailed file when M1 is done.
@@ -108,9 +108,12 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-15 | S18 fixes | Parent phone test: letter sounds 50% → **75% base, speeding up per letter** (core `speed.ts`: 2 right → 88%, 4 → 100%, a recent miss → 75%; 🐢 and hints always 75%; `sound-mid`/`sound-fast` clips, 865 files); **capitals by default** (`letterCase` setting + parent "Letters" card, CSS `text-transform`, b d p q stays lower case); parent **test mode** (nothing stored, "Prova" badge) and **clear practice history**; S18b written | #21 |
 | 2026-12-15 | S18 fixes 2 | Phone test round 2: vowel sounds said plainly (the `aː` length mark sounded "a-a"), consonants with a light vowel like French phonics ("le", `lə`: a held `lː` sounded "il"); a new letter's meet card says "L … lama" (`MeetCard.clips.after`); S18b now built around the parents' learn → play → check → move-on loop; S18c written (time/tries stats, focus on weak letters, don't count picture memory as learning) | #22 |
 | 2026-12-15 | S18b | Rules table agreed first. Core `progression.ts`: `itemLevel` (1/2/3 at 2 and 4 right, a recent miss −1), `playPosition` (class stage = floor, setting `unlocked` moves her ahead), `checkReady`/`buildCheck`/`checkPassed` (≥ 80% of a game's step items mastered → 5-round "Sfida", ≤ 1 miss unlocks the next stage), `growPreview`, `meetNewCurrent` (`meetNew`); runner `level` in `RoundContext` + lower case at level 3; 6 games harder per level; parent: her step + set back, level per game; e2e `progression.spec.ts` (vowels → check → M P L) | #23 |
+| 2026-12-15 | S18c | Stats and need rules agreed first. Core: `Attempt.tries`/`pictureShown`, "remembered" (right < 30 min after a miss: star only), `itemNeed` (errors + extra tries + slowness vs her median + staleness, ×0.5 solid) drives session draws, `byConfusion` look-alikes, `focusItems`, `hidePicture` + least-practised-first checks, `Progress.shape`. App: attempt saved on win/leave with tries, 8 games hide pictures in level ≥ 2 checks, rotating example words (meet + Suono hint), Treno carriages shuffled, parent "How she is learning" card (per letter, week by week, focus); e2e `focus.spec.ts` | #24 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S18c: attempts are now saved when the round is **won** (with `tries`), or on unmount via a `useLayoutEffect` cleanup (a plain `useEffect` wasn't registered yet when tests unmounted). `Progress.shape` (`PROGRESS_SHAPE` = 2) forces a snapshot rebuild when its fields change: bump it whenever `Progress` changes shape. Test helpers space attempts 1 h apart (core) so a hit after a miss isn't "remembered"; use explicit `ts` for close answers.
+- S18c: "remembered" answers count nowhere but stars and `remembered` (not skill totals, pairs or levels). The need score uses the game's `skill` (`GameDef.skill`, already on every `ChildGame`) and `now` from PlayScreen. Italian has one look-alike per letter, so `byConfusion` only matters for languages with more (tests add d/p). The meet card only rotates on a re-meet (rare); the visible rotation is the Suono hint ("come all'inizio di lupo"). Parents asked (mid-session) about history over time: the full log is kept; the card shows a week-by-week table.
 - S18b: the check is per game (`checkReady` over `stepItems(game.eligible(words), stage)`), the unlock is global (`unlocked`). A failed check sets `checkWait[gameId]`; any finished normal session of that game clears it. Role `check` is a new `AttemptRole` (scored normally). The child word is **"Sfida"** ("Prova" = parents' test mode). S18c's "check rounds without the picture" can key off `PlannedRound.role === 'check'`; the runner only knows `check` as a prop today.
 - S18b: fixed a PlayScreen race: after "Ancora!" the new runner briefly mounted with the *previous* plan (state is now tagged with its session number). e2e on this machine: don't run `--repeat-each` with several workers (each test downloads 865 clips; everything times out).
 - S18b: levels are per item (not per game) and fixed for a session (`props.progress` at start). Lower case = `data-round-case="lower"` on `main.session` (CSS, ids unchanged); che-lettera choices are now lower-case text (CSS capitalises them), so they follow `letterCase`. `buildSession` adds meets for unmet current items only with `meetNew: true` (old tests describe preview rules without it).
@@ -180,4 +183,5 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 - [ ] Listen to the 825 clips in `pnpm audio:review` (an Italian speaker; ~30 min with the A key). Not blocking: the app already plays them
 - [ ] A teacher checks the word bank and curriculum map: **ready to send** (`docs/review/word-bank-it.md`, generated in S05)
 - [ ] Phone-test S18b: play Il suono della lettera at the vowels with right answers until the ⭐ "Sfida" comes up; after passing it, M P L should be met and played (the parent Class stage card then shows her own step)
+- [ ] Phone-test S18c: miss a letter in Il suono della lettera on purpose a few times: the hint names a different word each time, that letter comes back more, and the parent "How she is learning" card lists it as "needs practice"
 - [ ] **Set her class stage** in the app: home → "Per mamma e papà" → hold 3 s → Class stage (a new phone starts at the vowels)

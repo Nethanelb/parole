@@ -25,9 +25,13 @@ export const suonoLetteraGame: ChildGame<SuonoLetteraRound, SuonoLetteraItem> = 
   eligible: (words) => eligible(words),
   findItem,
   buildRound,
-  meetCard: (item, pack) =>
-    meetCard(item, pack, (key, value) =>
-      key === 'letter' ? t('meet.letter', { letter: value }) : t('meet.word', { word: value }),
+  meetCard: (item, pack, variant) =>
+    meetCard(
+      item,
+      pack,
+      (key, value) =>
+        key === 'letter' ? t('meet.letter', { letter: value }) : t('meet.word', { word: value }),
+      variant,
     ),
   View: SuonoLetteraView,
 };

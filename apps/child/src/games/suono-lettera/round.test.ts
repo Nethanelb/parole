@@ -63,10 +63,12 @@ describe('suono-lettera', () => {
 
   it('hints with how the mouth makes the sound when the language says', () => {
     const m = buildRound(item('m'), { pack, rng: createRng(1) });
-    expect(m.hintKey).toBe('games.suono-lettera.hint');
+    expect(m.hintKey).toBe('games.suono-lettera.hintWordMouth');
     expect(m.hintParams?.hint).toMatch(/labbra/);
     expect(m.revealNote).toMatch(/labbra/);
-    expect(buildRound(item('a'), { pack, rng: createRng(1) }).hintKey).toBe('hint.listenAgain');
+    expect(buildRound(item('a'), { pack, rng: createRng(1) }).hintKey).toBe(
+      'games.suono-lettera.hintWord',
+    );
   });
 
   it('is pure', () => {
@@ -125,5 +127,46 @@ describe('levels (S18b)', () => {
       expect(hard.choices).toContain('l');
       expect(new Set(hard.choices).size).toBe(4);
     }
+  });
+});
+
+describe('suono-lettera against memorising (S18c)', () => {
+  it('rotates the example word on each meet (L: not always "lama")', () => {
+    const label = (_k: string, v: string) => v;
+    const texts = [0, 1, 2].map((v) => meetCard(item('l'), pack, label, v).parts[0]?.text);
+    expect(new Set(texts).size).toBe(3);
+    for (const t of texts) expect(t?.startsWith('l')).toBe(true);
+    expect(exampleWord('l', pack, 0)?.id).toBe(exampleWord('l', pack)?.id);
+  });
+
+  it('takes the look-alike she mixes up most as the distractor', () => {
+    // Italian has one look-alike per letter; a language with two (d: b and p) shows the order.
+    const two = {
+      ...pack,
+      language: {
+        ...pack.language,
+        confusablePairs: [...pack.language.confusablePairs, ['d', 'p'] as [string, string]],
+      },
+    };
+    const pairs = { 'D/P': { ok: 0, ko: 3 }, 'B/D': { ok: 2, ko: 0 } };
+    for (let seed = 1; seed <= 20; seed++) {
+      const round = buildRound(item('d'), { pack: two, rng: createRng(seed), pairs });
+      expect(round.pair).toBe('D/P');
+      expect(round.choices).toContain('p');
+    }
+  });
+});
+
+describe('suono-lettera hints (S18c)', () => {
+  it('after a miss, plays the sound and a rotating example word', () => {
+    const words = new Set<string>();
+    for (let seed = 1; seed <= 30; seed++) {
+      const round = buildRound(item('l'), { pack, rng: createRng(seed) });
+      const word = round.hintParams?.word ?? '';
+      expect(word.startsWith('l')).toBe(true);
+      expect(round.hintClipIds?.[0]).toBe(round.clipIds.prompt);
+      words.add(word);
+    }
+    expect(words.size).toBeGreaterThan(2);
   });
 });

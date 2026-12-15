@@ -5,7 +5,14 @@
  */
 import type { LessonPack, Word } from '@parole/content';
 import { clip, isSimplyDecodable, type PackWord, shuffle } from '@parole/core';
-import { hasEmoji, isWord, italianPack, type PictureChoice, pictureChoice } from '../shared';
+import {
+  hasEmoji,
+  isWord,
+  italianPack,
+  type PictureChoice,
+  pictureChoice,
+  withoutPicture,
+} from '../shared';
 import type { ClipSequence, Round, RoundContext } from '../types';
 
 export const MIN_LETTERS = 2;
@@ -69,7 +76,10 @@ export function distractors(
  * Ineligible words (the runner's easy-word swap) still play: the robot spells what it can.
  * Level 3: 4 pictures instead of 3.
  */
-export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): RobotParlaRound {
+export function buildRound(
+  item: Word,
+  { pack, rng, level = 1, noPicture = false }: RoundContext,
+): RobotParlaRound {
   const n = level >= 3 ? CHOICES_HARD : CHOICES;
   const options = [item, ...distractors(item, pack, rng, n)];
   return {
@@ -81,6 +91,9 @@ export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): 
     hintClipIds: [sounds(item, SLOW_GAP_MS), clip.word(item.id, 'slow')],
     winClipIds: [clip.word(item.id)],
     revealText: item.text,
-    choices: shuffle(rng, options).map(pictureChoice),
+    choices: shuffle(rng, options)
+      .map(pictureChoice)
+      .map((c) => (noPicture ? withoutPicture(c) : c)),
+    picture: !noPicture,
   };
 }

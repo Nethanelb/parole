@@ -1,7 +1,15 @@
 /** Che lettera? (port of the prototype's `letter`): which of two confusable letters starts the word? */
 import type { LessonPack, Word } from '@parole/content';
-import { clip, confusableOf, isVowel, type PackWord, pairKey, shuffle } from '@parole/core';
-import { isWord, italianPack } from '../shared';
+import {
+  byConfusion,
+  clip,
+  confusableOf,
+  isVowel,
+  type PackWord,
+  pairKey,
+  shuffle,
+} from '@parole/core';
+import { isWord, italianPack, NO_PICTURE } from '../shared';
 import type { Round, RoundContext } from '../types';
 
 export interface LetterChoice {
@@ -52,10 +60,18 @@ export function eligible(items: readonly PackWord[], pack: LessonPack = italianP
  * played against another letter of the same kind, with no pair recorded.
  */
 /** Level 3 adds a third letter of the same kind (vowel or consonant) taught by the word's stage. */
-export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): CheLetteraRound {
+export function buildRound(
+  item: Word,
+  { pack, rng, level = 1, noPicture = false, pairs }: RoundContext,
+): CheLetteraRound {
   const first = firstLetter(item);
   const cfg = pack.language;
-  let [other] = shuffle(rng, knownPartners(item, pack));
+  // The look-alike she mixes up most with this letter (S18c); else one at random.
+  let [other] = byConfusion(
+    first,
+    shuffle(rng, knownPartners(item, pack)),
+    pairs ? { pairs } : undefined,
+  );
   const isPair = other !== undefined;
   if (!other) {
     const sameKind = cfg.alphabet.filter(
@@ -84,7 +100,8 @@ export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): 
     clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
     hintKey: hint ? 'games.che-lettera.hint' : 'hint.listenAgain',
     revealText: item.text,
-    emoji: item.emoji,
+    emoji: noPicture ? NO_PICTURE : item.emoji,
+    picture: !noPicture,
     choices: shuffle(rng, letters).map((l) => ({ id: l, text: l })),
   };
   if (hint) round.hintParams = { hint };

@@ -4,7 +4,7 @@
  */
 import type { LessonPack, Word } from '@parole/content';
 import { clip, type PackWord, shuffle } from '@parole/core';
-import { hasEmoji, isWord, italianPack } from '../shared';
+import { hasEmoji, isWord, italianPack, NO_PICTURE } from '../shared';
 import type { Round, RoundContext } from '../types';
 
 export interface UnaODueRound extends Round {
@@ -27,7 +27,10 @@ export function eligible(items: readonly PackWord[], pack: LessonPack = italianP
  * The wrong spelling is the word's `doubles` entry. An ineligible word (only the runner's
  * defensive fallback could bring one) drops its last letter instead, so the round stays playable.
  */
-export function buildRound(item: Word, { pack, rng }: RoundContext): UnaODueRound {
+export function buildRound(
+  item: Word,
+  { pack, rng, noPicture = false }: RoundContext,
+): UnaODueRound {
   const right = item.text;
   const wrong = wrongSpelling(item.id, pack) ?? right.slice(0, -1);
   return {
@@ -36,7 +39,8 @@ export function buildRound(item: Word, { pack, rng }: RoundContext): UnaODueRoun
     clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
     hintKey: 'games.una-o-due.hint',
     revealText: right,
-    emoji: item.emoji,
+    emoji: noPicture ? NO_PICTURE : item.emoji,
+    picture: !noPicture,
     choices: shuffle(rng, [right, wrong]),
   };
 }

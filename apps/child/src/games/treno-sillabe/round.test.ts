@@ -53,7 +53,7 @@ describe('treno-sillabe build rounds', () => {
     expect(round.autoPlay).toBeUndefined();
     expect(round.correctId).toBe('mo');
     expect(round.consonant).toBe('m');
-    expect(round.choices.map((c) => c.vowel)).toEqual(['a', 'e', 'i', 'o', 'u']);
+    expect(round.choices.map((c) => c.vowel).sort()).toEqual(['a', 'e', 'i', 'o', 'u']);
     expect(round.winClipIds).toEqual(['it/syllable/mo']);
   });
 

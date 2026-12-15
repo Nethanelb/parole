@@ -1,13 +1,24 @@
 /** The attempts log: append-only, and every write keeps the progress snapshot in step. */
-import { type Attempt, applyAttempt, computeProgress, type Progress } from '@parole/core';
+import {
+  type Attempt,
+  applyAttempt,
+  computeProgress,
+  PROGRESS_SHAPE,
+  type Progress,
+} from '@parole/core';
 import { getDb, type ParoleDb, type ProgressSnapshot, type StoredAttempt } from './db';
 
 type DbSource = () => ParoleDb;
 
-/** The snapshot if it matches the log, otherwise undefined. Call inside a transaction. */
+/**
+ * The snapshot if it matches the log and the current `Progress` shape, otherwise undefined.
+ * Call inside a transaction.
+ */
 export async function freshSnapshot(db: ParoleDb): Promise<ProgressSnapshot | undefined> {
   const [snap, count] = await Promise.all([db.progress.get('snapshot'), db.attempts.count()]);
-  return snap && snap.progress.attempts === count ? snap : undefined;
+  return snap && snap.progress.shape === PROGRESS_SHAPE && snap.progress.attempts === count
+    ? snap
+    : undefined;
 }
 
 /** Folds the whole log into a new snapshot and stores it. Call inside a rw transaction. */

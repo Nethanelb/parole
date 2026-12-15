@@ -84,6 +84,8 @@
   "games.suono-lettera.subtitle": "ascolta il suono, trova la lettera",
   "games.suono-lettera.question": "Quale lettera fa questo suono?",
   "games.suono-lettera.hint": "Quasi! Ascolta ancora. {hint}",
+  "games.suono-lettera.hintWord": "Quasi! Ascolta ancora: come all'inizio di {word}.",
+  "games.suono-lettera.hintWordMouth": "Quasi! Ascolta ancora: come all'inizio di {word}. {hint}",
   "games.robot-parla.title": "Il robot parla",
   "games.robot-parla.subtitle": "unisci i suoni",
   "games.robot-parla.question": "Il robot dice una parola, suono per suono. Quale?",

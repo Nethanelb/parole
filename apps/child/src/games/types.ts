@@ -4,7 +4,7 @@
  * through `playClip`, and records what `onAnswer` reports.
  */
 import type { LessonPack, Word } from '@parole/content';
-import type { GameDef, Level, Rng, SkillId, TrackId } from '@parole/core';
+import type { GameDef, Level, Progress, Rng, SkillId, TrackId } from '@parole/core';
 import type { ComponentType } from 'preact';
 import type { MessageKey } from '../i18n';
 
@@ -57,6 +57,8 @@ export interface Round {
   revealNote?: string;
   /** The letter pair the round tests, e.g. "M/N" (core's `pairKey`). */
   pair?: string;
+  /** The round shows the item's picture (recorded as `pictureShown`: a picture can be remembered). */
+  picture?: boolean;
 }
 
 export interface RoundContext {
@@ -68,6 +70,13 @@ export interface RoundContext {
    * runner's job.
    */
   level?: Level;
+  /**
+   * Hide the item's picture (a check round at level ≥ 2, core's `hidePicture`): show the word
+   * written instead, so only reading gets it right.
+   */
+  noPicture?: boolean;
+  /** Her letter mix-ups (`progress.pairs`): letter games pick the most confused look-alike. */
+  pairs?: Progress['pairs'];
 }
 
 export type AnswerOutcome = 'correct' | 'retry';
@@ -116,9 +125,9 @@ export interface ChildGame<R extends Round = Round, I = Word> extends GameDef {
   findItem?(id: string, pack: LessonPack): I | undefined;
   /**
    * `custom` games that allow preview: the meet round for one of their items (word games use
-   * the word's own card).
+   * the word's own card). `variant` = how many times she has met it: rotate examples with it.
    */
-  meetCard?(item: I, pack: LessonPack): MeetCard;
+  meetCard?(item: I, pack: LessonPack, variant?: number): MeetCard;
   View: ComponentType<GameViewProps<R>>;
 }
 

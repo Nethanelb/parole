@@ -6,7 +6,15 @@
  * after a meet round.
  */
 import type { LessonPack, Word } from '@parole/content';
-import { type CustomItem, clip, confusableOf, type PackWord, pairKey, shuffle } from '@parole/core';
+import {
+  byConfusion,
+  type CustomItem,
+  clip,
+  confusableOf,
+  type PackWord,
+  pairKey,
+  shuffle,
+} from '@parole/core';
 import { hasEmoji, italianPack } from '../shared';
 import type { MeetCard, Round, RoundContext } from '../types';
 
@@ -63,14 +71,15 @@ export function findItem(id: string, pack: LessonPack): SuonoLetteraItem | undef
 
 /**
  * `n` letters (3): the target, its confusable partner when the curriculum teaches it no later
- * than the target, and letters taught no later than the target (so ones she knows). Never two
- * letters with the same sound.
+ * than the target (the one she mixes up most with it, from `pairs`; else at random), and letters
+ * taught no later than the target (so ones she knows). Never two letters with the same sound.
  */
 export function choicesFor(
   item: SuonoLetteraItem,
   pack: LessonPack,
   rng: RoundContext['rng'],
   n = CHOICES,
+  pairs?: RoundContext['pairs'],
 ) {
   const order = new Map(pack.curriculum.map((s) => [s.id, s.order]));
   const upTo = order.get(item.stage) ?? 0;
@@ -78,9 +87,13 @@ export function choicesFor(
     (i) => i.letter !== item.letter && i.ipa !== item.ipa && (order.get(i.stage) ?? 0) <= upTo,
   );
   const knownLetters = new Set(known.map((i) => i.letter));
-  const [partner] = shuffle(
-    rng,
-    confusableOf(item.letter, pack.language).filter((l) => knownLetters.has(l)),
+  const [partner] = byConfusion(
+    item.letter,
+    shuffle(
+      rng,
+      confusableOf(item.letter, pack.language).filter((l) => knownLetters.has(l)),
+    ),
+    pairs ? { pairs } : undefined,
   );
   const others = shuffle(
     rng,
@@ -90,14 +103,26 @@ export function choicesFor(
   return { partner, choices: shuffle(rng, picked) };
 }
 
-/** Level 3: 4 letters instead of 3 (when she knows enough letters). */
+/**
+ * Level 3: 4 letters instead of 3 (when she knows enough letters). After a miss the hint plays
+ * the sound, then a rotating example word ("come all'inizio di lupo").
+ */
 export function buildRound(
   item: SuonoLetteraItem,
-  { pack, rng, level = 1 }: RoundContext,
+  { pack, rng, level = 1, pairs }: RoundContext,
 ): SuonoLetteraRound {
   const sound = clip.letter(item.letter, 'sound');
-  const { partner, choices } = choicesFor(item, pack, rng, level >= 3 ? CHOICES_HARD : CHOICES);
+  const { partner, choices } = choicesFor(
+    item,
+    pack,
+    rng,
+    level >= 3 ? CHOICES_HARD : CHOICES,
+    pairs,
+  );
   const mouth = pack.language.letterHints[item.letter];
+  // The hint's example word rotates (S18c): any picture word starting with the letter, so no
+  // single picture becomes "the" answer. Picked last, so the choices don't depend on it.
+  const [example] = shuffle(rng, exampleWords(item.letter, pack));
   const round: SuonoLetteraRound = {
     itemId: item.id,
     correctId: item.letter,
@@ -111,31 +136,46 @@ export function buildRound(
     round.hintParams = { hint: mouth };
     round.revealNote = mouth;
   }
+  if (example) {
+    round.hintKey = mouth ? 'games.suono-lettera.hintWordMouth' : 'games.suono-lettera.hintWord';
+    round.hintParams = { ...round.hintParams, word: example.text };
+    round.hintClipIds = [sound, clip.word(example.id)];
+  }
   if (partner) round.pair = pairKey(item.letter, partner);
   return round;
 }
 
 /**
- * An example word for the meet card: a picture word that starts with the letter, from the
- * earliest stage that has one (ties by id), so it is as easy to read as possible.
+ * Every example word for a letter: the picture words that start with it, easiest stage first
+ * (ties by id).
  */
-export function exampleWord(letter: string, pack: LessonPack): Word | undefined {
+export function exampleWords(letter: string, pack: LessonPack): Word[] {
   const order = new Map(pack.curriculum.map((s) => [s.id, s.order]));
   const rank = (w: Word) =>
     w.stage === null ? Number.POSITIVE_INFINITY : (order.get(w.stage) ?? 0);
   return pack.words
     .filter((w) => w.source === 'base' && hasEmoji(w) && w.text.toLowerCase().startsWith(letter))
-    .sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1))[0];
+    .sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1));
 }
 
-/** The meet round for a new letter: the letter (tap: its sound) and an example word. */
+/**
+ * Rule (S18c, against memorising one picture): the example word rotates. The `variant`-th meet
+ * of a letter shows its `variant`-th example (L: lama, then lana, lupo…), wrapping round.
+ */
+export function exampleWord(letter: string, pack: LessonPack, variant = 0): Word | undefined {
+  const all = exampleWords(letter, pack);
+  return all.length > 0 ? all[Math.max(0, variant) % all.length] : undefined;
+}
+
+/** The meet round for a new letter: the letter (tap: its sound) and an example word (rotating). */
 export function meetCard(
   item: SuonoLetteraItem,
   pack: LessonPack,
   label: (key: 'letter' | 'word', value: string) => string,
+  variant = 0,
 ): MeetCard {
   const sound = clip.letter(item.letter, 'sound');
-  const example = exampleWord(item.letter, pack);
+  const example = exampleWord(item.letter, pack, variant);
   const card: MeetCard = {
     titleKey: 'meet.letterTitle',
     text: item.letter,
