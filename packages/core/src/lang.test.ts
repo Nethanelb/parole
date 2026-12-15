@@ -4,7 +4,9 @@ import {
   isSimplyDecodable,
   isVowel,
   type LanguageRules,
+  openSyllables,
   pairKey,
+  plainVowels,
   splitColored,
 } from './lang';
 
@@ -107,5 +109,34 @@ describe('isSimplyDecodable', () => {
   });
   it('accepts everything a language without rules spells with letters', () => {
     expect(isSimplyDecodable('gnocchi', it_)).toBe(true);
+  });
+});
+
+describe('openSyllables', () => {
+  const rules: LanguageRules = { ...it_, noOpenSyllables: ['q'] };
+  it('pairs each consonant with a sound with every plain vowel, in letter order', () => {
+    expect(plainVowels(rules)).toEqual(['a', 'e', 'i', 'o', 'u']);
+    const letters = [
+      { letter: 'p', kind: 'sound' },
+      { letter: 'M', kind: 'name' },
+      { letter: 'm', kind: 'sound' },
+      { letter: 'm', kind: 'sound' },
+      { letter: 'e', kind: 'sound' },
+      { letter: 'q', kind: 'sound' },
+    ];
+    const syl = openSyllables(letters, rules);
+    expect(syl.map((s) => s.text)).toEqual([
+      'pa',
+      'pe',
+      'pi',
+      'po',
+      'pu',
+      'ma',
+      'me',
+      'mi',
+      'mo',
+      'mu',
+    ]);
+    expect(syl[5]).toEqual({ consonant: 'm', vowel: 'a', text: 'ma' });
   });
 });

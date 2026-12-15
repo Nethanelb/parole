@@ -46,3 +46,21 @@ describe('requiredClips', () => {
     expect(ids).toHaveLength(6 + 3 + 2 + 1 + UI_CLIP_KEYS.length);
   });
 });
+
+describe('requiredClips with a language', () => {
+  it('adds every open syllable of the consonants with a sound, except noOpenSyllables', () => {
+    const ids = requiredClips({
+      ...pack,
+      letters: [
+        { letter: 'm', kind: 'sound' },
+        { letter: 'q', kind: 'sound' },
+        { letter: 'a', kind: 'sound' },
+      ],
+      language: { vowels: Array.from('aeiouà'), confusablePairs: [], noOpenSyllables: ['q'] },
+    });
+    for (const s of ['ma', 'me', 'mi', 'mo', 'mu']) expect(ids).toContain(clip.syllable(s));
+    expect(ids).not.toContain('it/syllable/mà');
+    expect(ids.some((id) => id.startsWith('it/syllable/q'))).toBe(false);
+    expect(ids.some((id) => id.startsWith('it/syllable/a'))).toBe(false);
+  });
+});

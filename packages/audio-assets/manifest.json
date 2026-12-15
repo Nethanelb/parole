@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "clips": {
     "it/letter/a/sound": {
       "file": "clips/_silence.mp3",
@@ -379,6 +379,20 @@
       "source": "placeholder",
       "review": "pending"
     },
+    "it/syllable/bi": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/bo": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
     "it/syllable/boc": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
@@ -401,6 +415,13 @@
       "review": "pending"
     },
     "it/syllable/bru": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/bu": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
       "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
@@ -519,6 +540,13 @@
       "source": "placeholder",
       "review": "pending"
     },
+    "it/syllable/cu": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
     "it/syllable/cuo": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
@@ -527,6 +555,13 @@
       "review": "pending"
     },
     "it/syllable/da": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/de": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
       "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
@@ -610,6 +645,20 @@
       "source": "placeholder",
       "review": "pending"
     },
+    "it/syllable/fe": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/fi": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
     "it/syllable/fio": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
@@ -631,6 +680,13 @@
       "source": "placeholder",
       "review": "pending"
     },
+    "it/syllable/fu": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
     "it/syllable/fun": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
@@ -639,6 +695,13 @@
       "review": "pending"
     },
     "it/syllable/fuo": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ga": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
       "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
@@ -995,6 +1058,13 @@
       "source": "placeholder",
       "review": "pending"
     },
+    "it/syllable/pu": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
     "it/syllable/pà": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
@@ -1051,6 +1121,13 @@
       "source": "placeholder",
       "review": "pending"
     },
+    "it/syllable/ru": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
     "it/syllable/sa": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
@@ -1079,6 +1156,13 @@
       "source": "placeholder",
       "review": "pending"
     },
+    "it/syllable/si": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
     "it/syllable/so": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
@@ -1087,6 +1171,13 @@
       "review": "pending"
     },
     "it/syllable/stel": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/su": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
       "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
@@ -1142,6 +1233,13 @@
       "source": "placeholder",
       "review": "pending"
     },
+    "it/syllable/tu": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
     "it/syllable/u": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
@@ -1191,6 +1289,13 @@
       "source": "placeholder",
       "review": "pending"
     },
+    "it/syllable/vi": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
     "it/syllable/vo": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
@@ -1199,6 +1304,13 @@
       "review": "pending"
     },
     "it/syllable/vol": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/vu": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
       "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
@@ -1241,6 +1353,20 @@
       "review": "pending"
     },
     "it/syllable/zio": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/zo": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/zu": {
       "file": "clips/_silence.mp3",
       "durationMs": 324,
       "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",

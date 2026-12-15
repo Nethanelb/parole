@@ -3,6 +3,8 @@
  * the generator (S17-S18) and the games all agree without a lookup table.
  */
 
+import { type LanguageRules, openSyllables } from './lang';
+
 export type WordVariant = 'normal' | 'slow' | 'syl';
 export type LetterVariant = 'sound' | 'name';
 
@@ -46,6 +48,8 @@ export interface ClipPack {
   words: readonly { id: string; syllables: readonly string[] }[];
   letters: readonly { letter: string; kind: LetterVariant }[];
   sentences: readonly { id: string }[];
+  /** With a language, every open syllable (consonant + vowel) of its letters gets a clip. */
+  language?: LanguageRules;
 }
 
 /** Every clip id the pack needs, plus the UI phrases; sorted, no duplicates. */
@@ -57,6 +61,8 @@ export function requiredClips(pack: ClipPack): string[] {
     for (const s of w.syllables) ids.add(c.syllable(s));
   }
   for (const l of pack.letters) ids.add(c.letter(l.letter, l.kind));
+  if (pack.language)
+    for (const s of openSyllables(pack.letters, pack.language)) ids.add(c.syllable(s.text));
   for (const s of pack.sentences) ids.add(c.sentence(s.id));
   for (const k of UI_CLIP_KEYS) ids.add(c.ui(k));
   return [...ids].sort();

@@ -27,6 +27,7 @@
   ],
   "foreignLetters": ["j", "k", "w", "x", "y"],
   "complexSpellings": ["c[eièéì]", "g[eièéì]", "h", "gn", "gl", "sc", "qu", "z", "(.)\\1"],
+  "noOpenSyllables": ["q"],
   "confusablePairs": [["m", "n"], ["s", "z"], ["f", "v"], ["d", "b"]],
   "letterHints": {
     "m": "M: le labbra si chiudono 👄",

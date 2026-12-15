@@ -425,3 +425,142 @@
 .sentence-w2 {
   color: var(--alt);
 }
+
+/* Il treno delle sillabe (S15): the engine with its consonant, vowel carriages to hook on. */
+.train {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: 96px;
+  margin: 4px 0 14px;
+}
+
+.engine,
+.carriage {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-size: 2.6rem;
+  font-weight: 700;
+}
+
+.engine-icon {
+  font-size: 2.2rem;
+}
+
+/* Slides in next to the engine; the reduced-motion reset (ui motion.css) makes it appear at once. */
+.carriage.hooked {
+  animation: hook 0.4s ease-out both;
+}
+
+@keyframes hook {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+.carriage-option .p-option {
+  justify-content: center;
+  font-size: 2.6rem;
+}
+
+.syllable-card {
+  margin: 6px 0 12px;
+  font-size: 4rem;
+  font-weight: 700;
+}
+
+.sound-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.sound-choice.picked {
+  border-color: var(--ok);
+}
+
+/* Separa le parole (S15): letters run together, with a tappable gap between each two. */
+.joined {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 10px;
+  min-width: 0;
+  margin: 8px 0 18px;
+  padding: 0 18px;
+  border: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.joined-letter {
+  display: inline-block;
+  min-width: 36px;
+  text-align: center;
+}
+
+/*
+ * A 56 px target that overlaps the letters on each side (they are not buttons). Letters are at
+ * least 36 px wide, so one gap ends where the next begins: 36 + 56 - 2 × 18 = 56.
+ */
+.gap {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin-inline: -18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.gap-mark {
+  width: 3px;
+  height: 70%;
+  margin-top: 15%;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.gap.on {
+  margin-inline: -4px;
+}
+
+.gap.on .gap-mark {
+  background: transparent;
+}
+
+.gap:focus-visible {
+  outline: 3px solid var(--focus);
+  border-radius: 8px;
+}
+
+.gap.gap-hint .gap-mark {
+  width: 6px;
+  background: var(--accent);
+}
+
+.gap.gap-hint::after {
+  content: "⬇";
+  position: absolute;
+  top: -1.4rem;
+  font-size: 1.2rem;
+}
+
+.separa-done {
+  margin-top: 4px;
+}
