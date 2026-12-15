@@ -83,7 +83,11 @@ export interface MeetCard {
   /** Accessible name of the `text` button. */
   label: string;
   emoji?: string;
-  clips: { normal: string; slow: string };
+  /**
+   * `after` plays right after `normal` (on show and on a tap of the text): a new letter's sound
+   * then its example word, "L … lama", so she links the two.
+   */
+  clips: { normal: string; slow: string; after?: string };
   parts: readonly { text: string; label: string; clipId: string }[];
 }
 

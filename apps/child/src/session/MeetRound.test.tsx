@@ -40,6 +40,35 @@ describe('MeetRound', () => {
     ]);
   });
 
+  it('a new letter says its sound, then its example word ("L … lama"), on show and on tap', async () => {
+    const played: string[] = [];
+    render(
+      <MeetRound
+        card={{
+          titleKey: 'meet.letterTitle',
+          text: 'l',
+          label: 'Ascolta il suono della l',
+          emoji: '🦙',
+          clips: {
+            normal: 'it/letter/l/sound',
+            slow: 'it/letter/l/sound',
+            after: 'it/word/lama/normal',
+          },
+          parts: [],
+        }}
+        playClip={async (id) => {
+          played.push(id);
+          return 'played';
+        }}
+        onDone={vi.fn()}
+      />,
+    );
+    await vi.waitFor(() => expect(played).toEqual(['it/letter/l/sound', 'it/word/lama/normal']));
+    fireEvent.click(screen.getByRole('button', { name: 'Ascolta il suono della l' }));
+    await vi.waitFor(() => expect(played).toHaveLength(4));
+    expect(played.slice(2)).toEqual(['it/letter/l/sound', 'it/word/lama/normal']);
+  });
+
   it('has nothing to get wrong: "Ho capito!" finishes it once', () => {
     const { onDone } = setup();
     const done = screen.getByRole('button', { name: /Ho capito/ });

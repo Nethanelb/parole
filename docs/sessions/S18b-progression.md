@@ -7,13 +7,24 @@
 - Mastered words get a lower weight but stay in a small pool (a few letters or ~10 words at M P L), so the same items come back.
 - Each game has one difficulty: same number of choices, same distractors, always pictures, always capitals.
 
+## The parents' direction (phone test, 2026-12-15)
+> "I've played the game 3 times and the only letters I've seen are A E I O U L P: why is it not increasing as we go? Have learning/playing modes and then test modes to move on."
+
+So the model is **learn → play → check → move on**, per step of the curriculum:
+1. **Learn**: new letters/words are met (meet card: "L … lama") and practised with easy games.
+2. **Play**: normal sessions, the difficulty rising with her results (levels below).
+3. **Check** ("test mode" for her, not the parents' test mode): when most of the step looks solid, a short, friendly check round (e.g. 5 items, no hints first try, still no red and no penalties). Passing it **unlocks the next step for her**; not passing just means more play, said kindly.
+4. **Move on**: her own position advances (`position.setBy: 'auto'`), even ahead of the class stage. The parent view shows it and can set it back; decide with the user whether the class stage is a floor, a ceiling or just a hint.
+
+Today she only sees the letters of the class stage the parents set (plus one preview), which is why A E I O U L P repeat.
+
 ## Read first
 - `packages/core/src/session.ts` (`buildSession`, pools, `isMastered`), `curriculum.ts`, `adaptive.ts`, `speed.ts` (S18's per-letter speed: the pattern to follow)
 - `apps/child/src/games/types.ts` (`RoundContext`) and two games' `round.ts` (`quale-parola`, `suono-lettera`)
 - CLAUDE.md "Learning rules" (confidence first: these rules must still hold)
 
 ## Steps
-1. **Agree the rules with the user first** (show a short table, then build). Proposal:
+1. **Agree the rules with the user first** (show a short table, then build): the learn → play → check → move-on loop above, plus these difficulty levels inside "play":
    - **Levels per game and item**, from her results in `core` (like `letterSoundSpeed`): level 1 (new) → 2 (2 right, no recent error) → 3 (4 right). A recent mistake drops one level. Pure function + unit tests per rule.
    - **What a level changes** (each game picks what fits; `RoundContext` gets `level`):
      - more choices (3 → 4), closer distractors (minimal pairs, same first letter);

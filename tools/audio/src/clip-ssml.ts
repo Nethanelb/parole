@@ -40,14 +40,18 @@ export function readPronunciation(lang: string, path = pronunciationPath(lang)):
   return pronunciationSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
 }
 
-/** IPA sounds that can be held: they get a length mark so a letter sound isn't a blip. */
-const HOLDABLE = new Set(['m', 'n', 'l', 'r', 's', 'f', 'v', 'a', 'e', 'i', 'o', 'u']);
-
-/** `m` → `mː` with fallback `mmm`; a stop such as `p` stays short. */
-export function letterSound(ipa: string, letter: string): { ipa: string; fallback: string } {
-  return HOLDABLE.has(ipa)
-    ? { ipa: `${ipa}ː`, fallback: letter.repeat(3) }
-    : { ipa, fallback: letter };
+/**
+ * How a letter sound is said (parents, S18 phone test):
+ * - a vowel plainly, as the vowel itself: an IPA length mark (`aː`) came out as "a-a";
+ * - a consonant with a light vowel after it, as in French phonics ("le", "me", "pe"): a held
+ *   `lː` came out as "il". Returns IPA, or none for plain text.
+ */
+export function letterSound(
+  ipa: string,
+  letter: string,
+  isVowel: boolean,
+): { ipa?: string; text: string } {
+  return isVowel ? { text: letter } : { ipa: `${ipa}ə`, text: `${letter}e` };
 }
 
 export interface ClipSource {
@@ -113,10 +117,12 @@ export function clipSource(
         ssml = word(text, 100, locale);
         label = `${l.letter.toUpperCase()} (name: ${text})`;
       } else {
-        const s = letterSound(l.ipa, l.letter);
-        text = s.fallback;
+        const s = letterSound(l.ipa, l.letter, pack.language.vowels.includes(l.letter));
+        text = s.text;
         rate = LETTER_SOUND_RATES[speed];
-        ssml = withIpa(s.ipa, text, rate, locale);
+        ssml = s.ipa
+          ? withIpa(s.ipa, text, rate, locale)
+          : speak(rated(escapeXml(text), rate), locale);
         label = `/${l.ipa}/ (sound of ${l.letter.toUpperCase()}, ${rate}%)`;
       }
       break;
