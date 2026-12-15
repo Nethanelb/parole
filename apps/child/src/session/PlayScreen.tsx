@@ -4,6 +4,8 @@
  */
 import type { LessonPack } from '@parole/content';
 import {
+  adaptClipId,
+  applyAttempt,
   buildSession,
   createRng,
   type PlannedRound,
@@ -11,7 +13,7 @@ import {
   type Rng,
   sessionWentBadly,
 } from '@parole/core';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { navigate } from '../app/router';
 import { player } from '../audio';
 import { attemptsRepo, getActivePack, getHardWords, progressRepo, settingsRepo } from '../data';
@@ -25,17 +27,34 @@ export interface Loaded {
   plan: PlannedRound[];
   rng: Rng;
   ids: { childId: string; deviceId: string };
+  /** A parent is testing: attempts are folded in memory only, never stored. */
+  testMode: boolean;
 }
 
-const playClip: PlayClip = (id) => player.play(id);
-const playSequence: PlaySequence = (ids, gapMs) => player.playSequence(ids, gapMs);
+/**
+ * Clip players for a session: letter sounds play at her speed for each letter (core's
+ * `adaptClipId`, from her progress when the session started), slow plays at learning speed.
+ */
+export function sessionPlayers(progress: Progress): {
+  playClip: PlayClip;
+  playSequence: PlaySequence;
+} {
+  return {
+    playClip: (id, opts) => player.play(adaptClipId(id, progress, opts)),
+    playSequence: (ids, gapMs, opts) =>
+      player.playSequence(
+        ids.map((id) => adaptClipId(id, progress, opts)),
+        gapMs,
+      ),
+  };
+}
 
 /** Plans a session of `game` from what is stored (also the e2e test hook, see `testHooks.ts`). */
 export async function loadSession(
   game: AnyGame,
   seed = Math.floor(Math.random() * 2 ** 32),
 ): Promise<Loaded> {
-  const [pack, progress, position, mix, struggled, ids, hard] = await Promise.all([
+  const [pack, progress, position, mix, struggled, ids, hard, testMode] = await Promise.all([
     getActivePack(),
     progressRepo.get(),
     settingsRepo.get('position'),
@@ -43,6 +62,7 @@ export async function loadSession(
     settingsRepo.get('lastSessionStruggled'),
     settingsRepo.ids(),
     getHardWords(),
+    settingsRepo.get('testMode'),
   ]);
   const rng = createRng(seed);
   const plan = buildSession({
@@ -55,7 +75,7 @@ export async function loadSession(
     lastSessionStruggled: struggled,
     hard,
   });
-  return { pack, progress, plan, rng, ids };
+  return { pack, progress, plan, rng, ids, testMode };
 }
 
 export function PlayScreen({ game }: { game: AnyGame }) {
@@ -78,7 +98,10 @@ export function PlayScreen({ game }: { game: AnyGame }) {
     };
   }, [game, session]);
 
-  if (!loaded) {
+  // Fixed for the whole session: letter sounds don't change speed mid-game.
+  const players = useMemo(() => (loaded ? sessionPlayers(loaded.progress) : undefined), [loaded]);
+
+  if (!loaded || !players) {
     return (
       <main class="screen">
         <p>{t('session.loading')}</p>
@@ -87,14 +110,20 @@ export function PlayScreen({ game }: { game: AnyGame }) {
   }
 
   const { pack, ids } = loaded;
-  const record = (draft: AttemptDraft) =>
-    attemptsRepo.add({
+  let shadow = loaded.progress;
+  const record = (draft: AttemptDraft) => {
+    const attempt = {
       id: crypto.randomUUID(),
       ...ids,
       ts: Date.now(),
       packVersion: pack.version,
       ...draft,
-    });
+    };
+    if (!loaded.testMode) return attemptsRepo.add(attempt);
+    // Test mode: the session still adapts, but nothing reaches her log.
+    shadow = applyAttempt(shadow, attempt);
+    return Promise.resolve(shadow);
+  };
 
   return (
     <SessionRunner
@@ -105,9 +134,10 @@ export function PlayScreen({ game }: { game: AnyGame }) {
       progress={loaded.progress}
       rng={loaded.rng}
       record={record}
-      playClip={playClip}
-      playSequence={playSequence}
+      playClip={players.playClip}
+      playSequence={players.playSequence}
       onFinish={(firstTries) => {
+        if (loaded.testMode) return;
         void settingsRepo
           .set('lastSessionStruggled', sessionWentBadly(firstTries))
           .catch((error: unknown) => console.warn('[parole] could not save settings', error));

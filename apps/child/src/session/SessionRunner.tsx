@@ -23,9 +23,14 @@ import type {
   ClipResult,
   MeetCard,
   PlayClip,
+  PlayOptions,
   PlaySequence,
   Round,
 } from '../games/types';
+
+/** The 🐢 button and hints: letter sounds stay at learning speed. */
+const SLOW: PlayOptions = { slow: true };
+
 import { type MessageKey, t } from '../i18n';
 import { italianVowel } from './lang';
 import { MeetRound, wordMeetCard } from './MeetRound';
@@ -65,11 +70,11 @@ type Phase = 'playing' | 'won' | 'end';
 
 /** `playSequence` built from `playClip`, for callers (tests) without a player. */
 function sequenceOf(playClip: PlayClip): PlaySequence {
-  return async (ids, gapMs) => {
+  return async (ids, gapMs, opts) => {
     const results: ClipResult[] = [];
     for (const [i, id] of ids.entries()) {
       if (i > 0 && gapMs > 0) await new Promise((r) => setTimeout(r, gapMs));
-      const r = await playClip(id);
+      const r = await playClip(id, opts);
       results.push(r);
       if (r === 'stopped' || r === 'blocked') break;
     }
@@ -143,11 +148,11 @@ export function SessionRunner(props: SessionRunnerProps) {
 
   /** Plays one clip or a sequence, and remembers how it went (a missing clip shows the text). */
   const play = useCallback(
-    async (ref: ClipRef): Promise<ClipResult> => {
+    async (ref: ClipRef, opts: PlayOptions = {}): Promise<ClipResult> => {
       const r =
         typeof ref === 'string'
-          ? await playClip(ref)
-          : sequenceResult(await playSequence(ref.ids, ref.gapMs));
+          ? await playClip(ref, opts)
+          : sequenceResult(await playSequence(ref.ids, ref.gapMs, opts));
       setHeard(r);
       return r;
     },
@@ -155,9 +160,9 @@ export function SessionRunner(props: SessionRunnerProps) {
   );
 
   /** Plays clips one after the other; stops at the first one that can't play. */
-  const playInOrder = async (refs: readonly ClipRef[]) => {
+  const playInOrder = async (refs: readonly ClipRef[], opts: PlayOptions = {}) => {
     for (const ref of refs) {
-      const r = await play(ref);
+      const r = await play(ref, opts);
       if (r === 'stopped' || r === 'blocked') return;
     }
   };
@@ -241,11 +246,11 @@ export function SessionRunner(props: SessionRunnerProps) {
     }
     if (tries.current === 1) {
       setHint({ key: round.hintKey, params: round.hintParams });
-      if (round.hintClipIds?.length) void playInOrder(round.hintClipIds);
-      else void play(round.clipIds.slow);
+      if (round.hintClipIds?.length) void playInOrder(round.hintClipIds, SLOW);
+      else void play(round.clipIds.slow, SLOW);
     } else {
       setHint({ key: 'hint.tryAgain' });
-      void play(round.clipIds.slow);
+      void play(round.clipIds.slow, SLOW);
     }
     return 'retry';
   };
@@ -316,7 +321,10 @@ export function SessionRunner(props: SessionRunnerProps) {
             >
               <span aria-hidden="true">🔊</span> {t('session.listen')}
             </TapButton>
-            <TapButton aria-label={t('session.slow')} onClick={() => void play(round.clipIds.slow)}>
+            <TapButton
+              aria-label={t('session.slow')}
+              onClick={() => void play(round.clipIds.slow, SLOW)}
+            >
               <span aria-hidden="true">🐢</span> {t('session.slow')}
             </TapButton>
           </div>

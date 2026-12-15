@@ -6,4 +6,10 @@ export { type MissingClipsRepo, missingClipsRepo } from './missingClips';
 export { getActivePack, getHardWords } from './pack';
 export { requestPersistence } from './persist';
 export { type ProgressRepo, progressRepo } from './progress';
-export { type SettingKey, type Settings, type SettingsRepo, settingsRepo } from './settings';
+export {
+  type LetterCase,
+  type SettingKey,
+  type Settings,
+  type SettingsRepo,
+  settingsRepo,
+} from './settings';

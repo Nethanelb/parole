@@ -18,7 +18,16 @@ export interface Settings {
   audioPreloaded: { version: number; ts: number } | undefined;
   /** Whether the last finished session went badly (core's `sessionWentBadly`). */
   lastSessionStruggled: boolean;
+  /** A parent is trying the games: sessions store no attempts (no stars, no progress). */
+  testMode: boolean;
+  /**
+   * How words and letters are shown. Italian grade 1 starts with capitals (stampato
+   * maiuscolo), so capitals by default; parents switch to lower case when school does.
+   */
+  letterCase: LetterCase;
 }
+
+export type LetterCase = 'upper' | 'lower';
 
 export type SettingKey = keyof Settings;
 
@@ -37,6 +46,8 @@ const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Sett
   storagePersisted: () => undefined,
   audioPreloaded: () => undefined,
   lastSessionStruggled: () => false,
+  testMode: () => false,
+  letterCase: () => 'upper',
 };
 
 function isIdKey(key: SettingKey): key is 'childId' | 'deviceId' {

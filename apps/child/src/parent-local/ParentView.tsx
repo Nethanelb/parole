@@ -5,9 +5,11 @@
 import type { LessonPack } from '@parole/content';
 import type { CurriculumPosition, Progress } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
+import { applyLetterCase } from '../app/letterCase';
 import {
   attemptsRepo,
   getActivePack,
+  type LetterCase,
   localWordsRepo,
   type MissingClip,
   missingClipsRepo,
@@ -17,6 +19,7 @@ import {
 } from '../data';
 import { tp } from '../i18n';
 import { DeviceCard } from './DeviceCard';
+import { LettersCard } from './LettersCard';
 import { MixCard } from './MixCard';
 import { type MixPercent, toMix, toPercent } from './mix';
 import { NotebookCard } from './NotebookCard';
@@ -30,6 +33,7 @@ import {
   trickiestWords,
   weekStart,
 } from './stats';
+import { TestingCard } from './TestingCard';
 import { TipsCard } from './TipsCard';
 
 /** Set at build time (vite.config.ts); 'dev' in tests and dev builds without it. */
@@ -45,21 +49,36 @@ interface ParentData {
   attempts: number;
   persisted: boolean | null | undefined;
   missing: MissingClip[];
+  testMode: boolean;
+  letterCase: LetterCase;
 }
 
 async function loadParentData(now: number): Promise<ParentData> {
-  const [pack, progress, position, mix, words, week, attempts, persisted, missing] =
-    await Promise.all([
-      getActivePack(),
-      progressRepo.get(),
-      settingsRepo.get('position'),
-      settingsRepo.get('mix'),
-      localWordsRepo.all(),
-      attemptsRepo.since(weekStart(now)),
-      attemptsRepo.count(),
-      settingsRepo.get('storagePersisted'),
-      missingClipsRepo.all(),
-    ]);
+  const [
+    pack,
+    progress,
+    position,
+    mix,
+    words,
+    week,
+    attempts,
+    persisted,
+    missing,
+    testMode,
+    letterCase,
+  ] = await Promise.all([
+    getActivePack(),
+    progressRepo.get(),
+    settingsRepo.get('position'),
+    settingsRepo.get('mix'),
+    localWordsRepo.all(),
+    attemptsRepo.since(weekStart(now)),
+    attemptsRepo.count(),
+    settingsRepo.get('storagePersisted'),
+    missingClipsRepo.all(),
+    settingsRepo.get('testMode'),
+    settingsRepo.get('letterCase'),
+  ]);
   return {
     pack,
     progress,
@@ -70,6 +89,8 @@ async function loadParentData(now: number): Promise<ParentData> {
     attempts,
     persisted,
     missing,
+    testMode,
+    letterCase,
   };
 }
 
@@ -128,6 +149,14 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         newThisWeek={newWordsThisWeek(progress, now)}
         minutesThisWeek={Math.round(timePlayedMs(data.weekTimestamps) / 60_000)}
       />
+      <LettersCard
+        letterCase={data.letterCase}
+        onChange={(letterCase) => {
+          setData({ ...data, letterCase });
+          applyLetterCase(letterCase);
+          settingsRepo.set('letterCase', letterCase).catch(warn('save the letter case'));
+        }}
+      />
       <MixCard
         mix={data.mix}
         onChange={(mix) => {
@@ -144,6 +173,22 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         }}
         onRemove={async (id) => {
           await localWordsRepo.remove(id);
+          await reload();
+        }}
+      />
+      <TestingCard
+        testMode={data.testMode}
+        attempts={data.attempts}
+        onTestMode={(testMode) => {
+          setData({ ...data, testMode });
+          settingsRepo.set('testMode', testMode).catch(warn('save test mode'));
+        }}
+        onClear={async () => {
+          await attemptsRepo.clearAll();
+          await Promise.all([
+            settingsRepo.set('album', []),
+            settingsRepo.set('lastSessionStruggled', false),
+          ]);
           await reload();
         }}
       />

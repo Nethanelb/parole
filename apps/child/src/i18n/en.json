@@ -76,5 +76,18 @@
   "device.missing": "Missing sound clips:",
   "device.missingNone": "No missing sound clips.",
   "device.missingRow": "{clip} ({n}×)",
-  "device.version": "App version: {v}"
+  "device.version": "App version: {v}",
+  "letters.title": "🔠 Letters",
+  "letters.upper": "CAPITALS",
+  "letters.lower": "lower case",
+  "letters.help": "Grade 1 starts with capitals (stampato maiuscolo). Switch to lower case when her class does. The b d p q game always uses lower case: that is what it trains.",
+  "testing.title": "🧪 Trying the games yourself",
+  "testing.off": "Test mode: off",
+  "testing.on": "Test mode: on (nothing is saved)",
+  "testing.help": "In test mode you can play any game: no answers are stored, so her stars, album and progress don't change. Turn it off before giving her the phone.",
+  "testing.clear": "Clear practice history…",
+  "testing.confirm": "Delete all {n} stored answers? Her stars, album and progress start again from zero. Stage, mix and notebook words are kept.",
+  "testing.clearYes": "Yes, delete them",
+  "testing.clearNo": "Cancel",
+  "testing.cleared": "Practice history cleared."
 }

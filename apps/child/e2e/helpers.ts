@@ -116,7 +116,10 @@ export async function playSession(
   page: Page,
   title: RegExp,
   answer: (correctId: string, wrongFirst: boolean) => Promise<void>,
+  /** False in the parents' test mode: the session must store no attempts. */
+  saves = true,
 ): Promise<number> {
+  const before = await countAttempts(page);
   await page.getByRole('button', { name: title }).click();
   const main = page.locator('main.session');
   await expect(main).toBeVisible();
@@ -146,7 +149,7 @@ export async function playSession(
   await expect(page.getByRole('heading', { name: 'Bravissima!' })).toBeVisible();
   expect(missed).toBe(true);
   expect(rounds).toBeGreaterThanOrEqual(6);
-  expect(await countAttempts(page)).toBe(rounds);
+  expect(await countAttempts(page)).toBe(saves ? before + rounds : before);
   return rounds;
 }
 

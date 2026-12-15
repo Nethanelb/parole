@@ -11,7 +11,7 @@ import type { ClipKind } from './config';
 import { UI_PHRASES } from './phrases';
 import {
   escapeXml,
-  LETTER_SOUND_RATE,
+  LETTER_SOUND_RATES,
   sentence,
   speak,
   syllables,
@@ -104,8 +104,10 @@ export function clipSource(
       break;
     }
     case 'letter': {
+      const speed = variant as keyof typeof LETTER_SOUND_RATES;
+      const kindOf = variant === 'name' ? 'name' : speed in LETTER_SOUND_RATES ? 'sound' : '';
       const l =
-        pack.letters.find((x) => x.letter === key && x.kind === variant) ?? fail('no such letter');
+        pack.letters.find((x) => x.letter === key && x.kind === kindOf) ?? fail('no such letter');
       if (l.kind === 'name') {
         text = l.say ?? l.letter;
         ssml = word(text, 100, locale);
@@ -113,9 +115,9 @@ export function clipSource(
       } else {
         const s = letterSound(l.ipa, l.letter);
         text = s.fallback;
-        rate = LETTER_SOUND_RATE;
+        rate = LETTER_SOUND_RATES[speed];
         ssml = withIpa(s.ipa, text, rate, locale);
-        label = `/${l.ipa}/ (sound of ${l.letter.toUpperCase()})`;
+        label = `/${l.ipa}/ (sound of ${l.letter.toUpperCase()}, ${rate}%)`;
       }
       break;
     }

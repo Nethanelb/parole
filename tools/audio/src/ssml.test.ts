@@ -16,9 +16,9 @@ describe('ssml', () => {
       '<speak xml:lang="it-IT">ma<break time="400ms"/>no</speak>',
     );
   });
-  it('phoneme uses IPA with a fallback text, at half speed (live fix: sounds were a blip)', () => {
+  it('phoneme uses IPA with a fallback text, at 75% (50% stretched L into an "i")', () => {
     expect(phoneme('dz', 'z')).toBe(
-      '<speak xml:lang="it-IT"><prosody rate="50%">' +
+      '<speak xml:lang="it-IT"><prosody rate="75%">' +
         '<phoneme alphabet="ipa" ph="dz">z</phoneme></prosody></speak>',
     );
     expect(phoneme('mː', 'mmm')).toContain('ph="mː"');
