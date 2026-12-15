@@ -1,6 +1,7 @@
 import { loadLanguage } from '@parole/content';
 import { buildSession, createRng, emptyProgress } from '@parole/core';
 import { describe, expect, it } from 'vitest';
+import { SYLLABLE_SOUND_GAP_MS } from '../shared';
 import { suonoLetteraGame } from '.';
 import { buildRound, eligible, exampleWord, findItem, itemsFor, meetCard } from './round';
 
@@ -29,13 +30,53 @@ describe('suono-lettera', () => {
     for (const i of itemsFor(pack)) {
       for (let seed = 1; seed < 15; seed++) {
         const round = buildRound(i, { pack, rng: createRng(seed) });
-        expect(round.clipIds.prompt).toBe(`it/letter/${i.letter}/sound`);
+        expect(round.clipIds.prompt).toEqual(
+          i.bySyllables
+            ? { ids: i.bySyllables.map((s) => `it/syllable/${s}`), gapMs: SYLLABLE_SOUND_GAP_MS }
+            : `it/letter/${i.letter}/sound`,
+        );
         expect(round.correctId).toBe(i.letter);
         expect(round.choices).toHaveLength(3);
         expect(new Set(round.choices).size).toBe(3);
         expect(round.choices).toContain(i.letter);
       }
     }
+  });
+
+  it('says every consonant by its syllables, vowels alone (the voice adds vowels to lone consonants)', () => {
+    const by = itemsFor(pack)
+      .filter((i) => i.bySyllables)
+      .map((i) => i.letter)
+      .sort();
+    expect(by.join('')).toBe('bcdfglmnpqrstvz');
+    // C and G keep their hard sound: never ce ci ge gi.
+    expect(item('c').bySyllables).toEqual(['ca', 'co', 'cu']);
+    // G keeps its hard sound: ga go gu, never ge gi.
+    expect(item('g').bySyllables).toEqual(['ga', 'go', 'gu']);
+    const r = buildRound(item('l'), { pack, rng: createRng(1) });
+    expect(r.clipIds.prompt).toEqual({
+      ids: ['it/syllable/la', 'it/syllable/le', 'it/syllable/li'],
+      gapMs: SYLLABLE_SOUND_GAP_MS,
+    });
+    // The hint plays the syllables again, then the example word.
+    expect(r.hintClipIds?.[0]).toEqual(r.clipIds.prompt);
+    // A vowel keeps its own sound.
+    expect(buildRound(item('a'), { pack, rng: createRng(1) }).clipIds.prompt).toBe(
+      'it/letter/a/sound',
+    );
+  });
+
+  it('meets a syllable letter with "la", then its syllables and an example word to tap', () => {
+    const card = meetCard(item('l'), pack, (_k, v) => v, 0);
+    expect(card.clips.normal).toBe('it/syllable/la');
+    expect(card.parts.slice(0, 3).map((p) => p.clipId)).toEqual([
+      'it/syllable/la',
+      'it/syllable/le',
+      'it/syllable/li',
+    ]);
+    expect(card.parts.at(-1)?.text.startsWith('l')).toBe(true);
+    expect(card.clips.after).toBe(card.parts.at(-1)?.clipId);
+    expect(meetCard(item('o'), pack, (_k, v) => v, 0).clips.normal).toBe('it/letter/o/sound');
   });
 
   it('only offers letters taught by the target letter stage, and never two with one sound', () => {
@@ -80,10 +121,13 @@ describe('suono-lettera', () => {
     expect(exampleWord('m', pack)?.text.startsWith('m')).toBe(true);
     const card = meetCard(item('m'), pack, (k, v) => `${k}:${v}`);
     expect(card.text).toBe('m');
-    expect(card.clips.normal).toBe('it/letter/m/sound');
-    // "M … mano": the example word plays right after the sound.
+    expect(card.clips.normal).toBe('it/syllable/ma');
+    // "ma … mano": the example word plays right after the first syllable.
     expect(card.clips.after).toBe(`it/word/${exampleWord('m', pack)?.id}/normal`);
-    expect(card.parts).toHaveLength(1);
+    // ma, me, mi, then the example word.
+    expect(card.parts).toHaveLength(4);
+    // A vowel meets with its own sound.
+    expect(meetCard(item('a'), pack, (_k, v) => v).clips.normal).toBe('it/letter/a/sound');
     expect(card.emoji).toBeTruthy();
     expect(suonoLetteraGame.meetCard?.(item('m'), pack).label).toBe('Ascolta il suono della m');
   });
@@ -133,7 +177,7 @@ describe('levels (S18b)', () => {
 describe('suono-lettera against memorising (S18c)', () => {
   it('rotates the example word on each meet (L: not always "lama")', () => {
     const label = (_k: string, v: string) => v;
-    const texts = [0, 1, 2].map((v) => meetCard(item('l'), pack, label, v).parts[0]?.text);
+    const texts = [0, 1, 2].map((v) => meetCard(item('l'), pack, label, v).parts.at(-1)?.text);
     expect(new Set(texts).size).toBe(3);
     for (const t of texts) expect(t?.startsWith('l')).toBe(true);
     expect(exampleWord('l', pack, 0)?.id).toBe(exampleWord('l', pack)?.id);

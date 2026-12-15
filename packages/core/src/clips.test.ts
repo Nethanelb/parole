@@ -48,6 +48,16 @@ describe('requiredClips', () => {
   });
 });
 
+describe('requiredClips with letters said by syllables', () => {
+  it("adds a letter's bySyllables syllables, even ones no word or open syllable has", () => {
+    const ids = requiredClips({
+      ...pack,
+      letters: [{ letter: 'q', kind: 'sound', bySyllables: ['qua', 'que', 'qui'] }],
+    });
+    for (const s of ['qua', 'que', 'qui']) expect(ids).toContain(`it/syllable/${s}`);
+  });
+});
+
 describe('requiredClips with a language', () => {
   it('adds every open syllable of the consonants with a sound, except noOpenSyllables', () => {
     const ids = requiredClips({

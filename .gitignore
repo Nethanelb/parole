@@ -22,6 +22,7 @@ credentials*.json
 # Generated audio (published via lesson packs, not git) and audition output
 tools/audio/out/
 tools/audio/audition/
+tools/audio/takes/
 
 # OS / editor
 .DS_Store

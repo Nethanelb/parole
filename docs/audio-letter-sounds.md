@@ -1,5 +1,23 @@
 # Letter sounds: how each one is made, and why
 
+> **Final state (2026-12-15, fix 7).** Letters are taught by syllables. The 45 letter syllables (`bySyllables`) and the vowel sounds are **Isabella HD, each take picked by the parents** (review `ok` in the manifest). Takes that drifted into English/French were remade with `--lang-tag`; go, pe and co also needed IPA (`pronunciation.json`). All other syllables (from words: "lu", "den"…) are **Palmira** (`kindVoice.syllable`; `letterSyllableVoice` keeps the letter syllables in Isabella HD). Il robot parla plays the word's `syl` clip (Palmira, "lu … na"), so a word never mixes voices.
+>
+> **Update (2026-12-15, fix 6): every consonant is said by its syllables; the parents pick each take.** Isabella HD adds a vowel to every lone consonant (P → "pe", S → "se-se", F → "fe-fe": hiss/vowel strips in the clips), so all consonants have `bySyllables` now (C "ca co cu", Q "qua que qui"); vowels stay alone. Il robot parla always says words syllable by syllable. Because each HD take differs, `pnpm audio:takes --ids … --n 3` writes takes to `tools/audio/takes/` (git-ignored), the parents pick on the listening page, and `pnpm audio:pick id=n,…` puts the take in place (same `genHash`, so `audio:generate` keeps it; review `ok`). Never `--force` a picked clip.
+>
+> **Update (2026-12-15, fix 5): letters, syllables and UI phrases are Isabella HD** (`it-IT-Isabella:DragonHDLatestNeural`, `voice` in `tools/audio/config.json`); words and sentences stay Palmira + Isabella (`kindVoice`). Why: Palmira says every R as one short tap, even in "rana" and "terra", so her "ra re ri" was "not Italian enough". The parents heard 8 voices and picked Isabella HD as the best rolled R. Notes on the HD voice:
+> - It honours `<phoneme alphabet="ipa">` and signed prosody rates (`-25%`; a bare `75%` means *faster* in Azure, which `azureRates` already handles).
+> - Its viseme events don't match the text, so the viseme check below can't be used for it; use speech-to-text and the parents' ear.
+> - It's generative: each take differs, and on tiny inputs it sometimes adds sounds ("pi" came out 2.9 s). After generating, compare clip lengths with the previous voice and regenerate (`--only <id> --force`) any that are much longer. M, F and T single sounds stay ~1.5× Palmira's in every take.
+>
+> **Update (2026-12-15, fix 4): B D G Z L R V are said by their syllables.** The parents marked these 7 wrong in every form, so the games no longer play them alone. Il suono della lettera plays "ba … be … bi" (G: "ga … go … gu", so it stays hard) from the existing syllable clips (`bySyllables` in `packages/content/data/it/letters.json`), and Il robot parla says a word with one of them syllable by syllable ("lu … po"). This is how Italian classes teach consonants (fonosillabico). The parents refused other voices or recordings: everything stays Palmira. P T C Q M N S F keep the single sounds below, which the parents approved.
+>
+> What was tried and failed for the 7, so nobody repeats it:
+> - IPA alone (`b`), IPA held (`lll`), IPA + schwa (`bə`): wrong, or "la"/"ba".
+> - Cutting the consonant out of a word Palmira says (round 2: start of "banana", "rana"…): Azure's viseme timings lag the sound by ~50 ms, so the cut kept the vowel ("ba"). Round 3 cut on measured loudness + brightness (word ends "snob", "sud"; double letters "palla", "terra", "ovvio"), no vowel left by measurement, and still sounded wrong to the parents.
+> - Palmira can't say a lone syllable either: as plain text she reads some as letter names.
+>
+> **Syllable clips with an IPA override** (`pronunciation.json`): ba, be, pa, pu, ca, na, ra, den, uc. As plain text Palmira read them as letter names; the viseme sequence shows it ("ra" → e-r-e-a, "pa" → p-i-a, "na" → e-n-e-a, "den" → d-i-e-n-n-e); with `<phoneme alphabet="ipa">` they come out as consonant + vowel. The other 141 syllables have the same visemes either way (open/closed "o" and "z" = "ts" aside). Check a new syllable the same way before shipping it.
+
 Letter-sound clips (`it/letter/<x>/sound`, `sound-mid`, `sound-fast`) are made by `letterSound` in `tools/audio/src/clip-ssml.ts`, voice Palmira, at 75 / 88 / 100%. **Don't change one rule for all consonants without listening.** Two earlier fixes each broke a letter that way.
 
 | Kind | Letters | How it's made | Why |

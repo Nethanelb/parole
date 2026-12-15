@@ -16,6 +16,7 @@ const config: AudioConfig = {
   voice: 'it-IT-PalmiraNeural',
   altVoices: ['it-IT-IsabellaNeural'],
   altVoiceKinds: ['word', 'sentence'],
+  kindVoice: {},
 };
 const IDS = [
   clip.word('mano'),
@@ -52,6 +53,36 @@ function dirs() {
 const noSleep = async () => {};
 
 describe('planJobs', () => {
+  it("says a letter's syllables (bySyllables) in letterSyllableVoice, other syllables in kindVoice", () => {
+    const split: AudioConfig = {
+      ...config,
+      voice: 'it-IT-Isabella:DragonHDLatestNeural',
+      letterSyllableVoice: 'it-IT-Isabella:DragonHDLatestNeural',
+      kindVoice: { word: 'it-IT-PalmiraNeural', syllable: 'it-IT-PalmiraNeural' },
+    };
+    // "ma" is one of M's syllables; "den" only comes from a word (dente).
+    const jobs = planJobs([clip.syllable('ma'), clip.syllable('den')], pack, split);
+    expect(jobs.map((j) => [j.id, j.voice])).toEqual([
+      ['it/syllable/ma', 'it-IT-Isabella:DragonHDLatestNeural'],
+      ['it/syllable/den', 'it-IT-PalmiraNeural'],
+    ]);
+  });
+
+  it('makes a kind in its own primary voice (kindVoice): letters in one, words in another', () => {
+    const split: AudioConfig = {
+      ...config,
+      voice: 'it-IT-Isabella:DragonHDLatestNeural',
+      kindVoice: { word: 'it-IT-PalmiraNeural', sentence: 'it-IT-PalmiraNeural' },
+    };
+    const jobs = planJobs([...IDS, clip.letter('m', 'sound')], pack, split);
+    const voiceOf = (file: string) => jobs.find((j) => j.file === file)?.voice;
+    expect(voiceOf('clips/it/word/mano/normal.mp3')).toBe('it-IT-PalmiraNeural');
+    expect(voiceOf('clips/it/word/mano/normal.isabella.mp3')).toBe('it-IT-IsabellaNeural');
+    expect(voiceOf('clips/it/sentence/s001/normal.mp3')).toBe('it-IT-PalmiraNeural');
+    expect(voiceOf('clips/it/ui/riprova.mp3')).toBe('it-IT-Isabella:DragonHDLatestNeural');
+    expect(voiceOf('clips/it/letter/m/sound.mp3')).toBe('it-IT-Isabella:DragonHDLatestNeural');
+  });
+
   it('makes every clip in the primary voice and words (normal) + sentences in alt voices', () => {
     const jobs = planJobs(IDS, pack, config);
     expect(jobs.map((j) => [j.file, j.voice, j.primary])).toEqual([

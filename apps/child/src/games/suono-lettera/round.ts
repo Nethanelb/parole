@@ -4,6 +4,9 @@
  * (`itemsFrom: 'custom'`), one per letter with a sound clip, each at the curriculum stage that
  * teaches it: core plays only letters she has reached, and previews the next stage's letters
  * after a meet round.
+ *
+ * Letters the voice can't say alone (B D G Z L R V: content's `bySyllables`) play their
+ * syllables instead, "ba … be … bi", as Italian classes teach them.
  */
 import type { LessonPack, Word } from '@parole/content';
 import {
@@ -15,8 +18,8 @@ import {
   pairKey,
   shuffle,
 } from '@parole/core';
-import { hasEmoji, italianPack } from '../shared';
-import type { MeetCard, Round, RoundContext } from '../types';
+import { hasEmoji, italianPack, SYLLABLE_SOUND_GAP_MS } from '../shared';
+import type { ClipRef, MeetCard, Round, RoundContext } from '../types';
 
 export const CHOICES = 3;
 /** Choices at level 3 (she knows the letter well). */
@@ -28,6 +31,8 @@ export interface SuonoLetteraItem extends CustomItem {
   /** The stage that teaches the letter. */
   stage: string;
   ipa: string;
+  /** Said through these syllables instead of alone (content's `bySyllables`). */
+  bySyllables?: readonly string[];
 }
 
 export interface SuonoLetteraRound extends Round {
@@ -50,8 +55,16 @@ export function itemsFor(pack: LessonPack): SuonoLetteraItem[] {
   for (const l of pack.letters) {
     if (l.kind !== 'sound') continue;
     const stage = letterStage(l.letter, pack);
-    if (stage)
-      out.push({ id: itemId(l.letter), stage, source: 'base', letter: l.letter, ipa: l.ipa });
+    if (!stage) continue;
+    const item: SuonoLetteraItem = {
+      id: itemId(l.letter),
+      stage,
+      source: 'base',
+      letter: l.letter,
+      ipa: l.ipa,
+    };
+    if (l.bySyllables) item.bySyllables = l.bySyllables;
+    out.push(item);
   }
   const rank = (i: SuonoLetteraItem) => order.get(i.stage) ?? 0;
   return out.sort((a, b) => rank(a) - rank(b) || (a.letter < b.letter ? -1 : 1));
@@ -63,6 +76,13 @@ export function eligible(
   pack: LessonPack = italianPack,
 ): SuonoLetteraItem[] {
   return itemsFor(pack);
+}
+
+/** What "the sound of the letter" plays: its sound clip, or its syllables one after the other. */
+export function soundOf(item: SuonoLetteraItem): ClipRef {
+  return item.bySyllables
+    ? { ids: item.bySyllables.map((s) => clip.syllable(s)), gapMs: SYLLABLE_SOUND_GAP_MS }
+    : clip.letter(item.letter, 'sound');
 }
 
 export function findItem(id: string, pack: LessonPack): SuonoLetteraItem | undefined {
@@ -111,7 +131,7 @@ export function buildRound(
   item: SuonoLetteraItem,
   { pack, rng, level = 1, pairs }: RoundContext,
 ): SuonoLetteraRound {
-  const sound = clip.letter(item.letter, 'sound');
+  const sound = soundOf(item);
   const { partner, choices } = choicesFor(
     item,
     pack,
@@ -167,15 +187,24 @@ export function exampleWord(letter: string, pack: LessonPack, variant = 0): Word
   return all.length > 0 ? all[Math.max(0, variant) % all.length] : undefined;
 }
 
-/** The meet round for a new letter: the letter (tap: its sound) and an example word (rotating). */
+/**
+ * The meet round for a new letter: the letter (tap: its sound) and an example word (rotating).
+ * A letter said by syllables plays its first syllable, and shows them all as parts to tap.
+ */
 export function meetCard(
   item: SuonoLetteraItem,
   pack: LessonPack,
   label: (key: 'letter' | 'word', value: string) => string,
   variant = 0,
 ): MeetCard {
-  const sound = clip.letter(item.letter, 'sound');
+  const first = item.bySyllables?.[0];
+  const sound = first ? clip.syllable(first) : clip.letter(item.letter, 'sound');
   const example = exampleWord(item.letter, pack, variant);
+  const syllables = (item.bySyllables ?? []).map((s) => ({
+    text: s,
+    label: label('word', s),
+    clipId: clip.syllable(s),
+  }));
   const card: MeetCard = {
     titleKey: 'meet.letterTitle',
     text: item.letter,
@@ -183,9 +212,18 @@ export function meetCard(
     clips: example
       ? { normal: sound, slow: sound, after: clip.word(example.id) }
       : { normal: sound, slow: sound },
-    parts: example
-      ? [{ text: example.text, label: label('word', example.text), clipId: clip.word(example.id) }]
-      : [],
+    parts: [
+      ...syllables,
+      ...(example
+        ? [
+            {
+              text: example.text,
+              label: label('word', example.text),
+              clipId: clip.word(example.id),
+            },
+          ]
+        : []),
+    ],
   };
   if (example) card.emoji = example.emoji;
   return card;

@@ -17,6 +17,17 @@ export const audioConfigSchema = z.object({
   /** Extra voices for `altVoiceKinds`; the player alternates them with the primary voice. */
   altVoices: z.array(z.string().min(1)).default([]),
   altVoiceKinds: z.array(z.enum(CLIP_KINDS)).default([]),
+  /**
+   * A different primary voice for some kinds (`{ "word": "it-IT-PalmiraNeural" }`): those clips
+   * are made in it instead of `voice` (alt voices still alternate with it). Lets letters and
+   * syllables move to a voice that rolls its R while words keep their two speakers.
+   */
+  kindVoice: z.partialRecord(z.enum(CLIP_KINDS), z.string().min(1)).default({}),
+  /**
+   * The voice of the syllables that stand in for a letter's sound (content's `bySyllables`),
+   * when `kindVoice.syllable` gives the other syllables (from words) another voice.
+   */
+  letterSyllableVoice: z.string().min(1).optional(),
   note: z.string().optional(),
 });
 export type AudioConfig = z.infer<typeof audioConfigSchema>;

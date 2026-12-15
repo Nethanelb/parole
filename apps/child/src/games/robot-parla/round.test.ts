@@ -1,8 +1,8 @@
 import { loadLanguage, type Word } from '@parole/content';
-import { buildSession, createRng, emptyProgress } from '@parole/core';
+import { buildSession, createRng, emptyProgress, requiredClips } from '@parole/core';
 import { describe, expect, it } from 'vitest';
 import { robotParlaGame } from '.';
-import { buildRound, eligible, GAP_MS, SLOW_GAP_MS, soundLetters } from './round';
+import { buildRound, eligible, soundLetters } from './round';
 
 const pack = loadLanguage('it');
 const word = (id: string): Word => {
@@ -32,15 +32,15 @@ describe('robot-parla', () => {
     expect(early.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('says the word sound by sound, slower on Piano and in the hint, then the slow word', () => {
+  it('says the word syllable by syllable in one clip (one voice), then the slow word in the hint', () => {
     const round = buildRound(word('mano'), { pack, rng: createRng(1) });
-    const sounds = ['m', 'a', 'n', 'o'].map((l) => `it/letter/${l}/sound`);
-    expect(round.clipIds.prompt).toEqual({ ids: sounds, gapMs: GAP_MS });
-    expect(round.clipIds.slow).toEqual({ ids: sounds, gapMs: SLOW_GAP_MS });
-    expect(round.hintClipIds).toEqual([{ ids: sounds, gapMs: SLOW_GAP_MS }, 'it/word/mano/slow']);
+    expect(round.clipIds.prompt).toBe('it/word/mano/syl');
+    expect(round.clipIds.slow).toBe('it/word/mano/syl');
+    expect(round.hintClipIds).toEqual(['it/word/mano/syl', 'it/word/mano/slow']);
     expect(round.winClipIds).toEqual(['it/word/mano/normal']);
-    expect(GAP_MS).toBe(350);
-    expect(SLOW_GAP_MS).toBe(600);
+    // Every robot word's syllable clip exists in the pack.
+    const clips = new Set(requiredClips(pack));
+    for (const w of robotWords) expect(clips.has(`it/word/${w.id}/syl`), w.id).toBe(true);
   });
 
   it('every letter of every robot word has a sound clip in the pack', () => {
