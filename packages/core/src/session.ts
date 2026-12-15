@@ -11,6 +11,7 @@ import {
   earlierWords,
   type PackWord,
   previewWords,
+  reachedItems,
   reviewWords,
   type SessionPack,
 } from './curriculum';
@@ -281,7 +282,8 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   const length = input.length ?? DEFAULT_LENGTH;
   const hard = input.hard ?? NO_HARD;
   if (game?.itemsFrom === 'custom') {
-    return buildCustomSession(game.eligible(pack.words), {
+    // Custom items with a stage (sentences) wait until she reaches it.
+    return buildCustomSession(reachedItems(game.eligible(pack.words), pack, position), {
       length: game.sessionLength ?? length,
       progress,
       rng,
@@ -359,8 +361,9 @@ export interface CustomSessionInput {
 const kindOf = (item: PackWord): string => (item as CustomItem).kind ?? '';
 
 /**
- * Plans a session of a `custom` game's own items (no curriculum, so no current / review /
- * preview split and no meet rounds). The rules that still apply:
+ * Plans a session of a `custom` game's own items (no current / review / preview split and no
+ * meet rounds; `buildSession` first drops items whose stage she hasn't reached). The rules that
+ * still apply:
  * - the first and last rounds are sure wins (a mastered item, else the easiest);
  * - the middle rounds are `current`, drawn by `wordWeight` (items with errors come more often);
  * - kinds alternate: round i has kind `kinds[(i + offset) % kinds.length]`;

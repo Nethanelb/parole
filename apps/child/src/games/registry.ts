@@ -5,9 +5,12 @@ import { battiSillabeGame } from './batti-sillabe';
 import { bdpqGame } from './bdpq';
 import { cheLetteraGame } from './che-lettera';
 import { costruisciParolaGame } from './costruisci-parola';
+import { dettatoGame } from './dettato';
 import { faiRimaGame } from './fai-rima';
+import { leggiTrovaGame } from './leggi-trova';
 import { qualeParolaGame } from './quale-parola';
 import type { AnyGame } from './types';
+import { unaODueGame } from './una-o-due';
 
 /** Home screen order. */
 export const TRACKS: readonly TrackId[] = ['ascolto', 'lettere', 'sillabe', 'parole', 'frasi'];
@@ -22,6 +25,9 @@ export const GAMES: readonly AnyGame[] = [
   cheLetteraGame,
   bdpqGame,
   costruisciParolaGame,
+  dettatoGame,
+  unaODueGame,
+  leggiTrovaGame,
   ...(WITH_DEMO ? [demoGame] : []),
 ];
 

@@ -441,4 +441,18 @@ describe('rule: custom items (itemsFrom: custom)', () => {
     expect(build({ game: bdpq }, 9)).toEqual(build({ game: bdpq }, 9));
     expect(build({ game: { ...bdpq, eligible: () => [] } }, 1)).toEqual([]);
   });
+  it('leaves out items whose stage she has not reached (e.g. sentences)', () => {
+    const staged: CustomItem[] = ['s2', 's3', 's4', 's5'].map((stage) => ({
+      id: `sent-${stage}`,
+      stage,
+      source: 'base',
+    }));
+    const reading: GameDef = { ...bdpq, id: 'leggi-trova', eligible: () => staged };
+    for (let seed = 1; seed <= 30; seed++) {
+      const plan = build({ game: reading, position: position('s3') }, seed);
+      expect(plan).toHaveLength(8);
+      expect(new Set(plan.map((r) => r.itemId))).toEqual(new Set(['sent-s2', 'sent-s3']));
+    }
+    expect(build({ game: reading, position: position('s1') }, 1)).toEqual([]);
+  });
 });

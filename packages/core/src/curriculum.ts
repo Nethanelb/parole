@@ -62,6 +62,24 @@ export function previewWords(pack: SessionPack, pos: CurriculumPosition): PackWo
   return pack.words.filter((w) => w.source !== 'notebook' && w.stage !== null && next.has(w.stage));
 }
 
+/**
+ * Items she can play at her stage: those with no stage (e.g. the letters b d p q) and those whose
+ * stage is at or before hers (e.g. sentences she can read). Items with an unknown stage are left out.
+ */
+export function reachedItems<T extends PackWord>(
+  items: readonly T[],
+  pack: SessionPack,
+  pos: CurriculumPosition,
+): T[] {
+  const orders = stageOrders(pack);
+  const cur = currentOrder(pack, pos);
+  return items.filter((w) => {
+    if (w.stage === null) return true;
+    const order = orders.get(w.stage);
+    return order !== undefined && order <= cur;
+  });
+}
+
 /** Words from stages before the current one (base words only). */
 export function earlierWords(pack: SessionPack, pos: CurriculumPosition): PackWord[] {
   const orders = stageOrders(pack);

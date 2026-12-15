@@ -382,3 +382,46 @@
   max-width: 320px;
   font-size: 1.3rem;
 }
+
+/* Dettato (S13): up to 8 letter slots must fit a phone row; slots aren't tap targets. */
+.game-dettato .p-slots {
+  gap: 6px;
+}
+
+.game-dettato .p-slot {
+  min-width: 36px;
+  padding: 4px 6px;
+  font-size: 1.6rem;
+}
+
+.game-dettato .p-tile {
+  min-width: var(--tap);
+  padding: 8px 10px;
+}
+
+.game-tools {
+  display: flex;
+  margin-top: 12px;
+}
+
+/* Una o due (S13): the two spellings, big. */
+.word-option .p-option {
+  font-size: 1.8rem;
+}
+
+/* Leggi e trova (S13): large, spaced, left-aligned; every other word in another colour. */
+.sentence {
+  margin: 10px 0 4px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.7;
+  word-spacing: 0.3em;
+}
+
+.sentence-w1 {
+  color: var(--ink);
+}
+
+.sentence-w2 {
+  color: var(--alt);
+}

@@ -71,5 +71,21 @@
   "games.bdpq.see": "Trova la stessa lettera",
   "games.bdpq.hear": "Quale lettera senti?",
   "games.bdpq.hint": "Quasi! {hint}",
-  "games.bdpq.letter": "La lettera {letter}"
+  "games.bdpq.letter": "La lettera {letter}",
+  "games.dettato.title": "Dettato magico",
+  "games.dettato.subtitle": "ascolta e scrivi la parola",
+  "games.dettato.question": "Ascolta e scrivi la parola",
+  "games.dettato.hint": "Quasi! Ascolta piano e riprova.",
+  "games.dettato.slots": "La parola",
+  "games.dettato.empty": "vuoto",
+  "games.dettato.tiles": "Le lettere",
+  "games.dettato.undo": "Cancella l'ultima lettera",
+  "games.una-o-due.title": "Una o due?",
+  "games.una-o-due.subtitle": "palla o pala? una lettera o due?",
+  "games.una-o-due.question": "Come si scrive?",
+  "games.una-o-due.hint": "Quasi! Ascolta: senti la lettera due volte?",
+  "games.leggi-trova.title": "Leggi e trova",
+  "games.leggi-trova.subtitle": "leggi la frase e trova il disegno",
+  "games.leggi-trova.question": "Leggi e trova il disegno",
+  "games.leggi-trova.hint": "Quasi! Leggi piano, una parola alla volta (o tocca 🔊)."
 }
