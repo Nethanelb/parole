@@ -2,6 +2,8 @@
   "app.title": "Parole",
   "home.sampleWord": "mano",
   "home.calm": "Respiriamo",
+  "home.listen": "Ascolta la parola",
+  "audio.preparing": "Preparo i suoni… {pct}%",
   "stars.label": "{n} stelle",
   "update.message": "C'è una versione nuova ✨",
   "update.action": "Aggiorna",

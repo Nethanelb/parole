@@ -16,6 +16,8 @@ export interface Settings {
   parentPin: string | undefined;
   /** Result of `navigator.storage.persist()`: null if the browser can't do it, undefined before asking. */
   storagePersisted: boolean | null | undefined;
+  /** The audio manifest version whose clips are all in the `parole-audio-v1` cache, and when. */
+  audioPreloaded: { version: number; ts: number } | undefined;
 }
 
 export type SettingKey = keyof Settings;
@@ -34,6 +36,7 @@ const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Sett
   album: () => [],
   parentPin: () => undefined,
   storagePersisted: () => undefined,
+  audioPreloaded: () => undefined,
 };
 
 function isIdKey(key: SettingKey): key is 'childId' | 'deviceId' {

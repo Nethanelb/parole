@@ -1,0 +1,4408 @@
+{
+  "version": 1,
+  "clips": {
+    "it/letter/a/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/b/name": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/b/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/d/name": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/d/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/e/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/f/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/i/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/l/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/m/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/n/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/o/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/p/name": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/p/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/q/name": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/r/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/s/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/t/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/u/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/v/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/letter/z/sound": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s001/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s002/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s003/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s004/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s005/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s006/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s007/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s008/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s009/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s010/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s011/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s012/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s013/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s014/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s015/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s016/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s017/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s018/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s019/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s020/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s021/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s022/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/sentence/s023/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/a": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/al": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/an": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ba": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ban": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/bar": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/be": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/boc": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/bra": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/bro": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/bru": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ca": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/cap": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ce": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/cel": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/che": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/chi": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/chia": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/chie": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/chio": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/chiu": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ci": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/cia": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ciao": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/cie": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/cio": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/co": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/cuo": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/da": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/den": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/di": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/do": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/dro": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/du": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/e": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/el": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/fa": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/fal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/fan": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/far": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/fio": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/fo": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/fra": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/fun": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/fuo": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/gal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/gat": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ge": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ghe": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ghi": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ghia": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/gi": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/gia": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/gio": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/glia": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/glio": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/gno": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/go": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/gu": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/gui": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/i": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ia": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/in": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/la": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/le": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/li": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/lie": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/lio": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/lo": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/lu": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ma": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/mam": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/me": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/men": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/mi": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/mo": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/mu": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/muc": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/na": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ne": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ni": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/no": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/non": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/nu": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/o": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/oc": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/pa": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/pal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/pe": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/pel": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/pi": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/pin": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/piu": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/piz": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/po": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/pà": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/qua": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/qui": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ra": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/raf": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/re": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ri": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ro": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/sa": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/sce": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/sci": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/se": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/so": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/stel": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ta": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/taz": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/te": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ti": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/to": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/tra": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/tre": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/u": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/uc": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/un": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/uo": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/va": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/val": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ve": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/vo": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/vol": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/za": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/zai": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/zan": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/ze": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/zi": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/zio": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/syllable/zuc": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/ui/ancora-una-volta": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/ui/ascolta": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/ui/ben-fatto": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/ui/bravissima": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/ui/respiriamo": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/ui/riprova": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/aghi/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/aghi/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/aghi/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/aglio/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/aglio/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/aglio/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/albero/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/albero/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/albero/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/amiche/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/amiche/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/amiche/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/amo/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/amo/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/amo/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/amore/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/amore/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/amore/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/anatra/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/anatra/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/anatra/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ancora/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ancora/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ancora/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ape/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ape/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ape/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/aquila/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/aquila/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/aquila/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/aquilone/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/aquilone/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/aquilone/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/bacio/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/bacio/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/bacio/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/bagno/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/bagno/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/bagno/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/banana/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/banana/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/banana/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/banca/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/banca/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/banca/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/barca/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/barca/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/barca/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/bocca/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/bocca/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/bocca/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/bruco/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/bruco/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/bruco/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/camicia/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/camicia/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/camicia/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cane/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cane/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cane/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cappello/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cappello/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cappello/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/carota/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/carota/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/carota/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/casa/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/casa/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/casa/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cavallo/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cavallo/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cavallo/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/chiave/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/chiave/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/chiave/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/chiesa/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/chiesa/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/chiesa/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/chiodo/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/chiodo/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/chiodo/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/chiuso/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/chiuso/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/chiuso/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ciao/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ciao/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ciao/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cielo/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cielo/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cielo/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cigno/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cigno/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cigno/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ciliegia/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ciliegia/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ciliegia/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cocomero/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cocomero/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cocomero/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/colazione/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/colazione/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/colazione/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cometa/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cometa/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cometa/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/coniglio/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/coniglio/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/coniglio/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/corona/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/corona/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/corona/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cuoco/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cuoco/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cuoco/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cuore/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cuore/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/cuore/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/dado/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/dado/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/dado/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/dente/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/dente/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/dente/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/dito/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/dito/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/dito/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/duna/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/duna/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/duna/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/elefante/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/elefante/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/elefante/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/elmo/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/elmo/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/elmo/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/famiglia/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/famiglia/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/famiglia/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/farfalla/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/farfalla/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/farfalla/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fata/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fata/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fata/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fiore/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fiore/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fiore/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/foca/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/foca/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/foca/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/foglia/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/foglia/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/foglia/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fragola/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fragola/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fragola/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fungo/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fungo/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fungo/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fuochi/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fuochi/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fuochi/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fuoco/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fuoco/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/fuoco/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/gallina/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/gallina/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/gallina/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/gatto/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/gatto/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/gatto/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/gelato/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/gelato/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/gelato/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ghiro/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ghiro/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ghiro/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/giochi/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/giochi/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/giochi/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/giraffa/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/giraffa/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/giraffa/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/gufo/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/gufo/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/gufo/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/indice/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/indice/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/indice/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/isola/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/isola/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/isola/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lago/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lago/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lago/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lama/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lama/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lama/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lana/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lana/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lana/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/legno/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/legno/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/legno/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lezione/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lezione/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lezione/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/libro/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/libro/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/libro/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/limone/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/limone/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/limone/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/liquido/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/liquido/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/liquido/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/luce/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/luce/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/luce/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lumaca/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lumaca/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lumaca/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/luna/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/luna/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/luna/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lupo/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lupo/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/lupo/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mago/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mago/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mago/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/maiale/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/maiale/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/maiale/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mamma/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mamma/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mamma/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mano/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mano/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mano/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/matita/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/matita/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/matita/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/medusa/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/medusa/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/medusa/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mela/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mela/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mela/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mensa/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mensa/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mensa/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mimosa/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mimosa/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mimosa/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mora/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mora/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mora/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/moto/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/moto/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/moto/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mucca/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mucca/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/mucca/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/muro/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/muro/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/muro/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/naso/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/naso/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/naso/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nave/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nave/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nave/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/neve/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/neve/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/neve/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nido/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nido/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nido/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/noce/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/noce/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/noce/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nonno/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nonno/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nonno/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nota/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nota/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nota/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nuvola/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nuvola/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/nuvola/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/occhiali/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/occhiali/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/occhiali/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/occhio/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/occhio/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/occhio/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/oche/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/oche/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/oche/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/olio/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/olio/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/olio/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/oro/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/oro/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/oro/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/orologio/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/orologio/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/orologio/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/palla/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/palla/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/palla/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pane/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pane/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pane/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/panino/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/panino/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/panino/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/papà/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/papà/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/papà/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/patata/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/patata/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/patata/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pera/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pera/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pera/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pesce/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pesce/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pesce/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pila/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pila/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pila/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pinguino/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pinguino/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pinguino/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pino/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pino/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pino/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/piuma/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/piuma/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/piuma/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pizza/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pizza/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pizza/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/polizia/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/polizia/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/polizia/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pomodoro/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pomodoro/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pomodoro/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pozione/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pozione/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/pozione/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/quadro/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/quadro/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/quadro/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ragno/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ragno/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/ragno/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/rana/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/rana/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/rana/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/regina/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/regina/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/regina/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/righe/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/righe/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/righe/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/rosa/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/rosa/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/rosa/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sale/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sale/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sale/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sapone/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sapone/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sapone/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sci/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sci/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sci/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/scivolo/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/scivolo/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/scivolo/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sera/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sera/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sera/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sole/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sole/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/sole/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/stella/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/stella/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/stella/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/tazza/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/tazza/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/tazza/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/topo/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/topo/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/topo/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/toro/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/toro/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/toro/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/treno/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/treno/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/treno/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/uccello/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/uccello/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/uccello/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/unghia/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/unghia/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/unghia/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/uovo/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/uovo/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/uovo/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/uva/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/uva/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/uva/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/valigia/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/valigia/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/valigia/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/vaso/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/vaso/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/vaso/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/vela/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/vela/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/vela/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/volpe/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/volpe/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/volpe/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zaino/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zaino/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zaino/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zanzara/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zanzara/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zanzara/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zebra/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zebra/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zebra/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zero/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zero/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zero/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zio/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zio/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zio/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zucca/normal": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zucca/slow": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    },
+    "it/word/zucca/syl": {
+      "file": "clips/_silence.mp3",
+      "durationMs": 324,
+      "sha256": "aeaee8b5f2b50117e24da74997a0e7e9ef64c54b2ba853d9e23f0599149e3575",
+      "source": "placeholder",
+      "review": "pending"
+    }
+  }
+}

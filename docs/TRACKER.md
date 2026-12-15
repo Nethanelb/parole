@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S09** |
+| Next session | **S10** |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S09 (Audio player and manifest): docs/sessions/S09-audio-player.md.
-Context from the last session: the player must not import Dexie (`pnpm deps` blocks it outside `apps/child/src/data/`): log gaps with `missingClipsRepo.record(clipId)` from `src/data`, and store "audio preloaded" as a new key in `Settings`/`DEFAULTS` in `src/data/settings.ts`. Data-layer tests use `dbOnce()` from `src/data/testing.ts`.
+Do session S10 (Game framework, session runner, home, calm corner, meet round): docs/sessions/S10-game-framework.md.
+Context from the last session: audio is ready: `player.play(clip.word(id))` from `src/audio` returns 'played' | 'missing' | 'stopped' | 'blocked' (show the word on 'missing'; start audio from a tap). New spoken phrases go in core's `UI_CLIP_KEYS` + `pnpm audio:placeholders`. Home's 🔊 button is used by `e2e/audio.spec.ts`; keep or move that test when rebuilding home.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -66,8 +66,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S06 | [Core: language config, progress, weighting](sessions/S06-core-progress.md) | DONE |
 | S07 | [Core: session builder (mix and confidence rules)](sessions/S07-core-session-builder.md) | DONE |
 | S08 | [Child data layer (Dexie)](sessions/S08-data-layer.md) | DONE |
-| S09 | [Audio player and manifest](sessions/S09-audio-player.md) | NEXT |
-| S10 | [Game framework, session runner, home, calm corner, meet round](sessions/S10-game-framework.md) | TODO |
+| S09 | [Audio player and manifest](sessions/S09-audio-player.md) | DONE |
+| S10 | [Game framework, session runner, home, calm corner, meet round](sessions/S10-game-framework.md) | NEXT |
 | S11 | [Games: Quale parola, Che lettera, Costruisci la parola](sessions/S11-games-a.md) | TODO |
 | S12 | [Games: Fai rima, Batti le sillabe, b d p q](sessions/S12-games-b.md) | TODO |
 | S13 | [Games: Dettato, Una o due, Leggi e trova](sessions/S13-games-c.md) | TODO |
@@ -92,9 +92,12 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-15 | S06 | `core`: `types.ts` (Attempt, ids), `rng.ts` (mulberry32), `lang.ts` (replaces `letters.ts`), `progress.ts` (fold + `applyAttempt`, preview grace, stars, new words per week), `adaptive.ts` (weight with error aging); unit tests for each | #6 |
 | 2026-12-15 | S07 | `core`: `curriculum.ts` (`SessionPack`, `CurriculumPosition`, current/preview/review pools), `session.ts` (`buildSession`, one exported function per rule), `adjust.ts` (`adjustAfterMiss`); simulated 200-session tests; architecture "How sessions are built" | #7 |
 | 2026-12-15 | S08 | `apps/child/src/data/`: Dexie `parole` v1 (5 stores), `attemptsRepo` (log row + snapshot in one tx), `progressRepo` (rebuild when stale), typed `settingsRepo`, `requestPersistence`, `getActivePack`, `missingClipsRepo`; fake-indexeddb tests incl. 1,000 attempts and a test-only v2 upgrade; `pnpm deps` now blocks Dexie imports outside `data/` | #8 |
+| 2026-12-15 | S09 | `core/clips.ts` (clip ids, `requiredClips`), `audioManifestSchema`, `audio-assets` manifest (629 ids → one 1.3 KB silent MP3) + `pnpm audio:placeholders`, Vite copy to `audio/`, child `player` (pool, missing log + `clip-missing` event), first-run preload with progress bar, no-speech grep test, offline audio e2e | #9 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S09: games import `player` and `clip` (`../audio`, `@parole/core`): `await player.play(clip.word(id))` resolves `'played'|'missing'|'stopped'|'blocked'`; on `'missing'` show the word (a `clip-missing` window event also fires). `'blocked'` = no user tap yet: start audio from a tap. New spoken phrases go in `UI_CLIP_KEYS`, then run `pnpm audio:placeholders` (a unit test fails on a stale manifest). Home has a temporary 🔊 button (`data-audio` = last result) that the audio e2e uses: keep it or move the test when S10 rebuilds home.
+- S09: the silent MP3 is hand-built (no encoder needed) and plays in Chromium. Unit tests that read files via `import.meta.url` need `// @vitest-environment node` (happy-dom's URL isn't `file:`).
 - S08: import storage only from `src/data` (index.ts); `pnpm deps` fails on `dexie`/`data/db` imports elsewhere in the child app. Repos are singletons on `getDb()`; tests use `createXRepo(dbOnce())` from `src/data/testing.ts` (fresh fake `IDBFactory` each). For S09, use `missingClipsRepo.record(clipId)`; add new settings (e.g. "audio preloaded") to `Settings` + `DEFAULTS` in `settings.ts`.
 - S08: snapshot is "fresh" when `progress.attempts === attempts.count()`; an attempt older than `lastAttemptTs` triggers a full fold. `settingsRepo.get('position')` defaults to the first stage (`vowels`, `setBy: 'auto'`). Dexie 4 opens a newer-version DB without error, so don't rely on that. Python on Windows writes CRLF: normalise with `sed -i 's/\r$//'`.
 - S07: `length` counts **scored** rounds; `meet` rounds come on top (default mix → 6 or 7 rounds). The mix applies to the middle rounds (length − 2 sure wins) and is measured in items (a meet + its preview = 1 item). Mastered = `ok ≥ 2 && koRecent === 0` (`isMastered`). Without a `game`, rounds have no `gameId` (except `meet`): the runner must pick an `allowsPreview` game for `preview` rounds.

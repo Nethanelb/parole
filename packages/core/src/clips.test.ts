@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { type ClipPack, clip, clipsFor, requiredClips, UI_CLIP_KEYS } from './clips';
+
+const pack: ClipPack = {
+  lang: 'it',
+  words: [
+    { id: 'mano', syllables: ['ma', 'no'] },
+    { id: 'mare', syllables: ['ma', 're'] },
+  ],
+  letters: [
+    { letter: 'm', kind: 'sound' },
+    { letter: 'M', kind: 'name' },
+  ],
+  sentences: [{ id: 's012' }],
+};
+
+describe('clip ids', () => {
+  it('builds predictable paths', () => {
+    expect(clip.word('mano', 'slow')).toBe('it/word/mano/slow');
+    expect(clip.word('mano')).toBe('it/word/mano/normal');
+    expect(clip.letter('M', 'sound')).toBe('it/letter/m/sound');
+    expect(clip.syllable('Ma')).toBe('it/syllable/ma');
+    expect(clip.sentence('s012')).toBe('it/sentence/s012/normal');
+    expect(clip.ui('bravissima')).toBe('it/ui/bravissima');
+    expect(clipsFor('fr').word('main')).toBe('fr/word/main/normal');
+  });
+});
+
+describe('requiredClips', () => {
+  const ids = requiredClips(pack);
+
+  it('covers every word variant, syllable, letter, sentence and UI phrase', () => {
+    for (const w of pack.words) {
+      for (const v of ['normal', 'slow', 'syl'] as const) expect(ids).toContain(clip.word(w.id, v));
+      for (const s of w.syllables) expect(ids).toContain(clip.syllable(s));
+    }
+    expect(ids).toContain('it/letter/m/sound');
+    expect(ids).toContain('it/letter/m/name');
+    expect(ids).toContain('it/sentence/s012/normal');
+    for (const k of UI_CLIP_KEYS) expect(ids).toContain(clip.ui(k));
+  });
+
+  it('is sorted and has no duplicates (shared syllable "ma" appears once)', () => {
+    expect(ids).toEqual([...new Set(ids)].sort());
+    expect(ids.filter((id) => id === 'it/syllable/ma')).toHaveLength(1);
+    expect(ids).toHaveLength(6 + 3 + 2 + 1 + UI_CLIP_KEYS.length);
+  });
+});

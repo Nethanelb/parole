@@ -9,6 +9,7 @@ export function isLanguageCode(value: string): value is LanguageCode {
 
 export * from './adaptive';
 export * from './adjust';
+export * from './clips';
 export * from './curriculum';
 export * from './lang';
 export * from './progress';

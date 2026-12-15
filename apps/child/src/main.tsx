@@ -2,6 +2,7 @@ import '@parole/ui/styles.css';
 import './app.css';
 import { render } from 'preact';
 import { App } from './app/App';
+import { startPreload } from './audio';
 import { requestPersistence, settingsRepo } from './data';
 
 const root = document.getElementById('app');
@@ -12,4 +13,6 @@ if (root) render(<App />, root);
 void settingsRepo
   .ids()
   .then(() => requestPersistence())
+  // Then download the clips (first run, or a new manifest), with a progress bar on home.
+  .then(() => startPreload())
   .catch((error: unknown) => console.warn('[parole] storage setup failed', error));

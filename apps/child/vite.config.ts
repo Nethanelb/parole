@@ -1,14 +1,58 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import preact from '@preact/preset-vite';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // GitHub Pages project site: the child app lives at /parole/. CI may override with BASE_PATH.
 const base = process.env.BASE_PATH ?? '/parole/';
 
+const AUDIO_ASSETS = fileURLToPath(new URL('../../packages/audio-assets', import.meta.url));
+
+/** `manifest.json` plus every file under `clips/`, as paths relative to the package. */
+function audioFiles(): string[] {
+  const walk = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
+    );
+  const clips = join(AUDIO_ASSETS, 'clips');
+  const files = existsSync(clips) ? walk(clips).filter((f) => !f.endsWith('.gitkeep')) : [];
+  return ['manifest.json', ...files.map((f) => relative(AUDIO_ASSETS, f).replaceAll('\\', '/'))];
+}
+
+/** Copies @parole/audio-assets into the build under `audio/`, and serves it in dev. */
+function audioAssets(): Plugin {
+  return {
+    name: 'parole-audio-assets',
+    generateBundle() {
+      for (const file of audioFiles()) {
+        this.emitFile({
+          type: 'asset',
+          fileName: `audio/${file}`,
+          source: readFileSync(join(AUDIO_ASSETS, file)),
+        });
+      }
+    },
+    configureServer(server) {
+      const prefix = `${base}audio/`;
+      server.middlewares.use((req, res, next) => {
+        const path = req.url?.split('?')[0] ?? '';
+        if (!path.startsWith(prefix)) return next();
+        const file = decodeURIComponent(path.slice(prefix.length));
+        if (!audioFiles().includes(file)) return next();
+        res.setHeader('Content-Type', file.endsWith('.json') ? 'application/json' : 'audio/mpeg');
+        res.end(readFileSync(join(AUDIO_ASSETS, file)));
+      });
+    },
+  };
+}
+
 export default defineConfig({
   base,
   plugins: [
     preact(),
+    audioAssets(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
@@ -39,7 +83,9 @@ export default defineConfig({
       },
       workbox: {
         // App shell + the self-hosted Andika font (woff2 only: every target browser reads it).
-        globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
+        // The audio manifest is precached too; clip files go to the runtime cache below
+        // (downloaded on first run by src/audio/preload.ts).
+        globPatterns: ['**/*.{js,css,html,png,svg,woff2}', 'audio/manifest.json'],
         navigateFallback: 'index.html',
         // The parent app lives inside this scope (/parole/parents/); never answer it with the child shell.
         navigateFallbackDenylist: [new RegExp(`^${base}parents/`)],
@@ -49,6 +95,7 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
+            // Must match src/audio/preload.ts (AUDIO_CACHE), which fills this cache.
             urlPattern: /\/(clips|packs)\//,
             handler: 'CacheFirst',
             options: {
