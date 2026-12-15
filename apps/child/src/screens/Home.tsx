@@ -1,6 +1,6 @@
 /**
  * Home: one section per track with a button per game she can play at her stage (empty tracks
- * are hidden), her stars, the breathing corner and a small link for the parents.
+ * are hidden), her stars, her word album, the breathing corner and a small link for the parents.
  */
 import type { CurriculumPosition, PackStage } from '@parole/core';
 import { Stars } from '@parole/ui';
@@ -42,6 +42,15 @@ export function Home({
         <Stars count={stars} label={t('stars.label', { n: stars })} />
       </header>
       <PreloadBar />
+      <button type="button" class="big album-btn" onClick={() => navigate({ name: 'album' })}>
+        <span class="ic" aria-hidden="true">
+          📒
+        </span>
+        <span>
+          {t('home.album')}
+          <small>{t('home.albumSub')}</small>
+        </span>
+      </button>
       {sections.map(({ track, games: list }) => (
         <section key={track} class="track" aria-labelledby={`track-${track}`}>
           <h2 id={`track-${track}`} class="track-title">

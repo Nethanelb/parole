@@ -1,0 +1,159 @@
+/**
+ * The local parent area (English): progress, class stage, practice mix, notebook words,
+ * this device and the calm tips. Everything is read from and saved to this phone only.
+ */
+import type { LessonPack } from '@parole/content';
+import type { CurriculumPosition, Progress } from '@parole/core';
+import { useEffect, useState } from 'preact/hooks';
+import {
+  attemptsRepo,
+  getActivePack,
+  localWordsRepo,
+  type MissingClip,
+  missingClipsRepo,
+  type NotebookWord,
+  progressRepo,
+  settingsRepo,
+} from '../data';
+import { tp } from '../i18n';
+import { DeviceCard } from './DeviceCard';
+import { MixCard } from './MixCard';
+import { type MixPercent, toMix, toPercent } from './mix';
+import { NotebookCard } from './NotebookCard';
+import { ProgressCard } from './ProgressCard';
+import { StageCard } from './StageCard';
+import {
+  confusedPairs,
+  newWordsThisWeek,
+  skillRows,
+  timePlayedMs,
+  trickiestWords,
+  weekStart,
+} from './stats';
+import { TipsCard } from './TipsCard';
+
+/** Set at build time (vite.config.ts); 'dev' in tests and dev builds without it. */
+const APP_VERSION: string = import.meta.env.VITE_APP_VERSION ?? 'dev';
+
+interface ParentData {
+  pack: LessonPack;
+  progress: Progress;
+  position: CurriculumPosition;
+  mix: MixPercent;
+  words: NotebookWord[];
+  weekTimestamps: number[];
+  attempts: number;
+  persisted: boolean | null | undefined;
+  missing: MissingClip[];
+}
+
+async function loadParentData(now: number): Promise<ParentData> {
+  const [pack, progress, position, mix, words, week, attempts, persisted, missing] =
+    await Promise.all([
+      getActivePack(),
+      progressRepo.get(),
+      settingsRepo.get('position'),
+      settingsRepo.get('mix'),
+      localWordsRepo.all(),
+      attemptsRepo.since(weekStart(now)),
+      attemptsRepo.count(),
+      settingsRepo.get('storagePersisted'),
+      missingClipsRepo.all(),
+    ]);
+  return {
+    pack,
+    progress,
+    position,
+    mix: toPercent(mix),
+    words,
+    weekTimestamps: week.map((a) => a.ts),
+    attempts,
+    persisted,
+    missing,
+  };
+}
+
+const warn = (what: string) => (error: unknown) =>
+  console.warn(`[parole] could not ${what}`, error);
+
+export function ParentView({ onBack }: { onBack: () => void }) {
+  const [data, setData] = useState<ParentData | undefined>();
+  const [stageSaved, setStageSaved] = useState(false);
+  const [now] = useState(() => Date.now());
+
+  const reload = () => loadParentData(now).then(setData).catch(warn('load the parent view'));
+  // Load once on open.
+  useEffect(() => void reload(), []);
+
+  const header = (
+    <header class="top">
+      <button type="button" class="link" onClick={onBack}>
+        ← {tp('parent.back')}
+      </button>
+      <h1>{tp('parent.title')}</h1>
+    </header>
+  );
+
+  if (!data) {
+    return (
+      <main class="screen parent" lang="en">
+        {header}
+        <p>{tp('parent.loading')}</p>
+      </main>
+    );
+  }
+
+  const { pack, progress } = data;
+  return (
+    <main class="screen parent" lang="en">
+      {header}
+      <p class="aid">{tp('parent.aid')}</p>
+      <StageCard
+        curriculum={pack.curriculum}
+        stageId={data.position.stageId}
+        saved={stageSaved}
+        onChange={(stageId) => {
+          const position: CurriculumPosition = { stageId, setBy: 'parent', ts: Date.now() };
+          setData({ ...data, position });
+          settingsRepo
+            .set('position', position)
+            .then(() => setStageSaved(true))
+            .catch(warn('save the stage'));
+        }}
+      />
+      <ProgressCard
+        skills={skillRows(progress)}
+        tricky={trickiestWords(progress, pack.words)}
+        pairs={confusedPairs(progress)}
+        newThisWeek={newWordsThisWeek(progress, now)}
+        minutesThisWeek={Math.round(timePlayedMs(data.weekTimestamps) / 60_000)}
+      />
+      <MixCard
+        mix={data.mix}
+        onChange={(mix) => {
+          setData({ ...data, mix });
+          settingsRepo.set('mix', toMix(mix)).catch(warn('save the mix'));
+        }}
+      />
+      <NotebookCard
+        words={data.words}
+        curriculum={pack.curriculum}
+        onAdd={async (word) => {
+          await localWordsRepo.put(word);
+          await reload();
+        }}
+        onRemove={async (id) => {
+          await localWordsRepo.remove(id);
+          await reload();
+        }}
+      />
+      <DeviceCard
+        persisted={data.persisted}
+        attempts={data.attempts}
+        missing={data.missing}
+        version={APP_VERSION}
+      />
+      <TipsCard />
+    </main>
+  );
+}

@@ -51,6 +51,11 @@ export function createAttemptsRepo(source: DbSource, options: AttemptsRepoOption
       return source().attempts.orderBy('ts').toArray();
     },
 
+    /** Attempts at or after `ts`, in log order (e.g. this week's, for time played). */
+    async since(ts: number): Promise<StoredAttempt[]> {
+      return source().attempts.where('ts').aboveOrEqual(ts).sortBy('ts');
+    },
+
     async count(): Promise<number> {
       return source().attempts.count();
     },

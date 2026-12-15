@@ -1,10 +1,12 @@
 import { loadLanguage, type Word } from '@parole/content';
 import { buildSession, type CurriculumPosition, createRng, emptyProgress } from '@parole/core';
 import { describe, expect, it } from 'vitest';
-import { getActivePack, mergeWords } from './pack';
+import type { NotebookWord } from './db';
+import { createLocalWordsRepo } from './localWords';
+import { getActivePack, getHardWords, mergeWords } from './pack';
 import { dbOnce, testDb } from './testing';
 
-function word(id: string, over: Partial<Word> = {}): Word {
+function word(id: string, over: Partial<NotebookWord> = {}): NotebookWord {
   return {
     id,
     text: id,
@@ -14,6 +16,7 @@ function word(id: string, over: Partial<Word> = {}): Word {
     stage: 'm-p-l',
     source: 'notebook',
     reviewed: true,
+    wrote: '',
     ...over,
   };
 }
@@ -40,6 +43,18 @@ describe('getActivePack', () => {
       syllables: ['x', 'y'],
     });
     expect(pack.words.at(-1)?.id).toBe('quaderno');
+    expect(pack.words.at(-1)).not.toHaveProperty('wrote');
+  });
+
+  it('marks notebook words she misspelled as hard', async () => {
+    const source = dbOnce();
+    const repo = createLocalWordsRepo(source);
+    await repo.put(word('pipa', { wrote: 'bipa' }));
+    await repo.put(word('topo'));
+    expect([...(await getHardWords(source))]).toEqual(['pipa']);
+    await repo.remove('pipa');
+    expect((await repo.all()).map((w) => w.id)).toEqual(['topo']);
+    expect((await getHardWords(source)).size).toBe(0);
   });
 
   it('can be passed straight to buildSession', async () => {
@@ -60,7 +75,8 @@ describe('getActivePack', () => {
 
 describe('mergeWords', () => {
   it('keeps base order', () => {
-    const merged = mergeWords([word('a'), word('b')], [word('b', { emoji: '!' }), word('c')]);
+    const plain = (id: string, over: Partial<Word> = {}): Word => ({ ...word(id), ...over });
+    const merged = mergeWords([plain('a'), plain('b')], [plain('b', { emoji: '!' }), plain('c')]);
     expect(merged.map((w) => [w.id, w.emoji])).toEqual([
       ['a', '📓'],
       ['b', '!'],

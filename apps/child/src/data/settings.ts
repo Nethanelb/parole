@@ -10,10 +10,8 @@ export interface Settings {
   deviceId: string;
   position: CurriculumPosition;
   mix: SessionMix;
-  /** Word ids collected in her word album (S16). */
+  /** Word ids in her album at her last visit; stickers not in it get a "Nuovo!" badge. */
   album: string[];
-  /** Set by the parents in S16; undefined until then. */
-  parentPin: string | undefined;
   /** Result of `navigator.storage.persist()`: null if the browser can't do it, undefined before asking. */
   storagePersisted: boolean | null | undefined;
   /** The audio manifest version whose clips are all in the `parole-audio-v1` cache, and when. */
@@ -36,7 +34,6 @@ const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Sett
   position: firstStage,
   mix: () => ({ ...DEFAULT_MIX }),
   album: () => [],
-  parentPin: () => undefined,
   storagePersisted: () => undefined,
   audioPreloaded: () => undefined,
   lastSessionStruggled: () => false,

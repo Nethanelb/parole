@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { t } from './index';
+import { t, tp } from './index';
 
 describe('t', () => {
   it('returns the Italian text for a key', () => {
@@ -12,5 +12,11 @@ describe('t', () => {
 
   it('leaves unknown placeholders alone', () => {
     expect(t('stars.label', {})).toBe('{n} stelle');
+  });
+});
+
+describe('tp', () => {
+  it('returns the English parent text', () => {
+    expect(tp('gate.question', { a: 'seven', b: 'five' })).toBe('What is seven plus five?');
   });
 });

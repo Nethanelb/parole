@@ -132,3 +132,45 @@ export async function playSession(
   expect(await countAttempts(page)).toBe(rounds);
   return rounds;
 }
+
+const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+
+/** Opens the parent area: holds the gate button for 3 seconds, then answers the sum. */
+export async function openParent(page: Page): Promise<void> {
+  await page.goto('./#/parent');
+  const hold = page.getByRole('button', { name: 'Hold for 3 seconds' });
+  await hold.hover();
+  await page.mouse.down();
+  await page.waitForTimeout(3300);
+  await page.mouse.up();
+  const input = page.getByLabel(/What is \w+ plus \w+\?/);
+  const label = (await page.locator('label[for="gate-answer"]').textContent()) ?? '';
+  const [, a, b] = label.match(/What is (\w+) plus (\w+)\?/) ?? [];
+  await input.fill(String(NUMBERS.indexOf(a ?? '') + NUMBERS.indexOf(b ?? '')));
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { name: 'For parents', level: 1 })).toBeVisible();
+  await expect(page.getByText('practice aid, not a diagnosis')).toBeVisible();
+}
+
+export interface PlannedForTest {
+  itemId: string;
+  role: string;
+  stage: string | null;
+}
+
+/** Plans sessions of `gameId` with seeds 1..n through the test-build hook (nothing is played). */
+export async function planSessions(
+  page: Page,
+  gameId: string,
+  n = 20,
+): Promise<PlannedForTest[][]> {
+  await page.waitForFunction(() => window.__parole !== undefined);
+  return page.evaluate(
+    async ({ gameId, n }) => {
+      const out = [];
+      for (let seed = 1; seed <= n; seed++) out.push(await window.__parole?.plan(gameId, seed));
+      return out as PlannedForTest[][];
+    },
+    { gameId, n },
+  );
+}

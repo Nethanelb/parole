@@ -9,7 +9,6 @@ describe('settingsRepo', () => {
     const repo = createSettingsRepo(dbOnce());
     expect(await repo.get('mix')).toEqual(DEFAULT_MIX);
     expect(await repo.get('album')).toEqual([]);
-    expect(await repo.get('parentPin')).toBeUndefined();
     expect(await repo.get('position')).toMatchObject({ stageId: 'vowels', setBy: 'auto' });
   });
 
