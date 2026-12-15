@@ -17,7 +17,8 @@
     "audio:placeholders": "tsx packages/audio-assets/src/placeholders-cli.ts",
     "content:check": "tsx packages/content/src/check.ts",
     "content:stages": "tsx packages/content/src/stages-cli.ts",
-    "content:review": "tsx packages/content/src/review-cli.ts"
+    "content:review": "tsx packages/content/src/review-cli.ts",
+    "audio:audition": "tsx tools/audio/src/audition-cli.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",

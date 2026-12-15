@@ -8,10 +8,10 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S17** |
+| Next session | **S17** (finish: real audition and voice choice) |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
-| Blockers | none |
+| Blockers | S17 needs a Google Cloud TTS key and/or an Azure Speech key + region in `tools/audio/.env` to finish (voice choice) |
 
 Legend: `TODO` · `NEXT` · `WIP` · `DONE` · `BLOCKED`
 
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S17 (Audio tools: TTS adapters and audition): docs/sessions/S17-audio-audition.md.
-Context from the last session: S16 is merged (album, parent gate, local parent view). If tools/audio/.env has no Google or Azure TTS key yet, build with the mock adapter and mark S17 WIP, as its file says. The audio manifest has 653 clip ids today (core `requiredClips`); notebook words typed by the parents have no clips and fall back to showing the word.
+Finish session S17 (Audio tools: TTS adapters and audition): docs/sessions/S17-audio-audition.md.
+Context from the last session: S17 is WIP and merged: tools/audio has Google, Azure and mock adapters, SSML builders and `pnpm audio:audition`, tested with a fake fetch and run only with the mock. Keys are now in tools/audio/.env: run the real audition, fix whatever the live APIs reject (add a unit test for each fix), give me the path of index.html to listen with an Italian speaker, then write my vendor + voice choice into tools/audio/config.json and the tracker, and mark S17 DONE.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -74,7 +74,7 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S14 | [New: Il suono della lettera, Il robot parla](sessions/S14-games-new-a.md) | DONE |
 | S15 | [New: Il treno delle sillabe, Separa le parole](sessions/S15-games-new-b.md) | DONE |
 | S16 | [Word album, parent gate, local parent view](sessions/S16-album-parent-local.md) | DONE |
-| S17 | [Audio tools: TTS adapters and audition](sessions/S17-audio-audition.md) | NEXT |
+| S17 | [Audio tools: TTS adapters and audition](sessions/S17-audio-audition.md) | WIP (needs keys + voice choice) |
 | S18 | [Audio: generate, review page, real clips](sessions/S18-audio-generate.md) | TODO |
 | S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | TODO |
 
@@ -100,9 +100,12 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-15 | S14 | `suono-lettera` (letter sounds, from `vowels`, previews next-stage letters via meet), `robot-parla` (sound-by-sound blending, pictures only); core `isSimplyDecodable` + `complexSpellings` in the language config, `previewItems`, `addCustomPreview`; letter sounds for c g q; runner `ClipRef` sequences (`playSequence`) and `MeetCard`/`meetCard`; e2e for both (11 games) | #14 |
 | 2026-12-15 | S15 | `treno-sillabe` (open syllables at their stage, `build`/`read` kinds alternate, previews next consonant via meet with the syllable family), `separa-parole` (2-5-word sentences without apostrophes, 56 px gap buttons, Fatto, hint arrow); core `openSyllables`/`plainVowels`, `requiredClips` adds every open syllable (653 clips), `noOpenSyllables` in the language config; e2e for both (13 games) | #15 |
 | 2026-12-15 | S16 | Word album (`#/album`, 📒 on home: met/learning/mastered stickers, "Nuovo!", pack words only), parent gate (hold 3 s + sum in English words), local parent view (`#/parent`, English `en.json`): class stage, progress per skill + tricky words + pairs + this week, linked mix sliders with presets, notebook words (`localWords` + `wrote` → hard), device, calm tips; `window.__parole.plan` test hook; e2e `parent.spec.ts` | #16 |
+| 2026-12-15 | S17 (WIP) | `tools/audio` (`@parole/audio-tools`): `TtsAdapter` + Google (`text:synthesize`, MP3 24 kHz) / Azure (`cognitiveservices/v1`, 24 kHz mono MP3) / mock adapters over plain `fetch`, keys in headers + `redact`; `ssml.ts` (word, slow 70%, syllables 400 ms, IPA phoneme, sentence); `pnpm audio:audition` (20 items → per-voice MP3s + `index.html` grid with notes/pick in localStorage); `.env.example`, `config.json` (voice: null), `docs/audio-audition.md`. Built with the mock: no keys yet | #17 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S17 (WIP): no keys existed, so only the mock was run (grid checked in Chromium). To finish: put keys in `tools/audio/.env`, run `pnpm audio:audition`, check Google/Azure accept the SSML (Azure needs `<voice>`: `azureSsml`; the region is validated because it goes in the URL), listen with an Italian speaker, write vendor + voice in `tools/audio/config.json` and here. Fix any adapter surprise with a unit test (tests use a fake `fetch`).
+- S17: `pickVoices` defaults to ≤ 4 per vendor (Google Neural2/Wavenet, Azure `VoiceType: Neural`; female first); `--voices`/`--all`/`--force`/`--mock`. Re-runs reuse existing MP3s. Letter sounds use `<phoneme alphabet="ipa">` with a fallback text (`mmm`, `sss`): if no voice honours IPA, plan human recordings for letter sounds before S18. `tools/audio` is in root `tsconfig` references and Vitest `projects` (explicitly, not `tools/*`, because `check-deps.mjs` sits there).
 - S16: notebook words are `NotebookWord` (`Word` + `wrote`) in `localWords`; `getHardWords()` feeds `buildSession`'s `hard`. A notebook word is always `current` (or a sure win when the pool is tiny). They have no audio clips: the runner shows the word. The setting `parentPin` was dropped (gate has no PIN); `album` now means "ids at her last album visit".
 - S16: album "mastered" is word-level (≥ 80% first try over ≥ 5 scored attempts), stricter than core's `isMastered` (2 ok, no recent error), on purpose: gold should feel earned. Time played is estimated from attempt gaps (≤ 5 min, + 20 s per stretch): attempts have no duration.
 - S16: test builds expose `window.__parole.plan(gameId, seed)` (`session/testHooks.ts`); `e2e/helpers.ts` has `openParent` and `planSessions`. Files differing only in case break `tsc` on Windows (`album.ts` vs `Album.tsx`): logic lives in `stickers.ts` / `sum.ts`.
@@ -154,7 +157,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 - No Vitest coverage provider is installed (`@vitest/coverage-v8`); add one if we want coverage numbers in CI.
 
 ## Waiting on the parents (not code)
-- [ ] Voice audition with an Italian speaker (before S17; needs Google Cloud and Azure TTS keys)
+- [ ] Voice audition with an Italian speaker: add a Google Cloud TTS key and/or an Azure Speech key + region to `tools/audio/.env` (see `.env.example`), then finish S17 (`docs/audio-audition.md`)
 - [ ] Native speaker records the core ~100 words and the letter sounds (before S18)
 - [ ] A teacher checks the word bank and curriculum map: **ready to send** (`docs/review/word-bank-it.md`, generated in S05)
 - [ ] **Set her class stage** in the app: home → "Per mamma e papà" → hold 3 s → Class stage (a new phone starts at the vowels)

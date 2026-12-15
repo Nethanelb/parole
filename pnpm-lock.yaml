@@ -131,6 +131,12 @@ importers:
         specifier: ^21.0.4
         version: 21.0.4
 
+  tools/audio:
+    dependencies:
+      '@parole/audio-assets':
+        specifier: workspace:*
+        version: link:../../packages/audio-assets
+
 packages:
 
   '@apideck/better-ajv-errors@0.3.7':
