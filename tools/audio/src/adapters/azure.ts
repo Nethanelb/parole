@@ -27,12 +27,25 @@ export function azureRates(body: string): string {
   });
 }
 
-/** Azure needs `version`, the namespace and a `<voice>` element around the body. */
+/**
+ * Silence Azure leaves before and after speech. By default it pads short clips to ~1.9 s
+ * ("mano" was 1.87 s); exact values make it 0.7 s. 0 ms leading clipped the first sound.
+ */
+export const AZURE_SILENCE = { leadingMs: 50, tailingMs: 100 } as const;
+
+/**
+ * Azure needs `version`, the namespaces and a `<voice>` element around the body; `mstts:silence`
+ * trims its padding (S18, checked live).
+ */
 export function azureSsml(ssml: string, voiceName: string): string {
   const { body, locale } = unwrapSpeak(ssml);
+  const silence =
+    `<mstts:silence type="Leading-exact" value="${AZURE_SILENCE.leadingMs}ms"/>` +
+    `<mstts:silence type="Tailing-exact" value="${AZURE_SILENCE.tailingMs}ms"/>`;
   return (
-    `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${locale}">` +
-    `<voice name="${escapeXml(voiceName)}">${azureRates(body)}</voice></speak>`
+    '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" ' +
+    `xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="${locale}">` +
+    `<voice name="${escapeXml(voiceName)}">${silence}${azureRates(body)}</voice></speak>`
   );
 }
 
@@ -42,6 +55,7 @@ export function azureAdapter(key: string, region: string, fetchFn: Fetch = fetch
   const auth = { 'Ocp-Apim-Subscription-Key': key };
   return {
     id: 'azure',
+    settings: `${AZURE_FORMAT}; silence ${AZURE_SILENCE.leadingMs}/${AZURE_SILENCE.tailingMs} ms`,
     async listVoices(lang) {
       const res = await fetchFn(`${base}/voices/list`, { headers: auth });
       await ensureOk(res, 'Azure listVoices');

@@ -3,7 +3,7 @@
  * child app: a missing clip resolves 'missing', is counted in the missing-clips log and fires a
  * `clip-missing` event so the UI can show the word instead.
  */
-import type { AudioManifest } from '@parole/content';
+import type { AudioManifest, ClipEntry, ClipVariant } from '@parole/content';
 import { missingClipsRepo } from '../data';
 import { clipUrl, loadManifest } from './manifest';
 
@@ -23,12 +23,24 @@ export interface PlayerDeps {
 
 const POOL_SIZE = 3;
 
+/**
+ * The recording to play for a voice turn: turn 0 is the primary voice, then each alt voice
+ * (words and sentences have them, see tools/audio/config.json). Flagged alt recordings are
+ * skipped; clips without variants always use the primary voice.
+ */
+export function pickRecording(entry: ClipEntry, turn: number): ClipVariant {
+  const usable = [entry, ...(entry.variants ?? []).filter((v) => v.review !== 'flagged')];
+  return usable[turn % usable.length] ?? entry;
+}
+
 export function createPlayer(deps: PlayerDeps) {
   const pool: HTMLAudioElement[] = [];
   let next = 0;
   /** Bumped by every play and stop; an older play that sees a newer generation was cut short. */
   let generation = 0;
   let current: { audio: HTMLAudioElement; finish: (r: PlayResult) => void } | undefined;
+  /** Which voice words and sentences use; the session screen moves it on every session. */
+  let voiceTurn = 0;
   const url = deps.url ?? clipUrl;
 
   function element(): HTMLAudioElement {
@@ -77,7 +89,7 @@ export function createPlayer(deps: PlayerDeps) {
       audio.onended = () => finish('played');
       // A failed load (e.g. offline and not cached) is a missing clip.
       audio.onerror = () => finish('missing');
-      audio.src = url(entry.file);
+      audio.src = url(pickRecording(entry, voiceTurn).file);
       audio.currentTime = 0;
       audio.play().catch((error: unknown) => {
         const name = error instanceof DOMException ? error.name : '';
@@ -105,7 +117,12 @@ export function createPlayer(deps: PlayerDeps) {
     return results;
   }
 
-  return { play, playSequence, stop };
+  /** The next voice for words and sentences: called once per session, so sessions alternate. */
+  function nextVoice(): void {
+    voiceTurn += 1;
+  }
+
+  return { play, playSequence, stop, nextVoice };
 }
 
 export type Player = ReturnType<typeof createPlayer>;

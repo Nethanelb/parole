@@ -117,17 +117,32 @@ export const lessonPackSchema = z.object({
 });
 export type LessonPack = z.infer<typeof lessonPackSchema>;
 
-/** One audio clip in `packages/audio-assets/manifest.json`. */
-export const clipEntrySchema = z.object({
+/** One recording of a clip: a file in one voice. */
+export const clipVariantSchema = z.object({
   /** Path under the audio folder, e.g. `clips/it/word/mano/normal.mp3`. */
   file: z.string().min(1),
   durationMs: z.number().int().nonnegative(),
   /** Hex SHA-256 of the file, so a changed clip gets a new cache entry. */
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
-  /** `placeholder` = the shared silent clip, until real audio arrives (S17-S18). */
+  /** `placeholder` = a shared silent clip (tests only since S18). */
   source: z.enum(['tts', 'human', 'placeholder']),
+  /** The TTS voice (`it-IT-PalmiraNeural`), or `human`. */
   voice: z.string().optional(),
+  /** Set by the review page (`pnpm audio:review`); a regenerated clip starts `pending` again. */
   review: z.enum(['pending', 'ok', 'flagged']),
+  /** The reviewer's note on a flagged clip. */
+  note: z.string().optional(),
+  /** Hash of what made the file (SSML, voice, vendor settings): unchanged → not regenerated. */
+  genHash: z.string().optional(),
+});
+export type ClipVariant = z.infer<typeof clipVariantSchema>;
+
+/**
+ * One audio clip in `packages/audio-assets/manifest.json`: the primary voice, plus `variants`
+ * in other voices for the kinds that alternate (words and sentences, see tools/audio/config.json).
+ */
+export const clipEntrySchema = clipVariantSchema.extend({
+  variants: z.array(clipVariantSchema).optional(),
 });
 export type ClipEntry = z.infer<typeof clipEntrySchema>;
 

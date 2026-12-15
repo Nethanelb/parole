@@ -65,6 +65,8 @@ export function PlayScreen({ game }: { game: AnyGame }) {
   useEffect(() => {
     let live = true;
     setLoaded(undefined);
+    // Sessions alternate the voice of words and sentences (Palmira, Isabella, …).
+    player.nextVoice();
     loadSession(game)
       .then((l) => live && setLoaded(l))
       .catch((error: unknown) => {

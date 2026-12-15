@@ -27,8 +27,9 @@ export async function preloadClips(deps: PreloadDeps): Promise<PreloadResult> {
   if (deps.done?.version === manifest.version) return 'already';
   const url = deps.url ?? clipUrl;
   const cache = await deps.caches.open(AUDIO_CACHE);
-  // Placeholder clips all share one file, so download each file once.
-  const urls = [...new Set(Object.values(manifest.clips).map((c) => url(c.file)))];
+  // Every recording (alt voices too), each file once.
+  const files = Object.values(manifest.clips).flatMap((c) => [c, ...(c.variants ?? [])]);
+  const urls = [...new Set(files.map((c) => url(c.file)))];
   const todo: string[] = [];
   for (const u of urls) if (!(await cache.match(u))) todo.push(u);
 

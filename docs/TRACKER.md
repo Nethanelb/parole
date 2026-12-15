@@ -8,10 +8,10 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S18** (audio: generate, review page, real clips) |
+| Next session | **S19** (her phone: install, checklist, M1 release) |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
-| Blockers | none (S18 uses the Azure key already in `tools/audio/.env`) |
+| Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
 
 Legend: `TODO` · `NEXT` · `WIP` · `DONE` · `BLOCKED`
 
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S18 (Audio: generate, review page, real clips): docs/sessions/S18-audio-generate.md.
-Context from the last session: S17 is DONE. tools/audio/.env has a working Azure key (region swedencentral). Voices are in tools/audio/config.json: Palmira primary, Isabella alternates for words and sentences only (step 5 of the S18 file). Parents approved Palmira's letter sounds: no human recordings for now (keep the `human/` override, make the recording guide short and optional). Live Azure quirks already handled: `azureRates` (70% → -30%) and slow letter sounds in `phoneme()`; Azure pads clips with ~1.9 s silence.
+Do session S19 (Her phone: install, checklist, M1 release): docs/sessions/S19-m1-release.md.
+Context from the last session: S18 is DONE: the app plays real Azure audio (Palmira; Isabella alternates for words and sentences per session), 825 files, 4.7 MB, all still `pending` review in `pnpm audio:review` (not blocking). I hold the phone for the checklist: on first run check the "Preparo i suoni" bar reaches the end, then airplane mode. Note any clip that sounds wrong so we can flag it.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -75,8 +75,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S15 | [New: Il treno delle sillabe, Separa le parole](sessions/S15-games-new-b.md) | DONE |
 | S16 | [Word album, parent gate, local parent view](sessions/S16-album-parent-local.md) | DONE |
 | S17 | [Audio tools: TTS adapters and audition](sessions/S17-audio-audition.md) | DONE |
-| S18 | [Audio: generate, review page, real clips](sessions/S18-audio-generate.md) | NEXT |
-| S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | TODO |
+| S18 | [Audio: generate, review page, real clips](sessions/S18-audio-generate.md) | DONE |
+| S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | NEXT |
 
 ### M1.5, M2, M3, M4
 Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own detailed file when M1 is done.
@@ -102,9 +102,13 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-15 | S16 | Word album (`#/album`, 📒 on home: met/learning/mastered stickers, "Nuovo!", pack words only), parent gate (hold 3 s + sum in English words), local parent view (`#/parent`, English `en.json`): class stage, progress per skill + tricky words + pairs + this week, linked mix sliders with presets, notebook words (`localWords` + `wrote` → hard), device, calm tips; `window.__parole.plan` test hook; e2e `parent.spec.ts` | #16 |
 | 2026-12-15 | S17 (WIP) | `tools/audio` (`@parole/audio-tools`): `TtsAdapter` + Google (`text:synthesize`, MP3 24 kHz) / Azure (`cognitiveservices/v1`, 24 kHz mono MP3) / mock adapters over plain `fetch`, keys in headers + `redact`; `ssml.ts` (word, slow 70%, syllables 400 ms, IPA phoneme, sentence); `pnpm audio:audition` (20 items → per-voice MP3s + `index.html` grid with notes/pick in localStorage); `.env.example`, `config.json` (voice: null), `docs/audio-audition.md`. Built with the mock: no keys yet | #17 |
 | 2026-12-15 | S17 | Real Azure audition (Sweden Central; West Europe refused new resources): 12 Italian voices × 20 items. Live fixes with tests: Azure reads `rate="70%"` as +70% → `azureRates` rewrites to signed `-30%` (clamped −50…+100); letter sounds were 0.1–0.3 s blips → `phoneme()` at 50% + IPA length mark (`mː`). Parents chose **Palmira** (primary) + **Isabella** (words and sentences) → `config.json`; S18 file updated for two voices | #18 |
+| 2026-12-15 | S18 | `pnpm audio:generate` (825 Azure files = 653 clips + 172 Isabella variants, 4.7 MB; hash skip, retries, `human/` override, `pronunciation.json`), `mp3.ts` (frame reader: durations + trailing-silence trim, no ffmpeg), `mstts:silence`, `pnpm audio:review` (local page, keys A/F/Space), `pnpm audio:check` in `check` (fails up to `doubles`), manifest `variants` + player `nextVoice()` per session, placeholders removed, optional recording guide + checklist + `audio:import`; e2e waits for the full download, timeout 90 s | #20 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S18: all 825 clips are `pending` review (`pnpm audio:review` → http://127.0.0.1:4310/; decisions go into `manifest.json`: commit it). Listen first to the **stop letter sounds** (b c d g p q t: IPA at 50%, may sound like "bi"/"pi") and `syl` clips. Fix a word with `packages/content/data/it/pronunciation.json`, then `pnpm audio:generate` remakes only that clip. Isabella variants exist for word `normal` and sentences only; `slow`/`syl`, letters, UI stay Palmira (decided: teaching aids, like hints).
+- S18: Azure trims padding for single words via `mstts:silence` (50/100 ms) but **ignores it for phrases** (still ~1.9 s): `trimTrailingSilence` cuts trailing MP3 frames below `global_gain` 145 (Azure noise floor ~120–139). Clip files are ASCII (`papà` → `pap_u00e0`, `clipFile`). Voice alternation: PlayScreen calls `player.nextVoice()` per session; flagged variants are skipped.
+- S18: e2e `waitForOfflineReady` now waits until every manifest file (variants too) is cached (the old `_silence.mp3` check never waited: a Promise is truthy); Playwright `timeout` is 90 s (real clips + 825-file download per test). No ffmpeg on this machine: `audio:import` is untested live (args are unit-tested).
 - S17 (done): voice = Azure `it-IT-PalmiraNeural` (primary: UI, hints, praise, letter sounds), `altVoices: [it-IT-IsabellaNeural]` for `altVoiceKinds: [word, sentence]` (parents want her to hear 2 speakers). S18 must add per-voice variants to the manifest + player alternation (step 5 of its file). Azure region `swedencentral` (in `.env` and `config.json`). Azure pads short clips with silence to ~1.9 s: trim it in S18 if it delays games. Parents approved Palmira's letter sounds (2026-12-15): no human recordings for now; keep the `human/` override in S18 so they can be added later.
 - S17 (WIP): no keys existed, so only the mock was run (grid checked in Chromium). To finish: put keys in `tools/audio/.env`, run `pnpm audio:audition`, check Google/Azure accept the SSML (Azure needs `<voice>`: `azureSsml`; the region is validated because it goes in the URL), listen with an Italian speaker, write vendor + voice in `tools/audio/config.json` and here. Fix any adapter surprise with a unit test (tests use a fake `fetch`).
 - S17: `pickVoices` defaults to ≤ 4 per vendor (Google Neural2/Wavenet, Azure `VoiceType: Neural`; female first); `--voices`/`--all`/`--force`/`--mock`. Re-runs reuse existing MP3s. Letter sounds use `<phoneme alphabet="ipa">` with a fallback text (`mmm`, `sss`): if no voice honours IPA, plan human recordings for letter sounds before S18. `tools/audio` is in root `tsconfig` references and Vitest `projects` (explicitly, not `tools/*`, because `check-deps.mjs` sits there).
@@ -156,10 +160,13 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 - The local parent view (S16) will move to / sync with `apps/parent` in M2; the notebook form then gets photo reading.
 - The parent "What each game trains" tip is the prototype's text (asked to port it exactly); it doesn't name the 4 new games yet.
 - Che lettera picks partners per word stage via a static `italianPack` in `games/shared.ts`; when a second language arrives, `eligible` needs the active pack (extend `GameDef.eligible` with the pack).
+- e2e downloads all 825 clip files in every test (~5–10 s each); if CI gets slow, share a warmed browser context or serve a smaller test manifest.
+- The calm phrase `bravissima-calma` text lives twice (child `it.json` `calm.done` and `tools/audio/src/phrases.ts`); a test could keep them in step.
 - No Vitest coverage provider is installed (`@vitest/coverage-v8`); add one if we want coverage numbers in CI.
 
 ## Waiting on the parents (not code)
 - [x] Voice audition with an Italian speaker (2026-12-15): Azure, Palmira primary + Isabella for words and sentences
 - [x] ~~Native speaker records the core ~100 words and the letter sounds~~: not needed for now, Palmira's TTS letter sounds are fine (parents, 2026-12-15); revisit if a clip gets flagged
+- [ ] Listen to the 825 clips in `pnpm audio:review` (an Italian speaker; ~30 min with the A key). Not blocking: the app already plays them
 - [ ] A teacher checks the word bank and curriculum map: **ready to send** (`docs/review/word-bank-it.md`, generated in S05)
 - [ ] **Set her class stage** in the app: home → "Per mamma e papà" → hold 3 s → Class stage (a new phone starts at the vowels)

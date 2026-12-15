@@ -6,6 +6,9 @@ export default defineConfig({
   testDir: '.',
   testMatch: 'apps/*/e2e/**/*.spec.ts',
   fullyParallel: true,
+  // Real audio since S18: each test first downloads ~825 clip files, and rounds wait for clips
+  // (about 0.5–2 s each) to finish, so a whole session takes longer than the 30 s default.
+  timeout: 90_000,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',

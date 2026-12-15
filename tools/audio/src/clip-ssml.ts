@@ -1,0 +1,154 @@
+/**
+ * What each clip id says, as SSML: `it/word/mano/slow` → "mano" at 70%, and so on.
+ * `data/<lang>/pronunciation.json` (in @parole/content) can override any clip with IPA or SSML.
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import type { LessonPack } from '@parole/content';
+import { UI_CLIP_KEYS, type UiClipKey } from '@parole/core';
+import { z } from 'zod';
+import type { ClipKind } from './config';
+import { UI_PHRASES } from './phrases';
+import {
+  escapeXml,
+  LETTER_SOUND_RATE,
+  sentence,
+  speak,
+  syllables,
+  unwrapSpeak,
+  word,
+} from './ssml';
+
+/** An override: `ipa` keeps the clip's speed and text (as the fallback), `ssml` replaces it all. */
+export const pronunciationSchema = z.record(
+  z.string().regex(/^[a-z]+\/(word|letter|syllable|sentence|ui)\/.+/),
+  z.union([
+    z.object({ ipa: z.string().min(1), note: z.string().optional() }).strict(),
+    z.object({ ssml: z.string().min(1), note: z.string().optional() }).strict(),
+  ]),
+);
+export type Pronunciation = z.infer<typeof pronunciationSchema>;
+
+export function pronunciationPath(lang: string): string {
+  return fileURLToPath(
+    new URL(`../../../packages/content/data/${lang}/pronunciation.json`, import.meta.url),
+  );
+}
+
+export function readPronunciation(lang: string, path = pronunciationPath(lang)): Pronunciation {
+  if (!existsSync(path)) return {};
+  return pronunciationSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+}
+
+/** IPA sounds that can be held: they get a length mark so a letter sound isn't a blip. */
+const HOLDABLE = new Set(['m', 'n', 'l', 'r', 's', 'f', 'v', 'a', 'e', 'i', 'o', 'u']);
+
+/** `m` → `mː` with fallback `mmm`; a stop such as `p` stays short. */
+export function letterSound(ipa: string, letter: string): { ipa: string; fallback: string } {
+  return HOLDABLE.has(ipa)
+    ? { ipa: `${ipa}ː`, fallback: letter.repeat(3) }
+    : { ipa, fallback: letter };
+}
+
+export interface ClipSource {
+  id: string;
+  kind: ClipKind;
+  /** What a reviewer reads next to the ▶︎ button. */
+  label: string;
+  ssml: string;
+}
+
+function rated(inner: string, rate: number): string {
+  return rate === 100 ? inner : `<prosody rate="${rate}%">${inner}</prosody>`;
+}
+
+function withIpa(ipa: string, text: string, rate: number, locale: string): string {
+  return speak(
+    rated(`<phoneme alphabet="ipa" ph="${escapeXml(ipa)}">${escapeXml(text)}</phoneme>`, rate),
+    locale,
+  );
+}
+
+/** The SSML of one clip id from the pack, or an error saying why there is none. */
+export function clipSource(
+  id: string,
+  pack: LessonPack,
+  overrides: Pronunciation = {},
+  locale = `${pack.lang}-${pack.lang.toUpperCase()}`,
+): ClipSource {
+  const [lang, kind, key, variant] = id.split('/');
+  if (lang !== pack.lang) throw new Error(`${id}: not a ${pack.lang} clip`);
+  const fail = (why: string): never => {
+    throw new Error(`${id}: ${why}`);
+  };
+  // What is said, how fast, and the default SSML.
+  let text: string;
+  let rate = 100;
+  let ssml: string;
+  let label: string;
+  switch (kind) {
+    case 'word': {
+      const w = pack.words.find((x) => x.id === key) ?? fail('no such word');
+      text = w.text;
+      if (variant === 'normal') {
+        ssml = word(text, 100, locale);
+        label = text;
+      } else if (variant === 'slow') {
+        rate = 70;
+        ssml = word(text, rate, locale);
+        label = `${text} (slow)`;
+      } else if (variant === 'syl') {
+        ssml = syllables(w.syllables, locale);
+        label = w.syllables.join(' · ');
+      } else return fail('unknown word variant');
+      break;
+    }
+    case 'letter': {
+      const l =
+        pack.letters.find((x) => x.letter === key && x.kind === variant) ?? fail('no such letter');
+      if (l.kind === 'name') {
+        text = l.say ?? l.letter;
+        ssml = word(text, 100, locale);
+        label = `${l.letter.toUpperCase()} (name: ${text})`;
+      } else {
+        const s = letterSound(l.ipa, l.letter);
+        text = s.fallback;
+        rate = LETTER_SOUND_RATE;
+        ssml = withIpa(s.ipa, text, rate, locale);
+        label = `/${l.ipa}/ (sound of ${l.letter.toUpperCase()})`;
+      }
+      break;
+    }
+    case 'syllable':
+      text = key ?? fail('no syllable');
+      ssml = word(text, 100, locale);
+      label = `${text} (syllable)`;
+      break;
+    case 'sentence': {
+      const s = pack.sentences.find((x) => x.id === key) ?? fail('no such sentence');
+      text = s.text;
+      ssml = sentence(text, locale);
+      label = text;
+      break;
+    }
+    case 'ui': {
+      if (!UI_CLIP_KEYS.includes(key as UiClipKey)) return fail('unknown UI phrase');
+      text =
+        UI_PHRASES[pack.lang]?.[key as UiClipKey] ?? fail(`no ${pack.lang} text in phrases.ts`);
+      ssml = sentence(text, locale);
+      label = text;
+      break;
+    }
+    default:
+      return fail('unknown clip kind');
+  }
+  const o = overrides[id];
+  if (o && 'ssml' in o) {
+    unwrapSpeak(o.ssml); // throws if it isn't one <speak> document
+    ssml = o.ssml;
+  } else if (o && 'ipa' in o) {
+    if (kind === 'word' && variant === 'syl') fail('use "ssml", not "ipa", for a syl clip');
+    ssml = withIpa(o.ipa, text, rate, locale);
+  }
+  return { id, kind: kind as ClipKind, label, ssml };
+}

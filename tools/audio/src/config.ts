@@ -1,0 +1,26 @@
+/** `tools/audio/config.json`: the voices the parents chose (S17). */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
+
+export const CONFIG_PATH = fileURLToPath(new URL('../config.json', import.meta.url));
+
+/** Clip kinds, from the second part of a clip id (`it/word/mano/normal` → `word`). */
+export const CLIP_KINDS = ['word', 'letter', 'syllable', 'sentence', 'ui'] as const;
+export type ClipKind = (typeof CLIP_KINDS)[number];
+
+export const audioConfigSchema = z.object({
+  vendor: z.enum(['google', 'azure', 'mock']),
+  region: z.string().optional(),
+  /** Primary voice: every clip exists in it; UI, hints, praise and letter sounds use only it. */
+  voice: z.string().min(1),
+  /** Extra voices for `altVoiceKinds`; the player alternates them with the primary voice. */
+  altVoices: z.array(z.string().min(1)).default([]),
+  altVoiceKinds: z.array(z.enum(CLIP_KINDS)).default([]),
+  note: z.string().optional(),
+});
+export type AudioConfig = z.infer<typeof audioConfigSchema>;
+
+export function readConfig(path = CONFIG_PATH): AudioConfig {
+  return audioConfigSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+}

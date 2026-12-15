@@ -25,6 +25,21 @@ export interface TtsAdapter {
   listVoices(lang: string): Promise<Voice[]>;
   /** MP3 bytes, mono, 24 kHz where the vendor allows. */
   synth(req: SynthRequest): Promise<Uint8Array>;
+  /**
+   * Output settings that change the audio but aren't in the SSML (format, silence): part of the
+   * generator's hash, so changing them regenerates every clip.
+   */
+  settings?: string;
+}
+
+/** A failed vendor call; `status` lets the generator retry 429 and 5xx. */
+export class HttpError extends Error {
+  readonly status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'HttpError';
+    this.status = status;
+  }
 }
 
 export type Fetch = typeof fetch;
@@ -33,7 +48,7 @@ export type Fetch = typeof fetch;
 export async function ensureOk(res: Response, what: string): Promise<void> {
   if (res.ok) return;
   const body = (await res.text().catch(() => '')).slice(0, 300);
-  throw new Error(`${what} failed: HTTP ${res.status}${body ? ` ${body}` : ''}`);
+  throw new HttpError(`${what} failed: HTTP ${res.status}${body ? ` ${body}` : ''}`, res.status);
 }
 
 export function matchesLang(locale: string, lang: string): boolean {

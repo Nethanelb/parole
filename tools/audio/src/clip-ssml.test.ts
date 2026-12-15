@@ -1,0 +1,81 @@
+import { loadLanguage } from '@parole/content';
+import { clip, requiredClips, UI_CLIP_KEYS } from '@parole/core';
+import { describe, expect, it } from 'vitest';
+import { clipSource, letterSound, pronunciationSchema, readPronunciation } from './clip-ssml';
+import { UI_PHRASES } from './phrases';
+
+const pack = loadLanguage('it');
+
+describe('clipSource', () => {
+  it('has SSML for every clip the Italian pack needs', () => {
+    for (const id of requiredClips(pack)) expect(() => clipSource(id, pack), id).not.toThrow();
+  });
+
+  it('says words normally, slowly (70%) and syllable by syllable', () => {
+    expect(clipSource(clip.word('mano'), pack).ssml).toBe('<speak xml:lang="it-IT">mano</speak>');
+    expect(clipSource(clip.word('mano', 'slow'), pack).ssml).toContain(
+      '<prosody rate="70%">mano</prosody>',
+    );
+    const syl = clipSource(clip.word('mano', 'syl'), pack);
+    expect(syl.ssml).toContain('ma<break time="400ms"/>no');
+    expect(syl.label).toBe('ma · no');
+  });
+
+  it('holds letter sounds that can be held, at half speed, and keeps stops short', () => {
+    const m = clipSource(clip.letter('m', 'sound'), pack).ssml;
+    expect(m).toContain('<prosody rate="50%"><phoneme alphabet="ipa" ph="mː">mmm</phoneme>');
+    expect(clipSource(clip.letter('p', 'sound'), pack).ssml).toContain('ph="p">p</phoneme>');
+    expect(letterSound('dz', 'z')).toEqual({ ipa: 'dz', fallback: 'z' });
+    expect(letterSound('a', 'a')).toEqual({ ipa: 'aː', fallback: 'aaa' });
+  });
+
+  it('says letter names as spelled for a child (q → "cu")', () => {
+    expect(clipSource(clip.letter('q', 'name'), pack).ssml).toContain('>cu<');
+  });
+
+  it('says syllables, sentences and UI phrases', () => {
+    expect(clipSource(clip.syllable('ma'), pack).ssml).toBe('<speak xml:lang="it-IT">ma</speak>');
+    expect(clipSource(clip.sentence('s001'), pack).ssml).toContain('<s>La rana salta</s>');
+    expect(clipSource(clip.ui('riprova'), pack)).toMatchObject({ kind: 'ui', label: 'Riprova.' });
+  });
+
+  it('every UI phrase has Italian text', () => {
+    expect(Object.keys(UI_PHRASES.it ?? {}).sort()).toEqual([...UI_CLIP_KEYS].sort());
+  });
+
+  it('applies pronunciation overrides: IPA keeps the speed, SSML replaces everything', () => {
+    const ipa = { [clip.word('zaino', 'slow')]: { ipa: 'ˈdzaino' } };
+    expect(clipSource(clip.word('zaino', 'slow'), pack, ipa).ssml).toContain(
+      '<prosody rate="70%"><phoneme alphabet="ipa" ph="ˈdzaino">zaino</phoneme></prosody>',
+    );
+    const ssml = { [clip.ui('riprova')]: { ssml: '<speak xml:lang="it-IT">Riprova!</speak>' } };
+    expect(clipSource(clip.ui('riprova'), pack, ssml).ssml).toBe(
+      '<speak xml:lang="it-IT">Riprova!</speak>',
+    );
+    expect(() =>
+      clipSource(clip.word('mano', 'syl'), pack, { [clip.word('mano', 'syl')]: { ipa: 'x' } }),
+    ).toThrow(/ssml/);
+    expect(() =>
+      clipSource(clip.ui('riprova'), pack, { [clip.ui('riprova')]: { ssml: 'Riprova' } }),
+    ).toThrow();
+  });
+
+  it('rejects unknown ids', () => {
+    expect(() => clipSource('it/word/nope/normal', pack)).toThrow(/no such word/);
+    expect(() => clipSource('fr/word/mano/normal', pack)).toThrow(/not a it clip/);
+  });
+});
+
+describe('pronunciation.json', () => {
+  it('the Italian file parses (empty is fine)', () => {
+    expect(() => readPronunciation('it')).not.toThrow();
+  });
+
+  it('accepts ipa or ssml, never both, never unknown keys', () => {
+    expect(pronunciationSchema.safeParse({ 'it/word/a/normal': { ipa: 'a' } }).success).toBe(true);
+    expect(
+      pronunciationSchema.safeParse({ 'it/word/a/normal': { ipa: 'a', ssml: '<speak/>' } }).success,
+    ).toBe(false);
+    expect(pronunciationSchema.safeParse({ mano: { ipa: 'a' } }).success).toBe(false);
+  });
+});
