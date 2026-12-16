@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Draws the simple "P" app icons into public/icons/ with no image libraries:
-// a cream tile with a blue "P" (consonants are always blue in Parole).
+// Draws the "Pa" app icons into public/icons/ with no image libraries:
+// a cream tile with a blue "P" and a pink "a" (consonants blue, vowels pink, as
+// everywhere in Parole; "pa" is also how the app says the letter P).
 // Run with `pnpm --filter child icons`; the PNGs are committed.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,6 +10,13 @@ import { deflateSync } from 'node:zlib';
 const out = join(import.meta.dirname, '..', 'public', 'icons');
 const CREAM = [0xff, 0xf8, 0xe7];
 const BLUE = [0x1c, 0x64, 0xc8];
+const PINK = [0xd6, 0x33, 0x6c];
+
+/** Is (gx, gy) on a ring centred at (cx, cy) with radius r and stroke width w (x stretched by sx)? */
+function ring(gx, gy, cx, cy, r, w, sx = 1) {
+  const d = Math.sqrt(((gx - cx) / sx) ** 2 + (gy - cy) ** 2);
+  return d <= r && d >= r - w;
+}
 
 /** Colour of pixel (x, y) in unit coordinates (0..1), given the glyph scale. */
 function pixel(x, y, scale, rounded) {
@@ -22,14 +30,15 @@ function pixel(x, y, scale, rounded) {
   // Map into glyph space centred on the tile.
   const gx = (x - 0.5) / scale + 0.5;
   const gy = (y - 0.5) / scale + 0.5;
-  const stroke = 0.14;
-  const left = 0.26;
-  if (gx >= left && gx <= left + stroke && gy >= 0.12 && gy <= 0.88) return BLUE;
-  // Bowl: a ring centred at (0.5, 0.33) cut to the right of the stem.
-  const bx = gx - 0.5;
-  const by = gy - 0.33;
-  const d = Math.sqrt((bx / 1.2) ** 2 + by ** 2);
-  if (gx > left + stroke / 2 && d <= 0.21 && d >= 0.21 - stroke * 0.8) return BLUE;
+  const stroke = 0.12;
+  // P: a stem and a bowl to the right of it, on the left half.
+  const pLeft = 0.1;
+  if (gx >= pLeft && gx <= pLeft + stroke && gy >= 0.2 && gy <= 0.8) return BLUE;
+  if (gx > pLeft + stroke / 2 && ring(gx, gy, 0.3, 0.36, 0.16, stroke * 0.85, 1.15)) return BLUE;
+  // a: a round bowl with a stem on its right, on the right half, sitting on the same baseline.
+  const aStem = 0.8;
+  if (gx >= aStem && gx <= aStem + stroke && gy >= 0.44 && gy <= 0.8) return PINK;
+  if (ring(gx, gy, 0.69, 0.62, 0.18, stroke * 0.9)) return PINK;
   return CREAM;
 }
 

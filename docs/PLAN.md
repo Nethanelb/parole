@@ -59,7 +59,7 @@ Games are grouped into **5 tracks**, which follow the level ladder. The home scr
   - The 9 ported games (all but "La vocale giusta").
   - Il suono della lettera, Il robot parla, Il treno delle sillabe, Separa le parole, Incontra la parola and the album.
   - That's 13 games, plus the meet round and the album, which is enough variety and covers the syllable core.
-- **Milestone 1.5 (game pack 2):** Scatole dei suoni, Scrivi col dito, Dura o dolce?, Cambia una lettera, Parole buffe and Vero o falso?
+- **Milestone 1.5 (notebook-led progression, then game pack 2):** Scatole dei suoni, Scrivi col dito, Dura o dolce?, Cambia una lettera, Parole buffe and Vero o falso?
   - These need extra content (made-up words, word chains, C/G sets) and the tracing component.
 - Each new game declares its **track, skill, eligible items and lowest curriculum stage**, so it only appears once she has the letters it needs.
 
@@ -143,7 +143,7 @@ The `rng` can be seeded, so tests are repeatable. A registry lists the games, an
 
 **Attempts log (the source of truth)**
 `Attempt { id(uuid), deviceId, childId, ts, gameId, skill, itemId, correctFirstTry, wrongChoice?, responseMs, packVersion, synced }`.
-`core/progress.ts` calculates mastery per skill, per-word error counts, letter-pair confusions and star totals from the attempts. The prototype's weighting (`1 + hard*3 + errors*2`) is ported into `core/adaptive.ts` as a starting point. The Leitner boxes and the level ladder come in milestone 3, in the same file.
+`core/progress.ts` calculates mastery per skill, per-word error counts, letter-pair confusions and star totals from the attempts. The prototype's weighting (`1 + hard*3 + errors*2`) is ported into `core/adaptive.ts` as a starting point. The level ladder came in S18b (`progression.ts`); strict multi-day mastery and Leitner boxes come in M1.5 (S21), based on [the grade 1 research report](research/italian-grade1-progression.md).
 
 **Audio**
 - Clip ids are predictable: `it/word/mano/normal|slow|syl`, `it/letter/m/sound`, `it/sentence/s012/normal`, `it/ui/bravissima`.
@@ -183,8 +183,8 @@ The `rng` can be seeded, so tests are repeatable. A registry lists the games, an
 
 **Done when:** she installs it from the Pages URL, plays all 13 Milestone 1 games in airplane mode with approved Italian audio, and her progress survives app updates.
 
-### Milestone 1.5: game pack 2
-Scatole dei suoni, Scrivi col dito (a pointer-events tracing component in `ui`), Dura o dolce?, Cambia una lettera, Parole buffe and Vero o falso?, with the content they need (made-up word list, word chains, C/G sets). This can run alongside the start of Milestone 2.
+### Milestone 1.5: notebook-led progression, then game pack 2
+First (S20–S24, from [the grade 1 research report](research/italian-grade1-progression.md)): the curriculum as units with prerequisites in the class's own order, strict multi-day mastery with expanding review, two frontiers (school vs hers) and a gap rule that sets the pace, voicing vs mirror confusions, and fluency and daily dose for parents. Then (S25–S27) the games: Scatole dei suoni, Scrivi col dito (a pointer-events tracing component in `ui`), Dura o dolce?, Cambia una lettera, Parole buffe and Vero o falso?, with the content they need (made-up word list, word chains, C/G sets). This can run alongside the start of Milestone 2.
 
 ### Milestone 2: backend, sync and dashboard
 - Supabase in the EU.
@@ -206,7 +206,7 @@ Scatole dei suoni, Scrivi col dito (a pointer-events tracing component in `ui`),
   - the "practice aid, not a diagnosis" notice
 
 ### Milestone 3: smart practice
-- Leitner boxes (1, 2, 4 and 7 days) and the level ladder in `core`, tested with simulated learners.
+- ~~Leitner boxes and the level ladder~~: moved to M1.5 (S21, expanding boxes from the research report; the level ladder came in S18b).
 - A pack generator edge function. Claude writes short sentences and distractors **from current and preview words**, checked against the schema and the approved-word list; then audio is queued and the pack waits for parent approval.
 - The audio review screen moves into the dashboard.
 

@@ -14,6 +14,29 @@ An offline-first learning app for a young reader with dyslexia. Version 1: Itali
 - `tools/audio`: pre-generated speech pipeline
 - `prototype/index.html`: the original ten-game prototype (reference only)
 
+## For parents
+
+Parole is a practice aid, not a diagnosis or treatment.
+
+### How to install
+
+1. On her Android phone, open **https://nethanelb.github.io/parole/** in Chrome, on Wi-Fi.
+2. Menu ⋮ → **Install app** (on some phones: "Add to Home screen" → Install). The icon is a blue **P** and a pink **a** on a cream tile.
+3. Open Parole from the icon and wait for the download bar to finish (about 5 MB of recorded voices). From then on it works in airplane mode.
+4. When a new version is out, a banner says "C'è una versione nuova ✨" the next time the app is opened online: tap **Aggiorna**. Her progress is kept.
+
+### How to set her class stage
+
+A new phone starts at the vowels. Home → **Per mamma e papà** → hold the button 3 seconds → answer the sum → **🏫 Class stage**: pick what her class is learning now (for example "M, P, L"). The games and words follow that stage; new letters are previewed from the next stages. When she masters most of a stage, a game gives her a short "Sfida" and may move her ahead; "Set her back to the class stage" undoes that.
+
+### How to add notebook words
+
+In the parent area → **📓 Notebook words**: type a word from her school notebook, split it into syllables with `-` (`ca-sa`), pick a picture if there is one, and fill in **She wrote** with her spelling when she got it wrong. Those words become current practice and come up more often when she misspelled them. They have no recorded voice yet: the game shows the word instead.
+
+Also in the parent area: the practice mix, capitals or lower case, how she is learning (per letter, week by week), and a test mode to try the games without saving anything. Before each release we run the [manual test checklist](docs/manual-test-checklist.md) on her phone.
+
+## For developers: where things are
+
 Project rules live in [CLAUDE.md](CLAUDE.md). Build progress: [docs/TRACKER.md](docs/TRACKER.md). Design: [docs/PLAN.md](docs/PLAN.md). Architecture and dependency rules: [docs/architecture.md](docs/architecture.md); decisions: [docs/adr/](docs/adr/).
 
 ## Development
@@ -44,7 +67,7 @@ pnpm --filter child dev       # child app at http://localhost:5173/parole/
 pnpm --filter parent dev      # parent placeholder at http://localhost:5173/parole/parents/
 pnpm --filter child build     # production build with the service worker, in apps/child/dist
 pnpm --filter child preview   # serve that build at http://localhost:4173/parole/
-pnpm --filter child icons     # redraw the placeholder "P" app icons
+pnpm --filter child icons     # redraw the "Pa" app icons (blue P, pink a)
 ```
 
 The service worker only runs in a build (`build` + `preview`), not in `dev`. Both apps read their base path from `BASE_PATH` (defaults: `/parole/` and `/parole/parents/`).
@@ -71,6 +94,8 @@ Live app: https://nethanelb.github.io/parole/ (parent app: https://nethanelb.git
 - GitHub Pages is set to "GitHub Actions" as its source (done once with `gh api -X POST repos/Nethanelb/parole/pages -f build_type=workflow`).
 
 ## Status
+
+**v0.1.0 (M1):** 13 games, fully offline on her Android phone, no backend yet. The version shows in the parent area ("📱 This device") and comes from `apps/child/package.json`. Next: M1.5 (a smarter, notebook-led progression and more games) and M2 (sync and the parent dashboard); see [docs/TRACKER.md](docs/TRACKER.md).
 
 Child app shell, PWA and design system in place (S02), checked by CI and deployed to GitHub Pages on every merge (S03). Content packs (S04–S05), core progress and session builder (S06–S07) the child's offline data layer (S08) and the audio player with placeholder clips (S09) are done. The game framework (S10) is in: home menu by track, session runner with the confidence rules, meet round and calm corner, proven with a demo game that only exists in dev and test builds. The first 3 games (S11) are live: Quale parola? (ascolto), Che lettera? (lettere) and Costruisci la parola (sillabe); they show from stage `m-p-l` / `s-t-n`. S12 added Fai rima and Batti le sillabe (ascolto) and b d p q (lettere, from `r-d-f-v-b`), which plays its own letter items (`itemsFrom: 'custom'`) instead of words. S13 completed the 9 ported games: Dettato magico (parole, from `m-p-l`), Una o due? (parole, from `doubles`) and Leggi e trova (frasi, from `c-g-hard`), which plays the pack's sentences she can read at her stage. S14 added the first new games: Il suono della lettera (lettere, from the first stage `vowels`; letter *sounds*, covers the vowels, previews the next stage's letters through a meet round) and Il robot parla (ascolto, from `m-p-l`; a word said sound by sound, pick the picture). S15 brought the total to 13 games: Il treno delle sillabe (sillabe, from `m-p-l`; hook a vowel carriage onto a consonant engine, or read a syllable and pick its sound; previews the next stage's consonant) and Separa le parole (frasi, from `c-g-hard`; tap the gaps to put the spaces back into a run-together sentence). S16 added her word album (📒 on home: a sticker per word she has met, gold when mastered, never a score) and a local parent area at `#/parent` (hold 3 s + a sum in words; English): class stage, progress, practice mix, notebook words typed by hand, device info and calm tips. **Parents: set her class stage there first**, since a new phone starts at the vowels. S17 added the speech tools (`tools/audio`: Google/Azure TTS adapters, SSML builders, `pnpm audio:audition`); the parents picked Azure voices Palmira (primary) and Isabella (second voice for words and sentences).
 

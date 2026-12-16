@@ -5,8 +5,13 @@ import preact from '@preact/preset-vite';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Shown in the parent view: build date plus the commit (CI sets GITHUB_SHA).
-process.env.VITE_APP_VERSION ??= `${new Date().toISOString().slice(0, 10)}-${(process.env.GITHUB_SHA ?? 'local').slice(0, 7)}`;
+// Shown in the parent view: the release (package.json), build date and commit (CI sets GITHUB_SHA).
+const { version } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+) as {
+  version: string;
+};
+process.env.VITE_APP_VERSION ??= `${version} (${new Date().toISOString().slice(0, 10)}, ${(process.env.GITHUB_SHA ?? 'local').slice(0, 7)})`;
 
 // GitHub Pages project site: the child app lives at /parole/. CI may override with BASE_PATH.
 const base = process.env.BASE_PATH ?? '/parole/';
