@@ -928,3 +928,80 @@ table.learning td {
   text-align: left;
   vertical-align: top;
 }
+
+/* Towards the next level: the next stage on home, and a bar per game towards its Sfida. No
+   numbers for her, and the bar never moves backwards (levelProgress.ts). */
+.next-stage {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 2px dashed var(--line);
+}
+
+.sfida-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.sfida-bar .bar {
+  flex: 1;
+  max-width: 180px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.sfida-bar .fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ok);
+}
+
+.sfida-bar .ready {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* Parent "Next level" card: the real count, with a mark where the Sfida starts. */
+.next-games {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.next-games li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.next-games .bar {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.next-games .fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ok);
+}
+
+.next-games .mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 3px;
+  margin-left: -1px;
+  background: var(--ink);
+}

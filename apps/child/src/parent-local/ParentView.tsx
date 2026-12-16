@@ -20,12 +20,14 @@ import {
 } from '../data';
 import { GAMES } from '../games/registry';
 import { tp } from '../i18n';
+import { levelInfo } from '../screens/levelProgress';
 import { DeviceCard } from './DeviceCard';
 import { LearningCard } from './LearningCard';
 import { LettersCard } from './LettersCard';
 import { focusNext, letterRows, weeklyHistory } from './learning';
 import { MixCard } from './MixCard';
 import { type MixPercent, toMix, toPercent } from './mix';
+import { NextLevelCard } from './NextLevelCard';
 import { NotebookCard } from './NotebookCard';
 import { ProgressCard } from './ProgressCard';
 import { StageCard } from './StageCard';
@@ -61,6 +63,8 @@ interface ParentData {
   letterCase: LetterCase;
   /** The step she unlocked by passing checks (see core's `playPosition`). */
   unlocked: string | undefined;
+  /** Games whose Sfida she tried at a step and must play once before it comes back. */
+  checkWait: Partial<Record<string, string>>;
 }
 
 async function loadParentData(now: number): Promise<ParentData> {
@@ -78,6 +82,7 @@ async function loadParentData(now: number): Promise<ParentData> {
     letterCase,
     unlocked,
     hard,
+    checkWait,
   ] = await Promise.all([
     getActivePack(),
     progressRepo.get(),
@@ -92,6 +97,7 @@ async function loadParentData(now: number): Promise<ParentData> {
     settingsRepo.get('letterCase'),
     settingsRepo.get('unlocked'),
     getHardWords(),
+    settingsRepo.get('checkWait'),
   ]);
   const from = weekStart(now);
   return {
@@ -109,6 +115,7 @@ async function loadParentData(now: number): Promise<ParentData> {
     testMode,
     letterCase,
     unlocked,
+    checkWait,
   };
 }
 
@@ -155,7 +162,7 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         saved={stageSaved}
         aheadId={play.stageId !== data.position.stageId ? play.stageId : undefined}
         onSetBack={() => {
-          setData({ ...data, unlocked: undefined });
+          setData({ ...data, unlocked: undefined, checkWait: {} });
           Promise.all([settingsRepo.set('unlocked', undefined), settingsRepo.set('checkWait', {})])
             .then(() => setStageSaved(true))
             .catch(warn('set her step back'));
@@ -168,6 +175,10 @@ export function ParentView({ onBack }: { onBack: () => void }) {
             .then(() => setStageSaved(true))
             .catch(warn('save the stage'));
         }}
+      />
+      <NextLevelCard
+        info={levelInfo(pack, progress, play, data.checkWait)}
+        stageLabel={pack.curriculum.find((s) => s.id === play.stageId)?.label ?? play.stageId}
       />
       <ProgressCard
         skills={skillRows(progress)}
@@ -229,6 +240,7 @@ export function ParentView({ onBack }: { onBack: () => void }) {
             settingsRepo.set('lastSessionStruggled', false),
             settingsRepo.set('unlocked', undefined),
             settingsRepo.set('checkWait', {}),
+            settingsRepo.set('homeBars', {}),
           ]);
           await reload();
         }}

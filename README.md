@@ -33,7 +33,11 @@ A new phone starts at the vowels. Home → **Per mamma e papà** → hold the bu
 
 In the parent area → **📓 Notebook words**: type a word from her school notebook, split it into syllables with `-` (`ca-sa`), pick a picture if there is one, and fill in **She wrote** with her spelling when she got it wrong. Those words become current practice and come up more often when she misspelled them. They have no recorded voice yet: the game shows the word instead.
 
-Also in the parent area: the practice mix, capitals or lower case, how she is learning (per letter, week by week), and a test mode to try the games without saving anything. Before each release we run the [manual test checklist](docs/manual-test-checklist.md) on her phone.
+### How to see how she is doing
+
+On her home screen each game has a green bar that fills as she masters that game's letters or words at her stage, and a ⭐ "Sfida!" when the short check is ready; passing it moves her to the next stage ("Prossima tappa", with how many new games it opens). Her bars never go back down. The parent area's **📈 Next level** card shows the real numbers per game ("3 of 5 mastered, Sfida at 4").
+
+Also in the parent area: the practice mix, capitals or lower case, how she is learning (per letter, week by week), and a test mode to try every game (even ones her stage hasn't reached) without saving anything. Before each release we run the [manual test checklist](docs/manual-test-checklist.md) on her phone.
 
 ## For developers: where things are
 

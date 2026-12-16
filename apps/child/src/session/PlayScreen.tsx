@@ -29,6 +29,7 @@ import {
   progressRepo,
   settingsRepo,
 } from '../data';
+import { stageReached } from '../games/registry';
 import type { AnyGame, PlayClip, PlaySequence } from '../games/types';
 import { t } from '../i18n';
 import { type AttemptDraft, SessionRunner } from './SessionRunner';
@@ -69,16 +70,23 @@ export async function loadSession(
   seed = Math.floor(Math.random() * 2 ** 32),
 ): Promise<Loaded> {
   const pack = await getActivePack();
-  const [progress, position, mix, struggled, ids, hard, testMode, checkWait] = await Promise.all([
-    progressRepo.get(),
-    getPlayPosition(pack),
-    settingsRepo.get('mix'),
-    settingsRepo.get('lastSessionStruggled'),
-    settingsRepo.ids(),
-    getHardWords(),
-    settingsRepo.get('testMode'),
-    settingsRepo.get('checkWait'),
-  ]);
+  const [progress, herPosition, mix, struggled, ids, hard, testMode, checkWait] = await Promise.all(
+    [
+      progressRepo.get(),
+      getPlayPosition(pack),
+      settingsRepo.get('mix'),
+      settingsRepo.get('lastSessionStruggled'),
+      settingsRepo.ids(),
+      getHardWords(),
+      settingsRepo.get('testMode'),
+      settingsRepo.get('checkWait'),
+    ],
+  );
+  // Test mode shows every game: one she hasn't reached plays at its own first stage.
+  const position =
+    testMode && !stageReached(game.minStage, herPosition, pack.curriculum)
+      ? { ...herPosition, stageId: game.minStage }
+      : herPosition;
   const rng = createRng(seed);
   // Learn → play → check → move on: once most of this game's items at her step are mastered,
   // the session is a check (unless she just tried one in this game and needs a play first).

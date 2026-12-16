@@ -84,6 +84,29 @@ export function checkReady(progress: Progress, items: readonly PackWord[]): bool
   return items.length >= CHECK_MIN_ITEMS && masteredShare(progress, items) >= CHECK_READY_SHARE;
 }
 
+/** How far a game's step is towards its check: `needed` mastered items make it ready. */
+export interface StepProgress {
+  mastered: number;
+  total: number;
+  /** Mastered items that make the check ready (≥ 80% of `total`). */
+  needed: number;
+  ready: boolean;
+}
+
+/**
+ * Progress towards the check of one game's step (the same rule as `checkReady`), for the
+ * progress bars. Undefined when the step has too few items to ever have a check.
+ */
+export function stepProgress(
+  progress: Progress,
+  items: readonly PackWord[],
+): StepProgress | undefined {
+  if (items.length < CHECK_MIN_ITEMS) return undefined;
+  const mastered = items.filter((w) => isMastered(progress, w.id)).length;
+  const needed = Math.ceil(items.length * CHECK_READY_SHARE - 1e-9);
+  return { mastered, total: items.length, needed, ready: checkReady(progress, items) };
+}
+
 /**
  * Rule: a check is `CHECK_LENGTH` rounds of the step's items, role `check`: a sure win first
  * (a mastered item), then every other item (least practised first) before any comes back, never

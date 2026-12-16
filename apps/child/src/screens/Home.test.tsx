@@ -4,7 +4,7 @@ import { cleanup, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import { demoGame } from '../games/_demo';
 import type { AnyGame } from '../games/types';
-import { Home } from './Home';
+import { Home, type HomeProps } from './Home';
 
 afterEach(cleanup);
 
@@ -15,10 +15,11 @@ const games: AnyGame[] = [
   { ...demoGame, id: 'dettato', track: 'parole', minStage: 'doubles', icon: '✏️' },
 ];
 
-function show(stageId: string) {
+function show(stageId: string, extra: Partial<HomeProps> = {}) {
   render(
     <Home
       stars={7}
+      {...extra}
       position={at(stageId)}
       curriculum={curriculum}
       updateReady={false}
@@ -54,5 +55,32 @@ describe('Home', () => {
     expect(screen.getByRole('link', { name: 'Per mamma e papà' }).getAttribute('href')).toBe(
       '#/parent',
     );
+  });
+
+  it('in test mode shows every game, whatever her stage', () => {
+    show('vowels', { testMode: true });
+    // Both test games (the second needs the doubles stage) are on the menu.
+    expect(screen.getAllByRole('button', { name: /Quale figura\?/ })).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: 'Parole', level: 2 })).toBeTruthy();
+  });
+
+  it('shows the next stage with its new games, and a bar towards the Sfida without numbers', () => {
+    show('s-t-n', {
+      level: {
+        next: { label: 'R, D, F, V, B', newGames: 1 },
+        bars: { demo: { value: 0.5, ready: false } },
+      },
+    });
+    expect(screen.getByText(/Prossima tappa: R, D, F, V, B/).textContent).toContain(
+      '1 gioco nuovo',
+    );
+    const bar = screen.getByRole('progressbar', { name: 'Verso la sfida' });
+    expect(bar.getAttribute('aria-valuenow')).toBe('50');
+    expect(screen.queryByText('⭐ Sfida!')).toBeNull();
+  });
+
+  it('shows a star when the Sfida is ready', () => {
+    show('s-t-n', { level: { bars: { demo: { value: 1, ready: true } } } });
+    expect(screen.getByText('⭐ Sfida!')).toBeTruthy();
   });
 });

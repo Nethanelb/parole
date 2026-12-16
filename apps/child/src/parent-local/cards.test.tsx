@@ -1,11 +1,14 @@
 import { loadLanguage } from '@parole/content';
+import { emptyProgress } from '@parole/core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { NotebookWord } from '../data';
+import { levelInfo } from '../screens/levelProgress';
 import { LearningCard } from './LearningCard';
 import { LettersCard } from './LettersCard';
 import { MixCard } from './MixCard';
 import { MIX_PRESETS } from './mix';
+import { NextLevelCard } from './NextLevelCard';
 import { NotebookCard } from './NotebookCard';
 import { StageCard } from './StageCard';
 import { TestingCard } from './TestingCard';
@@ -136,5 +139,19 @@ describe('LearningCard (S18c)', () => {
     render(<LearningCard letters={[]} weeks={[]} focus={[]} />);
     expect(screen.getByText(/once she has played the letter games/)).toBeTruthy();
     expect(screen.getByText(/after her first session/)).toBeTruthy();
+  });
+
+  it('NextLevelCard shows the count towards the Sfida and the games the next stage opens', () => {
+    const pack = loadLanguage('it');
+    const info = levelInfo(
+      pack,
+      emptyProgress(),
+      { stageId: 'vowels', setBy: 'parent', ts: 0 },
+      {},
+    );
+    render(<NextLevelCard info={info} stageLabel="Vocali: A E I O U" />);
+    expect(screen.getByText(/0 of 5 mastered \(Sfida at 4\)\. 4 more to go\./)).toBeTruthy();
+    expect(screen.getByText('M, P, L')).toBeTruthy();
+    expect(screen.getByTestId('next-games').textContent).toContain('Il robot parla');
   });
 });
