@@ -16,18 +16,22 @@ export async function waitForOfflineReady(page: Page): Promise<void> {
     .poll(
       () =>
         page.evaluate(async () => {
-          type Rec = { file: string; variants?: { file: string }[] };
+          type File = { file: string; sha256: string };
+          type Rec = File & { variants?: File[] };
           const res = await fetch('audio/manifest.json');
           const { clips } = (await res.json()) as { clips: Record<string, Rec> };
-          const files = new Set(
-            Object.values(clips).flatMap((c) => [c.file, ...(c.variants ?? []).map((v) => v.file)]),
+          // The URL the player asks for: path + `?v=` hash start (src/audio/manifest.ts).
+          const wanted = new Set(
+            Object.values(clips)
+              .flatMap((c) => [c, ...(c.variants ?? [])])
+              .map((f) => `/audio/${f.file}?v=${f.sha256.slice(0, 16)}`),
           );
           const cache = await caches.open('parole-audio-v1');
-          const cached = new Set(
-            (await cache.keys()).map((r) => decodeURIComponent(new URL(r.url).pathname)),
-          );
-          return [...files].filter((f) => ![...cached].some((p) => p.endsWith(`/audio/${f}`)))
-            .length;
+          const cached = (await cache.keys()).map((r) => {
+            const u = new URL(r.url);
+            return decodeURIComponent(u.pathname) + u.search;
+          });
+          return [...wanted].filter((w) => !cached.some((c) => c.endsWith(w))).length;
         }),
       { timeout: 60_000, message: 'clip files still downloading' },
     )

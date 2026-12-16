@@ -1,7 +1,7 @@
 import type { AudioManifest, ClipEntry } from '@parole/content';
 import { describe, expect, it, vi } from 'vitest';
 import { clipUrl } from './manifest';
-import { AUDIO_CACHE, BATCH_SIZE, preloadClips } from './preload';
+import { AUDIO_CACHE, BATCH_SIZE, fingerprint, preloadClips } from './preload';
 
 const entry = (file: string, sha256 = 'a'.repeat(64)): ClipEntry => ({
   file,
@@ -61,19 +61,39 @@ describe('preloadClips', () => {
     expect(cache.add).toHaveBeenCalledTimes(45);
     expect(stored.size).toBe(45);
     expect(progress).toEqual([0, BATCH_SIZE / 45, (2 * BATCH_SIZE) / 45, 1]);
-    expect(markDone).toHaveBeenCalledWith(3);
+    expect(markDone).toHaveBeenCalledWith(3, fingerprint(files.map((f) => `/a/${f}`)));
   });
 
-  it('skips work when this manifest version is already cached', async () => {
+  it('skips work when this manifest version and its URLs are already cached', async () => {
     const { caches, cache } = fakeCaches();
+    const m = manifestWith(['clips/a.mp3'], 2);
     const r = await preloadClips({
-      manifest: manifestWith(['clips/a.mp3'], 2),
+      manifest: m,
       caches,
-      done: { version: 2 },
+      done: { version: 2, urls: fingerprint([clipUrl(entry('clips/a.mp3'))]) },
       markDone: async () => {},
     });
     expect(r).toBe('already');
     expect(cache.add).not.toHaveBeenCalled();
+  });
+
+  it('downloads again when the URLs changed at the same version (no sound offline, 2026-12-16)', async () => {
+    // Her phone: version 126 marked done with path-only URLs; #29 added `?v=hash` without a
+    // version bump, so the download was skipped and every hashed URL missed the cache offline.
+    const url = (r: { file: string; sha256: string }) => clipUrl(r, '/a/');
+    const fake = fakeCaches();
+    fake.stored.add('/a/clips/a.mp3');
+    const markDone = vi.fn(async () => {});
+    const r = await preloadClips({
+      manifest: manifestWith(['clips/a.mp3'], 126),
+      caches: fake.caches,
+      done: { version: 126 },
+      markDone,
+      url,
+    });
+    expect(r).toBe('done');
+    expect([...fake.stored]).toEqual([`/a/clips/a.mp3?v=${'a'.repeat(16)}`]);
+    expect(markDone).toHaveBeenCalledWith(126, fingerprint([...fake.stored]));
   });
 
   it('does not mark done when a download fails, and retries only what is missing', async () => {
