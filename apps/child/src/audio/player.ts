@@ -5,7 +5,7 @@
  */
 import type { AudioManifest, ClipEntry, ClipVariant } from '@parole/content';
 import { missingClipsRepo } from '../data';
-import { clipUrl, loadManifest } from './manifest';
+import { clipUrl, loadManifest, type Recording } from './manifest';
 
 /** `stopped`: a newer clip or `stop()` cut it short. `blocked`: the browser refused to play (no tap yet). */
 export type PlayResult = 'played' | 'missing' | 'stopped' | 'blocked';
@@ -18,7 +18,7 @@ export interface PlayerDeps {
   recordMissing: (clipId: string) => Promise<void>;
   createAudio: () => HTMLAudioElement;
   events: EventTarget;
-  url?: (file: string) => string;
+  url?: (rec: Recording) => string;
 }
 
 const POOL_SIZE = 3;
@@ -89,7 +89,7 @@ export function createPlayer(deps: PlayerDeps) {
       audio.onended = () => finish('played');
       // A failed load (e.g. offline and not cached) is a missing clip.
       audio.onerror = () => finish('missing');
-      audio.src = url(pickRecording(entry, voiceTurn).file);
+      audio.src = url(pickRecording(entry, voiceTurn));
       audio.currentTime = 0;
       audio.play().catch((error: unknown) => {
         const name = error instanceof DOMException ? error.name : '';

@@ -4,7 +4,7 @@
  */
 import type { AudioManifest } from '@parole/content';
 import { settingsRepo } from '../data';
-import { clipUrl, loadManifest } from './manifest';
+import { clipUrl, loadManifest, type Recording } from './manifest';
 
 export const AUDIO_CACHE = 'parole-audio-v1';
 export const BATCH_SIZE = 20;
@@ -16,7 +16,7 @@ export interface PreloadDeps {
   done: { version: number } | undefined;
   markDone: (version: number) => Promise<void>;
   onProgress?: (fraction: number) => void;
-  url?: (file: string) => string;
+  url?: (rec: Recording) => string;
 }
 
 export type PreloadResult = 'already' | 'done' | 'incomplete';
@@ -29,7 +29,9 @@ export async function preloadClips(deps: PreloadDeps): Promise<PreloadResult> {
   const cache = await deps.caches.open(AUDIO_CACHE);
   // Every recording (alt voices too), each file once.
   const files = Object.values(manifest.clips).flatMap((c) => [c, ...(c.variants ?? [])]);
-  const urls = [...new Set(files.map((c) => url(c.file)))];
+  // URLs carry the file's hash (`clipUrl`), so a remade clip is a new URL and gets downloaded.
+  const urls = [...new Set(files.map((c) => url(c)))];
+  await pruneStale(cache, new Set(urls));
   const todo: string[] = [];
   for (const u of urls) if (!(await cache.match(u))) todo.push(u);
 
@@ -46,6 +48,28 @@ export async function preloadClips(deps: PreloadDeps): Promise<PreloadResult> {
   if (failed > 0) return 'incomplete';
   await deps.markDone(manifest.version);
   return 'done';
+}
+
+/**
+ * Removes cached clips this manifest no longer uses: old takes of remade clips (and clips cached
+ * before URLs carried a hash), so the device can never play them again. Only `/clips/` entries:
+ * packs share this cache. Audio only, so no unsynced data is ever touched.
+ */
+export async function pruneStale(cache: Cache, keep: ReadonlySet<string>): Promise<number> {
+  // Compare path + query, both URL-encoded the same way (file names can have accents: "papà").
+  const pathOf = (u: string) => {
+    const url = new URL(u, 'http://local/');
+    return url.pathname + url.search;
+  };
+  const wanted = new Set([...keep].map(pathOf));
+  let removed = 0;
+  for (const req of await cache.keys()) {
+    const path = pathOf(req.url);
+    if (!path.includes('/clips/')) continue;
+    if (wanted.has(path)) continue;
+    if (await cache.delete(req)) removed += 1;
+  }
+  return removed;
 }
 
 type Listener = (fraction: number | null) => void;

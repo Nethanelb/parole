@@ -34,7 +34,9 @@ export function validatePack(pack: LessonPack): ContentError[] {
       err(at, `syllables "${w.syllables.join('-')}" don't spell "${w.text}"`);
     }
     if (w.syllables.some((s) => s.length === 0)) err(at, 'empty syllable');
-    if (!hasEmoji(w.emoji)) err(at, 'missing emoji');
+    // Empty = no fitting picture (2026-12-16: better none than a wrong one, like "olio" 🫒):
+    // the word then stays out of the picture games. Anything else must be a real emoji.
+    if (w.emoji !== '' && !hasEmoji(w.emoji)) err(at, 'missing emoji');
     if (w.text !== w.text.toLowerCase()) err(at, `text "${w.text}" must be lower case`);
     const bad = [...new Set(Array.from(w.text.toLowerCase()).filter((c) => !allowed.has(c)))];
     if (bad.length > 0 || w.text.length === 0) {

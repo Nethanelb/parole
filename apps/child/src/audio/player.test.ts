@@ -58,7 +58,7 @@ function setup(m: AudioManifest | null = manifest, playError?: DOMException) {
       return a as unknown as HTMLAudioElement;
     },
     events,
-    url: (file) => `/audio/${file}`,
+    url: ({ file }) => `/audio/${file}`,
   });
   /** The audio element of the most recent play, once it has started. */
   const started = async () => {

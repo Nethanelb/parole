@@ -123,12 +123,19 @@ describe('validatePack catches broken content', () => {
   it('missing emoji', () => {
     const p = fixture();
     const w = p.words[0];
-    if (w) w.emoji = '';
+    if (w) w.emoji = 'x';
     const s = p.sentences[0];
     if (s) s.emoji = 'x';
     const all = messages(p).join('\n');
     expect(all).toMatch(/words\[0\] "mano": missing emoji/);
     expect(all).toMatch(/sentences\[0\] "s001": missing emoji/);
+  });
+
+  it('a word may have no picture (better none than a wrong one)', () => {
+    const p = fixture();
+    const w = p.words[0];
+    if (w) w.emoji = '';
+    expect(messages(p).join('\n')).not.toMatch(/missing emoji/);
   });
 
   it('upper case or foreign characters', () => {
