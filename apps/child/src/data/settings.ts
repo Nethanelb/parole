@@ -43,6 +43,8 @@ export interface Settings {
    * moves backwards for her after a mistake.
    */
   homeBars: Partial<Record<string, { stageId: string; value: number }>>;
+  /** Games whose "how to play" demo she has seen (`ChildGame.HowTo`, S19b). */
+  howToSeen: string[];
 }
 
 export type LetterCase = 'upper' | 'lower';
@@ -69,6 +71,7 @@ const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Sett
   unlocked: () => undefined,
   checkWait: () => ({}),
   homeBars: () => ({}),
+  howToSeen: () => [],
 };
 
 function isIdKey(key: SettingKey): key is 'childId' | 'deviceId' {

@@ -261,6 +261,22 @@
 
 .hint {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* A miss shows a picture of what to listen to, never a sentence (S19b). */
+.hint-ear,
+.hint-pic {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.hint-word {
+  font-size: 2rem;
+  letter-spacing: 0.08em;
 }
 
 .offer {
@@ -345,6 +361,27 @@
   min-width: 72px;
   font-size: 1.6rem;
   font-weight: 700;
+}
+
+/* A letter's meet card: one row per syllable, "PA 👨 papà" (S19b). */
+.meet-rows {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.meet-rows .meet-syllable {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+.meet-row-pic {
+  font-size: 1.8rem;
+}
+
+.meet-row-word {
+  font-weight: 400;
 }
 
 /* Calm corner (S10) */
@@ -1004,4 +1041,43 @@ table.learning td {
   width: 3px;
   margin-left: -1px;
   background: var(--ink);
+}
+
+/* "How to play" demos (S19b): claps appear one by one, then the answer glows. */
+.howto-claps {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+}
+
+.howto-clap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 1.6rem;
+  opacity: 0.15;
+}
+
+.howto-clap.on {
+  opacity: 1;
+}
+
+.howto-go .p-option {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+  animation: howto-glow 1.2s ease-in-out infinite;
+}
+
+/* The outline breathes; the button itself stays still (easy to tap). */
+@keyframes howto-glow {
+  50% {
+    outline-offset: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .howto-go .p-option {
+    animation: none;
+  }
 }

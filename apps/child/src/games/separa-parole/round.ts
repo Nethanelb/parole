@@ -6,7 +6,7 @@
  */
 import type { LessonPack, Sentence } from '@parole/content';
 import { type CustomItem, clip, type PackWord } from '@parole/core';
-import { italianPack } from '../shared';
+import { italianPack, SENTENCE_SLOW_RATE } from '../shared';
 import type { Round, RoundContext } from '../types';
 
 export const MIN_WORDS = 2;
@@ -107,8 +107,9 @@ export function buildRound(item: SeparaItem, _ctx: RoundContext): SeparaRound {
   return {
     itemId: item.id,
     correctId: item.words.join(' '),
-    // There is no slow sentence clip: both buttons read the sentence.
+    // There is no slow sentence clip: the 🐢 plays the sentence slowed down.
     clipIds: { prompt: spoken, slow: spoken },
+    slowRate: SENTENCE_SLOW_RATE,
     // She reads first; the sentence plays from 🔊, and when she gets it right.
     autoPlay: false,
     winClipIds: [spoken],

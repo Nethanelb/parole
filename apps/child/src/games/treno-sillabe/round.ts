@@ -52,6 +52,12 @@ export interface TrenoRound extends Round {
 
 export const itemId = (kind: TrenoKind, syllable: string): string => `${kind}:${syllable}`;
 
+/** The other kind's item of the same syllable: both teach "pa", so one meet card is enough. */
+export function sameAs(id: string): string[] {
+  const [kind, syllable] = id.split(':');
+  return syllable ? KINDS.filter((k) => k !== kind).map((k) => itemId(k, syllable)) : [];
+}
+
 /** Every open syllable the curriculum teaches, with its stage, in curriculum order. */
 export function syllablesFor(pack: LessonPack): (OpenSyllable & { stage: string })[] {
   const order = new Map(pack.curriculum.map((s) => [s.id, s.order]));

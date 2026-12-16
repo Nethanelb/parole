@@ -1,4 +1,4 @@
-import { ColoredWord, Slots, Tiles } from '@parole/ui';
+import { ColoredWord, Slots, TapButton, Tiles } from '@parole/ui';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../i18n';
 import { italianVowel } from '../../session/lang';
@@ -18,8 +18,9 @@ export function CostruisciView({ round, onAnswer, playClip }: GameViewProps<Cost
   const textOf = (id: string) => byId.get(id)?.text ?? '';
   const size = round.tiles.length;
 
+  const full = picks.length >= size;
   const pickTile = (id: string) => {
-    if (picks.includes(id) || picks.length >= size) return;
+    if (shaking || picks.includes(id) || full) return;
     const next = [...picks, id];
     setPicks(next);
     const clipId = round.tileClipIds[id];
@@ -35,6 +36,12 @@ export function CostruisciView({ round, onAnswer, playClip }: GameViewProps<Cost
         setPicks([]);
       }, RESET_MS);
     }
+  };
+
+  // A syllable put in the wrong place can be taken back out (S19b), as in Dettato.
+  const undo = () => {
+    if (shaking) return;
+    setPicks((p) => p.slice(0, -1));
   };
 
   const colored = (text: string) => <ColoredWord text={text} lang="it" isVowel={italianVowel} />;
@@ -67,6 +74,16 @@ export function CostruisciView({ round, onAnswer, playClip }: GameViewProps<Cost
           used: picks.includes(tile.id),
         }))}
       />
+      <div class="game-tools">
+        <TapButton
+          class="icon-btn undo"
+          aria-label={t('games.costruisci-parola.undo')}
+          disabled={picks.length === 0 || shaking || full}
+          onClick={undo}
+        >
+          <span aria-hidden="true">⌫</span>
+        </TapButton>
+      </div>
     </div>
   );
 }

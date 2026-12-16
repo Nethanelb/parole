@@ -33,8 +33,14 @@ import type {
   Round,
 } from '../games/types';
 
+/** After a right answer, the next round waits at most this long for the win sound to end. */
+export const WIN_AUDIO_MAX_MS = 6000;
+
 /** The 🐢 button and hints: letter sounds stay at learning speed. */
 const SLOW: PlayOptions = { slow: true };
+/** The 🐢: a round with no slow recording plays its clip slowed down (`slowRate`). */
+const slowOpts = (round: Round): PlayOptions =>
+  round.slowRate ? { ...SLOW, rate: round.slowRate } : SLOW;
 
 import { type MessageKey, t } from '../i18n';
 import { italianVowel } from './lang';
@@ -78,6 +84,10 @@ export interface SessionRunnerProps {
   now?: () => number;
   /** Pause after a correct answer before the next round. */
   pauseMs?: number;
+  /** Show the game's `HowTo` before the first round (her first session of this game). */
+  showHowTo?: boolean;
+  /** She has seen the `HowTo`. */
+  onHowToDone?: () => void;
   /** The session is a check ("Sfida"): a badge while playing, and the result at the end. */
   check?: boolean;
 }
@@ -119,9 +129,10 @@ export function SessionRunner(props: SessionRunnerProps) {
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>(props.plan.length === 0 ? 'end' : 'playing');
   const [hint, setHint] = useState<
-    { key: MessageKey; params?: Record<string, string> } | undefined
+    { key: MessageKey; params?: Record<string, string>; show?: Round['hintShow'] } | undefined
   >();
   const [offerCalm, setOfferCalm] = useState(false);
+  const [howTo, setHowTo] = useState(() => !!props.showHowTo && !!game.HowTo);
   const [calmOpen, setCalmOpen] = useState(false);
   const [heard, setHeard] = useState<ClipResult | undefined>();
   const [stars, setStars] = useState(props.progress.stars);
@@ -137,6 +148,8 @@ export function SessionRunner(props: SessionRunnerProps) {
   /** The round's attempt after a wrong first try: saved once she gets it (or leaves). */
   const draft = useRef<AttemptDraft | undefined>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** False once the runner has unmounted: a late win sound must not move a gone session on. */
+  const live = useRef(true);
 
   const words = useMemo(() => new Map(pack.words.map((w) => [w.id, w])), [pack]);
   // The easy item brought in after 2 misses must be one this game can play.
@@ -199,13 +212,13 @@ export function SessionRunner(props: SessionRunnerProps) {
   // A new round: reset its state and say the prompt. A layout effect, so it runs before she can
   // tap the new round (a plain effect waits for the next frame).
   useLayoutEffect(() => {
-    if (phase === 'end') return;
+    if (phase === 'end' || howTo) return;
     tries.current = 0;
     startTs.current = now();
     setHint(undefined);
     setHeard(undefined);
     if (round && round.autoPlay !== false) void play(round.clipIds.prompt);
-  }, [index, round]);
+  }, [index, round, howTo]);
 
   const finish = () => {
     setPhase('end');
@@ -247,6 +260,7 @@ export function SessionRunner(props: SessionRunnerProps) {
   // A layout effect: registered right after the first render, so leaving early still saves.
   useLayoutEffect(
     () => () => {
+      live.current = false;
       clearTimeout(timer.current);
       flushRef.current();
     },
@@ -287,20 +301,30 @@ export function SessionRunner(props: SessionRunnerProps) {
       flush();
       setPhase('won');
       setHint(undefined);
-      if (round.winClipIds?.length) void playInOrder(round.winClipIds);
-      else void play(round.clipIds.prompt);
+      const said = round.winClipIds?.length
+        ? playInOrder(round.winClipIds)
+        : play(round.clipIds.prompt);
       const length = current.length;
-      timer.current = setTimeout(() => void advance(index, length), pauseMs);
+      // Move on once the win sound has finished (a 3-syllable word was cut off, S19b), and
+      // never sooner than `pauseMs`; a clip that never ends can't hold the game up.
+      const pause = new Promise<void>((r) => {
+        timer.current = setTimeout(r, pauseMs);
+      });
+      const cap = new Promise<void>((r) => setTimeout(r, pauseMs + WIN_AUDIO_MAX_MS));
+      const from = index;
+      void Promise.all([pause, Promise.race([said, cap])]).then(() => {
+        if (live.current) void advance(from, length);
+      });
       return 'correct';
     }
-    if (tries.current === 1) {
-      setHint({ key: round.hintKey, params: round.hintParams });
-      if (round.hintClipIds?.length) void playInOrder(round.hintClipIds, SLOW);
-      else void play(round.clipIds.slow, SLOW);
-    } else {
-      setHint({ key: 'hint.tryAgain' });
-      void play(round.clipIds.slow, SLOW);
-    }
+    // Every miss gets the same hint (S19b: the 1st said "pa · pà", the 2nd the whole word).
+    setHint({
+      key: tries.current === 1 ? round.hintKey : 'hint.tryAgain',
+      params: round.hintParams,
+      show: round.hintShow,
+    });
+    if (round.hintClipIds?.length) void playInOrder(round.hintClipIds, SLOW);
+    else void play(round.clipIds.slow, slowOpts(round));
     return 'retry';
   };
 
@@ -372,6 +396,15 @@ export function SessionRunner(props: SessionRunnerProps) {
           onAgain={onAgain}
           onMenu={onMenu}
         />
+      ) : howTo && game.HowTo ? (
+        <game.HowTo
+          pack={pack}
+          playClip={playClip}
+          onDone={() => {
+            setHowTo(false);
+            props.onHowToDone?.();
+          }}
+        />
       ) : meetCard ? (
         <MeetRound key={index} card={meetCard} playClip={playClip} onDone={onMeetDone} />
       ) : round ? (
@@ -386,7 +419,7 @@ export function SessionRunner(props: SessionRunnerProps) {
             </TapButton>
             <TapButton
               aria-label={t('session.slow')}
-              onClick={() => void play(round.clipIds.slow, SLOW)}
+              onClick={() => void play(round.clipIds.slow, slowOpts(round))}
             >
               <span aria-hidden="true">🐢</span> {t('session.slow')}
             </TapButton>
@@ -415,7 +448,22 @@ export function SessionRunner(props: SessionRunnerProps) {
                 {round.revealNote ? <span class="reveal-note">{round.revealNote}</span> : null}
               </div>
             ) : hint ? (
-              <p class="hint">{t(hint.key, hint.params)}</p>
+              <p class="hint">
+                <span class="p-sr">{t(hint.key, hint.params)}</span>
+                <span class="hint-ear pop" aria-hidden="true">
+                  👂
+                </span>
+                {hint.show?.emoji ? (
+                  <span class="hint-pic" aria-hidden="true">
+                    {hint.show.emoji}
+                  </span>
+                ) : null}
+                {hint.show?.text ? (
+                  <span class="hint-word" aria-hidden="true">
+                    <ColoredWord text={hint.show.text} lang="it" isVowel={italianVowel} />
+                  </span>
+                ) : null}
+              </p>
             ) : null}
             {offerCalm && phase === 'playing' ? (
               <div class="offer">

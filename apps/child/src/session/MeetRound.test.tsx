@@ -69,6 +69,44 @@ describe('MeetRound', () => {
     expect(played.slice(2)).toEqual(['it/letter/l/sound', 'it/word/lama/normal']);
   });
 
+  it('a consonant says its syllables; a row says its syllable, then its word (S19b)', async () => {
+    const played: string[] = [];
+    render(
+      <MeetRound
+        card={{
+          titleKey: 'meet.letterTitle',
+          text: 'p',
+          label: 'Ascolta il suono della p',
+          clips: {
+            normal: 'it/syllable/pa',
+            slow: 'it/syllable/pa',
+            sequence: ['it/syllable/pa', 'it/syllable/pe'],
+          },
+          parts: [
+            {
+              text: 'pe',
+              label: 'pe, pera',
+              clipId: 'it/syllable/pe',
+              emoji: '🍐',
+              word: 'pera',
+              thenClipId: 'it/word/pera/normal',
+            },
+          ],
+        }}
+        playClip={async (id) => {
+          played.push(id);
+          return 'played';
+        }}
+        onDone={vi.fn()}
+      />,
+    );
+    await vi.waitFor(() => expect(played).toEqual(['it/syllable/pa', 'it/syllable/pe']));
+    expect(screen.getByText('🍐')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'pe, pera' }));
+    await vi.waitFor(() => expect(played).toHaveLength(4));
+    expect(played.slice(2)).toEqual(['it/syllable/pe', 'it/word/pera/normal']);
+  });
+
   it('has nothing to get wrong: "Ho capito!" finishes it once', () => {
     const { onDone } = setup();
     const done = screen.getByRole('button', { name: /Ho capito/ });

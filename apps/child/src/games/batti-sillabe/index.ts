@@ -1,4 +1,5 @@
 import type { ChildGame } from '../types';
+import { BattiSillabeHowTo } from './HowTo';
 import { type BattiSillabeRound, buildRound, eligible } from './round';
 import { BattiSillabeView } from './View';
 
@@ -14,5 +15,6 @@ export const battiSillabeGame: ChildGame<BattiSillabeRound> = {
   allowsPreview: true,
   eligible,
   buildRound,
+  HowTo: BattiSillabeHowTo,
   View: BattiSillabeView,
 };

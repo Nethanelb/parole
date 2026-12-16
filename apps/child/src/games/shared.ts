@@ -65,3 +65,6 @@ export function syllableLetters(pack: LessonPack): Map<string, readonly string[]
     if (l.kind === 'sound' && l.bySyllables) out.set(l.letter.toLowerCase(), l.bySyllables);
   return out;
 }
+
+/** How fast the 🐢 reads a sentence (there is no slow recording; pitch is kept). */
+export const SENTENCE_SLOW_RATE = 0.75;

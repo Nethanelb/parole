@@ -95,7 +95,9 @@ export function buildRound(
     clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
     hintKey: 'games.fai-rima.hint',
     hintParams: { word: item.text },
-    winClipIds: [clip.word(item.id), clip.word(answer.id)],
+    hintShow: { text: item.text },
+    // Only the word she picked (S19b: "lana rana" sounded like the wrong word was said).
+    winClipIds: [clip.word(answer.id)],
     revealText: `${item.text} — ${answer.text}`,
     target: noPicture ? withoutPicture(pictureChoice(item)) : pictureChoice(item),
     choices: shuffle(rng, options)

@@ -88,6 +88,14 @@ export const languageConfigSchema = z.object({
    * always "qu"). Core's `openSyllables` skips them.
    */
   noOpenSyllables: z.array(z.string().length(1)).optional(),
+  /**
+   * Regular expressions (matched on a lower-case word) for words whose first letter does not
+   * make that letter's taught sound: "uovo" starts with a glide, "gelato" with a soft G. Such
+   * words are never a letter's example word (Il suono della lettera, S19b).
+   */
+  notLetterSoundStarts: z
+    .array(z.string().refine((src) => isRegExp(src), 'not a valid regular expression'))
+    .optional(),
   /** Letters whose sounds are easy to mix up, e.g. m/n. */
   confusablePairs: z.array(z.tuple([z.string(), z.string()])),
   /** How to make the sound of a letter (mouth position), keyed by letter. */

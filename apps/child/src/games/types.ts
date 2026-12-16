@@ -13,6 +13,8 @@ export type ClipResult = 'played' | 'missing' | 'stopped' | 'blocked';
 /** `slow`: the 🐢 button or a hint, which keep letter sounds at learning speed. */
 export interface PlayOptions {
   slow?: boolean;
+  /** Playback speed, pitch kept (1 = as recorded): for clips with no slow recording. */
+  rate?: number;
 }
 export type PlayClip = (clipId: string, opts?: PlayOptions) => Promise<ClipResult>;
 /** Plays clips one after another with `gapMs` between them (the player's `playSequence`). */
@@ -41,14 +43,24 @@ export interface Round {
    * `slow` plays from "Piano" and after a wrong answer.
    */
   clipIds: { prompt: ClipRef; slow: ClipRef };
-  /** Shown after a wrong answer, before the retry. */
+  /**
+   * After a wrong answer, for screen readers and parents only: she sees 👂 and `hintShow`,
+   * never a sentence to read (S19b: a dyslexic child can't read a hint mid-game).
+   */
   hintKey: MessageKey;
   /** Fills the `{name}` placeholders of `hintKey`. */
   hintParams?: Record<string, string>;
-  /** Played one after the other after a first wrong answer, in place of `clipIds.slow`. */
+  /** What the hint shows next to the 👂: a picture and/or a word or syllables, no sentence. */
+  hintShow?: { emoji?: string; text?: string };
+  /** Played one after the other after every wrong answer, in place of `clipIds.slow`. */
   hintClipIds?: readonly ClipRef[];
   /** Played one after the other after a correct answer, in place of `clipIds.prompt`. */
   winClipIds?: readonly ClipRef[];
+  /**
+   * Speed of `clipIds.slow` when there is no slow recording of it (sentences): the 🐢 and the
+   * hints then play it slowed down, pitch kept (S19b: 🐢 did nothing in Leggi e trova).
+   */
+  slowRate?: number;
   /** Default true. False: the prompt plays only from "Ascolta" (e.g. it would say the answer). */
   autoPlay?: boolean;
   /** Revealed with `<ColoredWord>` after a correct answer, and shown when a clip is missing. */
@@ -102,8 +114,25 @@ export interface MeetCard {
    * `after` plays right after `normal` (on show and on a tap of the text): a new letter's sound
    * then its example word, "L … lama", so she links the two.
    */
-  clips: { normal: string; slow: string; after?: string };
-  parts: readonly { text: string; label: string; clipId: string }[];
+  clips: {
+    normal: string;
+    slow: string;
+    after?: string;
+    /** Played instead of `normal`/`slow` (on show and on a tap): a letter's syllables in turn. */
+    sequence?: readonly string[];
+  };
+  /**
+   * Tappable rows: a syllable, an example word… With `word` and `thenClipId` the row shows a
+   * syllable with its word and picture ("PA 👨 papà") and says one then the other (S19b).
+   */
+  parts: readonly {
+    text: string;
+    label: string;
+    clipId: string;
+    emoji?: string;
+    word?: string;
+    thenClipId?: string;
+  }[];
 }
 
 /**
@@ -128,7 +157,16 @@ export interface ChildGame<R extends Round = Round, I = Word> extends GameDef {
    * the word's own card). `variant` = how many times she has met it: rotate examples with it.
    */
   meetCard?(item: I, pack: LessonPack, variant?: number): MeetCard;
+  /** Shown once before her first session of the game: how it is played, nothing to read. */
+  HowTo?: ComponentType<HowToProps>;
   View: ComponentType<GameViewProps<R>>;
+}
+
+export interface HowToProps {
+  pack: LessonPack;
+  playClip: PlayClip;
+  /** She has seen how it works: the first round starts. */
+  onDone: () => void;
 }
 
 /** A game of any round type, as the registry and runner hold them. */

@@ -139,6 +139,13 @@ export async function playSession(
     if ((await main.getAttribute('data-phase')) === 'end') break;
     const round = (await main.getAttribute('data-round')) ?? '';
     const meet = page.getByRole('button', { name: /Ho capito/ });
+    const howTo = page.locator('.howto');
+    if (await howTo.isVisible()) {
+      // Her first session of a game starts with its demo: tap the glowing answer (S19b).
+      await page.locator('.howto-go .p-option').click();
+      await expect(howTo).toBeHidden();
+      continue;
+    }
     if (await meet.isVisible()) {
       await meet.click();
     } else {

@@ -51,7 +51,8 @@ describe('fai-rima', () => {
     const round = buildRound(word('rana'), { pack, rng: createRng(1) });
     expect(round.correctId).toBe('lana');
     expect(round.revealText).toBe('rana — lana');
-    expect(round.winClipIds).toEqual(['it/word/rana/normal', 'it/word/lana/normal']);
+    // Only the word she picked (S19b).
+    expect(round.winClipIds).toEqual(['it/word/lana/normal']);
     expect(round.hintParams).toEqual({ word: 'rana' });
     expect(round.target).toMatchObject({ id: 'rana', label: 'rana' });
   });

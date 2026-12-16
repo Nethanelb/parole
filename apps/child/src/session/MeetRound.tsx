@@ -41,14 +41,16 @@ export function MeetRound({ card, playClip, onDone }: MeetRoundProps) {
   const slowNext = useRef(false);
   const [done, setDone] = useState(false);
 
-  /** The clip, then `after` (if any) once it has played. */
-  const say = async (id: string) => {
-    const r = await playClip(id);
-    const after = card.clips.after;
-    if (!after || r !== 'played') return;
-    await new Promise((resolve) => setTimeout(resolve, AFTER_GAP_MS));
-    await playClip(after);
+  /** Clips one after the other, `AFTER_GAP_MS` apart; stops if one doesn't play. */
+  const sayAll = async (ids: readonly (string | undefined)[]) => {
+    for (const [i, id] of ids.entries()) {
+      if (!id) continue;
+      if (i > 0) await new Promise((resolve) => setTimeout(resolve, AFTER_GAP_MS));
+      if ((await playClip(id)) !== 'played') return;
+    }
   };
+  /** The clip (or the letter's syllables), then `after` (if any). */
+  const say = (id: string) => sayAll([...(card.clips.sequence ?? [id]), card.clips.after]);
 
   useEffect(() => {
     void say(card.clips.normal);
@@ -71,16 +73,26 @@ export function MeetRound({ card, playClip, onDone }: MeetRoundProps) {
       <TapButton class="meet-word" aria-label={card.label} onClick={hear}>
         <ColoredWord text={card.text} lang="it" isVowel={italianVowel} />
       </TapButton>
-      <div class="meet-syllables">
+      <div class={`meet-syllables${card.parts.some((p) => p.word) ? ' meet-rows' : ''}`}>
         {card.parts.map((part, i) => (
           <TapButton
             // Parts never reorder, so the index is a stable key.
             key={i}
             class="meet-syllable"
             aria-label={part.label}
-            onClick={() => void playClip(part.clipId)}
+            onClick={() => void sayAll([part.clipId, part.thenClipId])}
           >
             <ColoredWord text={part.text} lang="it" isVowel={italianVowel} />
+            {part.emoji ? (
+              <span class="meet-row-pic" aria-hidden="true">
+                {part.emoji}
+              </span>
+            ) : null}
+            {part.word ? (
+              <span class="meet-row-word">
+                <ColoredWord text={part.word} lang="it" isVowel={italianVowel} />
+              </span>
+            ) : null}
           </TapButton>
         ))}
       </div>

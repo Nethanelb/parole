@@ -125,6 +125,79 @@ describe('SessionRunner', () => {
     expect(screen.getByText('Hai finito! Stelle di oggi: 5')).toBeTruthy();
   });
 
+  it('waits for the win sound to end before the next round (S19b: "ca-mi-cia" was cut)', async () => {
+    let endWin: (r: 'played') => void = () => {};
+    const game: ChildGame<Round> = {
+      ...fakeGame,
+      buildRound: (it, ctx) => ({ ...fakeGame.buildRound(it, ctx), winClipIds: ['w/syl'] }),
+    };
+    render(
+      <SessionRunner
+        game={game}
+        pack={pack}
+        plan={[round('mano'), round('pane')]}
+        progress={computeProgress([])}
+        rng={createRng(1)}
+        record={async () => computeProgress([])}
+        playClip={(id) =>
+          id === 'w/syl'
+            ? new Promise((r) => {
+                endWin = r;
+              })
+            : Promise.resolve('played')
+        }
+        onFinish={vi.fn()}
+        onAgain={vi.fn()}
+        onMenu={vi.fn()}
+        pauseMs={0}
+      />,
+    );
+    fireEvent.click(screen.getByText('right'));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(item()).toBe('mano');
+    endWin('played');
+    await waitFor(() => expect(item()).toBe('pane'));
+  });
+
+  it("shows the game's demo first when asked, and says nothing over it", async () => {
+    const played: string[] = [];
+    const onHowToDone = vi.fn();
+    const game: ChildGame<Round> = {
+      ...fakeGame,
+      HowTo: ({ onDone }) => (
+        <button type="button" onClick={onDone}>
+          demo
+        </button>
+      ),
+    };
+    render(
+      <SessionRunner
+        game={game}
+        pack={pack}
+        plan={[round('mano')]}
+        progress={computeProgress([])}
+        rng={createRng(1)}
+        record={async () => computeProgress([])}
+        playClip={async (id) => {
+          played.push(id);
+          return 'played';
+        }}
+        onFinish={vi.fn()}
+        onAgain={vi.fn()}
+        onMenu={vi.fn()}
+        pauseMs={0}
+        showHowTo
+        onHowToDone={onHowToDone}
+      />,
+    );
+    expect(screen.queryByTestId('item')).toBeNull();
+    expect(played).toEqual([]);
+    fireEvent.click(screen.getByText('demo'));
+    expect(onHowToDone).toHaveBeenCalledOnce();
+    expect(item()).toBe('mano');
+    await waitFor(() => expect(played).toEqual(['p/mano']));
+  });
+
   it('gives a hint and a retry after a wrong answer; only the first try counts', async () => {
     const { drafts, played } = setup([round('mano'), round('pane')]);
     fireEvent.click(screen.getByText('wrong'));
@@ -151,18 +224,24 @@ describe('SessionRunner', () => {
         hintKey: 'games.quale-parola.hint',
         hintParams: { a: 'sole', b: 'sale' },
         hintClipIds: ['h/1', 'h/2'],
+        hintShow: { emoji: '☀️', text: 'sole · sale' },
       }),
     };
     const { played } = setup([round('sole'), round('sale')], [], game);
     fireEvent.click(screen.getByRole('button', { name: 'wrong' }));
-    expect(screen.getByText('Quasi! Ascolta la differenza: sole … sale')).toBeTruthy();
+    // The sentence is for screen readers only; she sees 👂 and what to listen to (S19b).
+    expect(screen.getByText('Quasi! Ascolta la differenza: sole … sale').className).toBe('p-sr');
+    expect(screen.getByText('👂')).toBeTruthy();
+    expect(screen.getByText('☀️')).toBeTruthy();
     // Hints are slow plays (letter sounds stay at learning speed); the prompt is not.
     expect(played[0]).toBe('p/sole');
     await waitFor(() => expect(played.slice(-2)).toEqual(['h/1 (slow)', 'h/2 (slow)']));
-    // A second miss gets the plain retry hint and the slow clip.
+    // A second miss gets the same hint clips and picture (S19b: they used to change).
     fireEvent.click(screen.getByRole('button', { name: 'wrong' }));
-    expect(screen.getByText('Riprova, piano.')).toBeTruthy();
-    await waitFor(() => expect(played.at(-1)).toBe('s/sole (slow)'));
+    expect(screen.getByText('Riprova, piano.').className).toBe('p-sr');
+    expect(screen.getByText('☀️')).toBeTruthy();
+    await waitFor(() => expect(played.slice(-2)).toEqual(['h/1 (slow)', 'h/2 (slow)']));
+    expect(played.filter((p) => p === 'h/1 (slow)')).toHaveLength(2);
   });
 
   it('swaps in an easy known word after 2 misses and offers a pause after 3', async () => {

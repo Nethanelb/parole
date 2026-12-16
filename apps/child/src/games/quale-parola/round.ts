@@ -75,6 +75,7 @@ export function buildRound(
     if (a && b) {
       round.hintKey = 'games.quale-parola.hint';
       round.hintParams = { a: a.label, b: b.label };
+      round.hintShow = { text: `${a.label} · ${b.label}` };
       round.hintClipIds = [clip.word(a.id, 'slow'), clip.word(b.id, 'slow')];
     }
   }

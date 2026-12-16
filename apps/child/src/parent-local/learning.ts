@@ -26,7 +26,8 @@ export const NEEDS_PRACTICE_NEED = 3;
 
 /** The letter an item practises: `sound:m` (Il suono della lettera), `see:b`/`hear:b` (b d p q). */
 export function letterOf(itemId: string): string | undefined {
-  const m = /^(?:sound|see|hear):(.+)$/.exec(itemId);
+  // `see:` is the old b d p q kind (before S19b): her stored answers still name it.
+  const m = /^(?:sound|see|word|hear):(.+)$/.exec(itemId);
   return m?.[1];
 }
 
