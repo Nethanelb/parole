@@ -27,73 +27,73 @@
     "letter": "m",
     "kind": "sound",
     "ipa": "m",
-    "bySyllables": ["ma", "me", "mi"]
+    "bySyllables": ["ma", "me", "mi", "mo", "mu"]
   },
   {
     "letter": "n",
     "kind": "sound",
     "ipa": "n",
-    "bySyllables": ["na", "ne", "ni"]
+    "bySyllables": ["na", "ne", "ni", "no", "nu"]
   },
   {
     "letter": "s",
     "kind": "sound",
     "ipa": "s",
-    "bySyllables": ["sa", "se", "si"]
+    "bySyllables": ["sa", "se", "si", "so", "su"]
   },
   {
     "letter": "z",
     "kind": "sound",
     "ipa": "dz",
-    "bySyllables": ["za", "ze", "zi"]
+    "bySyllables": ["za", "ze", "zi", "zo", "zu"]
   },
   {
     "letter": "f",
     "kind": "sound",
     "ipa": "f",
-    "bySyllables": ["fa", "fe", "fi"]
+    "bySyllables": ["fa", "fe", "fi", "fo", "fu"]
   },
   {
     "letter": "v",
     "kind": "sound",
     "ipa": "v",
-    "bySyllables": ["va", "ve", "vi"]
+    "bySyllables": ["va", "ve", "vi", "vo", "vu"]
   },
   {
     "letter": "b",
     "kind": "sound",
     "ipa": "b",
-    "bySyllables": ["ba", "be", "bi"]
+    "bySyllables": ["ba", "be", "bi", "bo", "bu"]
   },
   {
     "letter": "d",
     "kind": "sound",
     "ipa": "d",
-    "bySyllables": ["da", "de", "di"]
+    "bySyllables": ["da", "de", "di", "do", "du"]
   },
   {
     "letter": "p",
     "kind": "sound",
     "ipa": "p",
-    "bySyllables": ["pa", "pe", "pi"]
+    "bySyllables": ["pa", "pe", "pi", "po", "pu"]
   },
   {
     "letter": "t",
     "kind": "sound",
     "ipa": "t",
-    "bySyllables": ["ta", "te", "ti"]
+    "bySyllables": ["ta", "te", "ti", "tu"]
   },
   {
     "letter": "l",
     "kind": "sound",
     "ipa": "l",
-    "bySyllables": ["la", "le", "li"]
+    "bySyllables": ["la", "le", "li", "lo", "lu"]
   },
   {
     "letter": "r",
     "kind": "sound",
     "ipa": "r",
-    "bySyllables": ["ra", "re", "ri"]
+    "bySyllables": ["ra", "re", "ri", "ro", "ru"]
   },
   {
     "letter": "a",

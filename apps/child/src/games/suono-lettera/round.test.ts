@@ -81,7 +81,7 @@ describe('suono-lettera', () => {
     // "pi" is not the start of "piuma" (a glide), and the hint shows "pe · pera"-style text.
     expect(soundExamples(item('p'), pack).map((e) => e.word.id)).not.toContain('piuma');
     const r = buildRound(item('p'), { pack, rng: createRng(2) });
-    expect(r.hintShow?.text).toMatch(/^p[aei] · p/);
+    expect(r.hintShow?.text).toMatch(/^p[aeiou] · p/);
     expect(r.hintShow?.emoji).toBeTruthy();
     // The hint says the same thing, the word slowly.
     const hint = r.hintClipIds?.[0] as { ids: readonly string[] };
@@ -92,8 +92,13 @@ describe('suono-lettera', () => {
     const card = meetCard(item('p'), pack, (_k, v) => v, 0);
     expect(card.text).toBe('p');
     // Tapping the letter says all its syllables.
-    expect(card.clips.sequence).toEqual(['it/syllable/pa', 'it/syllable/pe', 'it/syllable/pi']);
-    expect(card.parts.map((p) => p.text)).toEqual(['pa', 'pe', 'pi']);
+    // O and U came in after the parents picked their takes (S19b); TO had none right.
+    expect(card.clips.sequence).toEqual(
+      ['pa', 'pe', 'pi', 'po', 'pu'].map((s) => `it/syllable/${s}`),
+    );
+    expect(item('t').bySyllables).toEqual(['ta', 'te', 'ti', 'tu']);
+    // A row for each syllable that has a picture word starting with it.
+    expect(card.parts.map((p) => p.text)).toEqual(expect.arrayContaining(['pa', 'pe', 'pi', 'po']));
     for (const part of card.parts) {
       expect(part.word?.startsWith(part.text)).toBe(true);
       expect(part.emoji).toBeTruthy();

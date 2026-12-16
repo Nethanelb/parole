@@ -98,21 +98,21 @@ Do this after the next change is merged (any PR; it deploys in about 6 minutes).
 
 ## Problems found
 
-Round 1 (2026-12-16, S19b). Status: **fixed** = in the app now, retest it; **takes** = new recordings for you to pick by ear first.
+Round 1 (2026-12-16, S19b). Status: **fixed** = in the app now, retest it; **takes** = new recordings for you to pick by ear first (all picked and applied on 2026-12-16).
 
 | Section | Game / screen | What happened | Blocking? | Status |
 |---|---|---|---|---|
 | 3 | All games | No sound at all in airplane mode | yes | fixed (#31): open online once after the update and wait for the download bar |
 | All | All games | Words and letters shown as "Una parola nuova!" again in other games, or after she had already played them | yes | fixed: an item she has met **or answered** is never new again; Il treno meets "pa" once, not twice; test mode remembers what you met until you turn it off |
 | All | All games | Hints are sentences a dyslexic child can't read mid-game | yes | fixed: a miss shows 👂 and a picture or the syllables, and says it again; the sentence is only for screen readers |
-| Ascolto | Il robot parla | PANE is said wrong | yes | takes |
+| Ascolto | Il robot parla | PANE is said wrong | yes | fixed: your picked take |
 | Ascolto | Fai rima | After picking "rana" it said "lana rana" | yes | fixed: it says only the word she picked |
 | Ascolto | Batti le sillabe | A first-time player doesn't know what is asked | yes | fixed: the first time, a demo (🖐️ "ma … no", a 👏 per syllable, the 2 glows, she taps it) |
 | Ascolto | Batti le sillabe | Moved on before the last syllable of a 3-syllable word | yes | fixed: every game now waits for the win sound to end |
-| Ascolto | Batti le sillabe | Miss 1 said "pia pe", miss 2 said "papà" whole | yes | fixed: every miss says the syllables the same way; the "pia" clip itself: takes |
-| Ascolto | Il robot parla | APE sometimes sounds like "ate" | yes | takes |
+| Ascolto | Batti le sillabe | Miss 1 said "pia pe", miss 2 said "papà" whole | yes | fixed: every miss says the syllables the same way; PAPÀ is your picked take |
+| Ascolto | Il robot parla | APE sometimes sounds like "ate" | yes | fixed: your picked take |
 | Lettere | Il suono della lettera | Sees P, hears "pa": doesn't match | yes | fixed (your design): every sound comes with a word, "pe … pera"; the meet card shows P with rows PA 👨 papà · PE 🍐 pera · PI 🍕 pizza |
-| Lettere | Il suono della lettera | Consonants only with a e i, why not o u | no | takes (po pu, mo mu…), then they join the rows |
+| Lettere | Il suono della lettera | Consonants only with a e i, why not o u | no | fixed: your picked O/U takes (no TO: none was right); a row shows where a picture word exists |
 | Lettere | Il suono della lettera | U example "uovo" doesn't start with the U sound | yes | fixed: also no "gelato" for G, "ciliegia" for C, "scivolo" for S |
 | Lettere | b d p q | Shows the letter and asks for the same letter | yes | fixed: a picture and its word ("banana"), or "ba … banana" with no picture: which letter does it start with? |
 | Lettere | b d p q | Q and B: no sound until chosen; P said wrong | yes | fixed: letter names ("bi", "cu") are gone from this game; it plays syllables and words |

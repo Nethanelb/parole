@@ -78,7 +78,7 @@ export function planJobs(
     const base = { id, kind: src.kind, label: src.label, ssml: src.ssml };
     jobs.push({
       ...base,
-      voice: primaryVoice(src.kind, config, letterSyllables.has(id)),
+      voice: overrides[id]?.voice ?? primaryVoice(src.kind, config, letterSyllables.has(id)),
       file: clipFile(id),
       primary: true,
     });

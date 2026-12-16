@@ -46,5 +46,61 @@
   "it/syllable/co": {
     "ipa": "ko",
     "note": "Isabella HD drifted into English/French on the plain text; parents marked it wrong, 2026-12-15"
+  },
+  "it/syllable/mu": {
+    "voice": "it-IT-PalmiraNeural",
+    "note": "Parents picked the word-voice take over Isabella HD by ear, 2026-12-16 (S19b)"
+  },
+  "it/syllable/no": {
+    "voice": "it-IT-PalmiraNeural",
+    "note": "Parents picked the word-voice take over Isabella HD by ear, 2026-12-16 (S19b)"
+  },
+  "it/syllable/su": {
+    "voice": "it-IT-PalmiraNeural",
+    "note": "Parents picked the word-voice take over Isabella HD by ear, 2026-12-16 (S19b)"
+  },
+  "it/syllable/tu": {
+    "voice": "it-IT-PalmiraNeural",
+    "note": "Parents picked the word-voice take over Isabella HD by ear, 2026-12-16 (S19b)"
+  },
+  "it/syllable/bo": {
+    "voice": "it-IT-PalmiraNeural",
+    "note": "Parents picked the word-voice take over Isabella HD by ear, 2026-12-16 (S19b)"
+  },
+  "it/syllable/bu": {
+    "voice": "it-IT-PalmiraNeural",
+    "note": "Parents picked the word-voice take over Isabella HD by ear, 2026-12-16 (S19b)"
+  },
+  "it/syllable/do": {
+    "voice": "it-IT-PalmiraNeural",
+    "note": "Parents picked the word-voice take over Isabella HD by ear, 2026-12-16 (S19b)"
+  },
+  "it/syllable/du": {
+    "voice": "it-IT-PalmiraNeural",
+    "note": "Parents picked the word-voice take over Isabella HD by ear, 2026-12-16 (S19b)"
+  },
+  "it/syllable/fo": {
+    "voice": "it-IT-PalmiraNeural",
+    "note": "Parents picked the word-voice take over Isabella HD by ear, 2026-12-16 (S19b)"
+  },
+  "it/syllable/fu": {
+    "voice": "it-IT-PalmiraNeural",
+    "note": "Parents picked the word-voice take over Isabella HD by ear, 2026-12-16 (S19b)"
+  },
+  "it/syllable/zu": {
+    "voice": "it-IT-PalmiraNeural",
+    "note": "Parents picked the word-voice take over Isabella HD by ear, 2026-12-16 (S19b)"
+  },
+  "it/word/pane/syl": {
+    "voice": "it-IT-Isabella:DragonHDLatestNeural",
+    "note": "Palmira said PANE wrong in Il robot parla; parents picked an Isabella HD take, 2026-12-16 (S19b)"
+  },
+  "it/word/papà/syl": {
+    "voice": "it-IT-Isabella:DragonHDLatestNeural",
+    "note": "Palmira said \"pia pe\"; parents picked an Isabella HD take, 2026-12-16 (S19b)"
+  },
+  "it/word/ape/syl": {
+    "ssml": "<speak xml:lang=\"it-IT\"><phoneme alphabet=\"ipa\" ph=\"a\">a</phoneme><break time=\"400ms\"/><phoneme alphabet=\"ipa\" ph=\"pe\">pe</phoneme></speak>",
+    "note": "Plain text sounded like \"ate\"; each syllable in IPA, picked by the parents, 2026-12-16 (S19b)"
   }
 }
