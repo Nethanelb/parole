@@ -212,6 +212,39 @@ describe('learn (rule: a new current item is met first; at most 2 per session)',
     expect(meetNewCurrent(plan, emptyProgress(), (id) => id !== 'b').length).toBe(plan.length);
   });
 
+  it('never presents as new an item she has already answered (S19b, parents)', () => {
+    // She played "b" in a game before ever getting its meet card: it isn't new any more.
+    const answered = applyAttempt(emptyProgress(), attempt({ itemId: 'b' }));
+    const plan = [r('a', 'surewin'), r('b', 'current'), r('c', 'surewin')];
+    expect(meetNewCurrent(plan, answered, () => true).filter((x) => x.role === 'meet')).toEqual([]);
+  });
+
+  it('never presents as new an item that teaches what she has already met (sameAs)', () => {
+    // Il treno: "build:pa" and "read:pa" are both "pa".
+    const sameAs = (id: string) => [
+      id.startsWith('build:') ? `read:${id.slice(6)}` : `build:${id.slice(5)}`,
+    ];
+    const met = applyAttempt(
+      emptyProgress(),
+      attempt({ itemId: 'build:pa', role: 'meet', gameId: 'meet', skill: 'meet' }),
+    );
+    const plan = [r('a', 'surewin'), r('read:pa', 'current'), r('c', 'surewin')];
+    expect(meetNewCurrent(plan, met, () => true, sameAs).filter((x) => x.role === 'meet')).toEqual(
+      [],
+    );
+    // Both kinds new in one session: one meet card, not two.
+    const both = [
+      r('a', 'surewin'),
+      r('build:pa', 'current'),
+      r('x', 'current'),
+      r('read:pa', 'current'),
+    ];
+    const out = meetNewCurrent(both, emptyProgress(), () => true, sameAs);
+    const meets = out.filter((x) => x.role === 'meet').map((x) => x.itemId);
+    expect(meets).toContain('build:pa');
+    expect(meets).not.toContain('read:pa');
+  });
+
   it('adds at most 2 meets, never before the first round', () => {
     const plan = ['a', 'b', 'c', 'd', 'e'].map((id) => r(id, 'current'));
     const out = meetNewCurrent(plan, emptyProgress(), () => true);

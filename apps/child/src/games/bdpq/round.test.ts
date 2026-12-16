@@ -12,43 +12,49 @@ const item = (id: string) => {
 };
 
 describe('bdpq', () => {
-  it('has one see and one hear item per mirror letter, whatever the words', () => {
+  it('has one word and one hear item per mirror letter, whatever the words', () => {
     expect(itemsFor(pack).map((i) => i.id)).toEqual([
-      'see:b',
+      'word:b',
       'hear:b',
-      'see:d',
+      'word:d',
       'hear:d',
-      'see:p',
+      'word:p',
       'hear:p',
-      'see:q',
+      'word:q',
       'hear:q',
     ]);
     expect(eligible([], pack)).toEqual(itemsFor(pack));
     expect(findItem('mano', pack)).toBeUndefined();
   });
 
-  it('offers b d p q once each, with the letter as the answer', () => {
+  it('offers b d p q once each, with the letter as the answer; never says a letter name', () => {
     for (const i of itemsFor(pack)) {
       for (let seed = 1; seed < 10; seed++) {
         const round = buildRound(i, { pack, rng: createRng(seed) });
         expect([...round.choices].sort()).toEqual(['b', 'd', 'p', 'q']);
         expect(round.correctId).toBe(i.letter);
-        expect(round.clipIds.prompt).toBe(`it/letter/${i.letter}/name`);
+        expect(JSON.stringify(round.clipIds)).not.toMatch(/\/name/);
+        // The revealed word starts with the letter.
+        expect(round.revealText.startsWith(i.letter)).toBe(true);
       }
     }
   });
 
-  it('see rounds stay silent at the start; hear rounds say the letter', () => {
-    expect(buildRound(item('see:b'), { pack, rng: createRng(1) }).autoPlay).toBe(false);
-    expect(buildRound(item('hear:b'), { pack, rng: createRng(1) }).autoPlay).toBe(true);
+  it('word rounds show a picture and say its word; hear rounds say "ba … banana" (S19b)', () => {
+    const w = buildRound(item('word:b'), { pack, rng: createRng(1) });
+    expect(w.emoji).toBeTruthy();
+    expect(w.clipIds.prompt).toMatch(/^it\/word\/b.*\/normal$/);
+    const h = buildRound(item('hear:b'), { pack, rng: createRng(1) });
+    expect(h.emoji).toBeUndefined();
+    const ids = (h.clipIds.prompt as { ids: readonly string[] }).ids;
+    expect(ids[0]).toMatch(/^it\/syllable\/b/);
+    expect(ids[1]).toMatch(/^it\/word\/b/);
   });
 
-  it('hints and reveals the shape', () => {
-    const round = buildRound(item('see:d'), { pack, rng: createRng(1) });
-    expect(round.hintKey).toBe('games.bdpq.hint');
-    expect(round.hintParams).toEqual({ hint: 'd: pancia a sinistra, asta a destra' });
-    expect(round.revealNote).toBe('d: pancia a sinistra, asta a destra');
-    expect(round.revealText).toBe('d');
+  it('hints with the picture, never the spelling (it would show the answer)', () => {
+    const round = buildRound(item('word:d'), { pack, rng: createRng(1) });
+    expect(round.hintShow?.text).toBeUndefined();
+    expect(round.hintShow?.emoji).toBe(round.emoji);
   });
 
   it('is pure', () => {

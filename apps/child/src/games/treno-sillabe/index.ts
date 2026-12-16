@@ -1,6 +1,14 @@
 import { t } from '../../i18n';
 import type { ChildGame } from '../types';
-import { buildRound, eligible, findItem, meetCard, type TrenoItem, type TrenoRound } from './round';
+import {
+  buildRound,
+  eligible,
+  findItem,
+  meetCard,
+  sameAs,
+  type TrenoItem,
+  type TrenoRound,
+} from './round';
 import { TrenoSillabeView } from './View';
 
 export const trenoSillabeGame: ChildGame<TrenoRound, TrenoItem> = {
@@ -17,6 +25,7 @@ export const trenoSillabeGame: ChildGame<TrenoRound, TrenoItem> = {
   itemsFrom: 'custom',
   eligible: (words) => eligible(words),
   findItem,
+  sameAs,
   buildRound,
   meetCard: (item, pack) => meetCard(item, pack, (syl) => t('meet.syllable', { syl })),
   View: TrenoSillabeView,

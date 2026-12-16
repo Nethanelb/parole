@@ -35,6 +35,21 @@ describe('CostruisciView', () => {
     vi.useRealTimers();
   });
 
+  it('takes back a syllable put in the wrong place (S19b)', () => {
+    const round = buildRound(mano, { pack, rng: createRng(1) });
+    const onAnswer = vi.fn(() => 'correct' as const);
+    render(<CostruisciView round={round} onAnswer={onAnswer} playClip={async () => 'played'} />);
+    const undo = screen.getByRole('button', { name: "Togli l'ultima sillaba" });
+    expect(undo.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'no' }));
+    fireEvent.click(undo);
+    expect(screen.getAllByText('vuoto')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'no' }).hasAttribute('disabled')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'ma' }));
+    fireEvent.click(screen.getByRole('button', { name: 'no' }));
+    expect(onAnswer).toHaveBeenCalledWith('ma-no');
+  });
+
   it('reports the right order', () => {
     const round = buildRound(mano, { pack, rng: createRng(1) });
     const onAnswer = vi.fn(() => 'correct' as const);

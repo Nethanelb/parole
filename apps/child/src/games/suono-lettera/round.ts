@@ -5,8 +5,9 @@
  * teaches it: core plays only letters she has reached, and previews the next stage's letters
  * after a meet round.
  *
- * Letters the voice can't say alone (B D G Z L R V: content's `bySyllables`) play their
- * syllables instead, "ba … be … bi", as Italian classes teach them.
+ * Letters the voice can't say alone (every consonant: content's `bySyllables`) are heard as a
+ * syllable. Rule (S19b, parents): what she hears always comes with a word that starts with it,
+ * "pe … pera", "u … uva", so a sound is never left floating next to a letter it doesn't match.
  */
 import type { LessonPack, Word } from '@parole/content';
 import {
@@ -140,13 +141,14 @@ export function buildRound(
     pairs,
   );
   const mouth = pack.language.letterHints[item.letter];
-  // The hint's example word rotates (S18c): any picture word starting with the letter, so no
-  // single picture becomes "the" answer. Picked last, so the choices don't depend on it.
-  const [example] = shuffle(rng, exampleWords(item.letter, pack));
+  // The example rotates (S18c): any syllable of the letter with any picture word starting with
+  // it, so no single picture becomes "the" answer. Picked last, so the choices don't depend on it.
+  const [example] = shuffle(rng, soundExamples(item, pack));
+  const said = example ? exampleClips(item, example) : undefined;
   const round: SuonoLetteraRound = {
     itemId: item.id,
     correctId: item.letter,
-    clipIds: { prompt: sound, slow: sound },
+    clipIds: said ? { prompt: said.normal, slow: said.slow } : { prompt: sound, slow: sound },
     hintKey: mouth ? 'games.suono-lettera.hint' : 'hint.listenAgain',
     revealText: item.letter,
     letter: item.letter,
@@ -156,25 +158,83 @@ export function buildRound(
     round.hintParams = { hint: mouth };
     round.revealNote = mouth;
   }
-  if (example) {
+  if (example && said) {
     round.hintKey = mouth ? 'games.suono-lettera.hintWordMouth' : 'games.suono-lettera.hintWord';
-    round.hintParams = { ...round.hintParams, word: example.text };
-    round.hintClipIds = [sound, clip.word(example.id)];
+    round.hintParams = { ...round.hintParams, word: example.word.text };
+    round.hintShow = { emoji: example.word.emoji, text: exampleText(example) };
+    round.hintClipIds = [said.slow];
   }
   if (partner) round.pair = pairKey(item.letter, partner);
   return round;
 }
 
+/** A sound of the letter and a word that starts with it: "pe" + pera, or (a vowel) "u" + uva. */
+export interface SoundExample {
+  /** The syllable heard (consonants); vowels have none: their own sound plays. */
+  syllable?: string;
+  word: Word;
+}
+
+const VOWEL = /[aeiouàèéìòóù]/;
+const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
 /**
- * Every example word for a letter: the picture words that start with it, easiest stage first
- * (ties by id).
+ * Words that start with `syllable` as she hears it: "pe" → pera, pesce; not "piuma" for "pi"
+ * (an i or u before another vowel is a glide, not the syllable's vowel).
+ */
+function wordsStartingWith(syllable: string, words: readonly Word[]): Word[] {
+  const syl = plain(syllable);
+  return words.filter((w) => {
+    const text = plain(w.text);
+    if (!text.startsWith(syl)) return false;
+    const next = text[syl.length] ?? '';
+    return !(/[iu]$/.test(syl) && VOWEL.test(next));
+  });
+}
+
+/**
+ * Every pair she can hear for the letter: each of its syllables with each picture word that
+ * starts with it (consonants), or the vowel with each of its example words.
+ */
+export function soundExamples(item: SuonoLetteraItem, pack: LessonPack): SoundExample[] {
+  const words = exampleWords(item.letter, pack);
+  if (!item.bySyllables) return words.map((word) => ({ word }));
+  return item.bySyllables.flatMap((syllable) =>
+    wordsStartingWith(syllable, words).map((word) => ({ syllable, word })),
+  );
+}
+
+/** What the round plays: the syllable (or vowel) then the word, at normal and slow speed. */
+export function exampleClips(item: SuonoLetteraItem, ex: SoundExample) {
+  const sound = ex.syllable ? clip.syllable(ex.syllable) : clip.letter(item.letter, 'sound');
+  const gapMs = EXAMPLE_GAP_MS;
+  return {
+    normal: { ids: [sound, clip.word(ex.word.id)], gapMs },
+    slow: { ids: [sound, clip.word(ex.word.id, 'slow')], gapMs },
+  };
+}
+
+/** "pe · pera", or "uva" for a vowel (the big letter is already on the card). */
+export const exampleText = (ex: SoundExample): string =>
+  ex.syllable ? `${ex.syllable} · ${ex.word.text}` : ex.word.text;
+
+/** Pause between the sound and its word. */
+export const EXAMPLE_GAP_MS = 400;
+
+/**
+ * Every example word for a letter: the picture words that start with it **and its sound**
+ * (not "uovo" for U, "gelato" for G: the language's `notLetterSoundStarts`), easiest stage
+ * first (ties by id).
  */
 export function exampleWords(letter: string, pack: LessonPack): Word[] {
   const order = new Map(pack.curriculum.map((s) => [s.id, s.order]));
   const rank = (w: Word) =>
     w.stage === null ? Number.POSITIVE_INFINITY : (order.get(w.stage) ?? 0);
+  const other = (pack.language.notLetterSoundStarts ?? []).map((src) => new RegExp(src));
+  const startsWithSound = (text: string) =>
+    text.startsWith(letter) && !other.some((re) => re.test(text));
   return pack.words
-    .filter((w) => w.source === 'base' && hasEmoji(w) && w.text.toLowerCase().startsWith(letter))
+    .filter((w) => w.source === 'base' && hasEmoji(w) && startsWithSound(w.text.toLowerCase()))
     .sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1));
 }
 
@@ -188,8 +248,10 @@ export function exampleWord(letter: string, pack: LessonPack, variant = 0): Word
 }
 
 /**
- * The meet round for a new letter: the letter (tap: its sound) and an example word (rotating).
- * A letter said by syllables plays its first syllable, and shows them all as parts to tap.
+ * The meet round for a new letter (S19b, parents' design): the big letter, then one row per
+ * syllable with a word and its picture, "PA papà · PE pera · PI pizza". Tapping a row says the
+ * syllable then the word; tapping the letter says its syllables. A vowel shows its example
+ * word. The `variant`-th meet shows each syllable's `variant`-th word (rotating, S18c).
  */
 export function meetCard(
   item: SuonoLetteraItem,
@@ -197,34 +259,31 @@ export function meetCard(
   label: (key: 'letter' | 'word', value: string) => string,
   variant = 0,
 ): MeetCard {
-  const first = item.bySyllables?.[0];
-  const sound = first ? clip.syllable(first) : clip.letter(item.letter, 'sound');
-  const example = exampleWord(item.letter, pack, variant);
-  const syllables = (item.bySyllables ?? []).map((s) => ({
-    text: s,
-    label: label('word', s),
-    clipId: clip.syllable(s),
-  }));
+  const sound = soundOf(item);
+  const all = soundExamples(item, pack);
+  const groups = item.bySyllables ?? [undefined];
+  const rows = groups.flatMap((syl) => {
+    const options = all.filter((e) => e.syllable === syl);
+    const ex = options[Math.max(0, variant) % Math.max(1, options.length)];
+    return ex ? [ex] : [];
+  });
+  const first = typeof sound === 'string' ? sound : (sound.ids[0] ?? '');
   const card: MeetCard = {
     titleKey: 'meet.letterTitle',
     text: item.letter,
     label: label('letter', item.letter),
-    clips: example
-      ? { normal: sound, slow: sound, after: clip.word(example.id) }
-      : { normal: sound, slow: sound },
-    parts: [
-      ...syllables,
-      ...(example
-        ? [
-            {
-              text: example.text,
-              label: label('word', example.text),
-              clipId: clip.word(example.id),
-            },
-          ]
-        : []),
-    ],
+    clips: { normal: first, slow: first },
+    parts: rows.map((ex) => ({
+      text: ex.syllable ?? ex.word.text,
+      label: label('word', ex.syllable ? `${ex.syllable}, ${ex.word.text}` : ex.word.text),
+      clipId: ex.syllable ? clip.syllable(ex.syllable) : clip.word(ex.word.id),
+      ...(ex.syllable ? { word: ex.word.text, thenClipId: clip.word(ex.word.id) } : {}),
+      emoji: ex.word.emoji,
+    })),
   };
-  if (example) card.emoji = example.emoji;
+  // The letter says all its syllables, "pa … pe … pi"; a vowel says its sound then its word.
+  if (typeof sound !== 'string') card.clips.sequence = sound.ids;
+  const only = rows[0];
+  if (!item.bySyllables && only) card.clips.after = clip.word(only.word.id);
   return card;
 }

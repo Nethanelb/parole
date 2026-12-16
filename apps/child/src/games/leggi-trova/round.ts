@@ -5,7 +5,7 @@
  */
 import type { LessonPack, Sentence } from '@parole/content';
 import { type CustomItem, clip, type PackWord, shuffle } from '@parole/core';
-import { italianPack } from '../shared';
+import { italianPack, SENTENCE_SLOW_RATE } from '../shared';
 import type { Round, RoundContext } from '../types';
 
 /** How many wrong pictures a round offers. */
@@ -82,8 +82,9 @@ export function buildRound(item: SentenceItem, { pack, rng }: RoundContext): Leg
   return {
     itemId: s.id,
     correctId: s.id,
-    // There is no slow sentence clip: both buttons read the sentence.
+    // There is no slow sentence clip: the 🐢 plays the sentence slowed down.
     clipIds: { prompt: spoken, slow: spoken },
+    slowRate: SENTENCE_SLOW_RATE,
     // She reads first: the sentence plays only from 🔊.
     autoPlay: false,
     hintKey: 'games.leggi-trova.hint',

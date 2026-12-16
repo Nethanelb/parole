@@ -67,7 +67,8 @@ export function createPlayer(deps: PlayerDeps) {
     playing.finish('stopped');
   }
 
-  async function play(clipId: string): Promise<PlayResult> {
+  /** `rate`: playback speed with the pitch kept (1 = as recorded). */
+  async function play(clipId: string, rate = 1): Promise<PlayResult> {
     stop();
     const mine = generation;
     const entry = (await deps.manifest())?.clips[clipId];
@@ -91,6 +92,10 @@ export function createPlayer(deps: PlayerDeps) {
       audio.onerror = () => finish('missing');
       audio.src = url(pickRecording(entry, voiceTurn));
       audio.currentTime = 0;
+      // After setting src: a new source resets the rate to defaultPlaybackRate.
+      audio.defaultPlaybackRate = rate;
+      audio.playbackRate = rate;
+      audio.preservesPitch = true;
       audio.play().catch((error: unknown) => {
         const name = error instanceof DOMException ? error.name : '';
         if (name === 'NotAllowedError') finish('blocked');
@@ -102,7 +107,7 @@ export function createPlayer(deps: PlayerDeps) {
   }
 
   /** Plays the clips one after another with `gapMs` between them; stops early if cut short. */
-  async function playSequence(ids: readonly string[], gapMs = 0): Promise<PlayResult[]> {
+  async function playSequence(ids: readonly string[], gapMs = 0, rate = 1): Promise<PlayResult[]> {
     const results: PlayResult[] = [];
     for (const [i, id] of ids.entries()) {
       if (i > 0 && gapMs > 0) {
@@ -110,7 +115,7 @@ export function createPlayer(deps: PlayerDeps) {
         await new Promise((r) => setTimeout(r, gapMs));
         if (before !== generation) break;
       }
-      const r = await play(id);
+      const r = await play(id, rate);
       results.push(r);
       if (r === 'stopped' || r === 'blocked') break;
     }

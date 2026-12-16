@@ -39,6 +39,7 @@ export function buildRound(item: Word, { noPicture = false }: RoundContext): Bat
     clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
     hintKey: 'games.batti-sillabe.hint',
     hintParams: { syllables: split },
+    hintShow: { text: split },
     hintClipIds: [clip.word(item.id, 'syl')],
     winClipIds: [clip.word(item.id, 'syl')],
     revealText: split,

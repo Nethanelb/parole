@@ -10,23 +10,18 @@ export function BdpqView({ round, onAnswer }: GameViewProps<BdpqRound>) {
   const choose = (id: string) => {
     if (onAnswer(id) === 'retry') shake(id);
   };
-  const see = round.mode === 'see';
   return (
     <div class="game-bdpq">
-      {see ? (
-        <div
-          class="pic big-letter"
-          role="img"
-          aria-label={t('games.bdpq.letter', { letter: round.letter })}
-        >
-          <ColoredWord text={round.letter} lang="it" isVowel={italianVowel} />
+      {round.emoji ? (
+        <div class="pic" role="img" aria-label={round.revealText}>
+          {round.emoji}
         </div>
       ) : (
         <div class="pic" aria-hidden="true">
           🔊
         </div>
       )}
-      <p class="game-question">{t(see ? 'games.bdpq.see' : 'games.bdpq.hear')}</p>
+      <p class="game-question">{t('games.bdpq.question')}</p>
       <div class="game-options">
         {round.choices.map((c) => (
           <span key={c} class={`letter-option${shaking === c ? ' shake' : ''}`}>

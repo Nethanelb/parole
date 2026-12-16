@@ -45,7 +45,15 @@ export interface GameDef {
   sessionLength?: number;
   /** What the game practises: her time is compared with her usual time at this skill. */
   skill?: SkillId;
+  /**
+   * Other item ids that teach the same thing (Il treno: `build:pa` and `read:pa` are both
+   * "pa"). Meeting or answering one counts for all of them (`hasMet`).
+   */
+  sameAs?: SameAs;
 }
+
+/** Item ids that teach the same thing as `id` (not including it). */
+export type SameAs = (id: string) => readonly string[];
 
 /**
  * An item a `custom` game makes. Items of different `kind`s alternate in the session
@@ -98,9 +106,16 @@ export interface SessionInput {
 const NO_HARD: ReadonlySet<string> = new Set();
 const ROLES: readonly MixRole[] = ['current', 'review', 'preview'];
 
-/** True once she has had the "meet" round for the word. */
-export function hasMet(progress: Progress, id: string): boolean {
-  return (progress.words[id]?.meets ?? 0) > 0;
+/**
+ * Rule (S19b): an item is new only if she has never met it **and** never answered it, under
+ * its own id or one that teaches the same thing (`sameAs`). Before, a word she had already
+ * played in a game (without its meet card) was shown as "Una parola nuova!" later.
+ */
+export function hasMet(progress: Progress, id: string, sameAs?: SameAs): boolean {
+  return [id, ...(sameAs?.(id) ?? [])].some((i) => {
+    const w = progress.words[i];
+    return !!w && (w.meets > 0 || w.appearances > 0);
+  });
 }
 
 /** Share of `items` she has mastered, 0 to 1 (0 with no items). */
@@ -135,6 +150,7 @@ export function meetNewCurrent(
   plan: readonly PlannedRound[],
   progress: Progress,
   canMeet: (itemId: string) => boolean,
+  sameAs?: SameAs,
 ): PlannedRound[] {
   const out: PlannedRound[] = [];
   let added = 0;
@@ -146,8 +162,8 @@ export function meetNewCurrent(
       prev &&
       prev.role !== 'meet' &&
       prev.role !== 'preview' &&
-      !hasMet(progress, round.itemId) &&
-      !out.some((r) => r.itemId === round.itemId) &&
+      !hasMet(progress, round.itemId, sameAs) &&
+      !out.some((r) => r.itemId === round.itemId || sameAs?.(r.itemId).includes(round.itemId)) &&
       canMeet(round.itemId)
     ) {
       out.push({ itemId: round.itemId, role: 'meet', gameId: 'meet' });
@@ -355,9 +371,12 @@ export function buildSession(input: SessionInput): PlannedRound[] {
       ),
       stageOrder: (id) => pack.curriculum.find((s) => s.id === id)?.order ?? 0,
       need: { skill: game.skill, now: input.now },
+      sameAs: game.sameAs,
     });
     // Only games that preview have meet cards for their items.
-    return input.meetNew && game.allowsPreview ? meetNewCurrent(plan, progress, () => true) : plan;
+    return input.meetNew && game.allowsPreview
+      ? meetNewCurrent(plan, progress, () => true, game.sameAs)
+      : plan;
   }
   const gameId = game?.id;
   // Rule (S18c): current and review items are drawn by need (errors, tries, speed, days unseen).
@@ -442,6 +461,8 @@ export interface CustomSessionInput {
   stageOrder?: (stageId: string) => number;
   /** How middle rounds weigh items (`itemNeed`). */
   need?: NeedOptions;
+  /** Ids that teach the same thing (`GameDef.sameAs`). */
+  sameAs?: SameAs;
 }
 
 const kindOf = (item: PackWord): string => (item as CustomItem).kind ?? '';
@@ -515,7 +536,7 @@ export function addCustomPreview(
   plan: readonly PlannedRound[],
   items: readonly PackWord[],
   preview: readonly PackWord[],
-  { progress, rng, gameId, mix = DEFAULT_MIX, stageOrder = () => 0 }: CustomSessionInput,
+  { progress, rng, gameId, mix = DEFAULT_MIX, stageOrder = () => 0, sameAs }: CustomSessionInput,
 ): PlannedRound[] {
   const middle = plan.length - 2;
   if (middle < 1 || preview.length === 0) return plan.slice();
@@ -528,7 +549,7 @@ export function addCustomPreview(
     rng,
     preview.filter((w) => order(w) === nearest),
   )[0] as PackWord;
-  const met = hasMet(progress, item.id);
+  const met = hasMet(progress, item.id, sameAs);
   // Middle indexes the preview can replace: after a meet needs one round before it (index ≥ 2).
   const slots = Array.from({ length: middle }, (_, i) => i + 1).filter((i) => met || i >= 2);
   if (slots.length === 0) return plan.slice();

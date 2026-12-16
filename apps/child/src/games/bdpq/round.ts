@@ -1,15 +1,19 @@
 /**
- * b d p q (port of the prototype's `bdpq`): mirror letters. Items are the game's own
- * (`itemsFrom: 'custom'`): each letter once as `see` (a big letter: find the same one) and once
- * as `hear` (its name plays: pick it). Core alternates the two kinds.
+ * b d p q (S19b redesign): mirror letters, always from a word. Items are the game's own
+ * (`itemsFrom: 'custom'`): each letter once as `word` (a picture, its word is said: which letter
+ * does it start with?) and once as `hear` (no picture: "ba … banana", the syllable then the
+ * word). Core alternates the two kinds. Before, `see` rounds showed the letter and asked for
+ * the same one (too obvious) and `hear` rounds said the letter's name ("bi"), which doesn't
+ * match how the app teaches letters (parents' phone check).
  */
-import type { LessonPack } from '@parole/content';
+import type { LessonPack, Word } from '@parole/content';
 import { type CustomItem, clip, type PackWord, shuffle } from '@parole/core';
 import { italianPack } from '../shared';
+import { exampleClips, findItem as findLetter, soundExamples } from '../suono-lettera/round';
 import type { Round, RoundContext } from '../types';
 
-export type BdpqMode = 'see' | 'hear';
-export const MODES: readonly BdpqMode[] = ['see', 'hear'];
+export type BdpqMode = 'word' | 'hear';
+export const MODES: readonly BdpqMode[] = ['word', 'hear'];
 /** 4 of each kind, alternating. */
 export const ROUNDS = 8;
 
@@ -23,6 +27,8 @@ export interface BdpqRound extends Round {
   mode: BdpqMode;
   /** Lower case: the point is telling the lower-case shapes apart. */
   letter: string;
+  /** The word's picture (`word` rounds); `hear` rounds show 🔊. */
+  emoji?: string;
   choices: string[];
 }
 
@@ -47,24 +53,42 @@ export function findItem(id: string, pack: LessonPack): BdpqItem | undefined {
   return itemsFor(pack).find((i) => i.id === id);
 }
 
+/**
+ * What a round of `letter` can say: a syllable of it with a picture word that starts with it
+ * (Il suono della lettera's pairs, so the sounds match that game).
+ */
+function examplesFor(letter: string, pack: LessonPack) {
+  const sound = findLetter(`sound:${letter}`, pack);
+  return sound ? soundExamples(sound, pack).map((ex) => ({ sound, ex })) : [];
+}
+
 export function buildRound(item: BdpqItem, { pack, rng }: RoundContext): BdpqRound {
-  const name = clip.letter(item.letter, 'name');
-  const shape = pack.language.shapeHints[item.letter];
+  const choices = shuffle(rng, mirrorLetters(pack));
+  const [pick] = shuffle(rng, examplesFor(item.letter, pack));
+  const word: Word | undefined = pick?.ex.word;
+  const said = pick ? exampleClips(pick.sound, pick.ex) : undefined;
+  // `word`: the picture and its word; `hear`: the syllable then the word, no picture.
+  const prompt =
+    item.kind === 'word' && word
+      ? clip.word(word.id)
+      : (said?.normal ?? clip.letter(item.letter, 'name'));
+  const slow = item.kind === 'word' && word ? clip.word(word.id, 'slow') : (said?.slow ?? prompt);
   const round: BdpqRound = {
     itemId: item.id,
     correctId: item.letter,
-    clipIds: { prompt: name, slow: name },
-    // "See" rounds are about the shape: saying the letter would give the answer away.
-    autoPlay: item.kind === 'hear',
-    hintKey: shape ? 'games.bdpq.hint' : 'hint.tryAgain',
-    revealText: item.letter,
+    clipIds: { prompt, slow },
+    hintKey: 'hint.listenAgain',
+    // The word, never its spelling: that would show the answer.
+    hintShow: word ? { emoji: word.emoji } : {},
+    hintClipIds: said ? [said.slow] : [slow],
+    revealText: word?.text ?? item.letter,
     mode: item.kind,
     letter: item.letter,
-    choices: shuffle(rng, mirrorLetters(pack)),
+    choices,
   };
-  if (shape) {
-    round.hintParams = { hint: shape };
-    round.revealNote = shape;
+  if (item.kind === 'word' && word) {
+    round.emoji = word.emoji;
+    round.picture = true;
   }
   return round;
 }

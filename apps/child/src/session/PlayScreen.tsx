@@ -4,6 +4,7 @@
  */
 import type { LessonPack } from '@parole/content';
 import {
+  type Attempt,
   adaptClipId,
   applyAttempt,
   buildCheck,
@@ -44,6 +45,8 @@ export interface Loaded {
   testMode: boolean;
   /** This session is a check ("Sfida") of her step; passing it unlocks `next`. */
   check?: { stageId: string; next: string };
+  /** Her first session of this game: show its "how to play" demo first. */
+  showHowTo?: boolean;
 }
 
 /**
@@ -55,13 +58,40 @@ export function sessionPlayers(progress: Progress): {
   playSequence: PlaySequence;
 } {
   return {
-    playClip: (id, opts) => player.play(adaptClipId(id, progress, opts)),
+    playClip: (id, opts) => player.play(adaptClipId(id, progress, opts), opts?.rate),
     playSequence: (ids, gapMs, opts) =>
       player.playSequence(
         ids.map((id) => adaptClipId(id, progress, opts)),
         gapMs,
+        opts?.rate,
       ),
   };
+}
+
+/**
+ * Test mode answers, kept in memory only (never in her log) until test mode is turned off or
+ * the app closes, so a parent trying several games doesn't get the same "Una parola nuova!"
+ * card in each one (S19b).
+ */
+const tryAttempts: Attempt[] = [];
+/** Test mode: demos seen in this app run (nothing is stored in test mode). */
+const tryHowTo = new Set<string>();
+
+/** Whether her next session of `game` starts with its "how to play" demo. */
+async function needsHowTo(game: AnyGame, testMode: boolean): Promise<boolean> {
+  if (!game.HowTo) return false;
+  if (testMode) return !tryHowTo.has(game.id);
+  return !(await settingsRepo.get('howToSeen')).includes(game.id);
+}
+
+/** Remembers that she has seen `game`'s demo. */
+async function sawHowTo(game: AnyGame, testMode: boolean): Promise<void> {
+  if (testMode) {
+    tryHowTo.add(game.id);
+    return;
+  }
+  const seen = await settingsRepo.get('howToSeen');
+  if (!seen.includes(game.id)) await settingsRepo.set('howToSeen', [...seen, game.id]);
 }
 
 /** Plans a session of `game` from what is stored (also the e2e test hook, see `testHooks.ts`). */
@@ -70,23 +100,23 @@ export async function loadSession(
   seed = Math.floor(Math.random() * 2 ** 32),
 ): Promise<Loaded> {
   const pack = await getActivePack();
-  const [progress, herPosition, mix, struggled, ids, hard, testMode, checkWait] = await Promise.all(
-    [
-      progressRepo.get(),
-      getPlayPosition(pack),
-      settingsRepo.get('mix'),
-      settingsRepo.get('lastSessionStruggled'),
-      settingsRepo.ids(),
-      getHardWords(),
-      settingsRepo.get('testMode'),
-      settingsRepo.get('checkWait'),
-    ],
-  );
+  const [stored, herPosition, mix, struggled, ids, hard, testMode, checkWait] = await Promise.all([
+    progressRepo.get(),
+    getPlayPosition(pack),
+    settingsRepo.get('mix'),
+    settingsRepo.get('lastSessionStruggled'),
+    settingsRepo.ids(),
+    getHardWords(),
+    settingsRepo.get('testMode'),
+    settingsRepo.get('checkWait'),
+  ]);
   // Test mode shows every game: one she hasn't reached plays at its own first stage.
   const position =
     testMode && !stageReached(game.minStage, herPosition, pack.curriculum)
       ? { ...herPosition, stageId: game.minStage }
       : herPosition;
+  if (!testMode) tryAttempts.length = 0;
+  const progress = tryAttempts.reduce((p, a) => applyAttempt(p, a), stored);
   const rng = createRng(seed);
   // Learn → play → check → move on: once most of this game's items at her step are mastered,
   // the session is a check (unless she just tried one in this game and needs a play first).
@@ -109,7 +139,7 @@ export async function loadSession(
     // For days unseen in the need score (an item she hasn't seen for days comes back).
     now: Date.now(),
   });
-  return { pack, progress, plan, rng, ids, testMode };
+  return { pack, progress, plan, rng, ids, testMode, showHowTo: await needsHowTo(game, testMode) };
 }
 
 /**
@@ -174,6 +204,7 @@ export function PlayScreen({ game }: { game: AnyGame }) {
     };
     if (!loaded.testMode) return attemptsRepo.add(attempt);
     // Test mode: the session still adapts, but nothing reaches her log.
+    tryAttempts.push(attempt);
     shadow = applyAttempt(shadow, attempt);
     return Promise.resolve(shadow);
   };
@@ -190,6 +221,12 @@ export function PlayScreen({ game }: { game: AnyGame }) {
       playClip={players.playClip}
       playSequence={players.playSequence}
       check={!!loaded.check}
+      showHowTo={loaded.showHowTo}
+      onHowToDone={() =>
+        void sawHowTo(game, loaded.testMode).catch((error: unknown) =>
+          console.warn('[parole] could not save settings', error),
+        )
+      }
       onFinish={(firstTries) => {
         if (loaded.testMode) return;
         void saveSessionEnd(game.id, firstTries, loaded.check).catch((error: unknown) =>
