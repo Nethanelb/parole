@@ -13,6 +13,7 @@ App: https://nethanelb.github.io/parole/ · version is shown at the bottom of th
 - [ ] Parent area → "📱 This device": "Storage kept by the browser: **yes**". (Chrome usually grants it to an installed app; if it says "no", note it: progress may be cleared when the phone is short of space.)
 - [ ] The version line reads `0.1.0 (date, commit)`.
 - [ ] **Before airplane mode:** "📱 This device" says **Sounds ready offline: N of N ✓**. If not, stay on Wi-Fi with Parole open until it does.
+- [ ] Airplane mode on, then "📱 This device" → **🔊 Test sound**: it says "Played ✓" and you hear "Bravissima!". If it says "No sound: …", send Claude that line.
 
 ## 2. Parent area
 
@@ -120,3 +121,4 @@ Round 1 (2026-12-16, S19b). Status: **fixed** = in the app now, retest it; **tak
 | Sillabe | Costruisci la parola | A wrong syllable can't be taken off | yes | fixed: ⌫ takes the last one back |
 | Frasi | Leggi e trova | 🐢 does nothing | yes | fixed: the 🐢 reads the sentence slower (also in Separa le parole) |
 | 3 | All games | Round 2: still no sound offline; the word appeared instead, giving the answer away | yes | fixed: the app now checks for updates and downloads missing sounds whenever it comes back on screen or online (Android resumes it without reloading); a missing sound shows 🔇, never the word; the parent area shows "Sounds ready offline: N of N" |
+| 3 | All games | Round 3: "Sounds ready offline: 866 of 866 ✓", version 04e9a64, still no sound offline | yes | fixed: clips play from the stored copy (in memory), not through the browser's offline layer; "🔊 Test sound" in "📱 This device" shows the exact error if it ever fails again |

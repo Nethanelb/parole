@@ -6,7 +6,7 @@ import type { LessonPack } from '@parole/content';
 import { type Attempt, type CurriculumPosition, type Progress, playPosition } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
 import { applyLetterCase } from '../app/letterCase';
-import { audioReadiness } from '../audio';
+import { audioReadiness, player } from '../audio';
 import {
   attemptsRepo,
   getActivePack,
@@ -69,6 +69,9 @@ interface ParentData {
   /** Games whose Sfida she tried at a step and must play once before it comes back. */
   checkWait: Partial<Record<string, string>>;
 }
+
+/** The clip the parents' sound test plays. */
+const TEST_CLIP = 'it/ui/bravissima';
 
 async function loadParentData(now: number): Promise<ParentData> {
   const [
@@ -257,6 +260,9 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         missing={data.missing}
         audio={data.audio}
         version={APP_VERSION}
+        onTestSound={async () =>
+          (await player.play(TEST_CLIP)) === 'played' ? undefined : (player.failure() ?? 'unknown')
+        }
       />
       <TipsCard />
     </main>
