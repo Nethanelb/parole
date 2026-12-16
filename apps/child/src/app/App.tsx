@@ -77,12 +77,32 @@ function GoHome() {
   return null;
 }
 
+/** How often a running app asks for a new version (on top of coming back on screen). */
+export const UPDATE_CHECK_MS = 60 * 60 * 1000;
+
+/**
+ * The browser only looks for a new version when the page loads, and Android resumes an
+ * installed app without reloading it, so "Aggiorna" never showed (S19b). Ask again whenever
+ * the app comes back on screen or online, and every hour.
+ */
+function watchForUpdates(_url: string, registration: ServiceWorkerRegistration | undefined) {
+  if (!registration) return;
+  const check = () => {
+    if (navigator.onLine) void registration.update().catch(() => {});
+  };
+  window.addEventListener('online', check);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') check();
+  });
+  setInterval(check, UPDATE_CHECK_MS);
+}
+
 export function App() {
   const route = useRoute();
   const {
     needRefresh: [updateReady],
     updateServiceWorker,
-  } = useRegisterSW();
+  } = useRegisterSW({ onRegisteredSW: watchForUpdates });
   const home = useHomeData(route.name === 'home');
   useLetterCase(route.name);
 

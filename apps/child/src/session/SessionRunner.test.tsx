@@ -198,6 +198,27 @@ describe('SessionRunner', () => {
     await waitFor(() => expect(played).toEqual(['p/mano']));
   });
 
+  it('a missing clip shows 🔇, never the word: in a round it is the answer (S19b)', async () => {
+    render(
+      <SessionRunner
+        game={fakeGame}
+        pack={pack}
+        plan={[round('mano')]}
+        progress={computeProgress([])}
+        rng={createRng(1)}
+        record={async () => computeProgress([])}
+        playClip={async () => 'missing'}
+        onFinish={vi.fn()}
+        onAgain={vi.fn()}
+        onMenu={vi.fn()}
+        pauseMs={0}
+      />,
+    );
+    expect(await screen.findByRole('img', { name: "Il suono non c'è" })).toBeTruthy();
+    // The fallback holds only 🔇 (the fake game itself prints its item id).
+    expect(document.querySelector('.word-fallback')?.textContent).toBe('🔇');
+  });
+
   it('gives a hint and a retry after a wrong answer; only the first try counts', async () => {
     const { drafts, played } = setup([round('mano'), round('pane')]);
     fireEvent.click(screen.getByText('wrong'));

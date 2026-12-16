@@ -32,6 +32,7 @@
   "session.progress": "Gioco {n} di {total}",
   "session.listen": "Ascolta",
   "session.slow": "Piano",
+  "session.noSound": "Il suono non c'è",
   "session.calm": "Respiriamo",
   "session.star": "Una stella!",
   "session.pause": "Facciamo una pausa?",

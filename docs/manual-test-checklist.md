@@ -12,6 +12,7 @@ App: https://nethanelb.github.io/parole/ · version is shown at the bottom of th
 - [ ] First run: the audio download bar fills to the end (about 5 MB). Wait for it before going offline.
 - [ ] Parent area → "📱 This device": "Storage kept by the browser: **yes**". (Chrome usually grants it to an installed app; if it says "no", note it: progress may be cleared when the phone is short of space.)
 - [ ] The version line reads `0.1.0 (date, commit)`.
+- [ ] **Before airplane mode:** "📱 This device" says **Sounds ready offline: N of N ✓**. If not, stay on Wi-Fi with Parole open until it does.
 
 ## 2. Parent area
 
@@ -93,7 +94,7 @@ Do this after the next change is merged (any PR; it deploys in about 6 minutes).
 - [ ] Open the app online: the banner "C'è una versione nuova ✨" appears. Tap "Aggiorna": the app reloads.
 - [ ] The version line in "📱 This device" shows the new date and commit.
 - [ ] Her stars, album stickers, class stage, notebook words and "Answers stored" count are all still there.
-- [ ] Stay online until the audio download bar has finished (it can run again after an update). Then airplane mode on: a game still plays its sounds (found 2026-12-16: an update left the phone silent offline).
+- [ ] "📱 This device" shows **Sounds ready offline: N of N ✓** (it can take a minute after an update). Then airplane mode on: a game still plays its sounds (found 2026-12-16: an update left the phone silent offline).
 - [ ] Airplane mode again: the app still opens and plays (the update didn't break offline play).
 
 ## Problems found
@@ -118,3 +119,4 @@ Round 1 (2026-12-16, S19b). Status: **fixed** = in the app now, retest it; **tak
 | Lettere | b d p q | Q and B: no sound until chosen; P said wrong | yes | fixed: letter names ("bi", "cu") are gone from this game; it plays syllables and words |
 | Sillabe | Costruisci la parola | A wrong syllable can't be taken off | yes | fixed: ⌫ takes the last one back |
 | Frasi | Leggi e trova | 🐢 does nothing | yes | fixed: the 🐢 reads the sentence slower (also in Separa le parole) |
+| 3 | All games | Round 2: still no sound offline; the word appeared instead, giving the answer away | yes | fixed: the app now checks for updates and downloads missing sounds whenever it comes back on screen or online (Android resumes it without reloading); a missing sound shows 🔇, never the word; the parent area shows "Sounds ready offline: N of N" |

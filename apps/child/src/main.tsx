@@ -20,3 +20,12 @@ void settingsRepo
   // Then download the clips (first run, or a new manifest), with a progress bar on home.
   .then(() => startPreload())
   .catch((error: unknown) => console.warn('[parole] storage setup failed', error));
+
+// Android keeps an installed app in memory: reopening it doesn't reload the page. So the
+// download also runs (only what is missing) when the app comes back on screen or the phone
+// goes back online (S19b: a phone stayed silent offline).
+const again = () => void startPreload();
+window.addEventListener('online', again);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') again();
+});

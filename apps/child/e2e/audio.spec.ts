@@ -65,3 +65,32 @@ test('a phone marked "downloaded" before clip URLs had a hash downloads again (2
   await listen.click();
   await expect(listen).toHaveAttribute('data-audio', 'played');
 });
+
+test('an app resumed from memory downloads what is missing before going offline (S19b)', async ({
+  page,
+  context,
+}) => {
+  // Android keeps the installed app in memory: no reload, so start-up code doesn't run again.
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Parole', level: 1 })).toBeVisible();
+  await waitForOfflineReady(page);
+  await setStage(page, 's-t-n');
+  await page.reload();
+  await expect(page.getByRole('button', { name: /Quale figura\?/ })).toBeVisible();
+  await waitForOfflineReady(page);
+  // The clips are gone (evicted, or never fetched by old code), but the "done" marker stays.
+  await page.evaluate(() => caches.delete('parole-audio-v1'));
+  // She brings the app back on screen: no reload.
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await waitForOfflineReady(page);
+  await context.setOffline(true);
+
+  await page.getByRole('button', { name: /Quale figura\?/ }).click();
+  const meet = page.getByRole('button', { name: /Ho capito/ });
+  const listen = page.getByRole('button', { name: 'Ascolta', exact: true });
+  await expect(meet.or(listen)).toBeVisible();
+  if (await meet.isVisible()) await meet.click();
+  await listen.click();
+  await expect(listen).toHaveAttribute('data-audio', 'played');
+  await expect(page.locator('.word-fallback')).toHaveCount(0);
+});
