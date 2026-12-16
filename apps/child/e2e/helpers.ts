@@ -71,6 +71,11 @@ export async function setStage(page: Page, stageId: string): Promise<void> {
   });
 }
 
+/** Stores one app setting (e.g. `testMode`) straight in IndexedDB. */
+export async function setSetting(page: Page, key: string, value: unknown): Promise<void> {
+  await withStore(page, 'settings', 'readwrite', { put: { key, value } });
+}
+
 export async function countAttempts(page: Page): Promise<number> {
   return withStore<number>(page, 'attempts', 'readonly', 'count');
 }

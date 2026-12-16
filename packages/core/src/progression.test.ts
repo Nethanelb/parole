@@ -11,6 +11,7 @@ import {
   nextStageId,
   playPosition,
   stepItems,
+  stepProgress,
 } from './progression';
 import { createRng } from './rng';
 import {
@@ -101,6 +102,17 @@ describe('check (rule: ready at ≥ 80% mastered, 5 rounds, pass with ≤ 1 miss
   it('is ready when 4 of 5 items are mastered, not 3', () => {
     expect(checkReady(mastered(['a', 'e', 'i']), step)).toBe(false);
     expect(checkReady(mastered(['a', 'e', 'i', 'o']), step)).toBe(true);
+  });
+
+  it('step progress counts mastered items against the 80% the check needs', () => {
+    expect(stepProgress(mastered(['a', 'e', 'i']), step)).toEqual({
+      mastered: 3,
+      total: 5,
+      needed: 4,
+      ready: false,
+    });
+    expect(stepProgress(mastered(['a', 'e', 'i', 'o']), step)?.ready).toBe(true);
+    expect(stepProgress(mastered([]), items(['a', 'e']))).toBeUndefined();
   });
 
   it('needs at least 3 items in the step', () => {

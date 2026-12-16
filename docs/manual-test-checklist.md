@@ -27,8 +27,9 @@ App: https://nethanelb.github.io/parole/ · version is shown at the bottom of th
 Turn on **airplane mode**, swipe the app away (force-close), then open it again from the icon.
 
 - [ ] The app opens and home shows the games.
+- [ ] Test mode on: all 13 games are on home, even at the vowels.
 
-Some games only start at later stages. To play all 13, turn on **🧪 Test mode** in the parent area ("Prova" badge on home: nothing is saved), and set the class stage to **Frasi brevi** for this section. Afterwards turn test mode off and set her real stage back (section 6).
+Some games only start at later stages. To play all 13, turn on **🧪 Test mode** in the parent area ("Prova" badge on home: nothing is saved): home then lists every game, and a game she hasn't reached yet plays at its own first stage. Turn test mode off afterwards (section 6).
 
 For each game, play one whole session (about 6 rounds). Check: the prompt is spoken, 🔊 replays it, 🐢 says it slowly, a wrong answer gets a gentle hint and a retry (never red, never a cross), the session ends on "Bravissima!".
 
@@ -58,6 +59,8 @@ Still offline, test mode off, class stage at the vowels or M P L.
 - [ ] **A miss on a letter:** in Il suono della lettera, tap a wrong letter on purpose. The hint says "Quasi! Ascolta ancora: come all'inizio di …" with a word. Miss the same letter in a later session: the hint names a different word.
 - [ ] A right answer straight after a miss gets a star but isn't counted as learned yet (nothing to see for her; it shows in the parent card as not yet solid).
 - [ ] **Sfida:** keep answering right in Il suono della lettera until the ⭐ "Sfida" comes up (5 rounds). At level 2 and up some Sfida rounds have no pictures. Passing it moves her on: the next letters are met with a "Una parola nuova!" / letter card.
+- [ ] **Progress bars:** on home, each game has a green bar towards its Sfida (no numbers) and a line "Prossima tappa: …" with the number of new games. After a right answer the bar grows; after a mistake it never goes back down.
+- [ ] **Parent card "📈 Next level"**: per game "x of y mastered (Sfida at n)", the stage after hers and the games it opens.
 - [ ] **Parent card "🎯 How she is learning"** fills in: the letter you missed is under "Needs practice" and in "Next sessions focus on", the per-letter table shows the last answers, and the week-by-week table has this week.
 
 ## 5. Comfort and accessibility

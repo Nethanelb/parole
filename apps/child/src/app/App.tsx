@@ -4,10 +4,11 @@ import type { CurriculumPosition } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
 import { Album } from '../album/Album';
 import { Calm } from '../calm/Calm';
-import { getPlayPosition, progressRepo, settingsRepo } from '../data';
+import { getActivePack, getPlayPosition, progressRepo, settingsRepo } from '../data';
 import { findGame } from '../games/registry';
 import { ParentLocal } from '../parent-local/ParentLocal';
-import { Home } from '../screens/Home';
+import { Home, type HomeLevel } from '../screens/Home';
+import { homeBars, levelInfo } from '../screens/levelProgress';
 import { PlayScreen } from '../session/PlayScreen';
 import { applyLetterCase } from './letterCase';
 import { navigate, useRoute } from './router';
@@ -18,19 +19,38 @@ interface HomeData {
   stars: number;
   position: CurriculumPosition;
   testMode: boolean;
+  level: HomeLevel;
 }
 
-/** Stars and stage for the home screen, reloaded each time she comes back to it. */
+/**
+ * Stars, stage and the bars towards the next level for the home screen, reloaded each time she
+ * comes back to it. A bar that went up is remembered, so it never goes back down for her.
+ */
+async function loadHomeData(): Promise<HomeData> {
+  const pack = await getActivePack();
+  const [progress, position, testMode, checkWait, best] = await Promise.all([
+    progressRepo.get(),
+    getPlayPosition(pack),
+    settingsRepo.get('testMode'),
+    settingsRepo.get('checkWait'),
+    settingsRepo.get('homeBars'),
+  ]);
+  const info = levelInfo(pack, progress, position, checkWait);
+  const { bars, best: updated } = homeBars(info, best);
+  if (updated !== best && !testMode) await settingsRepo.set('homeBars', updated);
+  const next = info.next
+    ? { label: info.next.label, newGames: info.next.newGames.length }
+    : undefined;
+  return { stars: progress.stars, position, testMode, level: { next, bars } };
+}
+
 function useHomeData(active: boolean): HomeData | undefined {
   const [data, setData] = useState<HomeData | undefined>();
   useEffect(() => {
     if (!active) return;
     let live = true;
-    Promise.all([progressRepo.get(), getPlayPosition(), settingsRepo.get('testMode')])
-      .then(
-        ([progress, position, testMode]) =>
-          live && setData({ stars: progress.stars, position, testMode }),
-      )
+    loadHomeData()
+      .then((d) => live && setData(d))
       .catch((error: unknown) => console.warn('[parole] could not load home data', error));
     return () => {
       live = false;
@@ -74,6 +94,7 @@ export function App() {
           testMode={home?.testMode ?? false}
           position={home?.position ?? { stageId: '', setBy: 'auto', ts: 0 }}
           curriculum={curriculum}
+          level={home?.level}
           updateReady={updateReady}
           onUpdate={() => updateServiceWorker(true)}
         />

@@ -197,3 +197,8 @@ Rules live in `core/src/progression.ts` (plus `masteredShare`, `growPreview`, `m
 | Move on | `checkPassed`: ≤ 1 first-try miss → `unlocked` = next stage (all games). Not passed → `checkWait[gameId] = stage`: that game offers the check again after one normal session (`saveSessionEnd`). Test mode saves neither. |
 
 What a level changes per game (`RoundContext.level`, default 1): Il suono della lettera 3 → 4 letters (L3); Il robot parla 3 → 4 pictures (L3); Quale parola + a third picture, same first letter when possible (L3, the hint still names the pair); Che lettera + a third letter of the same kind taught by the word's stage (L3; choices are lower-case text, CSS shows capitals); Fai rima 2 → 3 wrong pictures (L3); Dettato 2 → 3 extra letters (from L2). Every game except b d p q shows level-3 items in lower case when capitals are the default. Parent Progress card: average level per played game (`levelRows`).
+
+### Progress towards the next level (S19 fixes)
+- Core `stepProgress(progress, items)`: mastered items of a game's step against `needed` (≥ 80%, the `checkReady` rule); undefined below `CHECK_MIN_ITEMS`.
+- Child `screens/levelProgress.ts`: `levelInfo` (per playable game, the next stage and the games whose `minStage` is that stage) is shared by home and the parent "📈 Next level" card. Her home bars go through `homeBars`, which keeps the best value per game and step in the setting `homeBars`, so a bar never moves backwards for her (mastery can drop after a miss; parents see the real count). Clearing the practice history resets it.
+- Test mode: home lists every game; `loadSession` plays a game she hasn't reached at its own `minStage`.

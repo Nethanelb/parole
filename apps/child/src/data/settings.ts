@@ -35,6 +35,11 @@ export interface Settings {
    * check again only after one normal session.
    */
   checkWait: Partial<Record<string, string>>;
+  /**
+   * The fullest each game's bar on her home screen has been at a step (0..1), so a bar never
+   * moves backwards for her after a mistake.
+   */
+  homeBars: Partial<Record<string, { stageId: string; value: number }>>;
 }
 
 export type LetterCase = 'upper' | 'lower';
@@ -60,6 +65,7 @@ const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Sett
   letterCase: () => 'upper',
   unlocked: () => undefined,
   checkWait: () => ({}),
+  homeBars: () => ({}),
 };
 
 function isIdKey(key: SettingKey): key is 'childId' | 'deviceId' {

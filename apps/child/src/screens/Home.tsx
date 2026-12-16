@@ -1,6 +1,7 @@
 /**
  * Home: one section per track with a button per game she can play at her stage (empty tracks
- * are hidden), her stars, her word album, the breathing corner and a small link for the parents.
+ * are hidden; in test mode every game shows), her stars, her word album, the next stage with its
+ * new games, a bar per game towards its Sfida, the breathing corner and a link for the parents.
  */
 import type { CurriculumPosition, PackStage } from '@parole/core';
 import { Stars } from '@parole/ui';
@@ -21,6 +22,37 @@ export interface HomeProps {
   onUpdate: () => void;
   /** Test seam; defaults to the registry. */
   games?: readonly AnyGame[];
+  /** The next stage and its new games, and her bar per game (see `levelProgress.ts`). */
+  level?: HomeLevel;
+}
+
+export interface HomeLevel {
+  next?: { label: string; newGames: number };
+  bars: Record<string, { value: number; ready: boolean }>;
+}
+
+/** A bar towards the game's Sfida: no numbers for her, a star when the Sfida is ready. */
+function SfidaBar({ value, ready }: { value: number; ready: boolean }) {
+  const pct = Math.round(value * 100);
+  return (
+    <span class="sfida-bar">
+      <span
+        class="bar"
+        role="progressbar"
+        aria-label={t('home.bar')}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct}
+      >
+        <span class="fill" style={{ width: `${pct}%` }} />
+      </span>
+      {ready ? <span class="ready">{t('home.sfidaReady')}</span> : null}
+    </span>
+  );
+}
+
+function GameBar({ bar }: { bar: { value: number; ready: boolean } | undefined }) {
+  return bar ? <SfidaBar value={bar.value} ready={bar.ready} /> : null;
 }
 
 export function Home({
@@ -31,11 +63,17 @@ export function Home({
   updateReady,
   onUpdate,
   games = GAMES,
+  level,
 }: HomeProps) {
   const sections = TRACKS.map((track) => ({
     track,
-    games: gamesForTrack(track, position, curriculum, games),
+    // Test mode: parents can try every game, whatever her stage (PlayScreen plays it at its own
+    // first stage when hers is earlier).
+    games: testMode
+      ? games.filter((g) => g.track === track)
+      : gamesForTrack(track, position, curriculum, games),
   })).filter((s) => s.games.length > 0);
+  const next = level?.next;
 
   return (
     <main class="screen">
@@ -50,6 +88,21 @@ export function Home({
         </p>
       ) : null}
       <PreloadBar />
+      {next ? (
+        <p class="next-stage">
+          {t('home.next', { label: next.label })}
+          {next.newGames > 0 ? (
+            <>
+              {' '}
+              <b>
+                {next.newGames === 1
+                  ? t('home.nextGame')
+                  : t('home.nextGames', { n: next.newGames })}
+              </b>
+            </>
+          ) : null}
+        </p>
+      ) : null}
       <button type="button" class="big album-btn" onClick={() => navigate({ name: 'album' })}>
         <span class="ic" aria-hidden="true">
           📒
@@ -78,6 +131,7 @@ export function Home({
                 <span>
                   {t(g.titleKey)}
                   <small>{t(g.subtitleKey)}</small>
+                  <GameBar bar={level?.bars[g.id]} />
                 </span>
               </button>
             ))}
