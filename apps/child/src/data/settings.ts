@@ -14,8 +14,11 @@ export interface Settings {
   album: string[];
   /** Result of `navigator.storage.persist()`: null if the browser can't do it, undefined before asking. */
   storagePersisted: boolean | null | undefined;
-  /** The audio manifest version whose clips are all in the `parole-audio-v1` cache, and when. */
-  audioPreloaded: { version: number; ts: number } | undefined;
+  /**
+   * The audio manifest version whose clips are all in the `parole-audio-v1` cache, the
+   * fingerprint of their URLs (`preload.ts`), and when. Markers without `urls` predate it.
+   */
+  audioPreloaded: { version: number; urls?: string; ts: number } | undefined;
   /** Whether the last finished session went badly (core's `sessionWentBadly`). */
   lastSessionStruggled: boolean;
   /** A parent is trying the games: sessions store no attempts (no stars, no progress). */

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { setStage, waitForOfflineReady } from './helpers';
+import { setSetting, setStage, waitForOfflineReady } from './helpers';
 
 test('a clip plays in airplane mode after the first load', async ({ page, context }) => {
   await page.goto('./');
@@ -33,4 +33,35 @@ test('a clip plays in airplane mode after the first load', async ({ page, contex
   await expect(listen).toHaveAttribute('data-audio', 'played');
   expect(missing).toEqual([]);
   expect(failed).toEqual([]);
+});
+
+test('a phone marked "downloaded" before clip URLs had a hash downloads again (2026-12-16)', async ({
+  page,
+  context,
+}) => {
+  // Her phone: the manifest version was marked done (no URL fingerprint), its cache held only
+  // path-only clips, and #29 changed the URLs without a version bump: no sound offline.
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Parole', level: 1 })).toBeVisible();
+  await waitForOfflineReady(page);
+  const version = await page.evaluate(async () => {
+    const res = await fetch('audio/manifest.json');
+    return ((await res.json()) as { version: number }).version;
+  });
+  await page.evaluate(() => caches.delete('parole-audio-v1'));
+  await setSetting(page, 'audioPreloaded', { version, ts: 0 });
+
+  await page.reload();
+  await waitForOfflineReady(page);
+  await setStage(page, 's-t-n');
+  await context.setOffline(true);
+  await page.reload();
+
+  await page.getByRole('button', { name: /Quale figura\?/ }).click();
+  const meet = page.getByRole('button', { name: /Ho capito/ });
+  const listen = page.getByRole('button', { name: 'Ascolta', exact: true });
+  await expect(meet.or(listen)).toBeVisible();
+  if (await meet.isVisible()) await meet.click();
+  await listen.click();
+  await expect(listen).toHaveAttribute('data-audio', 'played');
 });

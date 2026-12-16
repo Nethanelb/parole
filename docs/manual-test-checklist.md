@@ -90,6 +90,7 @@ Do this after the next change is merged (any PR; it deploys in about 6 minutes).
 - [ ] Open the app online: the banner "C'è una versione nuova ✨" appears. Tap "Aggiorna": the app reloads.
 - [ ] The version line in "📱 This device" shows the new date and commit.
 - [ ] Her stars, album stickers, class stage, notebook words and "Answers stored" count are all still there.
+- [ ] Stay online until the audio download bar has finished (it can run again after an update). Then airplane mode on: a game still plays its sounds (found 2026-12-16: an update left the phone silent offline).
 - [ ] Airplane mode again: the app still opens and plays (the update didn't break offline play).
 
 ## Problems found

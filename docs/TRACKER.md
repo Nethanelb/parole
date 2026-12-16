@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S19b** (phone check with the parents, v0.1.0 release) |
+| Next session | **S19b** (WIP: phone check continues, then the v0.1.0 release) |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S19b (Phone check and the v0.1.0 release): docs/sessions/S19b-phone-check-release.md.
-Context from the last session: S19 wrote docs/manual-test-checklist.md, the new "Pa" icon, the version line (0.1.0 + date + commit in "📱 This device") and the README parent sections, and split M1.5 (S20–S27, progression from the research report first) and M2 (S28–S34) into session files. Then (S19 fixes) test mode shows all 13 games, and home has a bar per game towards its Sfida plus "Prossima tappa" (parent card "📈 Next level" with the numbers). I have her phone with me: here is what I found on the checklist so far: <paste the "Problems found" table or say "all fine up to section N">. Section 8 (update banner) gets tested on this session's merge.
+Continue session S19b (Phone check and the v0.1.0 release): docs/sessions/S19b-phone-check-release.md.
+Context from the last session: part 1 fixed the blocking "no sound at all in airplane mode" (updated phones skipped the audio download; the download marker now carries a URL fingerprint). After that deploy I opened the app online, tapped "Aggiorna" and waited for the download bar to finish. Sound offline now: <works / still silent in …>. Section 8 (update banner) on that deploy: <ok / what failed>. The rest of the checklist: <paste the "Problems found" table or say "all fine up to section N">.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -79,7 +79,7 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S18b | [Progression: harder as she gets better](sessions/S18b-progression.md) | DONE |
 | S18c | [Measure, focus where she needs it, don't reward memory](sessions/S18c-adaptive-focus.md) | DONE |
 | S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | DONE (phone run + tag moved to S19b) |
-| S19b | [Phone check and the v0.1.0 release](sessions/S19b-phone-check-release.md) | NEXT |
+| S19b | [Phone check and the v0.1.0 release](sessions/S19b-phone-check-release.md) | WIP (no-sound-offline fixed; checklist continues) |
 
 ### M1.5: notebook-led progression, then game pack 2
 Based on [the grade 1 research report](research/italian-grade1-progression.md). S25–S27 can overlap with M2.
@@ -141,10 +141,12 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 | 2026-12-15 | S18 fixes 7 | Parents picked all 45 letter-syllable takes + vowels A O by ear (3 rounds; `audio:takes --lang-tag`, IPA for go pe co). Word syllables back to Palmira (`kindVoice.syllable`, new `letterSyllableVoice`); robot plays the word's `syl` clip (one voice per word). e2e 25/25 | #26 |
 | 2026-12-16 | S19 fixes | Parents: test mode now shows all 13 games (a game she hasn't reached plays at its own first stage); progress towards the next level: core `stepProgress`, a bar per game on her home screen (no numbers, never moves backwards: setting `homeBars`), "Prossima tappa: … 🎁 n giochi nuovi", ⭐ "Sfida!" when ready; parent "📈 Next level" card with real counts; e2e `levels.spec.ts`; checklist updated | #30 |
 | 2026-12-16 | S19 | `docs/manual-test-checklist.md` (8 sections: install, parent area, all 13 games offline, letter syllables + S18c hints/Sfida/parent card, comfort, real setup, she plays, update banner), "Pa" icon (blue P, pink a; maskable safe zone), version `0.1.0 (date, commit)` from `apps/child/package.json`, README "For parents" (install, class stage, notebook words), research report → `docs/research/`, M1.5 (S20–S27) and M2 (S28–S34) session files, LATER.md = M3/M4 | #28 |
+| 2026-12-16 | S19b (part 1) | Phone check: **no sound at all in airplane mode** (blocking). #29 changed clip URLs (`?v=hash`) without a manifest version bump, and the download marker held only the version, so updated phones skipped the download and the hashed URLs were never cached. The marker now stores a fingerprint of the URL list (`fingerprint` in `preload.ts`); old markers have none, so the download runs again on the next online open. `waitForOfflineReady` now requires the hashed URLs; new e2e (fails on the old code). Checklist section 8: check sound offline after an update | S19b |
 | 2026-12-16 | S19 fix | Parents still heard "a-a" and "pia": **no clip fix since the first install had reached the device**. Clips were cached by path and the download skipped cached paths, so remade clips never replaced the old takes. Clip URLs now carry the file hash (`clipUrl` → `…/pa.mp3?v=…`), `pruneStale` drops cached clips the manifest no longer uses (`/clips/` only). Pictures audited: 18 words showed something a child names differently (olio 🫒 = oliva, mora 🫐, noce 🌰, chiodo 🔩, ghiro 🐿️, righe 📏, regina 👸, camicia 👕…): lana → 🧶, the rest have no picture now (validation allows `""`), 2 sentence pictures fixed; `pictures.test.ts` guards them | fix |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S19b: the audio download is skipped only when both the manifest version **and** the URL fingerprint match (`audioPreloaded.urls`). Any change to `clipUrl` is then safe without a version bump. After the fix deploys, her phone must open the app **online** once and wait for the download bar before going offline.
 - S19 fixes: home bars are a child-only view kept monotonic per game and step (`homeBars` setting, reset by "Clear practice history"); the parent card shows the real, possibly lower, count. When S21 changes mastery, `stepProgress` and both views follow `checkReady`. Test mode bypasses stage gating only in `Home` and `loadSession`.
 - S19 fix: when the parents hear an old sound, first check the phone took the update ("Aggiorna") and finished the download online; clip files in git are the picked takes. Words may have `emoji: ""` (no fitting picture): they stay out of picture games and meet cards show no picture. Pictures the parents doubt go to `MISLEADING` in `packages/content/src/pictures.test.ts`.
 - S19: the phone run and the `v0.1.0` tag need the parents with the phone, so they moved to S19b. The version line is `apps/child/package.json` `version` + build date + commit (`vite.config.ts`): bump the package version at each release. Icons: `pnpm --filter child icons` (Android draws the splash from the 512 icon + cream `background_color`).
