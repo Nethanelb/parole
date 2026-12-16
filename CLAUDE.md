@@ -59,7 +59,7 @@ pnpm monorepo: `apps/*` (child, parent), `packages/*` (core, content, ui, audio-
 
 ### Audio
 - All speech is pre-generated audio files shipped with lesson packs.
-- The app never uses browser speech synthesis, except as a clearly logged emergency fallback when a clip is missing. Preferred fallback: show the word and log the gap.
+- The app never uses browser speech synthesis, except as a clearly logged emergency fallback when a clip is missing. Preferred fallback: log the gap and show 🔇; show the word only where it is not the answer (a meet card), never in a round (it would give the answer away; parents, S19b).
 
 ### Offline
 - Every game must work in airplane mode after the first sync.

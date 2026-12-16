@@ -21,26 +21,47 @@ export interface PreloadDeps {
 
 export type PreloadResult = 'already' | 'done' | 'incomplete';
 
-/** Downloads the clip files that aren't cached yet, in batches; 'incomplete' if any failed. */
-export async function preloadClips(deps: PreloadDeps): Promise<PreloadResult> {
-  const { manifest } = deps;
-  const url = deps.url ?? clipUrl;
-  // Every recording (alt voices too), each file once.
+/** Every clip URL of the manifest (alt voices too), each file once. */
+export function clipUrls(manifest: AudioManifest, url: (rec: Recording) => string = clipUrl) {
   const files = Object.values(manifest.clips).flatMap((c) => [c, ...(c.variants ?? [])]);
   // URLs carry the file's hash (`clipUrl`), so a remade clip is a new URL and gets downloaded.
-  const urls = [...new Set(files.map((c) => url(c)))];
-  // The version alone is not enough: when URLs changed shape at the same version (#29 added
-  // `?v=hash`), phones skipped the download and had no sound offline (2026-12-16).
+  return [...new Set(files.map((c) => url(c)))];
+}
+
+/** Path + query, URL-encoded the same way for cache keys and our own URLs ("papà"). */
+function pathOf(u: string): string {
+  const url = new URL(u, 'http://local/');
+  return url.pathname + url.search;
+}
+
+/** The clip URLs that are not in the cache right now. */
+async function notCached(cache: Cache, urls: readonly string[]): Promise<string[]> {
+  const have = new Set((await cache.keys()).map((r) => pathOf(r.url)));
+  return urls.filter((u) => !have.has(pathOf(u)));
+}
+
+/**
+ * Downloads the clip files that aren't cached yet, in batches; 'incomplete' if any failed.
+ * Rule (S19b): what to download is read from the cache itself, every time, never from a
+ * "done" marker alone. A marker went stale twice (URLs changed at the same version; a phone
+ * that kept old code) and the phone was silent offline. One `keys()` call is cheap.
+ */
+export async function preloadClips(deps: PreloadDeps): Promise<PreloadResult> {
+  const { manifest } = deps;
+  const urls = clipUrls(manifest, deps.url);
   const key = fingerprint(urls);
-  if (deps.done?.version === manifest.version && deps.done.urls === key) return 'already';
   const cache = await deps.caches.open(AUDIO_CACHE);
   await pruneStale(cache, new Set(urls));
-  const todo: string[] = [];
-  for (const u of urls) if (!(await cache.match(u))) todo.push(u);
+  const todo = await notCached(cache, urls);
+  if (todo.length === 0) {
+    if (deps.done?.version !== manifest.version || deps.done.urls !== key)
+      await deps.markDone(manifest.version, key);
+    return 'already';
+  }
 
   let failed = 0;
   let finished = 0;
-  deps.onProgress?.(todo.length === 0 ? 1 : 0);
+  deps.onProgress?.(0);
   for (let i = 0; i < todo.length; i += BATCH_SIZE) {
     const batch = todo.slice(i, i + BATCH_SIZE);
     const results = await Promise.allSettled(batch.map((u) => cache.add(u)));
@@ -69,11 +90,6 @@ export function fingerprint(urls: readonly string[]): string {
  * packs share this cache. Audio only, so no unsynced data is ever touched.
  */
 export async function pruneStale(cache: Cache, keep: ReadonlySet<string>): Promise<number> {
-  // Compare path + query, both URL-encoded the same way (file names can have accents: "papà").
-  const pathOf = (u: string) => {
-    const url = new URL(u, 'http://local/');
-    return url.pathname + url.search;
-  };
   const wanted = new Set([...keep].map(pathOf));
   let removed = 0;
   for (const req of await cache.keys()) {
@@ -102,8 +118,31 @@ export function subscribePreload(listener: Listener): () => void {
   return () => listeners.delete(listener);
 }
 
-/** Starts the download when online and not done yet; never throws (play must never be blocked). */
-export async function startPreload(): Promise<PreloadResult | 'offline' | 'unavailable'> {
+/** How many clips are ready offline on this device (for the parents' "📱 This device"). */
+export async function audioReadiness(): Promise<{ ready: number; total: number } | null> {
+  if (typeof caches === 'undefined') return null;
+  const manifest = await loadManifest();
+  if (!manifest) return null;
+  const urls = clipUrls(manifest);
+  const missing = await notCached(await caches.open(AUDIO_CACHE), urls);
+  return { ready: urls.length - missing.length, total: urls.length };
+}
+
+let running: Promise<PreloadResult | 'offline' | 'unavailable'> | undefined;
+
+/**
+ * Starts the download when online; never throws (play must never be blocked). One run at a
+ * time: the app calls it at start, when it comes back on screen and when the phone goes
+ * online (S19b: an app resumed from memory never re-ran it).
+ */
+export function startPreload(): Promise<PreloadResult | 'offline' | 'unavailable'> {
+  running ??= runPreload().finally(() => {
+    running = undefined;
+  });
+  return running;
+}
+
+async function runPreload(): Promise<PreloadResult | 'offline' | 'unavailable'> {
   if (typeof caches === 'undefined') return 'unavailable';
   if (!navigator.onLine) return 'offline';
   try {

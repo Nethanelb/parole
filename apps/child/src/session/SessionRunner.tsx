@@ -425,8 +425,10 @@ export function SessionRunner(props: SessionRunnerProps) {
             </TapButton>
           </div>
           {heard === 'missing' && phase === 'playing' ? (
-            <p class="word-fallback">
-              <ColoredWord text={round.revealText} lang="it" isVowel={italianVowel} />
+            // Never the word: in a round it is the answer (S19b, parents). The gap is logged
+            // for the parents ("📱 This device"); she can tap 🔊 again.
+            <p class="word-fallback" role="img" aria-label={t('session.noSound')}>
+              🔇
             </p>
           ) : null}
           <fieldset

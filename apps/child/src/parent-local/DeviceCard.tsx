@@ -6,6 +6,8 @@ export interface DeviceCardProps {
   persisted: boolean | null | undefined;
   attempts: number;
   missing: readonly MissingClip[];
+  /** Clips ready offline, from the audio cache itself (S19b). */
+  audio?: { ready: number; total: number } | null;
   version: string;
 }
 
@@ -16,7 +18,7 @@ function storageText(persisted: boolean | null | undefined): string {
   return tp('device.storage.unknown');
 }
 
-export function DeviceCard({ persisted, attempts, missing, version }: DeviceCardProps) {
+export function DeviceCard({ persisted, attempts, missing, audio, version }: DeviceCardProps) {
   return (
     <section class="card" aria-labelledby="p-device">
       <h2 id="p-device">{tp('device.title')}</h2>
@@ -24,6 +26,17 @@ export function DeviceCard({ persisted, attempts, missing, version }: DeviceCard
         {tp('device.storage', { value: storageText(persisted) })}
         <br />
         {tp('device.attempts', { n: attempts })}
+        {audio ? (
+          <>
+            <br />
+            <strong>
+              {tp(audio.ready >= audio.total ? 'device.audioReady' : 'device.audioNotReady', {
+                ready: audio.ready,
+                total: audio.total,
+              })}
+            </strong>
+          </>
+        ) : null}
       </p>
       {missing.length > 0 ? (
         <>

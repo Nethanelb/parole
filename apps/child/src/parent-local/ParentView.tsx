@@ -6,6 +6,7 @@ import type { LessonPack } from '@parole/content';
 import { type Attempt, type CurriculumPosition, type Progress, playPosition } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
 import { applyLetterCase } from '../app/letterCase';
+import { audioReadiness } from '../audio';
 import {
   attemptsRepo,
   getActivePack,
@@ -59,6 +60,8 @@ interface ParentData {
   hard: ReadonlySet<string>;
   persisted: boolean | null | undefined;
   missing: MissingClip[];
+  /** Clips ready offline on this device, or null if it can't tell. */
+  audio: { ready: number; total: number } | null;
   testMode: boolean;
   letterCase: LetterCase;
   /** The step she unlocked by passing checks (see core's `playPosition`). */
@@ -83,6 +86,7 @@ async function loadParentData(now: number): Promise<ParentData> {
     unlocked,
     hard,
     checkWait,
+    audio,
   ] = await Promise.all([
     getActivePack(),
     progressRepo.get(),
@@ -98,6 +102,7 @@ async function loadParentData(now: number): Promise<ParentData> {
     settingsRepo.get('unlocked'),
     getHardWords(),
     settingsRepo.get('checkWait'),
+    audioReadiness().catch(() => null),
   ]);
   const from = weekStart(now);
   return {
@@ -112,6 +117,7 @@ async function loadParentData(now: number): Promise<ParentData> {
     hard,
     persisted,
     missing,
+    audio,
     testMode,
     letterCase,
     unlocked,
@@ -249,6 +255,7 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         persisted={data.persisted}
         attempts={data.attempts}
         missing={data.missing}
+        audio={data.audio}
         version={APP_VERSION}
       />
       <TipsCard />

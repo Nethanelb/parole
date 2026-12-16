@@ -64,17 +64,38 @@ describe('preloadClips', () => {
     expect(markDone).toHaveBeenCalledWith(3, fingerprint(files.map((f) => `/a/${f}`)));
   });
 
-  it('skips work when this manifest version and its URLs are already cached', async () => {
-    const { caches, cache } = fakeCaches();
-    const m = manifestWith(['clips/a.mp3'], 2);
+  it('skips work when every clip is in the cache, and fixes a stale marker', async () => {
+    const { caches, cache, stored } = fakeCaches();
+    const u = clipUrl(entry('clips/a.mp3'));
+    stored.add(u);
+    const markDone = vi.fn(async () => {});
+    const progress: number[] = [];
     const r = await preloadClips({
-      manifest: m,
+      manifest: manifestWith(['clips/a.mp3'], 2),
       caches,
-      done: { version: 2, urls: fingerprint([clipUrl(entry('clips/a.mp3'))]) },
-      markDone: async () => {},
+      done: { version: 1 },
+      markDone,
+      onProgress: (f) => progress.push(f),
     });
     expect(r).toBe('already');
     expect(cache.add).not.toHaveBeenCalled();
+    expect(progress).toEqual([]);
+    expect(markDone).toHaveBeenCalledWith(2, fingerprint([u]));
+  });
+
+  it('trusts the cache, not the marker: an emptied cache downloads again (S19b)', async () => {
+    // The marker says all is done, but the clips are not there (an evicted cache, or a phone
+    // that ran old code): before, the download was skipped and the phone was silent offline.
+    const { caches, cache } = fakeCaches();
+    const u = clipUrl(entry('clips/a.mp3'));
+    const r = await preloadClips({
+      manifest: manifestWith(['clips/a.mp3'], 2),
+      caches,
+      done: { version: 2, urls: fingerprint([u]) },
+      markDone: async () => {},
+    });
+    expect(r).toBe('done');
+    expect(cache.add).toHaveBeenCalledWith(u);
   });
 
   it('downloads again when the URLs changed at the same version (no sound offline, 2026-12-16)', async () => {

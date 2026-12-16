@@ -81,6 +81,8 @@
   "device.storage.unsupported": "not supported",
   "device.storage.unknown": "not asked yet",
   "device.attempts": "Answers stored: {n}",
+  "device.audioReady": "Sounds ready offline: {ready} of {total} ✓",
+  "device.audioNotReady": "Sounds ready offline: {ready} of {total}. Open Parole with Wi-Fi on and wait for the download bar before airplane mode.",
   "device.missing": "Missing sound clips:",
   "device.missingNone": "No missing sound clips.",
   "device.missingRow": "{clip} ({n}×)",
