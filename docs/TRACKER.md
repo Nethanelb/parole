@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S19** (her phone: install, checklist, M1 release) |
+| Next session | **S19b** (phone check with the parents, v0.1.0 release) |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
@@ -48,8 +48,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S19 (Her phone: install, checklist, M1 release): docs/sessions/S19-m1-release.md.
-Context from the last session: S18c added tries/pictureShown per attempt (saved when the round is won), the need score (core `itemNeed`: errors, extra tries, slower than her own median, days unseen; halved when solid), "remembered" answers (right < 30 min after a miss: star, no mastery), pictureless Sfida rounds at level ≥ 2, rotating example words, and the parent "How she is learning" card (per letter, week by week, focus). Add these to the manual checklist (a miss on a letter → hint "come all'inizio di …"; parent card fills in). Since then (#26): consonants are said by their syllables ("pa … pe … pi", Isabella HD takes picked by the parents), vowels alone, words and their syllables in Palmira/Isabella; the robot says words syllable by syllable. Add a checklist line: on her phone, the letter syllables sound like the listening page. The research report on autonomous progression (reports/, not in git yet) is the input for the sessions after M1.
+Do session S19b (Phone check and the v0.1.0 release): docs/sessions/S19b-phone-check-release.md.
+Context from the last session: S19 wrote docs/manual-test-checklist.md, the new "Pa" icon, the version line (0.1.0 + date + commit in "📱 This device") and the README parent sections, and split M1.5 (S20–S27, progression from the research report first) and M2 (S28–S34) into session files. I have her phone with me: here is what I found on the checklist so far: <paste the "Problems found" table or say "all fine up to section N">. Section 8 (update banner) gets tested on this session's merge.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -78,10 +78,35 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S18 | [Audio: generate, review page, real clips](sessions/S18-audio-generate.md) | DONE |
 | S18b | [Progression: harder as she gets better](sessions/S18b-progression.md) | DONE |
 | S18c | [Measure, focus where she needs it, don't reward memory](sessions/S18c-adaptive-focus.md) | DONE |
-| S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | NEXT |
+| S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | DONE (phone run + tag moved to S19b) |
+| S19b | [Phone check and the v0.1.0 release](sessions/S19b-phone-check-release.md) | NEXT |
 
-### M1.5, M2, M3, M4
-Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own detailed file when M1 is done.
+### M1.5: notebook-led progression, then game pack 2
+Based on [the grade 1 research report](research/italian-grade1-progression.md). S25–S27 can overlap with M2.
+| # | Session | Status |
+|---|---|---|
+| S20 | [Units and their prerequisites (the class's own order)](sessions/S20-units-graph.md) | TODO |
+| S21 | [Strict mastery and spaced review](sessions/S21-mastery-review.md) | TODO |
+| S22 | [Two frontiers and the gap](sessions/S22-frontiers-gap.md) | TODO |
+| S23 | [Voicing and mirror confusions](sessions/S23-confusions.md) | TODO |
+| S24 | [Fluency, daily dose, every game reads and spells](sessions/S24-fluency-dose.md) | TODO |
+| S25 | [Games: Scatole dei suoni, Vero o falso?](sessions/S25-games-scatole-vero.md) | TODO |
+| S26 | [Games: Scrivi col dito, Dura o dolce?](sessions/S26-games-scrivi-dura.md) | TODO |
+| S27 | [Games: Cambia una lettera, Parole buffe](sessions/S27-games-cambia-buffe.md) | TODO |
+
+### M2: backend, sync, notebook photos, dashboard
+| # | Session | Status |
+|---|---|---|
+| S28 | [Supabase project and schema](sessions/S28-supabase-schema.md) | TODO |
+| S29 | [Edge functions: `/pair` and `/sync`](sessions/S29-pair-sync.md) | TODO |
+| S30 | [Client sync in the child app](sessions/S30-client-sync.md) | TODO |
+| S31 | [Parent dashboard shell, login, keep-alive](sessions/S31-dashboard-shell.md) | TODO |
+| S32 | [Notebook photo pipeline (server)](sessions/S32-notebook-pipeline.md) | TODO |
+| S33 | [Dashboard: notebook review, school frontier, mix](sessions/S33-dashboard-notebook.md) | TODO |
+| S34 | [Dashboard: progress, export, delete](sessions/S34-dashboard-progress.md) | TODO |
+
+### M3, M4
+Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detailed files when M2 is done.
 
 ## Session log
 | Date | Session | Result | PR |
@@ -110,13 +135,16 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 | 2026-12-15 | S18b | Rules table agreed first. Core `progression.ts`: `itemLevel` (1/2/3 at 2 and 4 right, a recent miss −1), `playPosition` (class stage = floor, setting `unlocked` moves her ahead), `checkReady`/`buildCheck`/`checkPassed` (≥ 80% of a game's step items mastered → 5-round "Sfida", ≤ 1 miss unlocks the next stage), `growPreview`, `meetNewCurrent` (`meetNew`); runner `level` in `RoundContext` + lower case at level 3; 6 games harder per level; parent: her step + set back, level per game; e2e `progression.spec.ts` (vowels → check → M P L) | #23 |
 | 2026-12-15 | S18c | Stats and need rules agreed first. Core: `Attempt.tries`/`pictureShown`, "remembered" (right < 30 min after a miss: star only), `itemNeed` (errors + extra tries + slowness vs her median + staleness, ×0.5 solid) drives session draws, `byConfusion` look-alikes, `focusItems`, `hidePicture` + least-practised-first checks, `Progress.shape`. App: attempt saved on win/leave with tries, 8 games hide pictures in level ≥ 2 checks, rotating example words (meet + Suono hint), Treno carriages shuffled, parent "How she is learning" card (per letter, week by week, focus); e2e `focus.spec.ts` | #24 |
 | 2026-12-15 | S18 fixes 3 | Phone test: consonant sounds said "pa"/"la" (`Cə`, Italian has no schwa). Candidates checked with Azure speech-to-text + loudness envelope: stops back to IPA alone (P as confirmed in #21), held sounds m n l r s f v as `lll` (one smooth sound, no vowel heard). 45 clips remade; evidence in `docs/audio-letter-sounds.md`; parents confirm on a listening page | #25 |
-| 2026-12-15 | S18 fixes 4 | Parents: B D G Z L R V still wrong after 2 rounds of sounds cut from Palmira's words (viseme timings lag ~50 ms; then measured cuts). One voice only, so these 7 are now said by syllables: content `bySyllables` ("ba be bi", G "ga go gu"), Il suono della lettera plays them (meet: first syllable + all three to tap), Il robot parla says such words syllable by syllable. Found Palmira reading 9 lone syllables as letter names (ra → "erre-a"): IPA overrides in `pronunciation.json`, 9 clips remade (manifest v12). Parents confirm on the listening page | (this PR) |
+| 2026-12-15 | S18 fixes 4 | Parents: B D G Z L R V still wrong after 2 rounds of sounds cut from Palmira's words (viseme timings lag ~50 ms; then measured cuts). One voice only, so these 7 are now said by syllables: content `bySyllables` ("ba be bi", G "ga go gu"), Il suono della lettera plays them (meet: first syllable + all three to tap), Il robot parla says such words syllable by syllable. Found Palmira reading 9 lone syllables as letter names (ra → "erre-a"): IPA overrides in `pronunciation.json`, 9 clips remade (manifest v12). Parents confirm on the listening page | #26 |
 | 2026-12-15 | S18 fixes 5 | Parents: R still not rolled (Palmira: one tap even in "rana"), "vi" like "fi". 8 voices heard: Isabella HD best R. `tools/audio` config `kindVoice` (per-kind primary voice): letters, syllables, UI → Isabella HD; words, sentences stay Palmira + Isabella. 221 clips remade, overlong HD takes regenerated (manifest v16+). Parents re-check on the listening page | #26 |
 | 2026-12-15 | S18 fixes 6 | Isabella HD adds a vowel to lone consonants (P "pe", S "se-se"): every consonant `bySyllables` (core `requiredClips` + audio-assets stages include them; `que` added), robot always by syllables. New `pnpm audio:takes` / `audio:pick` (tools/audio `takes.ts`): several takes per clip, parents pick by ear, picked takes are kept. Takes for R G L, the 8 new families and A O on the listening page | #26 |
 | 2026-12-15 | S18 fixes 7 | Parents picked all 45 letter-syllable takes + vowels A O by ear (3 rounds; `audio:takes --lang-tag`, IPA for go pe co). Word syllables back to Palmira (`kindVoice.syllable`, new `letterSyllableVoice`); robot plays the word's `syl` clip (one voice per word). e2e 25/25 | #26 |
+| 2026-12-16 | S19 | `docs/manual-test-checklist.md` (8 sections: install, parent area, all 13 games offline, letter syllables + S18c hints/Sfida/parent card, comfort, real setup, she plays, update banner), "Pa" icon (blue P, pink a; maskable safe zone), version `0.1.0 (date, commit)` from `apps/child/package.json`, README "For parents" (install, class stage, notebook words), research report → `docs/research/`, M1.5 (S20–S27) and M2 (S28–S34) session files, LATER.md = M3/M4 | #28 |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S19: the phone run and the `v0.1.0` tag need the parents with the phone, so they moved to S19b. The version line is `apps/child/package.json` `version` + build date + commit (`vite.config.ts`): bump the package version at each release. Icons: `pnpm --filter child icons` (Android draws the splash from the 512 icon + cream `background_color`).
+- S19: the research report lives in git at `docs/research/italian-grade1-progression.md` (the user's `reports/` is excluded locally via `.git/info/exclude`). M1.5 now starts with progression (S20–S24) before the new games; Leitner moved from M3 to S21. Every S20–S24 file starts with a "rules table first" step agreed with the user, as S18b/S18c did.
 - S18 fixes 6: picked takes (review `ok`) must never be regenerated with `--force`; `--only` is a prefix (`it/syllable/pa` also matches `pal`, `pà`). Letter `sound` clips of consonants are still generated but no game plays them now.
 - S18 fixes 5: the primary voice is now Isabella HD (letters, syllables, UI); `kindVoice` keeps words/sentences in Palmira. HD takes are random and can add sounds to tiny inputs: after any regeneration compare lengths with the old manifest and re-run `--only <id> --force` on outliers (see `docs/audio-letter-sounds.md`).
 - S18 fixes 4: letters the voice can't say alone carry `bySyllables` in letters.json; games read it via `syllableLetters(pack)` (`games/shared.ts`). Don't try more single-sound cuts for B D G Z L R V (see `docs/audio-letter-sounds.md`). Any new syllable clip: check its visemes (plain text can come out as letter names) and add an IPA override if so.
@@ -194,4 +222,5 @@ Outlined in [sessions/LATER.md](sessions/LATER.md). Split each into its own deta
 - [ ] Phone-test S18b: play Il suono della lettera at the vowels with right answers until the ⭐ "Sfida" comes up; after passing it, M P L should be met and played (the parent Class stage card then shows her own step)
 - [ ] Confirm the fixed letter sounds (15 consonants) on https://claude.ai/artifact/XAFu9TtBGDLMNuMQona8VG and paste the result to Claude; record any still wrong
 - [ ] Phone-test S18c: miss a letter in Il suono della lettera on purpose a few times: the hint names a different word each time, that letter comes back more, and the parent "How she is learning" card lists it as "needs practice"
+- [ ] **Run [the manual test checklist](manual-test-checklist.md) on her phone** (S19b, with Claude)
 - [ ] **Set her class stage** in the app: home → "Per mamma e papà" → hold 3 s → Class stage (a new phone starts at the vowels)
