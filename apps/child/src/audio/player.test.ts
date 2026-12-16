@@ -42,7 +42,11 @@ class FakeAudio {
   }
 }
 
-function setup(m: AudioManifest | null = manifest, playError?: DOMException) {
+function setup(
+  m: AudioManifest | null = manifest,
+  playError?: DOMException,
+  source?: (url: string) => Promise<string>,
+) {
   const audios: FakeAudio[] = [];
   const missing = createMissingClipsRepo(dbOnce());
   const events = new EventTarget();
@@ -59,6 +63,7 @@ function setup(m: AudioManifest | null = manifest, playError?: DOMException) {
     },
     events,
     url: ({ file }) => `/audio/${file}`,
+    ...(source ? { source } : {}),
   });
   /** The audio element of the most recent play, once it has started. */
   const started = async () => {
@@ -76,6 +81,31 @@ describe('player', () => {
     expect(audio.src).toBe('/audio/clips/_silence.mp3');
     audio.end();
     expect(await p).toBe('played');
+  });
+
+  it('plays the stored copy the source gives, not the URL (S19b: silent phone offline)', async () => {
+    const asked: string[] = [];
+    const { player, started } = setup(manifest, undefined, async (url) => {
+      asked.push(url);
+      return 'blob:stored-copy';
+    });
+    const p = player.play('it/word/mano/normal');
+    const audio = await started();
+    expect(asked).toEqual(['/audio/clips/_silence.mp3']);
+    expect(audio.src).toBe('blob:stored-copy');
+    audio.end();
+    expect(await p).toBe('played');
+    expect(player.failure()).toBeUndefined();
+  });
+
+  it("remembers why a clip failed, for the parents' sound test", async () => {
+    const { player, started } = setup();
+    const p = player.play('it/word/mano/normal');
+    (await started()).fail();
+    expect(await p).toBe('missing');
+    expect(player.failure()).toMatch(/^it\/word\/mano\/normal: media error .*\(network\)$/);
+    expect(await player.play('it/word/zzz/normal')).toBe('missing');
+    expect(player.failure()).toBe('it/word/zzz/normal: not in the manifest');
   });
 
   it('logs a clip that is not in the manifest and fires clip-missing', async () => {

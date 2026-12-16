@@ -1,4 +1,6 @@
 /** This device: storage persistence, stored answers, missing clips and the app version. */
+import { TapButton } from '@parole/ui';
+import { useState } from 'preact/hooks';
 import type { MissingClip } from '../data';
 import { tp } from '../i18n';
 
@@ -9,6 +11,8 @@ export interface DeviceCardProps {
   /** Clips ready offline, from the audio cache itself (S19b). */
   audio?: { ready: number; total: number } | null;
   version: string;
+  /** Plays one clip; resolves undefined if it played, else why not (S19b). */
+  onTestSound?: () => Promise<string | undefined>;
 }
 
 function storageText(persisted: boolean | null | undefined): string {
@@ -18,7 +22,21 @@ function storageText(persisted: boolean | null | undefined): string {
   return tp('device.storage.unknown');
 }
 
-export function DeviceCard({ persisted, attempts, missing, audio, version }: DeviceCardProps) {
+export function DeviceCard({
+  persisted,
+  attempts,
+  missing,
+  audio,
+  version,
+  onTestSound,
+}: DeviceCardProps) {
+  const [test, setTest] = useState<string | undefined>();
+  const runTest = async () => {
+    if (!onTestSound) return;
+    setTest(tp('device.testRunning'));
+    const why = await onTestSound();
+    setTest(why ? tp('device.testFailed', { why }) : tp('device.testOk'));
+  };
   return (
     <section class="card" aria-labelledby="p-device">
       <h2 id="p-device">{tp('device.title')}</h2>
@@ -38,6 +56,14 @@ export function DeviceCard({ persisted, attempts, missing, audio, version }: Dev
           </>
         ) : null}
       </p>
+      {onTestSound ? (
+        <p>
+          <TapButton onClick={() => void runTest()}>
+            <span aria-hidden="true">🔊</span> {tp('device.test')}
+          </TapButton>{' '}
+          <span role="status">{test ?? ''}</span>
+        </p>
+      ) : null}
       {missing.length > 0 ? (
         <>
           <p>{tp('device.missing')}</p>

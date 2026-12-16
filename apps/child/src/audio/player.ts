@@ -19,6 +19,11 @@ export interface PlayerDeps {
   createAudio: () => HTMLAudioElement;
   events: EventTarget;
   url?: (rec: Recording) => string;
+  /**
+   * What the element loads for a clip URL: the app passes `cachedSource` (the stored copy as
+   * an in-memory blob), so playback never depends on the service worker (S19b).
+   */
+  source?: (url: string) => Promise<string>;
 }
 
 const POOL_SIZE = 3;
@@ -42,6 +47,10 @@ export function createPlayer(deps: PlayerDeps) {
   /** Which voice words and sentences use; the session screen moves it on every session. */
   let voiceTurn = 0;
   const url = deps.url ?? clipUrl;
+  /** Why the last clip didn't play, for the parents' sound test. */
+  let lastFailure: string | undefined;
+  /** Blob URLs in use per element, released when the element gets a new source. */
+  const blobs = new Map<HTMLAudioElement, string>();
 
   function element(): HTMLAudioElement {
     if (pool.length < POOL_SIZE) pool.push(deps.createAudio());
@@ -50,7 +59,8 @@ export function createPlayer(deps: PlayerDeps) {
     return audio;
   }
 
-  function missing(clipId: string): PlayResult {
+  function missing(clipId: string, why = 'unknown'): PlayResult {
+    lastFailure = `${clipId}: ${why}`;
     deps.recordMissing(clipId).catch((error: unknown) => {
       console.warn('[parole] could not log missing clip', clipId, error);
     });
@@ -73,9 +83,16 @@ export function createPlayer(deps: PlayerDeps) {
     const mine = generation;
     const entry = (await deps.manifest())?.clips[clipId];
     if (mine !== generation) return 'stopped';
-    if (!entry) return missing(clipId);
+    if (!entry) return missing(clipId, 'not in the manifest');
+    const href = url(pickRecording(entry, voiceTurn));
+    const src = deps.source ? await deps.source(href) : href;
+    if (mine !== generation) {
+      if (src.startsWith('blob:')) URL.revokeObjectURL(src);
+      return 'stopped';
+    }
 
     const audio = element();
+    let why = 'unknown';
     const result = await new Promise<PlayResult>((resolve) => {
       let done = false;
       const finish = (r: PlayResult) => {
@@ -89,8 +106,16 @@ export function createPlayer(deps: PlayerDeps) {
       current = { audio, finish };
       audio.onended = () => finish('played');
       // A failed load (e.g. offline and not cached) is a missing clip.
-      audio.onerror = () => finish('missing');
-      audio.src = url(pickRecording(entry, voiceTurn));
+      audio.onerror = () => {
+        const e = audio.error;
+        why = `media error ${e?.code ?? '?'} ${e?.message ?? ''} (${src.startsWith('blob:') ? 'stored copy' : 'network'})`;
+        finish('missing');
+      };
+      const old = blobs.get(audio);
+      if (old && old !== src) URL.revokeObjectURL(old);
+      if (src.startsWith('blob:')) blobs.set(audio, src);
+      else blobs.delete(audio);
+      audio.src = src;
       audio.currentTime = 0;
       // After setting src: a new source resets the rate to defaultPlaybackRate.
       audio.defaultPlaybackRate = rate;
@@ -100,10 +125,14 @@ export function createPlayer(deps: PlayerDeps) {
         const name = error instanceof DOMException ? error.name : '';
         if (name === 'NotAllowedError') finish('blocked');
         else if (name === 'AbortError') finish('stopped');
-        else finish('missing');
+        else {
+          why = `play() refused: ${name || String(error)}`;
+          finish('missing');
+        }
       });
     });
-    return result === 'missing' ? missing(clipId) : result;
+    if (result === 'played') lastFailure = undefined;
+    return result === 'missing' ? missing(clipId, why) : result;
   }
 
   /** Plays the clips one after another with `gapMs` between them; stops early if cut short. */
@@ -127,7 +156,10 @@ export function createPlayer(deps: PlayerDeps) {
     voiceTurn += 1;
   }
 
-  return { play, playSequence, stop, nextVoice };
+  /** Why the last clip failed, or undefined if the last one played. */
+  const failure = (): string | undefined => lastFailure;
+
+  return { play, playSequence, stop, nextVoice, failure };
 }
 
 export type Player = ReturnType<typeof createPlayer>;
@@ -138,4 +170,24 @@ export const player: Player = createPlayer({
   recordMissing: (clipId) => missingClipsRepo.record(clipId),
   createAudio: () => new Audio(),
   events: typeof window === 'undefined' ? new EventTarget() : window,
+  source: cachedSource,
 });
+
+/**
+ * The stored copy of a clip as an in-memory blob URL, else the URL itself. Rule (S19b): play
+ * from the copy the download put in the audio cache, so offline sound doesn't depend on the
+ * service worker answering the media element. Her phone had all 866 clips stored and still no
+ * sound offline: Android Chrome's media requests didn't match the stored copies (GitHub Pages
+ * sends `Vary: Accept-Encoding`), so `ignoreVary`.
+ */
+export async function cachedSource(href: string): Promise<string> {
+  try {
+    if (typeof caches === 'undefined') return href;
+    const res = await caches.match(href, { ignoreVary: true });
+    if (!res?.ok) return href;
+    const blob = new Blob([await res.arrayBuffer()], { type: 'audio/mpeg' });
+    return URL.createObjectURL(blob);
+  } catch {
+    return href;
+  }
+}
