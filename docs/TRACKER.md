@@ -49,7 +49,7 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
 Continue session S19b (Phone check and the v0.1.0 release): docs/sessions/S19b-phone-check-release.md.
-Context from the last session: round 1 of the phone check fixed 14 problems (see the "Problems found" table in docs/manual-test-checklist.md) and my 26 picked takes are in the app (O/U letter syllables, PANE/APE/PAPÀ for Il robot parla). I updated the app ("Aggiorna", download bar finished online) and retested. Round 2 results: <paste the new "Problems found" rows, or "all fine up to section N">.
+Context from the last session: round 1 of the phone check fixed 14 problems (see the "Problems found" table in docs/manual-test-checklist.md), my 26 picked takes are in the app, and offline sound is confirmed on her phone ("🔊 Test sound" played ✓, PR #35). I continued the checklist. Results: <paste the new "Problems found" rows, or "all fine up to section N">.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -79,7 +79,7 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S18b | [Progression: harder as she gets better](sessions/S18b-progression.md) | DONE |
 | S18c | [Measure, focus where she needs it, don't reward memory](sessions/S18c-adaptive-focus.md) | DONE |
 | S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | DONE (phone run + tag moved to S19b) |
-| S19b | [Phone check and the v0.1.0 release](sessions/S19b-phone-check-release.md) | WIP (round 1 fixed and takes applied: retest) |
+| S19b | [Phone check and the v0.1.0 release](sessions/S19b-phone-check-release.md) | WIP (round 1 fixed, takes applied, offline sound confirmed: finish the checklist) |
 
 ### M1.5: notebook-led progression, then game pack 2
 Based on [the grade 1 research report](research/italian-grade1-progression.md). S25–S27 can overlap with M2.
@@ -150,7 +150,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
-- S19b part 5: clips play from the audio cache as blob URLs (`cachedSource` in `audio/player.ts`), so offline sound no longer depends on the service worker answering `<audio>` (unconfirmed root cause on her phone: `Vary` + Android media request headers). If a parent reports no sound, ask for the "🔊 Test sound" line in "📱 This device": it names the error.
+- S19b part 5 (**confirmed on her phone**: Test sound played ✓, games have sound offline): clips play from the audio cache as blob URLs (`cachedSource` in `audio/player.ts`), so offline sound no longer depends on the service worker answering `<audio>` (unconfirmed root cause on her phone: `Vary` + Android media request headers). If a parent reports no sound, ask for the "🔊 Test sound" line in "📱 This device": it names the error.
 - S19b part 4: before any offline test, the parents check "📱 This device" → "Sounds ready offline: N of N ✓" and the version line (that is how to tell a stale phone from a real bug). A missing clip never shows the word in a round.
 - S19b part 3: picks are applied (see `docs/audio-letter-sounds.md`); the note below is how it was done, for next time.
 - S19b takes (files in git-ignored `tools/audio/takes/`, made 2026-12-16): o/u syllables were made with o/u added to `letters.json` `bySyllables` (m n s z f v b d p t l r), so to apply picks: add them there, `pnpm audio:generate` (new HD genHash), then `pnpm audio:pick id=n,…`; a row marked "none" stays out of `bySyllables`. Word syl takes: 1 = Palmira with a per-syllable IPA `ssml` override in `pronunciation.json` (`<phoneme alphabet="ipa" ph="pa">pa</phoneme><break time="400ms"/>…`, papà's 2nd = `ˈpa`), 2–3 = Isabella HD (`kindVoice.word` switched, `--lang-tag`): add the matching override or voice before picking so `genHash` matches.
