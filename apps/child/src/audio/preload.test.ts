@@ -1,11 +1,12 @@
 import type { AudioManifest, ClipEntry } from '@parole/content';
 import { describe, expect, it, vi } from 'vitest';
+import { clipUrl } from './manifest';
 import { AUDIO_CACHE, BATCH_SIZE, preloadClips } from './preload';
 
-const entry = (file: string): ClipEntry => ({
+const entry = (file: string, sha256 = 'a'.repeat(64)): ClipEntry => ({
   file,
   durationMs: 300,
-  sha256: 'a'.repeat(64),
+  sha256,
   source: 'placeholder',
   review: 'pending',
 });
@@ -20,6 +21,11 @@ function fakeCaches(failing: Set<string> = new Set()) {
   const opened: string[] = [];
   const cache = {
     match: async (u: string) => (stored.has(u) ? new Response('') : undefined),
+    keys: async () => [...stored].map((u) => new Request(new URL(u, 'http://local/'))),
+    delete: vi.fn(async (r: Request) => {
+      const u = new URL(r.url);
+      return stored.delete(decodeURIComponent(u.pathname) + u.search);
+    }),
     add: vi.fn(async (u: string) => {
       if (failing.has(u)) throw new TypeError('offline');
       stored.add(u);
@@ -48,7 +54,7 @@ describe('preloadClips', () => {
       done: undefined,
       markDone,
       onProgress: (f) => progress.push(f),
-      url: (f) => `/a/${f}`,
+      url: ({ file }) => `/a/${file}`,
     });
     expect(r).toBe('done');
     expect(opened).toEqual([AUDIO_CACHE]);
@@ -79,7 +85,7 @@ describe('preloadClips', () => {
       caches: fake.caches,
       done: undefined,
       markDone,
-      url: (f: string) => `/a/${f}`,
+      url: ({ file }: { file: string }) => `/a/${file}`,
     };
     expect(await preloadClips(deps)).toBe('incomplete');
     expect(markDone).not.toHaveBeenCalled();
@@ -99,9 +105,66 @@ describe('preloadClips', () => {
       caches: fake.caches,
       done: undefined,
       markDone: async () => {},
-      url: (f) => `/a/${f}`,
+      url: ({ file }) => `/a/${file}`,
     });
     expect(result).toBe('done');
     expect([...fake.stored].sort()).toEqual(['/a/clips/m.i.mp3', '/a/clips/m.mp3']);
+  });
+
+  it('downloads a clip remade at the same path, and drops the old take (2026-12-16 bug)', async () => {
+    // Her device had the old "pa" (heard "pia") cached at clips/pa.mp3: the new take at the
+    // same path was skipped as "already cached". URLs carry the hash, so a new take is new.
+    const url = (r: { file: string; sha256: string }) => clipUrl(r, '/a/');
+    const before: AudioManifest = {
+      version: 1,
+      clips: { 'it/syllable/pa': entry('clips/pa.mp3') },
+    };
+    const after: AudioManifest = {
+      version: 2,
+      clips: { 'it/syllable/pa': entry('clips/pa.mp3', 'b'.repeat(64)) },
+    };
+    const fake = fakeCaches();
+    fake.stored.add('/a/clips/pa.mp3'); // cached before URLs had a hash
+    await preloadClips({
+      manifest: before,
+      caches: fake.caches,
+      done: undefined,
+      markDone: async () => {},
+      url,
+    });
+    expect([...fake.stored]).toEqual([`/a/clips/pa.mp3?v=${'a'.repeat(16)}`]);
+    const r = await preloadClips({
+      manifest: after,
+      caches: fake.caches,
+      done: { version: 1 },
+      markDone: async () => {},
+      url,
+    });
+    expect(r).toBe('done');
+    expect([...fake.stored]).toEqual([`/a/clips/pa.mp3?v=${'b'.repeat(16)}`]);
+  });
+
+  it('never prunes what is not a clip (packs share the cache)', async () => {
+    const fake = fakeCaches();
+    fake.stored.add('/a/packs/it.json');
+    await preloadClips({
+      manifest: manifestWith(['clips/a.mp3']),
+      caches: fake.caches,
+      done: undefined,
+      markDone: async () => {},
+      url: ({ file }) => `/a/${file}`,
+    });
+    expect(fake.stored.has('/a/packs/it.json')).toBe(true);
+  });
+});
+
+describe('clipUrl', () => {
+  it('carries the start of the file hash, so a new take is a new URL', () => {
+    expect(
+      clipUrl(
+        { file: 'clips/it/syllable/pa.mp3', sha256: '5754b14b3659a6157e8ef9' + '0'.repeat(42) },
+        '/p/audio/',
+      ),
+    ).toBe('/p/audio/clips/it/syllable/pa.mp3?v=5754b14b3659a615');
   });
 });

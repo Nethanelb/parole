@@ -114,7 +114,7 @@
   {
     "id": "s017",
     "text": "La regina ama le ciliegie",
-    "emoji": "👸",
+    "emoji": "🍒",
     "wordIds": ["regina"],
     "stage": "c-g-soft"
   },
@@ -128,7 +128,7 @@
   {
     "id": "s019",
     "text": "Il ghiro è sul pino",
-    "emoji": "🐿️",
+    "emoji": "🌲",
     "wordIds": ["ghiro", "pino"],
     "stage": "ch-gh"
   },
