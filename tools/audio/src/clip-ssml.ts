@@ -22,9 +22,20 @@ import {
 /** An override: `ipa` keeps the clip's speed and text (as the fallback), `ssml` replaces it all. */
 export const pronunciationSchema = z.record(
   z.string().regex(/^[a-z]+\/(word|letter|syllable|sentence|ui)\/.+/),
+  // `voice`: this clip's own primary voice, when the parents picked a take in another voice
+  // than its kind's (S19b: PANE's syllables in Isabella HD, BO kept in Palmira).
   z.union([
-    z.object({ ipa: z.string().min(1), note: z.string().optional() }).strict(),
-    z.object({ ssml: z.string().min(1), note: z.string().optional() }).strict(),
+    z
+      .object({ ipa: z.string().min(1), voice: z.string().optional(), note: z.string().optional() })
+      .strict(),
+    z
+      .object({
+        ssml: z.string().min(1),
+        voice: z.string().optional(),
+        note: z.string().optional(),
+      })
+      .strict(),
+    z.object({ voice: z.string().min(1), note: z.string().optional() }).strict(),
   ]),
 );
 export type Pronunciation = z.infer<typeof pronunciationSchema>;

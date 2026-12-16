@@ -68,6 +68,25 @@ describe('planJobs', () => {
     ]);
   });
 
+  it("a pronunciation override can set one clip's voice (a take the parents picked, S19b)", () => {
+    const split: AudioConfig = {
+      ...config,
+      voice: 'it-IT-Isabella:DragonHDLatestNeural',
+      letterSyllableVoice: 'it-IT-Isabella:DragonHDLatestNeural',
+      kindVoice: { word: 'it-IT-PalmiraNeural', syllable: 'it-IT-PalmiraNeural' },
+    };
+    const jobs = planJobs([clip.word('mano', 'syl'), clip.syllable('ma')], pack, split, {
+      'it/word/mano/syl': { voice: 'it-IT-Isabella:DragonHDLatestNeural' },
+      'it/syllable/ma': { ipa: 'ma', voice: 'it-IT-PalmiraNeural' },
+    });
+    expect(jobs.map((j) => [j.id, j.voice])).toEqual([
+      ['it/word/mano/syl', 'it-IT-Isabella:DragonHDLatestNeural'],
+      ['it/syllable/ma', 'it-IT-PalmiraNeural'],
+    ]);
+    // The IPA still applies next to the voice.
+    expect(jobs[1]?.ssml).toContain('ph="ma"');
+  });
+
   it('makes a kind in its own primary voice (kindVoice): letters in one, words in another', () => {
     const split: AudioConfig = {
       ...config,
