@@ -13,6 +13,7 @@ import {
   clip,
   hidePicture,
   itemLevel,
+  type Level,
   LOWER_CASE_LEVEL,
   type PlannedRound,
   type Progress,
@@ -91,6 +92,8 @@ export interface SessionRunnerProps {
   onHowToDone?: () => void;
   /** The session is a check ("Sfida"): a badge while playing, and the result at the end. */
   check?: boolean;
+  /** Her pace is slow (S22): every round plays one level easier. */
+  easier?: boolean;
 }
 
 type Phase = 'playing' | 'won' | 'end';
@@ -169,7 +172,9 @@ export function SessionRunner(props: SessionRunnerProps) {
 
   // Her level for the item, from her results when the session started (fixed for the session,
   // like the letter-sound speed). From level 3 the round is shown in lower case.
-  const level = planned ? itemLevel(props.progress, planned.itemId) : 1;
+  const level: Level = planned
+    ? (Math.max(1, itemLevel(props.progress, planned.itemId) - (props.easier ? 1 : 0)) as Level)
+    : 1;
   const lowerCase = !isMeet && level >= LOWER_CASE_LEVEL;
   // A check round at level ≥ 2 hides the picture: only reading gets it right (S18c).
   const noPicture = hidePicture(planned?.role, level);

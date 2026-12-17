@@ -1,10 +1,10 @@
 import { useRegisterSW } from 'virtual:pwa-register/preact';
-import type { CurriculumPosition } from '@parole/core';
+import { type CurriculumPosition, canMoveOn, MAX_STEPS_AHEAD, nextStageId } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
 import { Album } from '../album/Album';
 import { Calm } from '../calm/Calm';
-import { getActivePack, getPlayPosition, progressRepo, settingsRepo } from '../data';
-import { findGame, type StagedPack } from '../games/registry';
+import { getActivePack, getLearningPlan, getPositions, progressRepo, settingsRepo } from '../data';
+import { findGame, GAMES, type StagedPack } from '../games/registry';
 import { logEvent } from '../log';
 import { ParentLocal } from '../parent-local/ParentLocal';
 import { Home, type HomeLevel } from '../screens/Home';
@@ -31,14 +31,23 @@ interface HomeData {
  */
 async function loadHomeData(): Promise<HomeData> {
   const pack = await getActivePack();
-  const [progress, position, testMode, checkWait, best] = await Promise.all([
+  const [progress, positions, testMode, checkWait, best] = await Promise.all([
     progressRepo.get(),
-    getPlayPosition(pack),
+    getPositions(pack),
     settingsRepo.get('testMode'),
     settingsRepo.get('checkWait'),
     settingsRepo.get('homeBars'),
   ]);
-  const info = levelInfo(pack, progress, position, checkWait);
+  const position = positions.play;
+  const { plan } = await getLearningPlan(pack, progress, { remember: !testMode });
+  const canCheck = canMoveOn(
+    pack,
+    positions.classPos,
+    nextStageId(pack, position.stageId),
+    plan.sfida,
+    MAX_STEPS_AHEAD,
+  );
+  const info = levelInfo(pack, progress, position, checkWait, GAMES, canCheck);
   const { bars, best: updated } = homeBars(info, best);
   if (updated !== best && !testMode) await settingsRepo.set('homeBars', updated);
   const next = info.next

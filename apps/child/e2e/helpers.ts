@@ -67,12 +67,19 @@ async function withStore<T>(
 
 /**
  * Sets her curriculum stage, as the parents will in S16. The default first stage (vowels) has
- * no readable words, so word games are hidden there.
+ * no readable words, so word games are hidden there. `ts` is when the parents set it: keep it
+ * within 2 weeks of the browser's clock, or the class drifts ahead (S22's `driftSchool`).
  */
-export async function setStage(page: Page, stageId: string): Promise<void> {
+export async function setStage(page: Page, stageId: string, ts = Date.now()): Promise<void> {
   await withStore(page, 'settings', 'readwrite', {
-    put: { key: 'position', value: { stageId, setBy: 'parent', ts: 0 } },
+    put: { key: 'position', value: { stageId, setBy: 'parent', ts } },
   });
+}
+
+/** Adds answers straight to her attempts log (the app rebuilds its progress from it). */
+export async function addAttempts(page: Page, rows: readonly Record<string, unknown>[]) {
+  for (const row of rows)
+    await withStore(page, 'attempts', 'readwrite', { put: { synced: 0, ...row } });
 }
 
 /** Stores one app setting (e.g. `testMode`) straight in IndexedDB. */
@@ -85,11 +92,16 @@ export async function countAttempts(page: Page): Promise<number> {
 }
 
 /** Opens the app, waits for offline readiness, sets the stage and goes offline. */
-export async function startOffline(page: Page, context: BrowserContext, stageId: string) {
+export async function startOffline(
+  page: Page,
+  context: BrowserContext,
+  stageId: string,
+  ts?: number,
+) {
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Parole', level: 1 })).toBeVisible();
   await waitForOfflineReady(page);
-  await setStage(page, stageId);
+  await setStage(page, stageId, ts);
   await context.setOffline(true);
   await page.reload();
 }

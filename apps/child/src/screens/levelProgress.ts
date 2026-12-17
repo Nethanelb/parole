@@ -1,4 +1,6 @@
 /**
+ * `canCheck` (S22): whether a Sfida may move her on now (core's `canMoveOn`).
+ *
  * How close she is to the next level, per game: the share of the game's items at her step that
  * are mastered, against what its check ("Sfida") needs (core's `stepProgress`). Her home screen
  * shows it as a bar that never moves backwards (`homeBars`); the parent area shows the numbers.
@@ -36,6 +38,7 @@ export function levelInfo(
   position: CurriculumPosition,
   checkWait: Partial<Record<string, string>>,
   games: readonly AnyGame[] = GAMES,
+  canCheck = true,
 ): LevelInfo {
   const nextId = nextStageId(pack, position.stageId);
   const nextStage = pack.curriculum.find((s) => s.id === nextId);
@@ -46,7 +49,13 @@ export function levelInfo(
       progress,
       stepItems(game.eligible(pack.words, pack), position.stageId),
     );
-    if (step) rows.push({ game, step, waiting: checkWait[game.id] === position.stageId });
+    // S22: no "Sfida!" while the plan doesn't allow moving on (gap, or already a step ahead).
+    if (step)
+      rows.push({
+        game,
+        step: canCheck ? step : { ...step, ready: false },
+        waiting: checkWait[game.id] === position.stageId,
+      });
   }
   return {
     stageId: position.stageId,

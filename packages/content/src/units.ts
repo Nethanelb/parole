@@ -159,3 +159,37 @@ export function unitItems(
   }
   return out;
 }
+
+/**
+ * The units an item needs (S22, for the plan's preview limit): a pack word or sentence by its
+ * text; a custom item (`sound:m`, `see:b`, `build:ma`…) by the text after its `:`, where a single
+ * letter is the unit that teaches it. Unknown ids need nothing known (`[]`).
+ */
+export function itemUnitsOf(
+  pack: Pick<LessonPack, 'units' | 'words' | 'sentences' | 'language'>,
+): (itemId: string) => string[] {
+  const lang = pack.language.code;
+  const texts = new Map<string, string>([
+    ...pack.words.map((w): [string, string] => [w.id, w.text]),
+    ...pack.sentences.map((s): [string, string] => [s.id, s.text]),
+  ]);
+  const cache = new Map<string, string[]>();
+  return (itemId) => {
+    const hit = cache.get(itemId);
+    if (hit) return hit;
+    const colon = itemId.indexOf(':');
+    let units: string[] = [];
+    if (colon >= 0) {
+      const text = itemId.slice(colon + 1);
+      const letter = [...text].length === 1 ? text.toLowerCase() : undefined;
+      units = letter
+        ? pack.units.filter((u) => u.letters.includes(letter)).map((u) => u.id)
+        : computeUnits({ text }, pack.units, lang);
+    } else {
+      const text = texts.get(itemId);
+      if (text !== undefined) units = computeUnits({ text }, pack.units, lang);
+    }
+    cache.set(itemId, units);
+    return units;
+  };
+}

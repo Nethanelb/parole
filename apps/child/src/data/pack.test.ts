@@ -3,7 +3,17 @@ import { buildSession, type CurriculumPosition, createRng, emptyProgress } from 
 import { describe, expect, it } from 'vitest';
 import type { NotebookWord } from './db';
 import { createLocalWordsRepo } from './localWords';
-import { classPosition, getActivePack, getHardWords, getSchool, mergeWords } from './pack';
+import {
+  classPosition,
+  getActivePack,
+  getClassSchool,
+  getHardWords,
+  getSchool,
+  mergeWords,
+} from './pack';
+
+const DAY = 86_400_000;
+
 import { createSettingsRepo } from './settings';
 import { dbOnce, testDb } from './testing';
 
@@ -97,7 +107,8 @@ describe('her class units (S20)', () => {
       setBy: 'parent',
       ts: 5,
     });
-    const pack = await getActivePack(source);
+    // `now` right after the update: no units are assumed yet (S22 drift).
+    const pack = await getActivePack(source, undefined, 5);
     expect(pack.curriculum).toEqual(loadLanguage('it').curriculum);
     expect(classPosition(pack, await getSchool(settings)).stageId).toBe('s-t-n');
   });
@@ -121,10 +132,25 @@ describe('her class units (S20)', () => {
     });
     const school = await getSchool(settings);
     expect(school.taught).toEqual(['vowels', 'p', 'l', 'n', 'r']);
-    const pack = await getActivePack(source);
+    const pack = await getActivePack(source, undefined, 9);
     expect(pack.curriculum.map((s) => s.id).slice(0, 5)).toEqual(['vowels', 'p+l', 'n', 'r', 'm']);
     expect(classPosition(pack, school).stageId).toBe('r');
     expect(pack.words.find((w) => w.id === 'rana')?.stage).toBe('r');
     expect(pack.words.find((w) => w.id === 'mela')?.stage).toBe('m');
+  });
+
+  it('S22: two weeks without an update, the next unit is assumed (and kept apart)', async () => {
+    const source = dbOnce();
+    const settings = createSettingsRepo(source);
+    const ts = Date.UTC(2026, 11, 1);
+    await settings.set('schoolUnits', { taught: ['m'], newest: ['m'], setBy: 'parent', ts });
+    const soon = await getClassSchool(settings, ts + 13 * DAY);
+    expect(soon.assumed).toEqual([]);
+    const later = await getClassSchool(settings, ts + 14 * DAY);
+    expect(later.assumed).toEqual(['p']);
+    expect(later.record.taught).toEqual(['vowels', 'm']);
+    expect(later.school).toMatchObject({ taught: ['vowels', 'm', 'p'], newest: ['p'] });
+    const pack = await getActivePack(source, settings, ts + 14 * DAY);
+    expect(classPosition(pack, later.school).stageId).toBe('p');
   });
 });

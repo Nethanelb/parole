@@ -712,6 +712,13 @@
   opacity: 0.85;
 }
 
+/* A gentle prompt for the parents (S22): a soft box, never red. */
+.card .notice {
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+
 .bar {
   height: 12px;
   margin: 4px 0 10px;

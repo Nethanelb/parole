@@ -535,3 +535,100 @@ describe('rule: custom preview (a custom game with allowsPreview)', () => {
     expect(plan.some(isPreviewClass)).toBe(false);
   });
 });
+
+describe('rule (S22): the learning plan shapes the session', () => {
+  const quale: GameDef = { id: 'quale-parola', eligible: (ws) => ws.slice(), allowsPreview: true };
+  const open = { previewOk: () => true, newItems: 2, slow: false };
+  const s1Focus = new Set(pack.words.filter((w) => w.stage === 's1').map((w) => w.id));
+  const notebook = new Set(['nb0', 'nb1', 'nb2']);
+
+  it('consolidating: no preview, and current rounds come from the focus unit (or notebook)', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const plan = build(
+        { game: quale, focus: { ...open, previewOk: () => false, focus: s1Focus } },
+        seed,
+      );
+      expectValid(plan);
+      expect(plan.filter(isPreviewClass).filter((r) => r.role === 'preview')).toEqual([]);
+      for (const r of plan.filter((x) => x.role === 'current'))
+        expect(s1Focus.has(r.itemId) || notebook.has(r.itemId)).toBe(true);
+    }
+  });
+
+  it('preview only uses items the plan allows', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const plan = build(
+        { game: quale, focus: { ...open, previewOk: (id) => id === 's4w5' } },
+        seed,
+      );
+      for (const r of plan.filter((x) => x.role === 'preview')) expect(r.itemId).toBe('s4w5');
+    }
+  });
+
+  it('never more new items than the plan allows, preview and new current together', () => {
+    const fresh = emptyProgress();
+    for (const newItems of [0, 1, 2, 3]) {
+      for (let seed = 1; seed <= 30; seed++) {
+        const plan = build(
+          { game: quale, progress: fresh, meetNew: true, focus: { ...open, newItems } },
+          seed,
+        );
+        expect(plan.filter((r) => r.role === 'meet').length).toBeLessThanOrEqual(newItems);
+      }
+    }
+  });
+
+  it('slow pace halves the preview share, like a session that went badly', () => {
+    const previews = (slow: boolean) => {
+      let n = 0;
+      for (let seed = 1; seed <= 200; seed++)
+        n += build({ game: quale, focus: { ...open, slow } }, seed).filter(
+          (r) => r.role === 'preview',
+        ).length;
+      return n;
+    };
+    expect(previews(true)).toBeLessThan(previews(false) * 0.75);
+  });
+
+  it('the confidence rules still win: sure wins first and last, never 2 previews in a row', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const plan = build({ game: quale, meetNew: true, focus: { ...open, newItems: 3 } }, seed);
+      expect(plan[0]?.role).toBe('surewin');
+      expect(plan.at(-1)?.role).toBe('surewin');
+      plan.forEach((r, i) => {
+        if (i > 0 && isPreviewClass(r))
+          expect(isPreviewClass(plan[i - 1] as PlannedRound)).toBe(false);
+      });
+    }
+  });
+
+  it('custom games: the focus unit comes more often, and preview follows the plan', () => {
+    const letters: CustomItem[] = ['s1', 's2', 's3', 's4'].flatMap((stage) =>
+      [0, 1, 2].map((n) => ({ id: `sound:${stage}${n}`, stage, source: 'base' as const })),
+    );
+    const sounds: GameDef = {
+      id: 'suono-lettera',
+      eligible: () => letters,
+      allowsPreview: true,
+      itemsFrom: 'custom',
+    };
+    const focus = new Set(['sound:s10', 'sound:s11', 'sound:s12']);
+    const count = (f?: Set<string>) => {
+      let n = 0;
+      for (let seed = 1; seed <= 200; seed++) {
+        const plan = build(
+          {
+            game: sounds,
+            progress: emptyProgress(),
+            focus: { ...open, previewOk: () => !f, focus: f },
+          },
+          seed,
+        );
+        if (f) expect(plan.filter((r) => r.role === 'preview' || r.role === 'meet')).toEqual([]);
+        n += plan.filter((r) => r.role === 'current' && focus.has(r.itemId)).length;
+      }
+      return n;
+    };
+    expect(count(focus)).toBeGreaterThan(count() * 1.3);
+  });
+});

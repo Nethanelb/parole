@@ -47,11 +47,12 @@ test('learn → play → check → move on: right answers make the next sessions
   context,
 }) => {
   test.setTimeout(300_000);
-  // A brand-new learner at the vowels: the parents' phone test only ever showed A E I O U L P.
-  await startOffline(page, context, 'vowels');
   // Strict mastery (S21) takes 3 separate days with a gap: two sessions a day on days 0, 1, 3, 4…
   // The browser's clock moves before each session is planned (timers keep running).
   const T0 = Date.UTC(2027, 0, 4, 11);
+  // A brand-new learner at the vowels: the parents' phone test only ever showed A E I O U L P.
+  // The parents set the class on day 0 (so it doesn't drift ahead, S22).
+  await startOffline(page, context, 'vowels', T0);
   const DAYS = [0, 0, 1, 1, 3, 3, 4, 4, 5, 5, 6, 6];
   const setDay = (n: number) =>
     page.clock.setFixedTime(T0 + (DAYS[n] as number) * 86_400_000 + n * 600_000);

@@ -6,10 +6,13 @@
 import { describe, expect, it } from 'vitest';
 import type { PackWord, SessionPack } from './curriculum';
 import { masteredUnits } from './mastery';
+import { sessionPace } from './pace';
+import { frontiers, type LearningPlan, learningPlan } from './plan';
 import { applyAttempt, emptyProgress, type Progress } from './progress';
 import { createRng, type Rng } from './rng';
 import { buildSession, type GameDef } from './session';
 import type { Attempt } from './types';
+import type { UnitDef } from './units';
 
 const ROME = 'Europe/Rome';
 const DAY = 86_400_000;
@@ -53,25 +56,66 @@ const stalled: Learner = () => 0.5;
 /** Mixes up M and N: words with either letter stay hard. */
 const confusesMN: Learner = (id, n) => (/[mn]/.test(id) ? 0.6 : steady(id, n, createRng(0)));
 
+/** The three stages as units (S22), each needing the one before. */
+const UNITS: UnitDef[] = ['s1', 's2', 's3'].map((id, i) => ({
+  id,
+  requires: i === 0 ? [] : [`s${i}`],
+  defaultOrder: i + 1,
+  stage: id,
+}));
+const UNIT_ITEMS = new Map([
+  ['s1', S1],
+  ['s2', S2],
+  ['s3', S3],
+]);
+const unitOf = (id: string) => [...UNIT_ITEMS].find(([, ids]) => ids.includes(id))?.[0];
+
+/** The plan a session would get (S22): the class has taught every stage up to `stageId`. */
+function planFor(stageId: string, progress: Progress, log: readonly Attempt[]): LearningPlan {
+  const taught = UNITS.filter((u) => u.id <= stageId).map((u) => u.id);
+  return learningPlan({
+    units: UNITS,
+    frontiers: frontiers({ taught }, UNIT_ITEMS, progress),
+    pace: sessionPace(log, progress),
+    unitItems: UNIT_ITEMS,
+    itemUnits: (id) => {
+      const unit = unitOf(id);
+      return unit ? UNITS.filter((u) => u.id <= unit).map((u) => u.id) : [];
+    },
+  });
+}
+
 interface Day {
   day: number;
   progress: Progress;
+  /** The plan of the day's first session (with `planned`). */
+  plan?: LearningPlan;
   /** Rounds played that day: item and role. */
   rounds: { itemId: string; role: string }[];
 }
 
 /** Plays `days` days; the class moves to s2 on `moveOn` (default never) and s3 10 days later. */
-function simulate(learner: Learner, days = 30, moveOn = Infinity, seed = 7): Day[] {
+function simulate(
+  learner: Learner,
+  days = 30,
+  moveOn = Infinity,
+  seed = 7,
+  planned = false,
+): Day[] {
   const rng = createRng(seed);
   let progress = emptyProgress();
+  const log: Attempt[] = [];
   let n = 0;
   const out: Day[] = [];
   for (let d = 0; d < days; d++) {
     const stageId = d >= moveOn + 10 ? 's3' : d >= moveOn ? 's2' : 's1';
     const rounds: Day['rounds'] = [];
     let minute = 0;
+    let dayPlan: LearningPlan | undefined;
     for (const { def, skill } of GAMES) {
       const now = D0 + d * DAY + minute * 60_000;
+      const learning = planned ? planFor(stageId, progress, log) : undefined;
+      dayPlan ??= learning;
       const plan = buildSession({
         pack,
         progress,
@@ -82,6 +126,7 @@ function simulate(learner: Learner, days = 30, moveOn = Infinity, seed = 7): Day
         meetNew: true,
         now,
         timeZone: ROME,
+        ...(learning ? { focus: learning.session } : {}),
       });
       for (const r of plan) {
         minute += 1;
@@ -103,11 +148,12 @@ function simulate(learner: Learner, days = 30, moveOn = Infinity, seed = 7): Day
           packVersion: 1,
         };
         progress = applyAttempt(progress, a, { timeZone: ROME });
+        log.push(a);
         rounds.push({ itemId: r.itemId, role: r.role });
       }
       minute += 30;
     }
-    out.push({ day: d, progress, rounds });
+    out.push({ day: d, progress, rounds, ...(dayPlan ? { plan: dayPlan } : {}) });
   }
   return out;
 }
@@ -181,5 +227,29 @@ describe('simulated learners over 30 days', () => {
     expect(gaps.filter((g) => g >= 3).length).toBeGreaterThanOrEqual(
       gaps.filter((g) => g === 1).length,
     );
+  });
+});
+
+describe('simulated learners through the learning plan (S22)', () => {
+  it('stalled, with the class 2 units ahead: consolidation on the oldest unit, never new words', () => {
+    // The class moves to s2 on day 5 and to s3 on day 15; she never masters anything.
+    const days = simulate(stalled, 25, 5, 3, true);
+    for (const d of days.filter((x) => x.day >= 5)) {
+      expect(d.plan?.mode).toBe('consolidate');
+      expect(d.plan?.focus).toBe('s1');
+      expect(d.rounds.filter((r) => r.role === 'preview')).toEqual([]);
+      for (const r of d.rounds.filter((x) => x.role === 'current')) expect(S1).toContain(r.itemId);
+    }
+    // Her pace is slow, so at most 1 new item per session (2 games a day).
+    for (const d of days.filter((x) => x.day >= 5))
+      expect(d.rounds.filter((r) => r.role === 'meet').length).toBeLessThanOrEqual(2);
+  });
+
+  it('steady, with the class on s1: grows, previews only the next units, and masters s1', () => {
+    const days = simulate(steady, 30, Infinity, 2, true);
+    expect(days[0]?.plan?.mode).toBe('grow');
+    expect(days[0]?.plan?.previewUnits).toEqual(['s2', 's3']);
+    expect(firstMasteredDay(days)).toBeDefined();
+    expect(days.at(-1)?.plan?.sfida).toBe(true);
   });
 });

@@ -3,7 +3,15 @@
  * this device and the calm tips. Everything is read from and saved to this phone only.
  */
 import { type LessonPack, unitDefs } from '@parole/content';
-import { type Attempt, nextUnits, type Progress, playPosition } from '@parole/core';
+import {
+  type Attempt,
+  canMoveOn,
+  MAX_STEPS_AHEAD,
+  nextStageId,
+  nextUnits,
+  type Progress,
+  playPosition,
+} from '@parole/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { applyLetterCase } from '../app/letterCase';
 import { APP_VERSION } from '../app/version';
@@ -14,8 +22,10 @@ import {
   clearHistory,
   eventsRepo,
   getActivePack,
+  getClassSchool,
   getHardWords,
-  getSchool,
+  getLearningPlan,
+  type HerPlan,
   type LastClear,
   type LetterCase,
   type LogEvent,
@@ -35,6 +45,7 @@ import { answerFor } from '../report/build';
 import { copyReport, saveProblem, saveWeek, sendReport } from '../report/collect';
 import { levelInfo } from '../screens/levelProgress';
 import { DeviceCard } from './DeviceCard';
+import { FrontierCard } from './FrontierCard';
 import { LearningCard } from './LearningCard';
 import { LettersCard } from './LettersCard';
 import { focusNext, letterRows, weeklyHistory } from './learning';
@@ -59,6 +70,10 @@ import { UnitsCard } from './UnitsCard';
 
 interface ParentData {
   pack: LessonPack;
+  /** Her learning plan: both frontiers, the gap, her pace (S22). */
+  herPlan: HerPlan;
+  /** The class's units with assumed ones (drift): what her steps follow. */
+  classSchool: SchoolRecord;
   progress: Progress;
   /** What her class has done (the ticked units). */
   school: SchoolRecord;
@@ -158,7 +173,7 @@ async function loadParentData(now: number): Promise<ParentData> {
   ] = await Promise.all([
     getActivePack(),
     progressRepo.get(),
-    getSchool(),
+    getClassSchool(),
     settingsRepo.get('mix'),
     localWordsRepo.all(),
     attemptsRepo.all(),
@@ -176,10 +191,13 @@ async function loadParentData(now: number): Promise<ParentData> {
     eventsRepo.latest(600),
   ]);
   const from = weekStart(now);
+  const herPlan = await getLearningPlan(pack, progress, { now, remember: !testMode });
   return {
     pack,
     progress,
-    school,
+    herPlan,
+    classSchool: school.school,
+    school: school.record,
     mix: toPercent(mix),
     words,
     weekTimestamps: log.filter((a) => a.ts >= from).map((a) => a.ts),
@@ -234,8 +252,9 @@ export function ParentView({ onBack }: { onBack: () => void }) {
   }
 
   const { pack, progress } = data;
-  const classPos = classPosition(pack, data.school);
-  const play = playPosition(pack, classPos, data.unlocked);
+  const classPos = classPosition(pack, data.classSchool);
+  const play = playPosition(pack, classPos, data.unlocked, MAX_STEPS_AHEAD);
+  const { herPlan } = data;
   const stepLabel = (id: string) => pack.curriculum.find((s) => s.id === id)?.label ?? id;
   const unitLabel = (id: string) => pack.units.find((u) => u.id === id)?.label ?? id;
   return (
@@ -290,16 +309,42 @@ export function ParentView({ onBack }: { onBack: () => void }) {
             .set('schoolUnits', school)
             // Her class's steps changed: restage the pack on them. Taps can come faster than
             // this: only the newest one's pack is kept.
-            .then(() => getActivePack())
-            .then((fresh) => {
-              if (seq === schoolSeq.current) setData((d) => d && { ...d, pack: fresh });
+            .then(() => Promise.all([getActivePack(), getClassSchool()]))
+            .then(async ([fresh, cls]) => {
+              const plan = await getLearningPlan(fresh, progress, { remember: !data.testMode });
+              if (seq === schoolSeq.current)
+                setData((d) => d && { ...d, pack: fresh, classSchool: cls.school, herPlan: plan });
               setStageSaved(true);
             })
             .catch(warn('save her class units'));
         }}
       />
+      <FrontierCard
+        plan={herPlan.plan}
+        taught={herPlan.frontiers.taught}
+        assumed={herPlan.frontiers.assumed}
+        hers={herPlan.frontiers.hers}
+        gap={herPlan.frontiers.gap}
+        unmeasured={herPlan.frontiers.unmeasured}
+        unitLabel={unitLabel}
+        stale={herPlan.stale ? (data.school.setBy === 'auto' ? 'never' : 'old') : false}
+        wideGapNote={herPlan.wideGapNote}
+      />
       <NextLevelCard
-        info={levelInfo(pack, progress, play, data.checkWait)}
+        info={levelInfo(
+          pack,
+          progress,
+          play,
+          data.checkWait,
+          GAMES,
+          canMoveOn(
+            pack,
+            classPos,
+            nextStageId(pack, play.stageId),
+            herPlan.plan.sfida,
+            MAX_STEPS_AHEAD,
+          ),
+        )}
         stageLabel={stepLabel(play.stageId)}
       />
       <ProgressCard

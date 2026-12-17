@@ -7,13 +7,17 @@ export { type LocalWordsRepo, localWordsRepo } from './localWords';
 export { type MissingClipsRepo, missingClipsRepo } from './missingClips';
 export {
   basePack,
+  type ClassSchool,
   classPosition,
   getActivePack,
+  getClassSchool,
   getHardWords,
   getPlayPosition,
+  getPositions,
   getSchool,
 } from './pack';
 export { requestPersistence } from './persist';
+export { getLearningPlan, type HerPlan } from './plan';
 export { type ProgressRepo, progressRepo } from './progress';
 export { type ReportsRepo, reportsRepo } from './reports';
 export {

@@ -88,6 +88,27 @@ export interface PlannedRound {
   gameId?: GameId;
 }
 
+/**
+ * What the learning plan (S22, `plan.ts`) changes in a session. Without it a session follows
+ * the S07–S21 rules alone.
+ */
+export interface SessionFocus {
+  /**
+   * Consolidating: the oldest unmastered unit's items. Word games draw the current share from
+   * them (plus notebook words); custom games draw them `FOCUS_BOOST` times as often.
+   */
+  focus?: ReadonlySet<string>;
+  /** Items preview may use (within the next units after the school frontier). */
+  previewOk: (itemId: string) => boolean;
+  /** New (never met) items in one session: preview meets and `meetNewCurrent` meets together. */
+  newItems: number;
+  /** Slowed pace: the preview share is halved, as after a session that went badly. */
+  slow: boolean;
+}
+
+/** Custom games draw the consolidated unit's items this many times as often. */
+export const FOCUS_BOOST = 2;
+
 export interface SessionInput {
   pack: SessionPack;
   progress: Progress;
@@ -106,6 +127,8 @@ export interface SessionInput {
   now?: number;
   /** IANA time zone for due days (default: the device's). */
   timeZone?: string;
+  /** The learning plan's say (S22): focus, preview limits, new items, pace. */
+  focus?: SessionFocus;
 }
 
 const NO_HARD: ReadonlySet<string> = new Set();
@@ -159,13 +182,14 @@ export function meetNewCurrent(
   progress: Progress,
   canMeet: (itemId: string) => boolean,
   sameAs?: SameAs,
+  max = MAX_NEW_MEETS,
 ): PlannedRound[] {
   const out: PlannedRound[] = [];
   let added = 0;
   for (const round of plan) {
     const prev = out.at(-1);
     if (
-      added < MAX_NEW_MEETS &&
+      added < max &&
       round.role === 'current' &&
       prev &&
       prev.role !== 'meet' &&
@@ -268,7 +292,7 @@ export interface PreviewPlan {
  * Rule: a preview word she hasn't met is planned as `meet`, then the same word as `preview`
  * (an easy game). Up to `budget` words. Meet rounds come on top of the scored rounds, but
  * every preview-class round needs its own gap among the `middle` rounds' other items, so
- * words that wouldn't fit are skipped. Met words cost 1 round.
+ * words that wouldn't fit are skipped. Met words cost 1 round. At most `maxNew` unmet words.
  */
 export function planPreview(
   pool: readonly PackWord[],
@@ -277,6 +301,7 @@ export function planPreview(
   progress: Progress,
   rng: Rng,
   gameId?: GameId,
+  maxNew = Number.POSITIVE_INFINITY,
 ): PreviewPlan {
   const meets: PlannedRound[] = [];
   const previews: PlannedRound[] = [];
@@ -284,6 +309,8 @@ export function planPreview(
   for (const w of shuffle(rng, pool)) {
     if (words.length >= budget) break;
     const met = hasMet(progress, w.id);
+    // Rule (S22): never more new words than the plan allows.
+    if (!met && meets.length >= maxNew) continue;
     const rounds = meets.length + previews.length + (met ? 1 : 2);
     const gaps = middle - (words.length + 1) + 1;
     if (rounds > gaps) continue;
@@ -359,9 +386,12 @@ function drawWeighted(
  * plus the meet rounds; with a small pack the session can come out shorter.
  */
 export function buildSession(input: SessionInput): PlannedRound[] {
-  const { pack, progress, position, rng, game } = input;
+  const { pack, progress, position, rng, game, focus } = input;
   const length = input.length ?? DEFAULT_LENGTH;
   const hard = input.hard ?? NO_HARD;
+  const previewOk = focus?.previewOk ?? (() => true);
+  const struggled = input.lastSessionStruggled || !!focus?.slow;
+  const newItems = focus?.newItems ?? Number.POSITIVE_INFINITY;
   if (game?.itemsFrom === 'custom') {
     // Custom items with a stage (sentences, letters) wait until she reaches it; games that
     // allow preview can show one item of the next stages, after a meet round.
@@ -372,19 +402,29 @@ export function buildSession(input: SessionInput): PlannedRound[] {
       progress,
       rng,
       gameId: game.id,
-      preview: game.allowsPreview ? previewItems(items, pack, position) : [],
+      preview:
+        game.allowsPreview && newItems > 0
+          ? previewItems(items, pack, position).filter((w) => previewOk(w.id))
+          : [],
       mix: growPreview(
-        effectiveMix(input.mix ?? DEFAULT_MIX, input.lastSessionStruggled),
+        effectiveMix(input.mix ?? DEFAULT_MIX, struggled),
         masteredShare(progress, step),
       ),
       stageOrder: (id) => pack.curriculum.find((s) => s.id === id)?.order ?? 0,
       need: { skill: game.skill, now: input.now },
       sameAs: game.sameAs,
+      focus: focus?.focus,
     });
     // Only games that preview have meet cards for their items.
-    return input.meetNew && game.allowsPreview
-      ? meetNewCurrent(plan, progress, () => true, game.sameAs)
-      : plan;
+    if (!(input.meetNew && game.allowsPreview)) return plan;
+    const previewMeets = plan.filter((r) => r.role === 'meet').length;
+    return meetNewCurrent(
+      plan,
+      progress,
+      () => true,
+      game.sameAs,
+      Math.min(MAX_NEW_MEETS, newItems - previewMeets),
+    );
   }
   const gameId = game?.id;
   // Rule (S18c): current and review items are drawn by need (errors, tries, speed, days unseen).
@@ -395,11 +435,23 @@ export function buildSession(input: SessionInput): PlannedRound[] {
     (game ? game.eligible(pack.words, pack) : pack.words).map((w) => w.id),
   );
   const ok = (w: PackWord) => eligibleIds.has(w.id);
-  const current = currentWords(pack, position).filter(ok);
+  // Rule (S22): consolidating, the current share is the oldest unmastered unit (plus notebook
+  // words); a game with none of its items plays the usual current words.
+  const focusWords = focus?.focus
+    ? pack.words.filter((w) => ok(w) && (focus.focus?.has(w.id) || w.source === 'notebook'))
+    : [];
+  const current = focusWords.some((w) => w.source !== 'notebook')
+    ? focusWords
+    : currentWords(pack, position).filter(ok);
   const currentIds = new Set(current.map((w) => w.id));
   const notCurrent = (w: PackWord) => !currentIds.has(w.id);
   const preview =
-    game && !game.allowsPreview ? [] : previewWords(pack, position).filter(ok).filter(notCurrent);
+    (game && !game.allowsPreview) || newItems <= 0
+      ? []
+      : previewWords(pack, position)
+          .filter(ok)
+          .filter(notCurrent)
+          .filter((w) => previewOk(w.id));
   const previewIds = new Set(preview.map((w) => w.id));
   const review = reviewWords(pack, position, progress, hard)
     .map((r) => r.word)
@@ -433,10 +485,7 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   const free = (ws: readonly PackWord[]) => ws.filter((w) => !used.has(w.id));
   const step = current.filter((w) => w.source !== 'notebook');
   const counts = splitCounts(
-    growPreview(
-      effectiveMix(input.mix ?? DEFAULT_MIX, input.lastSessionStruggled),
-      masteredShare(progress, step),
-    ),
+    growPreview(effectiveMix(input.mix ?? DEFAULT_MIX, struggled), masteredShare(progress, step)),
     middle,
     {
       current: free(current).length,
@@ -446,7 +495,7 @@ export function buildSession(input: SessionInput): PlannedRound[] {
     rng,
   );
 
-  const plan = planPreview(free(preview), counts.preview, middle, progress, rng, gameId);
+  const plan = planPreview(free(preview), counts.preview, middle, progress, rng, gameId, newItems);
   for (const id of plan.words) used.add(id);
   // Preview words that didn't fit go to current.
   const currentN = counts.current + counts.preview - plan.words.length;
@@ -470,7 +519,14 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   const rounds = arrangeRounds(sureWins, others, plan.rounds, rng);
   if (!input.meetNew) return rounds;
   const base = new Set(pack.words.filter((w) => w.source !== 'notebook').map((w) => w.id));
-  return meetNewCurrent(rounds, progress, (id) => base.has(id));
+  const previewMeets = rounds.filter((r) => r.role === 'meet').length;
+  return meetNewCurrent(
+    rounds,
+    progress,
+    (id) => base.has(id),
+    undefined,
+    Math.min(MAX_NEW_MEETS, newItems - previewMeets),
+  );
 }
 
 export interface CustomSessionInput {
@@ -488,6 +544,8 @@ export interface CustomSessionInput {
   need?: NeedOptions;
   /** Ids that teach the same thing (`GameDef.sameAs`). */
   sameAs?: SameAs;
+  /** Consolidating (S22): these items are drawn `FOCUS_BOOST` times as often. */
+  focus?: ReadonlySet<string>;
 }
 
 const kindOf = (item: PackWord): string => (item as CustomItem).kind ?? '';
@@ -507,7 +565,7 @@ export function buildCustomSession(
   input: CustomSessionInput,
 ): PlannedRound[] {
   const { length, progress, rng, gameId } = input;
-  const plan = customRounds(items, length, progress, rng, gameId, input.need);
+  const plan = customRounds(items, length, progress, rng, gameId, input.need, input.focus);
   return input.preview?.length ? addCustomPreview(plan, items, input.preview, input) : plan;
 }
 
@@ -518,11 +576,13 @@ function customRounds(
   rng: Rng,
   gameId: GameId,
   need: NeedOptions = {},
+  focus?: ReadonlySet<string>,
 ): PlannedRound[] {
   if (items.length === 0 || length <= 0) return [];
   const kinds = [...new Set(items.map(kindOf))].sort();
   const offset = randomInt(rng, kinds.length);
-  const weight = (w: PackWord) => itemNeed({ id: w.id, hard: false }, progress, need);
+  const weight = (w: PackWord) =>
+    itemNeed({ id: w.id, hard: false }, progress, need) * (focus?.has(w.id) ? FOCUS_BOOST : 1);
   const used = new Set<string>();
   const out: PlannedRound[] = [];
   for (let i = 0; i < length; i++) {

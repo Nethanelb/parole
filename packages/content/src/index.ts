@@ -7,6 +7,7 @@ export {
   buildCurriculum,
   classPack,
   computeUnits,
+  itemUnitsOf,
   unitDefs,
   unitItems,
   unitsWithoutStage,

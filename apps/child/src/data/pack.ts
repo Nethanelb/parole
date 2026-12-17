@@ -5,6 +5,8 @@
 import { classPack, type LessonPack, loadLanguage, unitDefs, type Word } from '@parole/content';
 import {
   type CurriculumPosition,
+  driftSchool,
+  MAX_STEPS_AHEAD,
   normaliseSchool,
   playPosition,
   taughtFromStage,
@@ -49,16 +51,40 @@ export async function getSchool(settings: SettingsRepo = settingsRepo): Promise<
   };
 }
 
+/** What her class has done as the app uses it (S22): the parents' ticks plus assumed units. */
+export interface ClassSchool {
+  /** The parents' ticks, as stored. */
+  record: SchoolRecord;
+  /** The ticks plus `assumed` (core's `driftSchool`): what pools, steps and games follow. */
+  school: SchoolRecord;
+  /** Units assumed taught because the ticks are old. */
+  assumed: string[];
+}
+
+/** Her class's units with the slow drift applied when the parents haven't updated them. */
+export async function getClassSchool(
+  settings: SettingsRepo = settingsRepo,
+  now = Date.now(),
+): Promise<ClassSchool> {
+  const record = await getSchool(settings);
+  const { school, assumed } = driftSchool(unitDefs(basePack()), record, now);
+  return { record, school: { ...record, ...school }, assumed };
+}
+
 /**
- * Her class's pack: base and notebook words, staged on her class's steps. Can be passed
- * straight to core's `buildSession` as its `SessionPack`.
+ * Her class's pack: base and notebook words, staged on her class's steps (with assumed units,
+ * S22). Can be passed straight to core's `buildSession` as its `SessionPack`.
  */
 export async function getActivePack(
   source: () => ParoleDb = getDb,
   settings: SettingsRepo = source === getDb ? settingsRepo : createSettingsRepo(source),
+  now = Date.now(),
 ): Promise<LessonPack> {
   const pack = basePack();
-  const [local, school] = await Promise.all([source().localWords.toArray(), getSchool(settings)]);
+  const [local, { school }] = await Promise.all([
+    source().localWords.toArray(),
+    getClassSchool(settings, now),
+  ]);
   const words = local.length === 0 ? pack.words : mergeWords(pack.words, local.map(toWord));
   return classPack({ ...pack, words }, school);
 }
@@ -80,8 +106,20 @@ export async function getHardWords(source: () => ParoleDb = getDb): Promise<Set<
   return new Set(local.filter((w) => w.wrote.trim() !== '').map((w) => w.id));
 }
 
+/** Her class's step and the step she plays at (at most `MAX_STEPS_AHEAD` past the class). */
+export async function getPositions(
+  pack: LessonPack,
+  now = Date.now(),
+): Promise<{ classPos: CurriculumPosition; play: CurriculumPosition }> {
+  const [{ school }, unlocked] = await Promise.all([
+    getClassSchool(settingsRepo, now),
+    settingsRepo.get('unlocked'),
+  ]);
+  const classPos = classPosition(pack, school);
+  return { classPos, play: playPosition(pack, classPos, unlocked, MAX_STEPS_AHEAD) };
+}
+
 /** The step she plays at in `pack`: the later of her class's step and the step she unlocked. */
 export async function getPlayPosition(pack: LessonPack): Promise<CurriculumPosition> {
-  const [school, unlocked] = await Promise.all([getSchool(), settingsRepo.get('unlocked')]);
-  return playPosition(pack, classPosition(pack, school), unlocked);
+  return (await getPositions(pack)).play;
 }

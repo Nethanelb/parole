@@ -95,6 +95,8 @@ All pure and deterministic; everything random takes an `Rng`.
 | `adaptive.ts` | `wordWeight(word, progress)` = `1 + hard*3 + 2 per recent error + 0.5 per aged error`; `isMastered` ("secure": sure wins and easy items only); the need score `itemNeed` and its parts (S18c, see below) |
 | `mastery.ts` | Strict mastery (S21): `isMasteredStrict`, `masteredUnits`, production games, family days (`dayNumber`), "slow but right" (`slowItems`) |
 | `review.ts` | Leitner boxes folded from the log (S21): `BOX_DAYS`, `dueItems`, `isDue` |
+| `pace.ts` | Her pace from recent sessions (S22): `splitSessions`, `sessionPace` (slow / normal / fast, with reasons) |
+| `plan.ts` | Two frontiers and the gap (S22): `frontiers`, `driftSchool`, `schoolStale`, `trackWideGap`, `learningPlan` |
 
 - `computeProgress` sorts by `(ts, id)` and skips duplicate ids, so row order and re-synced rows don't change the result. `applyAttempt` expects attempts in that order (as during play) and returns a new object.
 - Preview grace: a miss in a word's first 3 `preview` appearances counts in `ko` but is left out of skill mastery.
@@ -251,3 +253,23 @@ Rules agreed with the parents on 2026-12-17 (research report rules 5, 6, 7, 9). 
 | Slow but right | `slowItems`: the last 3 answers right, but the item's median time in a skill (last 5 per skill) > **1.5×** the median of her strictly mastered items (any game) of the same length (letters after any `kind:` prefix) in that skill, with ≥ 3 such peers. Stored as `Progress.slow`; such items are never solid, stay in `reviewWords`, and the parent card lists them as "Right, still slow". `PROGRESS_SHAPE` = 3. |
 
 Simulated learners (`core/src/simulate.test.ts`, 30 days, Dettato + Quale parola daily): a steady learner (60% → 97%) masters her first unit in a median of 10 days (6–18 over 20 seeds), never before day 3; one perfect day is never mastery; a stalled learner (50%) never masters it and her old words come back every 1–3 days after the class moves on; one who mixes up M and N gets more rounds on those words and they are never called mastered.
+
+## Frontiers and pace (S22)
+
+Rules agreed with the parents on 2026-12-17 (research report rules 4, 8, 12, 13, 17, 18). Numbers are starting values in `core/src/plan.ts` and `pace.ts`. Position comes from school, pace from her.
+
+| Rule | What it means in code |
+|---|---|
+| School frontier | The units the parents ticked (`schoolUnits`), plus **assumed** units when the ticks are 14+ days old: one per 14 days, at most 2, next in default order with prerequisites met (`driftSchool`; never for a class no parent set). App: `getClassSchool()` → `record` (ticks), `school` (with assumed), `assumed`. Pools, steps and games follow `school`. |
+| Her frontier | `masteredUnits` over content `unitItems(pack, words, classOrder)` (S21). |
+| Gap | `frontiers(...)`: ticked units she hasn't mastered, oldest first. Units with < 3 items (`unmeasured`, e.g. M with "amo" only) and assumed units never count. |
+| Grow (gap ≤ 1) | The usual mix. Preview only from the next **2 units** after the school frontier (`nextUnits`), so digrammi wait for hard C/G and doppie come last. `SessionFocus.previewOk(id)` checks every unit the item needs (content `itemUnitsOf`) is taught or one of those 2. |
+| Consolidate (gap ≥ 2) | No preview. Word games: the current share is the **oldest** gap unit's words plus notebook words (a game with none of them keeps its usual current words). Custom games: those items weigh ×2 (`FOCUS_BOOST`). Gap > 3 for 14 days (`wideGapSince` setting, `trackWideGap`): a neutral note in the parent card. |
+| Pace | A session = one game's attempts < 10 min apart (`splitSessions`). **Slow** if her last 2 sessions are each < 80% first try, or ≥ half of the items first met in her last 5 sessions were missed at their next session (≥ 2 items), or her times on mastered items in the last 2 sessions are > 1.3× her earlier median for the same skill. **Fast** if her last 4 sessions are each ≥ 95% and review in them ≥ 90%. Slow wins. |
+| New items | Meets of never-met items (preview and `meetNewCurrent` together): 1 slow, 2 normal, 3 fast (`NEW_ITEMS`). Slow also halves the preview share (as `effectiveMix`) and plays rounds one level easier (`SessionRunner` `easier`). |
+| Sfida | Offered only at gap 0 and at most **1 step** past the class (`canMoveOn`); `playPosition(…, MAX_STEPS_AHEAD)` caps an older `unlocked`. The home "Sfida!" star and the parent card follow the same gate. |
+| Confidence rules | Unchanged and still win: sure wins first and last, never 2 previews in a row, easy item after 2 misses. |
+
+App: `data/plan.ts` `getLearningPlan(pack, progress)` (attempts of the last 30 days for pace) is called by `PlayScreen` (passes `focus: plan.session` to `buildSession`, logs a `plan` event), the home bars and the parent area ("🧭 Her frontier and the class", `FrontierCard`: taught / assumed / solid / gap / unmeasured, the plan and pace in plain words, the "Which letter this week?" prompt after 14 days). The child's screens don't change.
+
+Simulated learners through the plan (`simulate.test.ts`): a stalled one whose class moves 2 units ahead gets consolidation on the oldest unit, no preview and at most 1 new item a session; a steady one grows with preview from the next 2 units only.

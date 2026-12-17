@@ -44,6 +44,12 @@ describe('levelInfo', () => {
     expect(info.games[0]).toMatchObject({ step: { mastered: 4, ready: true }, waiting: true });
   });
 
+  it('S22: no "Sfida!" while the plan does not allow moving on', () => {
+    const progress = masteredItems(['sound:a', 'sound:e', 'sound:i', 'sound:o']);
+    const info = levelInfo(pack, progress, at('vowels'), {}, [suonoLetteraGame], false);
+    expect(info.games[0]?.step).toMatchObject({ mastered: 4, ready: false });
+  });
+
   it('has no next stage at the last one', () => {
     expect(levelInfo(pack, emptyProgress(), at('sentences'), {}).next).toBeUndefined();
   });

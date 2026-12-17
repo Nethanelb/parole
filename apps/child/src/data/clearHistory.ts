@@ -8,7 +8,7 @@ import { getDb, type ParoleDb, type StoredAttempt } from './db';
 import type { Settings } from './settings';
 
 /** Settings a clear resets, because they follow from her answers. */
-const ALWAYS_RESET = ['lastSessionStruggled', 'checkWait', 'homeBars'] as const;
+const ALWAYS_RESET = ['lastSessionStruggled', 'checkWait', 'homeBars', 'wideGapSince'] as const;
 /** Reset only when everything is cleared (a partial clear keeps her album and unlocked step). */
 const FULL_RESET = ['album', 'unlocked'] as const;
 type ResetKey = (typeof ALWAYS_RESET)[number] | (typeof FULL_RESET)[number];
@@ -17,6 +17,7 @@ const RESET_VALUES: { [K in ResetKey]: Settings[K] } = {
   lastSessionStruggled: false,
   checkWait: {},
   homeBars: {},
+  wideGapSince: undefined,
   album: [],
   unlocked: undefined,
 };
