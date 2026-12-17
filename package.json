@@ -24,7 +24,9 @@
     "audio:checklist": "tsx tools/audio/src/checklist-cli.ts",
     "audio:import": "tsx tools/audio/src/import-cli.ts",
     "audio:takes": "tsx tools/audio/src/takes-cli.ts",
-    "audio:pick": "tsx tools/audio/src/pick-cli.ts"
+    "audio:pick": "tsx tools/audio/src/pick-cli.ts",
+    "reports": "tsx tools/report-reader/src/reports-cli.ts",
+    "reports:keys": "tsx tools/report-reader/src/keys-cli.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",

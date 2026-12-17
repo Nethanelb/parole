@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S19b** (WIP: sections 1–7 ticked; section 8 after this merge, then the v0.1.0 release) |
+| Next session | **S20** (units and their prerequisites); start with `pnpm reports`. In parallel: **S19b** section 8 (update banner, after this deploy), then the v0.1.0 tag |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
@@ -19,6 +19,7 @@ Legend: `TODO` · `NEXT` · `WIP` · `DONE` · `BLOCKED`
 
 **Start**
 1. Read `CLAUDE.md` (loaded automatically), this file, and the `NEXT` session file.
+   Then run `pnpm reports`: the parents' problem reports from the phone (needs `tools/report-reader/.env`). Fix blocking ones first (with a test), add the rest to Follow-ups, and close each issue with a short comment naming the PR (`gh issue close N -c "Fixed in #PR"`); never paste report content into an issue, PR or commit.
 2. `git checkout main && git pull`, then `git checkout -b sNN-short-name`.
 3. Read only the files the session lists under "Read first". Don't explore the whole repo.
 
@@ -45,6 +46,15 @@ Do session SNN (<title>): docs/sessions/SNN-<file>.md.
 Context from the last session: <1-3 lines, or "none">.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 -->
+
+```
+Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
+Do session S20 (Units and their prerequisites, the class's own order): docs/sessions/S20-units-graph.md.
+Context from the last session: S19c added the event log and sealed problem reports from the parent area. Start with `pnpm reports` and handle any reports first. She is now using the app daily; the S19b checklist continues in the background.
+Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
+```
+
+In parallel, when the parents have checked section 8 (update banner) on her phone:
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
@@ -80,12 +90,13 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S18c | [Measure, focus where she needs it, don't reward memory](sessions/S18c-adaptive-focus.md) | DONE |
 | S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | DONE (phone run + tag moved to S19b) |
 | S19b | [Phone check and the v0.1.0 release](sessions/S19b-phone-check-release.md) | WIP (sections 1–7 ticked, safe clear done: section 8 after the deploy, then tag v0.1.0) |
+| S19c | [Problem reports and the event log](sessions/S19c-reports-log.md) | DONE |
 
 ### M1.5: notebook-led progression, then game pack 2
 Based on [the grade 1 research report](research/italian-grade1-progression.md). S25–S27 can overlap with M2.
 | # | Session | Status |
 |---|---|---|
-| S20 | [Units and their prerequisites (the class's own order)](sessions/S20-units-graph.md) | TODO |
+| S20 | [Units and their prerequisites (the class's own order)](sessions/S20-units-graph.md) | NEXT |
 | S21 | [Strict mastery and spaced review](sessions/S21-mastery-review.md) | TODO |
 | S22 | [Two frontiers and the gap](sessions/S22-frontiers-gap.md) | TODO |
 | S23 | [Voicing and mirror confusions](sessions/S23-confusions.md) | TODO |
@@ -141,6 +152,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 | 2026-12-15 | S18 fixes 7 | Parents picked all 45 letter-syllable takes + vowels A O by ear (3 rounds; `audio:takes --lang-tag`, IPA for go pe co). Word syllables back to Palmira (`kindVoice.syllable`, new `letterSyllableVoice`); robot plays the word's `syl` clip (one voice per word). e2e 25/25 | #26 |
 | 2026-12-16 | S19 fixes | Parents: test mode now shows all 13 games (a game she hasn't reached plays at its own first stage); progress towards the next level: core `stepProgress`, a bar per game on her home screen (no numbers, never moves backwards: setting `homeBars`), "Prossima tappa: … 🎁 n giochi nuovi", ⭐ "Sfida!" when ready; parent "📈 Next level" card with real counts; e2e `levels.spec.ts`; checklist updated | #30 |
 | 2026-12-16 | S19 | `docs/manual-test-checklist.md` (8 sections: install, parent area, all 13 games offline, letter syllables + S18c hints/Sfida/parent card, comfort, real setup, she plays, update banner), "Pa" icon (blue P, pink a; maskable safe zone), version `0.1.0 (date, commit)` from `apps/child/package.json`, README "For parents" (install, class stage, notebook words), research report → `docs/research/`, M1.5 (S20–S27) and M2 (S28–S34) session files, LATER.md = M3/M4 | #28 |
+| 2026-12-17 | S19c | Parents: she starts this week, everything logged, problems reported from the phone. `@parole/sealed` (ECDH P-256 → AES-GCM, deflate, `PAROLE1.`), Dexie v2 `events` (newest 3,000; `src/log/`: app start, screens, sessions, rounds, misses, calm, sound failures, errors, `[parole]` warnings, online) + `reports`; parent "🐞 Report a problem" card (pick a logged round, note by keyboard mic, offline queue, Send = sealed public GitHub issue with label `parole-report`, Copy) + week summary; `tools/report-reader` (`pnpm reports`, `--paste`, `reports:keys`); e2e `reports.spec.ts` | S19c |
 | 2026-12-17 | S19b (part 6) | Parents: sections 1–7 fine. Their one worry: "Clear practice history" put her back to zero with no way back. Now it asks what to clear (last hour / today / everything, each with its count), a partial clear keeps her album and unlocked step, and **Undo the last clear** restores the answers and reset settings (`data/clearHistory.ts`, one transaction, backup row in settings; `attemptsRepo.clearAll` removed). Unit + card tests, e2e clears, undoes, clears today | S19b |
 | 2026-12-16 | S19b (part 5) | Round 3 photo: 866 of 866 clips stored, version 04e9a64, still silent offline (missing-clip log growing): the files were there but the media element's request didn't get them. Likely cause: GitHub Pages sends `Vary: Accept-Encoding` and Android Chrome's media requests differ from the download's, so the SW's cache lookup missed (desktop Chromium doesn't reproduce it). Fix: the player plays the stored copy as a blob URL (`cachedSource`: `caches.match(…, { ignoreVary: true })`), never through the SW; `player.failure()` keeps why a clip failed; parent "🔊 Test sound" shows it | S19b |
 | 2026-12-16 | S19b (part 4) | Round 2: still silent offline, and the missing-clip fallback showed the word (= the answer). The live site works offline from a fresh install (checked with Playwright on a Pixel profile against GitHub Pages), so the phone was running stale code/cache: Android resumes an installed app without reloading, so no update check and no new download. Now: `registration.update()` on visible/online/hourly; `startPreload` on visible/online (one run at a time); the download list is read from the cache itself (`cache.keys()`), never from the marker alone; parent "📱 This device" shows "Sounds ready offline: N of N"; a missing clip shows 🔇 (CLAUDE.md fallback rule updated). New e2e: resumed app with an emptied cache | S19b |
@@ -151,6 +163,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S19c: every session starts with `pnpm reports` (private key in git-ignored `tools/report-reader/.env`; the parents keep a copy). Report issues are public but sealed: close them with a PR reference only, never quote them. A report's round list comes from `round` events, so it works in test mode too. If the key is ever lost, `pnpm reports:keys --force` and redeploy: older reports become unreadable.
 - S19b part 6: sections 1–7 ticked. Clearing history is now scoped (last hour / today / everything) with one undo (`data/clearHistory.ts`; backup in settings key `clearBackup`, no Dexie version bump). Section 8 is the only thing left before the tag; S19c (reports) runs in parallel in its own worktree.
 - S19b part 5 (**confirmed on her phone**: Test sound played ✓, games have sound offline): clips play from the audio cache as blob URLs (`cachedSource` in `audio/player.ts`), so offline sound no longer depends on the service worker answering `<audio>` (unconfirmed root cause on her phone: `Vary` + Android media request headers). If a parent reports no sound, ask for the "🔊 Test sound" line in "📱 This device": it names the error.
 - S19b part 4: before any offline test, the parents check "📱 This device" → "Sounds ready offline: N of N ✓" and the version line (that is how to tell a stale phone from a real bug). A missing clip never shows the word in a round.
@@ -224,6 +237,8 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - S00: prototype = claude.ai artifact slug `011308fe-8d30-45dc-9202-194debf6cbad` (read with the claude-artifacts `read_artifact` tool). S01 saves it to `prototype/index.html`.
 
 ## Follow-ups (found during work, not yet scheduled)
+- Event log in M2: sync `events` and `reports` to Supabase (parent login) instead of GitHub issues; the dashboard can then show the week summary itself.
+- A report could attach a screenshot (not possible from a PWA without a share target; consider in M2).
 - Syllables with no picture word yet (no meet row, never a round prompt): su tu lo bu do vu ru zo pu. Add words (teacher review of the word bank) and they appear automatically. TO needs new takes if T should have it.
 - b d p q: q has one picture word ("quadro"); more qu- words would vary its rounds.
 - `packages/audio-assets` `checkManifest` test runs ~4.7 s against Vitest's 5 s limit and timed out once under full `pnpm check` load: raise its timeout or speed it up.
@@ -237,6 +252,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - No Vitest coverage provider is installed (`@vitest/coverage-v8`); add one if we want coverage numbers in CI.
 
 ## Waiting on the parents (not code)
+- [ ] Sign in to GitHub once in Chrome on the phone used for reports (Send opens a new issue there), and save the report private key (`tools/report-reader/.env`, `PAROLE_REPORT_KEY=…`) in a password manager
 - [x] Voice audition with an Italian speaker (2026-12-15): Azure, Palmira primary + Isabella for words and sentences
 - [x] ~~Native speaker records the core ~100 words and the letter sounds~~: not needed for now, Palmira's TTS letter sounds are fine (parents, 2026-12-15); revisit if a clip gets flagged
 - [ ] Listen to the 825 clips in `pnpm audio:review` (an Italian speaker; ~30 min with the A key). Not blocking: the app already plays them

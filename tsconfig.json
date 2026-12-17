@@ -5,6 +5,9 @@
       "path": "packages/core"
     },
     {
+      "path": "packages/sealed"
+    },
+    {
       "path": "packages/content"
     },
     {
@@ -12,6 +15,9 @@
     },
     {
       "path": "packages/audio-assets"
+    },
+    {
+      "path": "tools/report-reader"
     },
     {
       "path": "tools/audio"

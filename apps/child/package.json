@@ -12,6 +12,7 @@
   "dependencies": {
     "@parole/content": "workspace:*",
     "@parole/core": "workspace:*",
+    "@parole/sealed": "workspace:*",
     "@parole/ui": "workspace:*",
     "dexie": "^4.4.7",
     "preact": "^11.3.0"

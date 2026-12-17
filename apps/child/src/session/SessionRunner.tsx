@@ -19,7 +19,7 @@ import {
   type Rng,
 } from '@parole/core';
 import { ColoredWord, Stars, TapButton } from '@parole/ui';
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Calm } from '../calm/Calm';
 import type {
   AnswerOutcome,
@@ -43,6 +43,7 @@ const slowOpts = (round: Round): PlayOptions =>
   round.slowRate ? { ...SLOW, rate: round.slowRate } : SLOW;
 
 import { type MessageKey, t } from '../i18n';
+import { logEvent } from '../log';
 import { italianVowel } from './lang';
 import { MeetRound, wordMeetCard } from './MeetRound';
 
@@ -188,6 +189,19 @@ export function SessionRunner(props: SessionRunnerProps) {
     return item && game.meetCard ? game.meetCard(item, pack, meets) : undefined;
   }, [index, planned?.itemId, isMeet]);
 
+  // Event log (S19c): which round was on screen, so a report can point at it.
+  useEffect(() => {
+    if (!planned || phase === 'end') return;
+    logEvent('round', {
+      game: planned.gameId ?? game.id,
+      n: index + 1,
+      item: planned.itemId,
+      role: planned.role,
+      level,
+      answer: round?.correctId,
+    });
+  }, [index, planned?.itemId]);
+
   /** Plays one clip or a sequence, and remembers how it went (a missing clip shows the text). */
   const play = useCallback(
     async (ref: ClipRef, opts: PlayOptions = {}): Promise<ClipResult> => {
@@ -271,6 +285,7 @@ export function SessionRunner(props: SessionRunnerProps) {
     if (phase !== 'playing' || !round || !planned) return 'retry';
     const correct = choiceId === round.correctId;
     tries.current += 1;
+    if (!correct) logEvent('miss', { item: round.itemId, picked: choiceId, try: tries.current });
     let current = plan;
     if (tries.current === 1) {
       firstTries.current.push(correct);

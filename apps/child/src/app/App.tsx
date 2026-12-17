@@ -6,6 +6,7 @@ import { Album } from '../album/Album';
 import { Calm } from '../calm/Calm';
 import { getActivePack, getPlayPosition, progressRepo, settingsRepo } from '../data';
 import { findGame } from '../games/registry';
+import { logEvent } from '../log';
 import { ParentLocal } from '../parent-local/ParentLocal';
 import { Home, type HomeLevel } from '../screens/Home';
 import { homeBars, levelInfo } from '../screens/levelProgress';
@@ -103,6 +104,11 @@ export function App() {
     needRefresh: [updateReady],
     updateServiceWorker,
   } = useRegisterSW({ onRegisteredSW: watchForUpdates });
+  const gameId = route.name === 'play' ? route.gameId : undefined;
+  useEffect(() => logEvent('screen', { to: route.name, game: gameId }), [route.name, gameId]);
+  useEffect(() => {
+    if (updateReady) logEvent('update-ready');
+  }, [updateReady]);
   const home = useHomeData(route.name === 'home');
   useLetterCase(route.name);
 
@@ -116,7 +122,10 @@ export function App() {
           curriculum={curriculum}
           level={home?.level}
           updateReady={updateReady}
-          onUpdate={() => updateServiceWorker(true)}
+          onUpdate={() => {
+            logEvent('update-applied');
+            void updateServiceWorker(true);
+          }}
         />
       );
     case 'calm':

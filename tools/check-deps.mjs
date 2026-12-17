@@ -4,6 +4,7 @@
 //   - core depends on nothing in the repo
 //   - content depends on core only
 //   - ui depends on nothing in the repo
+//   - sealed depends on nothing in the repo
 //   - no package depends on an app
 //   - in the child app, only src/data/ imports dexie or data/db (games never touch storage)
 //   - in the child app, src/games/ never imports src/data or src/audio (the runner does that)
@@ -18,6 +19,7 @@ const ALLOWED = {
   '@parole/core': [],
   '@parole/content': ['@parole/core'],
   '@parole/ui': [],
+  '@parole/sealed': [],
 };
 
 function readWorkspace(dir) {

@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { player } from '../audio';
 import type { PlayClip } from '../games/types';
 import { type MessageKey, t } from '../i18n';
+import { logEvent } from '../log';
 
 export interface CalmProps {
   onClose: () => void;
@@ -35,6 +36,8 @@ export function Calm({
   // A ref, so a new playClip function from the parent doesn't restart the breathing.
   const play = useRef(playClip);
   play.current = playClip;
+
+  useEffect(() => logEvent('calm'), []);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;

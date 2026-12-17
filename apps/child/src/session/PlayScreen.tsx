@@ -33,6 +33,7 @@ import {
 import { stageReached } from '../games/registry';
 import type { AnyGame, PlayClip, PlaySequence } from '../games/types';
 import { t } from '../i18n';
+import { logEvent } from '../log';
 import { type AttemptDraft, SessionRunner } from './SessionRunner';
 
 export interface Loaded {
@@ -171,7 +172,16 @@ export function PlayScreen({ game }: { game: AnyGame }) {
     // Sessions alternate the voice of words and sentences (Palmira, Isabella, …).
     player.nextVoice();
     loadSession(game)
-      .then((l) => live && setState({ session, loaded: l }))
+      .then((l) => {
+        if (!live) return;
+        logEvent('session-start', {
+          game: game.id,
+          rounds: l.plan.map((r) => `${r.itemId}:${r.role}`).join(' '),
+          check: !!l.check,
+          test: l.testMode,
+        });
+        setState({ session, loaded: l });
+      })
       .catch((error: unknown) => {
         console.warn('[parole] could not start the session', error);
         navigate({ name: 'home' });
@@ -228,6 +238,10 @@ export function PlayScreen({ game }: { game: AnyGame }) {
         )
       }
       onFinish={(firstTries) => {
+        logEvent('session-end', {
+          game: game.id,
+          firstTry: `${firstTries.filter(Boolean).length} of ${firstTries.length}`,
+        });
         if (loaded.testMode) return;
         void saveSessionEnd(game.id, firstTries, loaded.check).catch((error: unknown) =>
           console.warn('[parole] could not save settings', error),
