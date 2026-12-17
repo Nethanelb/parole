@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { NotebookWord } from '../data';
 import { levelInfo } from '../screens/levelProgress';
+import { FrontierCard, type FrontierCardProps } from './FrontierCard';
 import { LearningCard } from './LearningCard';
 import { LettersCard } from './LettersCard';
 import { MixCard } from './MixCard';
@@ -213,5 +214,60 @@ describe('LearningCard (S18c)', () => {
     expect(screen.getByText(/0 of 5 mastered \(Sfida at 4\)\. 4 more to go\./)).toBeTruthy();
     expect(screen.getByText('M, P, L')).toBeTruthy();
     expect(screen.getByTestId('next-games').textContent).toContain('Il robot parla');
+  });
+
+  describe('FrontierCard (S22)', () => {
+    const base: FrontierCardProps = {
+      plan: { mode: 'grow', previewUnits: ['s', 't'], pace: 'normal', reasons: [] },
+      taught: ['vowels', 'm'],
+      assumed: [],
+      hers: ['vowels'],
+      gap: ['m'],
+      unmeasured: [],
+      unitLabel: (id) => id.toUpperCase(),
+      stale: false,
+      wideGapNote: false,
+    };
+
+    it('shows both frontiers, the gap and the plan in plain words', () => {
+      render(<FrontierCard {...base} />);
+      expect(screen.getByText('Done in class:').parentElement?.textContent).toContain('VOWELS, M');
+      expect(
+        screen.getByText('Done in class, not solid for her yet:').parentElement?.textContent,
+      ).toContain('M');
+      expect(screen.getByTestId('frontier-plan').textContent).toBe(
+        'Plan: the usual mix, with a first look at S, T.',
+      );
+      expect(screen.getByTestId('frontier-pace').textContent).toContain('up to 2 new items');
+      expect(screen.queryByTestId('frontier-stale')).toBeNull();
+      expect(screen.queryByTestId('frontier-wide')).toBeNull();
+    });
+
+    it('consolidating, slowed, stale and a wide gap: says why, neutrally', () => {
+      render(
+        <FrontierCard
+          {...base}
+          plan={{
+            mode: 'consolidate',
+            focus: 'r',
+            previewUnits: [],
+            pace: 'slow',
+            reasons: ['low-accuracy', 'new-items-missed'],
+          }}
+          assumed={['l']}
+          stale="old"
+          wideGapNote
+        />,
+      );
+      expect(screen.getByTestId('frontier-plan').textContent).toContain(
+        'consolidating R before anything new',
+      );
+      expect(screen.getByTestId('frontier-pace').textContent).toContain(
+        "her last 2 sessions were hard for her; new items didn't stay to the next session",
+      );
+      expect(screen.getByTestId('frontier-stale').textContent).toContain('Which letter');
+      expect(screen.getByTestId('frontier-wide').textContent).toContain('ask her teacher');
+      expect(screen.getByText(/Assumed done in class/).parentElement?.textContent).toContain('L');
+    });
   });
 });

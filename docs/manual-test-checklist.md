@@ -22,6 +22,7 @@ App: https://nethanelb.github.io/parole/ · version is shown at the bottom of th
 - [ ] Home → "Per mamma e papà": holding the button for less than 3 s says to keep holding; holding 3 s shows a sum in words.
 - [ ] A wrong answer to the sum gives a new sum; the right one opens the parent area (English).
 - [ ] **🏫 What has her class done?**: tick the units her class has done and ⭐ this week's. Back on home, the games for those units show.
+- [ ] **🧭 Her frontier and the class** (S22): lists what the class has done and what is solid for her. Tick 2 or more units she hasn't practised yet: the plan line says "consolidating … before anything new" (her games then show no new letters).
 - [ ] **📓 Notebook words**: add one word from her notebook (with "She wrote" filled in). It shows under "In her practice", and comes up in her next word-game session (shown as text, no recorded voice: that is expected).
 - [ ] **🔠 Letters**: CAPITALS is on by default; words in games show in capitals.
 - [ ] The page says Parole is a practice aid, not a diagnosis.

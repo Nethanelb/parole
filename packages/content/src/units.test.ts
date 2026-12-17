@@ -16,7 +16,7 @@ import curriculumFile from '../data/it/curriculum.json' with { type: 'json' };
 import unitsFile from '../data/it/units.json' with { type: 'json' };
 import { loadLanguage } from './load';
 import { curriculumFileStageSchema, type LessonPack, unitSchema } from './schema';
-import { classPack, computeUnits, unitDefs, unitItems } from './units';
+import { classPack, computeUnits, itemUnitsOf, unitDefs, unitItems } from './units';
 import { thinUnits, validateCurriculumFiles, validatePack } from './validate';
 
 const base = loadLanguage('it');
@@ -189,5 +189,28 @@ describe('unitItems (for core masteredUnits, S21)', () => {
     const nFirst = ['vowels', 'n', ...order.filter((id) => id !== 'vowels' && id !== 'n')];
     const mLast = [...nFirst.filter((id) => id !== 'm'), 'm'];
     expect(unitItems(pack, pack.words, mLast).get('m')).toContain('mano');
+  });
+});
+
+describe('itemUnitsOf (for the plan’s preview limit, S22)', () => {
+  const pack = loadLanguage('it');
+  const unitsOf = itemUnitsOf(pack);
+
+  it('a word needs the units of its letters', () => {
+    const rana = pack.words.find((w) => w.text === 'rana');
+    expect(rana).toBeDefined();
+    expect(unitsOf(rana?.id as string)).toEqual(['vowels', 'n', 'r']);
+  });
+
+  it('a letter item needs the unit teaching that letter; a syllable item, its letters', () => {
+    expect(unitsOf('sound:r')).toEqual(['r']);
+    expect(unitsOf('see:b')).toEqual(['b']);
+    expect(unitsOf('build:ma')).toEqual(['vowels', 'm']);
+  });
+
+  it('a sentence needs every unit of its words; an unknown id needs none', () => {
+    const s = pack.sentences[0];
+    expect(unitsOf(s?.id as string).length).toBeGreaterThan(0);
+    expect(unitsOf('nope')).toEqual([]);
   });
 });

@@ -59,6 +59,8 @@ export interface Settings {
   homeBars: Partial<Record<string, { stageId: string; value: number }>>;
   /** Games whose "how to play" demo she has seen (`ChildGame.HowTo`, S19b). */
   howToSeen: string[];
+  /** When the gap between the class and her became wide (core's `trackWideGap`, S22). */
+  wideGapSince: number | undefined;
 }
 
 export type LetterCase = 'upper' | 'lower';
@@ -93,6 +95,7 @@ const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Sett
   checkWait: () => ({}),
   homeBars: () => ({}),
   howToSeen: () => [],
+  wideGapSince: () => undefined,
 };
 
 function isIdKey(key: SettingKey): key is 'childId' | 'deviceId' {

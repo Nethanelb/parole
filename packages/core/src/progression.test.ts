@@ -5,6 +5,7 @@ import {
   averageLevel,
   buildCheck,
   CHECK_LENGTH,
+  canMoveOn,
   checkPassed,
   checkReady,
   itemLevel,
@@ -82,6 +83,19 @@ describe('her step (rule: the class stage is a floor; passed checks move her ahe
   it('never goes behind the class stage, and ignores unknown ids', () => {
     expect(playPosition(pack, position('s4'), 's3').stageId).toBe('s4');
     expect(playPosition(pack, position('s2'), 'nope').stageId).toBe('s2');
+  });
+
+  it('S22: a passed Sfida takes her at most one step past the class', () => {
+    expect(playPosition(pack, position('s2'), 's5', 1).stageId).toBe('s3');
+    expect(playPosition(pack, position('s2'), 's3', 1).stageId).toBe('s3');
+    expect(playPosition(pack, position('s4'), 's3', 1).stageId).toBe('s4');
+  });
+
+  it('S22: a Sfida is offered only at gap 0 and only up to one step past the class', () => {
+    expect(canMoveOn(pack, position('s2'), 's3', true, 1)).toBe(true);
+    expect(canMoveOn(pack, position('s2'), 's3', false, 1)).toBe(false);
+    expect(canMoveOn(pack, position('s2'), 's4', true, 1)).toBe(false);
+    expect(canMoveOn(pack, position('s2'), undefined, true, 1)).toBe(false);
   });
 
   it('nextStageId follows curriculum order and stops after the last stage', () => {

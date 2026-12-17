@@ -49,19 +49,42 @@ export function nextStageId(pack: SessionPack, stageId: string): string | undefi
 
 /**
  * Rule: she plays at the later of the class stage (`classPos`, a floor) and the step she
- * unlocked by passing checks (`unlocked`). An unknown `unlocked` id is ignored.
+ * unlocked by passing checks (`unlocked`), but at most `maxAhead` steps past the class (S22: the
+ * app passes `MAX_STEPS_AHEAD`). An unknown `unlocked` id is ignored.
  */
 export function playPosition(
   pack: SessionPack,
   classPos: CurriculumPosition,
   unlocked: string | undefined,
+  maxAhead = Number.POSITIVE_INFINITY,
 ): CurriculumPosition {
   if (!unlocked) return classPos;
-  const order = new Map(pack.curriculum.map((s) => [s.id, s.order]));
-  const mine = order.get(unlocked);
-  if (mine === undefined) return classPos;
-  const cls = order.get(classPos.stageId) ?? Number.NEGATIVE_INFINITY;
-  return mine > cls ? { stageId: unlocked, setBy: 'auto', ts: classPos.ts } : classPos;
+  const sorted = pack.curriculum.slice().sort((a, b) => a.order - b.order);
+  const mine = sorted.findIndex((s) => s.id === unlocked);
+  if (mine < 0) return classPos;
+  const cls = sorted.findIndex((s) => s.id === classPos.stageId);
+  if (mine <= cls) return classPos;
+  const at = cls < 0 ? mine : Math.min(mine, cls + maxAhead);
+  const stageId = sorted[at]?.id ?? unlocked;
+  return stageId === classPos.stageId ? classPos : { stageId, setBy: 'auto', ts: classPos.ts };
+}
+
+/**
+ * Rule (S22): a Sfida can move her on only when the plan allows it (gap 0) and the next step is
+ * at most `maxAhead` steps past the class.
+ */
+export function canMoveOn(
+  pack: SessionPack,
+  classPos: CurriculumPosition,
+  nextId: string | undefined,
+  planAllows: boolean,
+  maxAhead = Number.POSITIVE_INFINITY,
+): boolean {
+  if (!nextId || !planAllows) return false;
+  const sorted = pack.curriculum.slice().sort((a, b) => a.order - b.order);
+  const next = sorted.findIndex((s) => s.id === nextId);
+  const cls = sorted.findIndex((s) => s.id === classPos.stageId);
+  return next >= 0 && (cls < 0 || next - cls <= maxAhead);
 }
 
 /** The items of one step: those taught at `stageId` (notebook words are never a step's). */

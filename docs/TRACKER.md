@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1.5 (M1 works on her phone: checklist passed 2026-12-17; the `v0.1.0` tag waits for the parents' word review) |
-| Next session | **S22** (two frontiers and the gap); start with `pnpm reports`. When the parents finish the word review: tag `v0.1.0` (see Next prompt) |
+| Next session | **S23** (voicing and mirror confusions); start with `pnpm reports`. When the parents finish the word review: tag `v0.1.0` (see Next prompt) |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
@@ -49,8 +49,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S22 (Two frontiers and the gap): docs/sessions/S22-frontiers-gap.md.
-Context from the last session: S21 made mastery strict (3 days, a 2-day gap, last 3 right, ≥ 90%; words need Dettato/Costruisci/Treno build) and added Leitner review boxes; her frontier = core `masteredUnits(progress, unitItems(pack, words, order))` with content `unitItems` and her class's unit order. Start with `pnpm reports` and handle any reports first. The v0.1.0 tag still waits for my wife's word review: don't tag.
+Do session S23 (Voicing and mirror confusions): docs/sessions/S23-confusions.md.
+Context from the last session: S22 added the learning plan (core `plan.ts`/`pace.ts`, app `getLearningPlan`): gap ≥ 2 consolidates the oldest unmastered unit with no preview, preview only from the next 2 units, new items per session by pace (1/2/3), Sfida only at gap 0. S23's "never both letters of a pair new in one session" belongs next to the new-item budget in `buildSession`/`SessionFocus`. Start with `pnpm reports` and handle any reports first. The v0.1.0 tag still waits for my wife's word review: don't tag.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -98,8 +98,8 @@ Based on [the grade 1 research report](research/italian-grade1-progression.md). 
 |---|---|---|
 | S20 | [Units and their prerequisites (the class's own order)](sessions/S20-units-graph.md) | DONE |
 | S21 | [Strict mastery and spaced review](sessions/S21-mastery-review.md) | DONE |
-| S22 | [Two frontiers and the gap](sessions/S22-frontiers-gap.md) | NEXT |
-| S23 | [Voicing and mirror confusions](sessions/S23-confusions.md) | TODO |
+| S22 | [Two frontiers and the gap](sessions/S22-frontiers-gap.md) | DONE |
+| S23 | [Voicing and mirror confusions](sessions/S23-confusions.md) | NEXT |
 | S24 | [Fluency, daily dose, every game reads and spells](sessions/S24-fluency-dose.md) | TODO |
 | S25 | [Games: Scatole dei suoni, Vero o falso?](sessions/S25-games-scatole-vero.md) | TODO |
 | S26 | [Games: Scrivi col dito, Dura o dolce?](sessions/S26-games-scrivi-dura.md) | TODO |
@@ -164,8 +164,12 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 | 2026-12-17 | S20 | No reports. Rules table agreed first (research edges except 3 that contradict the old order; inverse stay last; accento/apostrofo tickable, gate nothing). `units.json` (28 units, `requires`, `defaultOrder`), `curriculum.json` = stage → units; stage keys `cia…` and `inverse` vs `cluster` (no stored stage changed); core `units.ts` (`classSteps`, `taughtFromStage`, `withPrerequisites`/`withoutDependants`, `nextUnits`, `stageOpen`, `checkGraph`); content `classPack`, `computeUnits`, `thinUnits`; `GameDef.eligible(items, pack)`; setting `schoolUnits` (migrated from `position`); parent "What has her class done?" card (ticks + ⭐); golden test (12 stages: same pack, pools, sessions); e2e `units.spec.ts` (N L P R) | #40 |
 | 2026-12-17 | S21 | No reports. Rules table agreed first (all 4 recommended: production for words/built syllables, letters any game; Sfida = strict with any game; boxes move up only when due; slow = 1.5×). Core `mastery.ts` (`isMasteredStrict`, `masteredUnits`, `dayNumber`, `slowItems`) and `review.ts` (Leitner boxes, `dueItems`), folded in `progress.ts` (`PROGRESS_SHAPE` 3, `Progress.slow`); review share takes due items first; album gold, Solid, Sfida and bars use strict mastery; parent "Right, still slow"; content `unitItems`; simulated learners (`simulate.test.ts`); e2e `progression.spec.ts` moves the browser clock across days | #41 |
+| 2026-12-17 | S22 | No reports. Rules table agreed first (Sfida kept but gated: gap 0, ≤ 1 step past the class; stale school: prompt + slow drift, ≤ 2 assumed units; latency trigger included). Core `pace.ts` (`splitSessions`, `sessionPace`) and `plan.ts` (`frontiers`, `driftSchool`, `schoolStale`, `trackWideGap`, `learningPlan`); `buildSession` takes `focus` (consolidate the oldest gap unit, preview only from the next 2 units, new-item budget, slow pace); `playPosition` cap + `canMoveOn`; content `itemUnitsOf`; app `getClassSchool`/`getPositions`/`getLearningPlan`, runner `easier`, gated home star, parent "🧭 Her frontier and the class"; simulated learners through the plan; e2e `frontier.spec.ts` | #42 |
 
 ## Handoff notes (latest first)
+- S22: every session asks `getLearningPlan(pack, progress)` (data/plan.ts) and passes `focus: plan.session` to `buildSession`; without `focus` core behaves as before (old tests). Gap = ticked units she hasn't mastered; units with < 3 items (M, B, H…) and assumed (drifted) units never count. Consolidating = gap ≥ 2: no preview, current = oldest gap unit's words (+ notebook). A plan event is logged per session (`plan`: mode, focus, pace).
+- S22: drift: `getClassSchool()` adds up to 2 assumed units after 14+ days without a parent update; `getActivePack`/`getPositions` follow it, the UnitsCard still edits the stored ticks (`record`). e2e `setStage`/`startOffline` take the time the parents set the class (default now): a test that moves the browser clock must pass its own `T0`, or the class drifts.
+- S22: after the deploy her phone will likely show consolidation (strict mastery is new, so the gap is wide): expected. Check the parent card with the parents before tuning anything.
 - S21: two mastery rules now: `isMastered` = **secure** (2 right, no recent miss: sure wins, easy item after misses) and `isMasteredStrict` = **done** (3 days + 2-day gap + last 3 right + ≥ 90% of 10; album gold, Solid, units; Sfida/bars/`masteredShare` with `mode: 'any'`). Days are the device's calendar days (`dayNumber`; tests pass `Europe/Rome`). `computeProgress`/`applyAttempt` take `{ timeZone }`: in `reduce` wrap them (`(p, a) => applyAttempt(p, a)`).
 - S21: for S22: `masteredUnits(progress, unitItems(pack, words, order))` gives her frontier (pass her class's unit order). Simulated steady learner: median 10 days to a unit (not 7); e2e that needs mastery must move the browser clock (`page.clock.setFixedTime`, see `progression.spec.ts`). `PRODUCTION_GAMES` must get Scatole/Scrivi col dito in S25/S26 (then letters need production: change `needsProduction`).
 - S20: her class's order = **steps** (`classSteps`): taught by default stage, then the ⭐ units, then the rest; `classPack` restages everything on them, so core pools/checks/games are unchanged. Step ids: a whole default stage keeps its id (default order = old ids, so `unlocked`/`checkWait`/`homeBars` still match), a partial group is `p+l`. Ticking new units can orphan `unlocked` (ignored by `playPosition`, by design). Use `getActivePack()` (class pack) and `getSchool()`/`classPosition()`, never the `position` setting (legacy, read only for migration). For S21's `masteredUnits`: content `computeUnits(word, pack.units)` gives an item's units (custom items: letters `sound:x` → unit `x`, syllables via their text).
@@ -244,6 +248,8 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - S00: prototype = claude.ai artifact slug `011308fe-8d30-45dc-9202-194debf6cbad` (read with the claude-artifacts `read_artifact` tool). S01 saves it to `prototype/index.html`.
 
 ## Follow-ups (found during work, not yet scheduled)
+- S22: a unit is mastered at ≥ 80% of **all** its items (N 11, R 10, hard C/G 16, doppie 16, inverse 15): consolidating a big unit can take weeks. Tune `UNIT_MASTERED_SHARE` or count a sample of a unit's words once her log shows how long the gap stays wide. Pace thresholds (80% / 95%, 1.3× time) are starting values too.
+- S22: Il treno's `build:`/`read:` syllables are not in `unitItems`, so they don't count towards her frontier (letters and words do). Add them if syllable mastery should move the gap.
 - S21: custom-item games (letters, Il treno, sentences) have no review share, so Leitner boxes don't drive them yet (need + staleness still do). Consider a due bonus in `itemNeed` when tuning.
 - S21: the simulated steady learner needs ~10 days per unit (one random slip resets "last 3 right"); tune `MASTERY_*` from her real log once there are a few weeks of it. Words no production game can play (not eligible for Dettato or Costruisci) can never turn gold.
 - Units with few words (`content:review` lists them): F (2), B (1), H (0: "ho", "ha" exist only in sentences), accento/apostrofo/frasi (0, on purpose). A class that ticks H alone gets no H words; add words in the next word-bank review.

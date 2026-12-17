@@ -54,7 +54,9 @@ export function NextLevelCard({ info, stageLabel }: NextLevelCardProps) {
                   ? waiting
                     ? tp('next.waiting')
                     : tp('next.ready')
-                  : tp('next.toGo', { n: step.needed - step.mastered })}
+                  : step.mastered >= step.needed
+                    ? tp('next.held')
+                    : tp('next.toGo', { n: step.needed - step.mastered })}
               </span>
             </li>
           ))}

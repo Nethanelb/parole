@@ -13,6 +13,8 @@ export * from './clips';
 export * from './curriculum';
 export * from './lang';
 export * from './mastery';
+export * from './pace';
+export * from './plan';
 export * from './progress';
 export * from './progression';
 export * from './review';

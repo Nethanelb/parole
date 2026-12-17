@@ -31,7 +31,9 @@ test('a notebook word comes up in the next session as current, offline', async (
   expect(rounds.every((r) => r.role === 'current' || r.role === 'surewin')).toBe(true);
 });
 
-test('ticking her class units changes the preview words', async ({ page }) => {
+test('ticking her class units: a new learner far behind gets no preview, and the card says why', async ({
+  page,
+}) => {
   await openParent(page);
   const previewStages = async () =>
     new Set(
@@ -41,11 +43,11 @@ test('ticking her class units changes the preview words', async ({ page }) => {
         .map((r) => r.stage),
     );
 
-  // Migrated from the old class stage (s-t-n): the next two stages are previewed.
+  // Migrated from the old class stage (s-t-n). She has mastered nothing yet, so the class is
+  // several units ahead of her (S22): no preview, consolidate the oldest unit (the vowels).
   await expect(page.getByText('Her class is on:')).toBeVisible();
-  const early = await previewStages();
-  expect(early.size).toBeGreaterThan(0);
-  for (const s of early) expect(['r-d-f-v-b', 'c-g-hard']).toContain(s);
+  expect((await previewStages()).size).toBe(0);
+  await expect(page.getByTestId('frontier-plan')).toContainText('consolidating Vocali');
 
   // Hard C/G needs every simple consonant: ticking it ticks R D F V B too.
   await page.getByRole('button', { name: /^C e G dure/ }).click();
@@ -58,9 +60,9 @@ test('ticking her class units changes the preview words', async ({ page }) => {
     'aria-pressed',
     'true',
   );
-  const later = await previewStages();
-  expect(later.size).toBeGreaterThan(0);
-  for (const s of later) expect(['c-g-soft', 'ch-gh']).toContain(s);
+  // Still far behind: still no preview, whatever the class ticks.
+  expect((await previewStages()).size).toBe(0);
+  await expect(page.getByTestId('frontier')).toContainText('C e G dure');
 
   // Saved for good: the units survive a reload.
   await page.reload();
