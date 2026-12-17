@@ -3,12 +3,7 @@
  * never a score: it has no percentages and never shows mistakes.
  */
 import type { Word } from '@parole/content';
-import type { Progress, WordProgress } from '@parole/core';
-
-/** Mastered = first-try accuracy at least this high... */
-export const MASTERED_ACCURACY = 0.8;
-/** ...over at least this many scored attempts. */
-export const MASTERED_MIN_ATTEMPTS = 5;
+import { isMasteredItem, type Progress, type WordProgress } from '@parole/core';
 
 /** `met`: only seen in a meet round; `learning`: played; `mastered`: a gold border. */
 export type StickerState = 'met' | 'learning' | 'mastered';
@@ -20,11 +15,13 @@ export interface Sticker {
   isNew: boolean;
 }
 
+/**
+ * Gold = strict mastery (core, S21): she spelled or built the word unprompted on 3 separate days,
+ * one after a gap of 2 days, and gets it right lately. Album words always need production.
+ */
 export function stickerState(w: WordProgress): StickerState {
-  const scored = w.ok + w.ko;
-  if (scored === 0) return 'met';
-  if (scored >= MASTERED_MIN_ATTEMPTS && w.ok / scored >= MASTERED_ACCURACY) return 'mastered';
-  return 'learning';
+  if (w.ok + w.ko === 0) return 'met';
+  return isMasteredItem(w, true) ? 'mastered' : 'learning';
 }
 
 /**

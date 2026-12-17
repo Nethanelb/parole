@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PackWord } from './curriculum';
-import { applyAttempt, emptyProgress, type Progress } from './progress';
+import { applyAttempt, computeProgress, emptyProgress, type Progress } from './progress';
 import {
   averageLevel,
   buildCheck,
@@ -23,7 +23,7 @@ import {
   meetNewCurrent,
   type PlannedRound,
 } from './session';
-import { attempt, position, testPack } from './testing';
+import { attempt, masteredLog, position, testPack } from './testing';
 
 const pack = testPack();
 
@@ -34,10 +34,9 @@ function answers(results: boolean[], itemId = 'm', from: Progress = emptyProgres
   return p;
 }
 
+/** Strictly mastered (S21): right on 3 days, with a 2-day gap. */
 function mastered(ids: string[]): Progress {
-  let p = emptyProgress();
-  for (const id of ids) p = answers([true, true], id, p);
-  return p;
+  return computeProgress(ids.flatMap((id) => masteredLog(id)));
 }
 
 const items = (ids: string[], stage = 's1'): PackWord[] =>

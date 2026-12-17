@@ -1,6 +1,7 @@
 /** Which items need practice: error weighting (the prototype's, with error aging) and the need score. */
 
 import { pairKey } from './lang';
+import { isMasteredStrict, isSlowButRight } from './mastery';
 import type { Progress } from './progress';
 import type { SkillId } from './types';
 
@@ -28,10 +29,14 @@ export function wordWeight(word: WeightedWord, progress: Progress): number {
   return 1 + (word.hard ? HARD_BONUS : 0) + recent * RECENT_ERROR_WEIGHT + aged * AGED_ERROR_WEIGHT;
 }
 
-/** A word is mastered after this many first-try correct answers, with no recent error. */
+/** A word is secure after this many first-try correct answers, with no recent error. */
 export const MASTERED_OK = 2;
 
-/** At least `MASTERED_OK` first-try correct answers and no recent error. */
+/**
+ * Secure enough for a sure win or an easy item after misses: at least `MASTERED_OK` first-try
+ * correct answers and no recent error. Not "done": strict mastery (`isMasteredStrict`, S21)
+ * decides that (album gold, Solid, the Sfida).
+ */
 export function isMastered(progress: Progress, id: string): boolean {
   const w = progress.words[id];
   return !!w && w.ok >= MASTERED_OK && w.koRecent === 0;
@@ -109,9 +114,16 @@ export function staleness(progress: Progress, id: string, now: number): number {
   return days <= 0 ? 0 : Math.min(MAX_STALE_NEED, days * STALE_PER_DAY);
 }
 
-/** Mastered and not slow: practice can move elsewhere. */
+/**
+ * Rule (S21): strictly mastered and not slow (neither slower than her usual time nor "slow but
+ * right"): practice can move elsewhere.
+ */
 export function isSolid(progress: Progress, id: string, skill?: SkillId): boolean {
-  return isMastered(progress, id) && slowness(progress, id, skill) === 0;
+  return (
+    isMasteredStrict(progress, id) &&
+    !isSlowButRight(progress, id) &&
+    slowness(progress, id, skill) === 0
+  );
 }
 
 export interface NeedOptions {

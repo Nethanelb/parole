@@ -10,6 +10,7 @@
  *   that game is a short check; passing it unlocks the next step.
  */
 import type { CurriculumPosition, PackWord, SessionPack } from './curriculum';
+import { isMasteredStrict } from './mastery';
 import type { Progress } from './progress';
 import { type Rng, shuffle } from './rng';
 import { easiest, isMastered, masteredShare, type PlannedRound, pickSureWins } from './session';
@@ -79,7 +80,10 @@ export const CHECK_NO_PICTURE_LEVEL: Level = 2;
 /** First-try misses allowed to pass a check. */
 export const CHECK_MAX_MISSES = 1;
 
-/** Rule: a check is ready when ≥ 80% of the game's items at her step are mastered (≥ 3 items). */
+/**
+ * Rule: a check is ready when ≥ 80% of the game's items at her step are mastered (≥ 3 items).
+ * Mastered = strict mastery with successes from any game (S21): several days, not one session.
+ */
 export function checkReady(progress: Progress, items: readonly PackWord[]): boolean {
   return items.length >= CHECK_MIN_ITEMS && masteredShare(progress, items) >= CHECK_READY_SHARE;
 }
@@ -102,7 +106,7 @@ export function stepProgress(
   items: readonly PackWord[],
 ): StepProgress | undefined {
   if (items.length < CHECK_MIN_ITEMS) return undefined;
-  const mastered = items.filter((w) => isMastered(progress, w.id)).length;
+  const mastered = items.filter((w) => isMasteredStrict(progress, w.id, 'any')).length;
   const needed = Math.ceil(items.length * CHECK_READY_SHARE - 1e-9);
   return { mastered, total: items.length, needed, ready: checkReady(progress, items) };
 }

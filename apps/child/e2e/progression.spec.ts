@@ -49,14 +49,22 @@ test('learn → play → check → move on: right answers make the next sessions
   test.setTimeout(300_000);
   // A brand-new learner at the vowels: the parents' phone test only ever showed A E I O U L P.
   await startOffline(page, context, 'vowels');
+  // Strict mastery (S21) takes 3 separate days with a gap: two sessions a day on days 0, 1, 3, 4…
+  // The browser's clock moves before each session is planned (timers keep running).
+  const T0 = Date.UTC(2027, 0, 4, 11);
+  const DAYS = [0, 0, 1, 1, 3, 3, 4, 4, 5, 5, 6, 6];
+  const setDay = (n: number) =>
+    page.clock.setFixedTime(T0 + (DAYS[n] as number) * 86_400_000 + n * 600_000);
+  await setDay(0);
   await page.getByRole('button', { name: /Il suono della lettera/ }).click();
 
   const sessions: SessionSeen[] = [];
-  for (let n = 0; n < 8; n++) {
+  for (let n = 0; n < DAYS.length; n++) {
     const seen = await playAllRight(page);
     sessions.push(seen);
     await expectNoRed(page);
-    if (seen.check === 'passed') break;
+    if (seen.check === 'passed' || n === DAYS.length - 1) break;
+    await setDay(n + 1);
     await page.getByRole('button', { name: 'Ancora!' }).click();
   }
 
@@ -64,6 +72,9 @@ test('learn → play → check → move on: right answers make the next sessions
   expect(sessions[0]?.check).toBeUndefined();
   expect(sessions[0]?.options.every((n) => n === 3)).toBe(true);
   expect(sessions[0]?.lower).toBe(0);
+
+  // Not on the first days: one or two days of right answers are not mastery.
+  expect(sessions.slice(0, 4).every((x) => x.check === undefined)).toBe(true);
 
   // Once most vowels are mastered, the session is a short check, and passing it says so.
   const check = sessions.at(-1);

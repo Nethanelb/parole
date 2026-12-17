@@ -134,3 +134,28 @@ export function classPack(pack: LessonPack, school: SchoolUnits): LessonPack {
     sentences: pack.sentences.map(restage),
   };
 }
+
+/**
+ * Each unit's items, for core's `masteredUnits` (S21): its letters' sound items (`sound:m`) and
+ * the words whose newest unit it is (the last one they need in `order`, by default the units'
+ * default order; pass her class's order to follow it). A word counts for one unit only, so
+ * "mano" shows N is known, not the vowels again.
+ */
+export function unitItems(
+  pack: Pick<LessonPack, 'units'>,
+  words: readonly Pick<Word, 'id' | 'text'>[],
+  order: readonly string[] = pack.units.map((u) => u.id),
+): Map<string, string[]> {
+  const rank = new Map(order.map((id, i) => [id, i]));
+  const out = new Map<string, string[]>(
+    pack.units.map((u) => [u.id, u.letters.map((l) => `sound:${l}`)]),
+  );
+  for (const w of words) {
+    const newest = computeUnits(w, pack.units)
+      .filter((id) => rank.has(id))
+      .sort((a, b) => (rank.get(a) as number) - (rank.get(b) as number))
+      .at(-1);
+    if (newest) out.get(newest)?.push(w.id);
+  }
+  return out;
+}

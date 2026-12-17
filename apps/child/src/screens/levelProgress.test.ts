@@ -8,18 +8,18 @@ import { barValue, homeBars, levelInfo } from './levelProgress';
 const pack = loadLanguage('it');
 const at = (stageId: string): CurriculumPosition => ({ stageId, setBy: 'parent', ts: 0 });
 
-/** Two right answers an hour apart for each item: mastered (core's `isMastered`). */
+/** Right on days 0, 1 and 3 for each item: strictly mastered (core, S21). */
 function masteredItems(ids: string[]) {
   return computeProgress(
     ids.flatMap((itemId, i) =>
-      [0, 1].map((k) =>
+      [0, 1, 3].map((d) =>
         attempt({
-          id: `${itemId}-${k}`,
+          id: `${itemId}-${d}`,
           itemId,
           gameId: 'suono-lettera',
           skill: 'letter-sound',
           correctFirstTry: true,
-          ts: 1_000_000 + (i * 2 + k) * 3_600_000,
+          ts: Date.UTC(2026, 11, 1, 10) + d * 86_400_000 + i * 60_000,
         }),
       ),
     ),
