@@ -72,6 +72,7 @@ pnpm monorepo: `apps/*` (child, parent), `packages/*` (core, content, ui, audio-
 - Notebook photos are deleted right after extraction; never stored.
 - GDPR-aware (EU hosting), with data export and delete.
 - The app is a practice aid, not a diagnosis or treatment. Say so in the parent UI.
+- The repo is public: anything about her (reports, logs, answers) leaves the phone only sealed with the report public key (`@parole/sealed`). Never commit `pnpm reports` output.
 
 ### Engineering
 - TypeScript strict, small modules.

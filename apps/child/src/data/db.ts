@@ -39,6 +39,29 @@ export interface MissingClip {
   lastTs: number;
 }
 
+/** One line of the event log (S19c): what happened around her answers, for problem reports. */
+export interface LogEvent {
+  id?: number;
+  ts: number;
+  /** e.g. `app-start`, `screen`, `session-start`, `calm`, `audio-fail`, `error`. */
+  kind: string;
+  /** Small flat details: ids, counts, short messages. Never her name. */
+  data?: Record<string, string | number | boolean>;
+}
+
+/** A problem report or week summary a parent saved, waiting to be sent (S19c). */
+export interface ReportRow {
+  id?: number;
+  ts: number;
+  kind: 'problem' | 'week';
+  /** The report as plain text, built when it was saved (the event log moves on). */
+  text: string;
+  /** One line for the list on the phone (the parent's note, or "Week summary"). */
+  summary: string;
+  /** When a parent last tapped Send or Copy. */
+  sentTs?: number;
+}
+
 /** Version 1 stores. A new version repeats every store it keeps (see Dexie's versioning docs). */
 export const SCHEMA_V1 = {
   attempts: '&id, ts, synced, itemId',
@@ -48,6 +71,13 @@ export const SCHEMA_V1 = {
   missingClips: '&clipId, count, lastTs',
 } as const;
 
+/** Version 2 (S19c) adds the event log and the parents' reports; every v1 store is kept. */
+export const SCHEMA_V2 = {
+  ...SCHEMA_V1,
+  events: '++id, ts',
+  reports: '++id, ts',
+} as const;
+
 export class ParoleDb extends Dexie {
   attempts!: EntityTable<StoredAttempt, 'id'>;
   progress!: EntityTable<ProgressSnapshot, 'key'>;
@@ -55,10 +85,13 @@ export class ParoleDb extends Dexie {
   /** Notebook words typed by the parents in the local parent view. */
   localWords!: EntityTable<NotebookWord, 'id'>;
   missingClips!: EntityTable<MissingClip, 'clipId'>;
+  events!: EntityTable<LogEvent, 'id'>;
+  reports!: EntityTable<ReportRow, 'id'>;
 
   constructor(name = DB_NAME, options?: DexieOptions) {
     super(name, options);
     this.version(1).stores(SCHEMA_V1);
+    this.version(2).stores(SCHEMA_V2);
   }
 }
 

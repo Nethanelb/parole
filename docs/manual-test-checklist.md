@@ -1,6 +1,6 @@
 # Manual test checklist (her Android phone)
 
-Run this on her phone in Chrome before each release. Tick each line; write anything wrong under "Problems found" at the end with the game and what you saw. About 45 minutes the first time.
+Run this on her phone in Chrome before each release. Tick each line. When something is wrong, report it from the phone: parent area → **🐞 Report a problem** → pick the round → say what you saw (the 🎤 on the keyboard works) → Save, then Send when online (see the README, "How to report a problem"). Claude reads the reports with `pnpm reports`. About 45 minutes the first time.
 
 App: https://nethanelb.github.io/parole/ · version is shown at the bottom of the parent area ("📱 This device" → "App version").
 

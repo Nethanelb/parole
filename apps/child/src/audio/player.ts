@@ -5,6 +5,7 @@
  */
 import type { AudioManifest, ClipEntry, ClipVariant } from '@parole/content';
 import { missingClipsRepo } from '../data';
+import { logEvent } from '../log';
 import { clipUrl, loadManifest, type Recording } from './manifest';
 
 /** `stopped`: a newer clip or `stop()` cut it short. `blocked`: the browser refused to play (no tap yet). */
@@ -167,7 +168,11 @@ export type Player = ReturnType<typeof createPlayer>;
 /** The app-wide player. */
 export const player: Player = createPlayer({
   manifest: () => loadManifest(),
-  recordMissing: (clipId) => missingClipsRepo.record(clipId),
+  recordMissing: (clipId) => {
+    // Set just before this call: why the clip failed (S19c event log).
+    logEvent('audio-fail', { clip: clipId, why: player.failure() });
+    return missingClipsRepo.record(clipId);
+  },
   createAudio: () => new Audio(),
   events: typeof window === 'undefined' ? new EventTarget() : window,
   source: cachedSource,

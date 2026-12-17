@@ -39,6 +39,12 @@ On her home screen each game has a green bar that fills as she masters that game
 
 Also in the parent area: the practice mix, capitals or lower case, how she is learning (per letter, week by week), and a test mode to try every game (even ones her stage hasn't reached) without saving anything. If your own tries were saved as hers, **Clear practice history** removes only the last hour's or today's answers (or everything), and **Undo the last clear** puts them back. Before each release we run the [manual test checklist](docs/manual-test-checklist.md) on her phone.
 
+### How to report a problem
+
+In the parent area → **🐞 Report a problem** (the first card): pick the round it was about ("10:42 · Che lettera? · pane ✗"; the list shows her latest rounds, test mode included) or "Not about one round", and say what went wrong. To speak instead of typing, tap the 🎤 on the phone's keyboard (Gboard, or Wispr Flow's keyboard). The app adds what was on screen and what happened before it, so a few words are enough. **📨 Make this week's summary** saves a summary of her week (days, games, wrong picks, calm corner, sound problems).
+
+Reports wait on the phone, even offline. When online, tap **Send**: GitHub opens a new issue with the report **locked** (sign in to GitHub once on this phone, then tap "Submit new issue"). Anyone could see that an issue exists, but only the private key on our PC can read it. **Copy** puts the same locked text on the clipboard, to paste anywhere (a message to yourself) instead. Never write her full name in a note.
+
 ## For developers: where things are
 
 Project rules live in [CLAUDE.md](CLAUDE.md). Build progress: [docs/TRACKER.md](docs/TRACKER.md). Design: [docs/PLAN.md](docs/PLAN.md). Architecture and dependency rules: [docs/architecture.md](docs/architecture.md); decisions: [docs/adr/](docs/adr/).
@@ -62,6 +68,9 @@ pnpm audio:review       # review page at http://127.0.0.1:4310/: play, approve o
 pnpm audio:check        # every clip needed up to the "doubles" stage is real audio (part of pnpm check)
 pnpm audio:checklist    # optional: docs/review/recording-checklist-it.md for human recordings
 pnpm audio:import <dir> # optional: phone recordings → packages/audio-assets/human/ (needs ffmpeg)
+pnpm reports            # the parents' problem reports (open parole-report issues), unlocked; needs tools/report-reader/.env
+pnpm reports --paste    # unlock a report pasted on stdin (sent with "Copy")
+pnpm reports:keys       # once: make the report key pair (refuses to replace an existing key)
 ```
 
 ## Local development

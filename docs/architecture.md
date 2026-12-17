@@ -13,10 +13,12 @@ parole/
 │  ├─ core/             pure TypeScript: types, language config, progress, weighting, session builder
 │  ├─ content/          Zod schemas, loaders and validators; data/<lang>/*.json
 │  ├─ ui/               design tokens, self-hosted font, shared Preact components
+│  ├─ sealed/           seal/unseal report text with a public key (WebCrypto; S19c)
 │  └─ audio-assets/     pre-generated and human clips (clips/) + manifest
 ├─ tools/
 │  ├─ check-deps.mjs    dependency guard (pnpm deps)
-│  └─ audio/            TTS adapters, audition, generate, review page (S17–S18)
+│  ├─ audio/            TTS adapters, audition, generate, review page (S17–S18)
+│  └─ report-reader/    `pnpm reports`: unlocks the parents' sealed reports (S19c)
 ├─ supabase/            migrations and edge functions (milestone 2)
 ├─ docs/                plan, tracker, session files, ADRs, this file
 └─ prototype/index.html the original one-file prototype: reference only, never built
@@ -29,6 +31,7 @@ parole/
 | `core` | nothing |
 | `content` | `core` only |
 | `ui` | nothing |
+| `sealed` | nothing |
 | `audio-assets` | any package, never an app |
 | apps | any package |
 
@@ -114,11 +117,18 @@ Steps, one exported and tested function per rule:
 
 During play, `adjustAfterMiss(plan, index, missStreak, progress)` (`core/src/adjust.ts`) turns the next round into a `surewin` on an easy known word after 2 misses in a row (dropping a meet's later preview round if the meet is replaced), and returns `offerCalm: true` from 3 misses.
 
+## Problem reports and the event log (S19c)
+
+- **Event log.** `src/log/` `logEvent(kind, data)` writes to the Dexie `events` store (v2) without waiting or throwing. Logged: `app-start` (version, online, installed), `screen`, `session-start` (planned rounds, check, test mode), `round` (game, n, item, role, level, answer), `miss` (item, picked, try), `session-end`, `calm`, `audio-fail` (clip, why), `error` (window errors, unhandled rejections), `warn` (every `console.warn('[parole] …')`), `online`/`offline`, `update-ready`/`update-applied`. Only the newest 3,000 are kept (`eventsRepo.prune`, which never touches attempts). Answers themselves stay in the attempts log: a report merges both into one timeline.
+- **Reports.** `src/report/build.ts` makes the texts (pure): a problem report (note, the round as shown and answered, device, the last two hours' timeline) and the week summary. `collect.ts` loads and stores them in the `reports` store; `send.ts` seals them.
+- **Sealing.** `@parole/sealed`: ECDH P-256 with a fresh key per report → AES-GCM 256 over the deflated text, `PAROLE1.` + base64url. The app holds only the public key (`src/report/publicKey.json`); the private key is in the git-ignored `tools/report-reader/.env` (keep a copy in a password manager: without it reports can't be read). The repo is public, so this is what keeps her data private.
+- **Sending.** Plain links, no SDK: Send opens `github.com/…/issues/new` with label `parole-report`, a title without data and the sealed body (kept under 6,000 characters by dropping timeline lines, `fitReport`). Copy puts the same body on the clipboard. `pnpm reports` lists the issues with `gh` and prints them unlocked (terminal only: never commit the output).
+
 ## Child data layer (S08)
 
 All storage in the child app lives in `apps/child/src/data/` and is imported through `src/data/index.ts`. Nothing else imports Dexie or `db.ts`; `pnpm deps` fails if a file outside `data/` does.
 
-Dexie database `parole`, version 1 (`SCHEMA_V1` in `db.ts`):
+Dexie database `parole`, version 2 (`SCHEMA_V1` + `SCHEMA_V2` in `db.ts`):
 
 | Store | Key and indexes | Holds |
 |---|---|---|
@@ -127,6 +137,8 @@ Dexie database `parole`, version 1 (`SCHEMA_V1` in `db.ts`):
 | `settings` | `&key` | `{ key, value }`: `childId`, `deviceId`, `position`, `mix`, `album` (word ids at her last album visit), `storagePersisted`, `audioPreloaded`, `lastSessionStruggled` |
 | `localWords` | `&id` | notebook words typed by the parents: `NotebookWord` = content `Word` + `wrote` (her misspelling, `''` if none) (S16) |
 | `missingClips` | `&clipId, count, lastTs` | audio clips that were missing at play time; `missingClipsRepo.record(clipId)` (S09) |
+| `events` (v2) | `++id, ts` | the event log, newest 3,000 (`eventsRepo`, S19c) |
+| `reports` (v2) | `++id, ts` | the parents' saved reports: plain text, summary line, `sentTs` (`reportsRepo`, S19c) |
 
 Repositories (each also has a `createXRepo(() => db)` factory, used by tests):
 
@@ -137,7 +149,7 @@ Repositories (each also has a `createXRepo(() => db)` factory, used by tests):
 - `getActivePack()` (`pack.ts`) is the base `LessonPack` from `@parole/content` with `localWords` merged in: a notebook word replaces the base word with the same id, others are appended. The result can go straight into `buildSession` as its `SessionPack` (`wrote` is stripped). `getHardWords()` is the set of notebook ids with `wrote` filled in; PlayScreen passes it as `buildSession`'s `hard`.
 - `localWordsRepo.all/put/remove` (S16) edits notebook words; removing one keeps her attempts. `attemptsRepo.since(ts)` reads the log from a time (time played this week).
 
-**Schema changes.** Add `this.version(N).stores({...})` (repeating every kept store) with an `.upgrade()` if rows need rewriting; never edit version 1. `upgrade.test.ts` shows the pattern with a test-only v2. Tests use `fake-indexeddb` with a fresh `IDBFactory` per database (`src/data/testing.ts`).
+**Schema changes.** Add `this.version(N).stores({...})` (repeating every kept store) with an `.upgrade()` if rows need rewriting; never edit version 1. `upgrade.test.ts` checks the real v1 → v2 upgrade and shows the pattern with a test-only v3. Tests use `fake-indexeddb` with a fresh `IDBFactory` per database (`src/data/testing.ts`).
 
 ## Audio (S09)
 

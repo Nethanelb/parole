@@ -6,23 +6,30 @@ import type { LessonPack } from '@parole/content';
 import { type Attempt, type CurriculumPosition, type Progress, playPosition } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
 import { applyLetterCase } from '../app/letterCase';
+import { APP_VERSION } from '../app/version';
 import { audioReadiness, player } from '../audio';
 import {
   attemptsRepo,
   clearHistory,
+  eventsRepo,
   getActivePack,
   getHardWords,
   type LastClear,
   type LetterCase,
+  type LogEvent,
   localWordsRepo,
   type MissingClip,
   missingClipsRepo,
   type NotebookWord,
   progressRepo,
+  type ReportRow,
+  reportsRepo,
   settingsRepo,
 } from '../data';
-import { GAMES } from '../games/registry';
-import { tp } from '../i18n';
+import { findGame, GAMES } from '../games/registry';
+import { t, tp } from '../i18n';
+import { answerFor } from '../report/build';
+import { copyReport, saveProblem, saveWeek, sendReport } from '../report/collect';
 import { levelInfo } from '../screens/levelProgress';
 import { DeviceCard } from './DeviceCard';
 import { LearningCard } from './LearningCard';
@@ -33,6 +40,7 @@ import { type MixPercent, toMix, toPercent } from './mix';
 import { NextLevelCard } from './NextLevelCard';
 import { NotebookCard } from './NotebookCard';
 import { ProgressCard } from './ProgressCard';
+import { ReportCard, type RoundChoice } from './ReportCard';
 import { StageCard } from './StageCard';
 import {
   confusedPairs,
@@ -45,9 +53,6 @@ import {
 } from './stats';
 import { type ClearScope, TestingCard } from './TestingCard';
 import { TipsCard } from './TipsCard';
-
-/** Set at build time (vite.config.ts); 'dev' in tests and dev builds without it. */
-const APP_VERSION: string = import.meta.env.VITE_APP_VERSION ?? 'dev';
 
 interface ParentData {
   pack: LessonPack;
@@ -72,6 +77,10 @@ interface ParentData {
   checkWait: Partial<Record<string, string>>;
   /** The clear of practice history that can be undone, if any. */
   lastClear: LastClear | undefined;
+  /** Reports saved on this phone, newest first (S19c). */
+  reports: ReportRow[];
+  /** Her latest rounds as logged (test mode included), oldest first. */
+  rounds: LogEvent[];
 }
 
 /** When each "clear practice history" choice starts: the last hour, today (local), everything. */
@@ -79,6 +88,44 @@ export function clearSince(scope: ClearScope, now: number): number {
   if (scope === 'hour') return now - 60 * 60 * 1000;
   if (scope === 'today') return new Date(now).setHours(0, 0, 0, 0);
   return 0;
+}
+
+/** Rounds a report can point at: her latest answers, newest first. */
+const REPORT_ROUNDS = 20;
+
+function roundChoices(rounds: readonly LogEvent[], log: readonly Attempt[]): RoundChoice[] {
+  return rounds
+    .slice(-REPORT_ROUNDS)
+    .reverse()
+    .map((r) => {
+      const gameId = String(r.data?.game ?? '');
+      const game = findGame(gameId);
+      const answer = answerFor(r, log);
+      return {
+        id: String(r.id),
+        label: tp('report.roundRow', {
+          time: new Date(r.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+          game: game ? t(game.titleKey) : gameId,
+          item: String(r.data?.item ?? ''),
+          result: answer ? (answer.correctFirstTry ? '✓' : '✗') : '',
+        }),
+      };
+    });
+}
+
+/** Online or not, kept up to date. */
+function useOnline(): boolean {
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, []);
+  return online;
 }
 
 /** The clip the parents' sound test plays. */
@@ -102,6 +149,8 @@ async function loadParentData(now: number): Promise<ParentData> {
     checkWait,
     audio,
     lastClear,
+    reports,
+    recent,
   ] = await Promise.all([
     getActivePack(),
     progressRepo.get(),
@@ -119,6 +168,8 @@ async function loadParentData(now: number): Promise<ParentData> {
     settingsRepo.get('checkWait'),
     audioReadiness().catch(() => null),
     clearHistory.last(),
+    reportsRepo.all(),
+    eventsRepo.latest(600),
   ]);
   const from = weekStart(now);
   return {
@@ -139,6 +190,8 @@ async function loadParentData(now: number): Promise<ParentData> {
     unlocked,
     checkWait,
     lastClear,
+    reports,
+    rounds: recent.filter((e) => e.kind === 'round'),
   };
 }
 
@@ -150,6 +203,7 @@ export function ParentView({ onBack }: { onBack: () => void }) {
   const [stageSaved, setStageSaved] = useState(false);
   const [caseSaved, setCaseSaved] = useState(false);
   const [now] = useState(() => Date.now());
+  const online = useOnline();
 
   const reload = () => loadParentData(now).then(setData).catch(warn('load the parent view'));
   // Load once on open.
@@ -179,6 +233,33 @@ export function ParentView({ onBack }: { onBack: () => void }) {
     <main class="screen parent" lang="en">
       {header}
       <p class="aid">{tp('parent.aid')}</p>
+      <ReportCard
+        rounds={roundChoices(data.rounds, data.log)}
+        reports={data.reports}
+        online={online}
+        onSave={async (note, roundId) => {
+          const round = data.rounds.find((r) => String(r.id) === roundId);
+          await saveProblem(note, round, data.log, APP_VERSION);
+          await reload();
+        }}
+        onWeek={async () => {
+          await saveWeek(data.log, APP_VERSION, tp('report.weekSummary'));
+          await reload();
+        }}
+        onSend={async (row) => {
+          await sendReport(row);
+          await reload();
+        }}
+        onCopy={async (row) => {
+          const ok = await copyReport(row);
+          await reload();
+          return ok;
+        }}
+        onRemove={async (id) => {
+          await reportsRepo.remove(id);
+          await reload();
+        }}
+      />
       <StageCard
         curriculum={pack.curriculum}
         stageId={data.position.stageId}

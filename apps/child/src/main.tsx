@@ -2,12 +2,17 @@ import '@parole/ui/styles.css';
 import './app.css';
 import { render } from 'preact';
 import { App } from './app/App';
+import { APP_VERSION } from './app/version';
 import { startPreload } from './audio';
 import { requestPersistence, settingsRepo } from './data';
+import { installLogging } from './log';
 
 if (import.meta.env.MODE === 'test') {
   void import('./session/testHooks').then((m) => m.installTestHooks());
 }
+
+// The event log for the parents' problem reports (S19c), before anything can go wrong.
+installLogging(APP_VERSION);
 
 const root = document.getElementById('app');
 if (root) render(<App />, root);
