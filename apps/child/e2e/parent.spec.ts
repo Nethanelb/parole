@@ -109,8 +109,16 @@ test('test mode stores nothing, and clearing the history resets her answers', as
   await expect(page.getByText(`Answers stored: ${rounds}`)).toBeVisible();
   await page.getByRole('button', { name: /Test mode: on/ }).click();
   await page.getByRole('button', { name: 'Clear practice history…' }).click();
+  await page.getByRole('button', { name: `Everything (answers: ${rounds})` }).click();
   await page.getByRole('button', { name: 'Yes, delete them' }).click();
-  await expect(page.getByText('Practice history cleared.')).toBeVisible();
+  await expect(page.getByText(`Answers cleared: ${rounds}.`)).toBeVisible();
+  await expect(page.getByText('Answers stored: 0')).toBeVisible();
+  // A clear can be undone (S19b: parents feared putting her back to zero by mistake).
+  await page.getByRole('button', { name: /Undo the last clear/ }).click();
+  await expect(page.getByText(`Answers stored: ${rounds}`)).toBeVisible();
+  await page.getByRole('button', { name: 'Clear practice history…' }).click();
+  await page.getByRole('button', { name: /^Today/ }).click();
+  await page.getByRole('button', { name: 'Yes, delete them' }).click();
   await expect(page.getByText('Answers stored: 0')).toBeVisible();
   await page.goto('./');
   await expect(page.getByText(/non si salva niente/i)).toHaveCount(0);

@@ -12,16 +12,6 @@ describe('attemptsRepo', () => {
     expect((await repo.since(20)).map((x) => x.ts)).toEqual([20, 30]);
   });
 
-  it('clearAll deletes every attempt and the snapshot (parent "clear practice history")', async () => {
-    const db = testDb();
-    const repo = createAttemptsRepo(() => db);
-    for (const ts of [1, 2, 3]) await repo.add(attempt({ ts }));
-    await repo.clearAll();
-    expect(await repo.count()).toBe(0);
-    expect(await db.progress.get('snapshot')).toBeUndefined();
-    expect((await createProgressRepo(() => db).get()).stars).toBe(0);
-  });
-
   it('writes the attempt and the snapshot together', async () => {
     const db = testDb();
     const repo = createAttemptsRepo(() => db);

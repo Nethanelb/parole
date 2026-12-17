@@ -80,7 +80,7 @@ Still offline, test mode off, class stage at the vowels or M P L.
 ## 6. Back to her real setup
 
 - [ ] Turn **test mode off** (no "Prova" badge on home).
-- [ ] Section 4 stored your answers as hers: "🧪 Trying the games yourself" → **Clear practice history…** so she starts from zero (stage, mix and notebook words are kept).
+- [ ] Section 4 stored your answers as hers: "🧪 Trying the games yourself" → **Clear practice history…** → **Today** (only today's answers go; her album, unlocked step, stage, mix and notebook words stay). **Everything** starts her from zero. Either way, **Undo the last clear** puts them back.
 - [ ] Set her **real class stage**.
 - [ ] Airplane mode off.
 
@@ -122,3 +122,4 @@ Round 1 (2026-12-16, S19b). Status: **fixed** = in the app now, retest it; **tak
 | Frasi | Leggi e trova | 🐢 does nothing | yes | fixed: the 🐢 reads the sentence slower (also in Separa le parole) |
 | 3 | All games | Round 2: still no sound offline; the word appeared instead, giving the answer away | yes | fixed: the app now checks for updates and downloads missing sounds whenever it comes back on screen or online (Android resumes it without reloading); a missing sound shows 🔇, never the word; the parent area shows "Sounds ready offline: N of N" |
 | 3 | All games | Round 3: "Sounds ready offline: 866 of 866 ✓", version 04e9a64, still no sound offline | yes | **confirmed on her phone 2026-12-16**: "Test sound" played ✓ and the games have sound offline (clips play from the stored copy, PR #35) |
+| 6 | Parent area | Round 4 (2026-12-17, sections 1–7 fine): "Clear practice history" put her back to zero in one go, with no way back | no | fixed: choose **Last hour**, **Today** or **Everything** (each shows how many answers); a partial clear keeps her album and unlocked step; **Undo the last clear** puts the answers and settings back |
