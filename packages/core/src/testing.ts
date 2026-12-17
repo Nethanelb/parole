@@ -44,3 +44,15 @@ export function testPack(): SessionPack {
 export function position(stageId: string): CurriculumPosition {
   return { stageId, setBy: 'parent', ts: Date.UTC(2026, 11, 14) };
 }
+
+const DAY = 86_400_000;
+
+/**
+ * Answers that make `itemId` strictly mastered (S21): right in a production game (Dettato) on
+ * days 0, 1 and 3 after `from` (10:00 UTC, the same day in Rome), so 3 days with a 2-day gap.
+ */
+export function masteredLog(itemId: string, from = Date.UTC(2026, 11, 1, 10)): Attempt[] {
+  return [0, 1, 3].map((d) =>
+    attempt({ itemId, gameId: 'dettato', skill: 'dictation', ts: from + d * DAY }),
+  );
+}

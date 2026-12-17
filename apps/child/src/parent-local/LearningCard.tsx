@@ -20,6 +20,7 @@ const seconds = (ms: number) => (Math.round(ms / 100) / 10).toFixed(1);
 export function LearningCard({ letters, weeks, focus, topPair }: LearningCardProps) {
   const needs = letters.filter((l) => l.status === 'needs').map((l) => l.letter.toUpperCase());
   const solid = letters.filter((l) => l.status === 'solid').map((l) => l.letter.toUpperCase());
+  const slow = letters.filter((l) => l.status === 'slow').map((l) => l.letter.toUpperCase());
   const focusList = [...focus, ...(topPair ? [tp('learning.pairName', { pair: topPair })] : [])];
   return (
     <section class="card" aria-labelledby="p-learning">
@@ -34,6 +35,12 @@ export function LearningCard({ letters, weeks, focus, topPair }: LearningCardPro
             <b>{tp('learning.needs')}</b> {needs.length > 0 ? needs.join(', ') : '—'}
             <br />
             <b>{tp('learning.solid')}</b> {solid.length > 0 ? solid.join(', ') : '—'}
+            {slow.length > 0 ? (
+              <>
+                <br />
+                <b>{tp('learning.slow')}</b> {slow.join(', ')}
+              </>
+            ) : null}
           </p>
           <div class="table-wrap">
             <table class="learning">

@@ -115,7 +115,7 @@ export interface ReviewWord {
 }
 
 /**
- * Earlier words that are hard or have errors, heaviest first (ties by id), with their `wordWeight`.
+ * Earlier words that are hard, have errors or are right but slow, heaviest first (ties by id), with their `wordWeight`.
  * `hard` holds the ids of words she misspelled in her notebook.
  */
 export function reviewWords(
@@ -124,11 +124,14 @@ export function reviewWords(
   progress: Progress,
   hard: ReadonlySet<string> = NO_HARD,
 ): ReviewWord[] {
-  return earlierWords(pack, pos)
-    .filter((w) => hard.has(w.id) || (progress.words[w.id]?.ko ?? 0) > 0)
-    .map((word) => ({
-      word,
-      weight: wordWeight({ id: word.id, hard: hard.has(word.id) }, progress),
-    }))
-    .sort((a, b) => b.weight - a.weight || (a.word.id < b.word.id ? -1 : 1));
+  return (
+    earlierWords(pack, pos)
+      // S21: items right but still slow keep a place too (never retired).
+      .filter((w) => hard.has(w.id) || (progress.words[w.id]?.ko ?? 0) > 0 || !!progress.slow[w.id])
+      .map((word) => ({
+        word,
+        weight: wordWeight({ id: word.id, hard: hard.has(word.id) }, progress),
+      }))
+      .sort((a, b) => b.weight - a.weight || (a.word.id < b.word.id ? -1 : 1))
+  );
 }

@@ -43,14 +43,14 @@ describe('how she is learning (parent stats)', () => {
         [hit, miss, hit, miss, hit].map((x) => ({ ...x, responseMs: 2000 })),
         T0 + DAY,
       ),
-      // A: always right.
-      ...letter('a', [hit, hit, hit], T0 + 2 * DAY),
+      // A: always right, on 3 days with a 2-day gap (strict mastery, S21).
+      ...[-5, -4, -2].flatMap((d) => letter('a', [hit], T0 + d * DAY)),
       // Meets don't count.
       attempt({ itemId: 'sound:m', role: 'meet', gameId: 'meet', skill: 'meet' }),
     ];
     const rows = letterRows(log, computeProgress(log), T0 + 3 * DAY);
-    expect(rows.map((r) => r.letter)).toEqual(['n', 'a']);
-    expect(rows[0]).toMatchObject({
+    expect(rows.map((r) => r.letter)).toEqual(['a', 'n']); // in the order they first came up
+    expect(rows[1]).toMatchObject({
       letter: 'n',
       answers: 10,
       recentPct: 60,
@@ -60,12 +60,33 @@ describe('how she is learning (parent stats)', () => {
       trend: 'faster',
       status: 'needs',
     });
-    expect(rows[1]).toMatchObject({
+    expect(rows[0]).toMatchObject({
       letter: 'a',
       recentPct: 100,
       earlierPct: undefined,
       status: 'solid',
     });
+  });
+
+  it('a whole day of right answers is not solid yet (strict mastery needs 3 days)', () => {
+    const log = letter('a', [hit, hit, hit, hit, hit]);
+    expect(letterRows(log, computeProgress(log), T0 + DAY)[0]?.status).toBe('getting');
+  });
+
+  it('right but much slower than her mastered letters: "right, still slow"', () => {
+    const known = ['e', 'i', 'o', 'u'].flatMap((l) =>
+      [-6, -5, -3].flatMap((d) => letter(l, [hit], T0 + d * DAY)),
+    );
+    const log = [
+      ...known,
+      ...letter(
+        'a',
+        [hit, hit, hit].map((x) => ({ ...x, responseMs: 2500 })),
+      ),
+    ];
+    const rows = letterRows(log, computeProgress(log), T0 + DAY);
+    expect(rows.find((r) => r.letter === 'a')?.status).toBe('slow');
+    expect(rows.find((r) => r.letter === 'e')?.status).toBe('solid');
   });
 
   it('keeps a week-by-week history, most recent first', () => {

@@ -8,6 +8,7 @@ export {
   classPack,
   computeUnits,
   unitDefs,
+  unitItems,
   unitsWithoutStage,
 } from './units';
 export {

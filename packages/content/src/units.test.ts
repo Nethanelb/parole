@@ -16,7 +16,7 @@ import curriculumFile from '../data/it/curriculum.json' with { type: 'json' };
 import unitsFile from '../data/it/units.json' with { type: 'json' };
 import { loadLanguage } from './load';
 import { curriculumFileStageSchema, type LessonPack, unitSchema } from './schema';
-import { classPack, computeUnits, unitDefs } from './units';
+import { classPack, computeUnits, unitDefs, unitItems } from './units';
 import { thinUnits, validateCurriculumFiles, validatePack } from './validate';
 
 const base = loadLanguage('it');
@@ -164,5 +164,30 @@ describe("rule: her class's order (N L P R, no M)", () => {
         if (needsM(text(r.itemId))) expect(['preview', 'meet'], r.itemId).toContain(r.role);
       }
     }
+  });
+});
+
+describe('unitItems (for core masteredUnits, S21)', () => {
+  const pack = loadLanguage('it');
+  const items = unitItems(pack, pack.words);
+  it('a unit has its letters’ sound items and the words whose newest unit it is', () => {
+    expect(items.get('m')).toContain('sound:m');
+    expect(items.get('vowels')?.slice(0, 5)).toEqual([
+      'sound:a',
+      'sound:e',
+      'sound:i',
+      'sound:o',
+      'sound:u',
+    ]);
+    // "mano" needs the vowels, M and N: it counts for the newest of them only.
+    const holders = [...items].filter(([, ids]) => ids.includes('mano')).map(([u]) => u);
+    expect(holders).toHaveLength(1);
+    expect(['m', 'n']).toContain(holders[0]);
+  });
+  it('follows the order it is given (her class’s)', () => {
+    const order = pack.units.map((u) => u.id);
+    const nFirst = ['vowels', 'n', ...order.filter((id) => id !== 'vowels' && id !== 'n')];
+    const mLast = [...nFirst.filter((id) => id !== 'm'), 'm'];
+    expect(unitItems(pack, pack.words, mLast).get('m')).toContain('mano');
   });
 });

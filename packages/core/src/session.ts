@@ -5,6 +5,8 @@
  * to get wrong) before its first game; meet rounds come on top of `length`.
  */
 import { isMastered, itemNeed, type NeedOptions, wordWeight } from './adaptive';
+import { isMasteredStrict } from './mastery';
+import { dueItems } from './review';
 
 export { isMastered, MASTERED_OK } from './adaptive';
 
@@ -100,8 +102,10 @@ export interface SessionInput {
   hard?: ReadonlySet<string>;
   /** Meet new current items before their first round (`meetNewCurrent`); the app turns it on. */
   meetNew?: boolean;
-  /** Now (epoch ms), for days unseen in `itemNeed`; default her last answer. */
+  /** Now (epoch ms), for days unseen in `itemNeed` and due items; default her last answer. */
   now?: number;
+  /** IANA time zone for due days (default: the device's). */
+  timeZone?: string;
 }
 
 const NO_HARD: ReadonlySet<string> = new Set();
@@ -119,10 +123,13 @@ export function hasMet(progress: Progress, id: string, sameAs?: SameAs): boolean
   });
 }
 
-/** Share of `items` she has mastered, 0 to 1 (0 with no items). */
+/**
+ * Share of `items` she has mastered, 0 to 1 (0 with no items). Strict mastery with successes from
+ * any game (S21: the rule of the Sfida), so it moves over days, not within one session.
+ */
 export function masteredShare(progress: Progress, items: readonly PackWord[]): number {
   if (items.length === 0) return 0;
-  return items.filter((w) => isMastered(progress, w.id)).length / items.length;
+  return items.filter((w) => isMasteredStrict(progress, w.id, 'any')).length / items.length;
 }
 
 /** From this share of her step mastered, the preview share grows. */
@@ -399,6 +406,15 @@ export function buildSession(input: SessionInput): PlannedRound[] {
     .filter(ok)
     .filter(notCurrent);
   const earlier = earlierWords(pack, position).filter(ok).filter(notCurrent);
+  // Rule (S21): the review share takes due items first (most overdue first), then by need.
+  const due = dueItems(
+    progress,
+    earlier.map((w) => w.id),
+    input.now ?? progress.lastTs,
+    input.timeZone,
+  ).flatMap((id) => earlier.find((w) => w.id === id) ?? []);
+  const dueIds = new Set(due.map((w) => w.id));
+  const reviewPool = [...due, ...review.filter((w) => !dueIds.has(w.id))];
 
   // Sure wins: mastered words anywhere, else the easiest current or earlier word.
   const mastered = pack.words.filter((w) => ok(w) && isMastered(progress, w.id));
@@ -422,7 +438,11 @@ export function buildSession(input: SessionInput): PlannedRound[] {
       masteredShare(progress, step),
     ),
     middle,
-    { current: free(current).length, review: free(review).length, preview: free(preview).length },
+    {
+      current: free(current).length,
+      review: free(reviewPool).length,
+      preview: free(preview).length,
+    },
     rng,
   );
 
@@ -433,12 +453,14 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   const reviewN = counts.review;
 
   const pickedCurrent = drawWeighted(rng, current, currentN, used, weight);
-  const pickedReview = drawWeighted(rng, review, reviewN, used, weight);
+  const pickedReview = free(due).slice(0, reviewN);
+  for (const w of pickedReview) used.add(w.id);
+  pickedReview.push(...drawWeighted(rng, review, reviewN - pickedReview.length, used, weight));
   // Short pools: current tops up from review and earlier words, review from current.
   const shortCurrent = currentN - pickedCurrent.length;
   const shortReview = reviewN - pickedReview.length;
   pickedCurrent.push(...drawWeighted(rng, current, shortReview, used, weight));
-  const topUp = drawWeighted(rng, [...review, ...earlier], shortCurrent, used, weight);
+  const topUp = drawWeighted(rng, [...reviewPool, ...earlier], shortCurrent, used, weight);
 
   const others: PlannedRound[] = [
     ...pickedCurrent.map((w) => withGame({ itemId: w.id, role: 'current' }, gameId)),

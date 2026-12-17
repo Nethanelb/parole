@@ -2,6 +2,15 @@
  * Progress is always computed from the attempts log: `computeProgress` folds the whole log,
  * `applyAttempt` adds one new attempt to an existing result. Both give the same answer.
  */
+import {
+  dayNumber,
+  emptyMasteryFields,
+  type FoldOptions,
+  foldMastery,
+  foldSkillTime,
+  slowItems,
+} from './mastery';
+import { emptyBoxFields, foldBox } from './review';
 import type { Attempt, SkillId } from './types';
 
 /** Mastery is first-try accuracy over this many recent scored attempts of a skill. */
@@ -21,7 +30,7 @@ export const ITEM_RECENT = 5;
 /** How many recent answer times are kept per skill (her usual speed). */
 export const SKILL_RECENT_MS = 30;
 /** Bumped when `Progress` changes shape, so stored snapshots are rebuilt from the log. */
-export const PROGRESS_SHAPE = 2;
+export const PROGRESS_SHAPE = 3;
 
 export interface WordProgress {
   /** Every attempt on the word, meets included. */
@@ -48,6 +57,26 @@ export interface WordProgress {
   recentTries: number[];
   /** `responseMs` of the last `ITEM_RECENT` scored attempts, oldest first. */
   recentMs: number[];
+  /* Strict mastery (S21, `mastery.ts`): counted answers only (not remembered, not graced). */
+  /** Separate days with a first-try right answer, in any game. */
+  successDays: number;
+  /** Day number (`dayNumber`) of the last such day; -1 if none. */
+  lastSuccessDay: number;
+  /** A success came at least `MASTERY_GAP_DAYS` after the previous success day. */
+  gapSuccess: boolean;
+  /** The same three, for production games only (`isProduction`). */
+  prodDays: number;
+  lastProdDay: number;
+  gapProd: boolean;
+  /** First-try results of the last `MASTERY_RECENT` counted answers, oldest first. */
+  lastResults: boolean[];
+  /** The last `FLUENCY_RECENT` answer times per skill (for "slow but right"). */
+  msBySkill: Partial<Record<SkillId, number[]>>;
+  /* Spaced review (S21, `review.ts`). */
+  /** Leitner box, 0 to `MAX_BOX`. */
+  box: number;
+  /** Day number the box was last set; -1 before her first answer. */
+  boxDay: number;
 }
 
 export interface SkillProgress {
@@ -71,6 +100,8 @@ export interface Progress {
   shape: number;
   words: Record<string, WordProgress>;
   skills: Partial<Record<SkillId, SkillProgress>>;
+  /** Items she gets right but still slowly (`slowItems`): they stay in practice. */
+  slow: Record<string, true>;
   /** Letter confusions, keyed like "M/N". */
   pairs: Record<string, PairProgress>;
   stars: number;
@@ -87,6 +118,7 @@ export function emptyProgress(): Progress {
     shape: PROGRESS_SHAPE,
     words: {},
     skills: {},
+    slow: {},
     pairs: {},
     stars: 0,
     newWordsMet: {},
@@ -101,10 +133,14 @@ export function compareAttempts(a: Attempt, b: Attempt): number {
   return a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
-/** Folds the whole attempts log. The input order doesn't matter; duplicate ids count once. */
-export function computeProgress(attempts: readonly Attempt[]): Progress {
+/**
+ * Folds the whole attempts log. The input order doesn't matter; duplicate ids count once.
+ * Days (strict mastery, review boxes) are in `opts.timeZone`, by default the device's.
+ */
+export function computeProgress(attempts: readonly Attempt[], opts: FoldOptions = {}): Progress {
   const p = emptyProgress();
-  for (const a of attempts.slice().sort(compareAttempts)) foldInto(p, a);
+  for (const a of attempts.slice().sort(compareAttempts)) foldInto(p, a, opts);
+  p.slow = slowItems(p);
   return p;
 }
 
@@ -112,7 +148,11 @@ export function computeProgress(attempts: readonly Attempt[]): Progress {
  * Adds one attempt and returns a new `Progress`; the input is not changed.
  * Attempts must arrive in log order (see `compareAttempts`), as they do during play.
  */
-export function applyAttempt(progress: Progress, attempt: Attempt): Progress {
+export function applyAttempt(
+  progress: Progress,
+  attempt: Attempt,
+  opts: FoldOptions = {},
+): Progress {
   if (progress.attemptIds[attempt.id]) return progress;
   const next: Progress = {
     ...progress,
@@ -129,18 +169,21 @@ export function applyAttempt(progress: Progress, attempt: Attempt): Progress {
       okAfterRecentKo: w.okAfterRecentKo.slice(),
       recentTries: w.recentTries.slice(),
       recentMs: w.recentMs.slice(),
+      lastResults: w.lastResults.slice(),
+      msBySkill: { ...w.msBySkill },
     };
   const s = next.skills[attempt.skill];
   if (s)
     next.skills[attempt.skill] = { ...s, recent: s.recent.slice(), recentMs: s.recentMs.slice() };
   const pr = attempt.pair ? next.pairs[attempt.pair] : undefined;
   if (attempt.pair && pr) next.pairs[attempt.pair] = { ...pr };
-  foldInto(next, attempt);
+  foldInto(next, attempt, opts);
+  next.slow = slowItems(next);
   return next;
 }
 
 /** Mutates `p`: only call it on a fresh object or one whose touched entries were copied. */
-function foldInto(p: Progress, a: Attempt): void {
+function foldInto(p: Progress, a: Attempt, opts: FoldOptions): void {
   if (p.attemptIds[a.id]) return;
   p.attemptIds[a.id] = true;
   p.attempts += 1;
@@ -164,6 +207,8 @@ function foldInto(p: Progress, a: Attempt): void {
       remembered: 0,
       recentTries: [],
       recentMs: [],
+      ...emptyMasteryFields(),
+      ...emptyBoxFields(),
     };
     p.words[a.itemId] = word;
   }
@@ -188,6 +233,7 @@ function foldInto(p: Progress, a: Attempt): void {
   if (firstPreview) p.stars += 1;
 
   pushRecent(word.recentMs, a.responseMs, ITEM_RECENT);
+  foldSkillTime(word, a.skill, a.responseMs);
   if (a.tries !== undefined) pushRecent(word.recentTries, a.tries, ITEM_RECENT);
 
   let skill = p.skills[a.skill];
@@ -215,6 +261,12 @@ function foldInto(p: Progress, a: Attempt): void {
     word.okAfterRecentKo.push(0);
   }
   word.koRecent = word.okAfterRecentKo.length;
+  // Strict mastery and review boxes: a graced preview miss doesn't count against her.
+  if (a.correctFirstTry || !graced) {
+    const day = dayNumber(a.ts, opts.timeZone);
+    foldMastery(word, a, day);
+    foldBox(word, a.correctFirstTry, day);
+  }
 
   if (a.correctFirstTry) skill.ok += 1;
   else skill.ko += 1;

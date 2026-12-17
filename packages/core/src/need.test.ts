@@ -14,7 +14,7 @@ import { applyAttempt, computeProgress, emptyProgress, REMEMBER_WINDOW_MS } from
 import { buildCheck, hidePicture } from './progression';
 import { createRng } from './rng';
 import { buildSession } from './session';
-import { attempt, position, testPack } from './testing';
+import { attempt, masteredLog, position, testPack } from './testing';
 import type { Attempt } from './types';
 
 const DAY = 86_400_000;
@@ -66,7 +66,7 @@ describe('remembered, not learned (rule)', () => {
       attempt({ itemId: 'm', ts: T0 + 1000, tries: 1 }),
       attempt({ itemId: 'm', ts: T0 + DAY, tries: 1 }),
     ];
-    const folded = log.reduce(applyAttempt, emptyProgress());
+    const folded = log.reduce((p, a) => applyAttempt(p, a), emptyProgress());
     expect(folded).toEqual(computeProgress(log));
     expect(folded.words.m).toMatchObject({ remembered: 1, ok: 1, recentTries: [2, 1, 1] });
   });
@@ -121,7 +121,7 @@ describe('need score', () => {
   });
 
   it('a solid item (mastered, quick) needs half', () => {
-    const p = computeProgress(answers('m', [{}, {}]));
+    const p = computeProgress(masteredLog('m'));
     expect(isSolid(p, 'm')).toBe(true);
     expect(itemNeed({ id: 'm' }, p)).toBe(0.5);
   });

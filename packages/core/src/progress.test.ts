@@ -12,7 +12,7 @@ import { attempt } from './testing';
 import type { Attempt } from './types';
 
 function fold(attempts: Attempt[]): Progress {
-  return attempts.reduce(applyAttempt, emptyProgress());
+  return attempts.reduce((p, a) => applyAttempt(p, a), emptyProgress());
 }
 
 /** A mixed log: meets, previews, current and review items over two weeks. */

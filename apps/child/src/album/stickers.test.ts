@@ -1,5 +1,5 @@
 import type { Word } from '@parole/content';
-import { computeProgress, emptyProgress, type WordProgress } from '@parole/core';
+import { type Attempt, computeProgress, emptyProgress } from '@parole/core';
 import { describe, expect, it } from 'vitest';
 import { attempt } from '../data/testing';
 import { albumStickers, stickerState } from './stickers';
@@ -15,21 +15,31 @@ const word = (id: string): Word => ({
   reviewed: true,
 });
 
-const wp = (ok: number, ko: number): WordProgress => ({
-  ...{ seen: ok + ko + 1, koRecent: 0, okAfterRecentKo: [], firstSeenTs: 0, lastTs: 0 },
-  ...{ meets: 1, appearances: ok + ko, previewAppearances: 0, ok, ko },
-  ...{ lastKoTs: 0, remembered: 0, recentTries: [], recentMs: [] },
-});
+const DAY = 86_400_000;
+const D0 = Date.UTC(2026, 11, 1, 10);
+const on = (d: number, over: Partial<Attempt> = {}) =>
+  attempt({ itemId: 'mano', role: 'current', ts: D0 + d * DAY, correctFirstTry: true, ...over });
+const state = (log: Attempt[]) => {
+  const w = computeProgress(log, { timeZone: 'Europe/Rome' }).words.mano;
+  if (!w) throw new Error('no progress');
+  return stickerState(w);
+};
+const spelled = { gameId: 'dettato', skill: 'dictation' } as const;
 
-describe('stickerState', () => {
+describe('stickerState (gold = strict mastery: spelled or built on 3 days, one after a gap)', () => {
   it('is met before any scored round', () => {
-    expect(stickerState(wp(0, 0))).toBe('met');
+    expect(state([on(0, { role: 'meet', gameId: 'meet', skill: 'meet' })])).toBe('met');
   });
 
-  it('is mastered at 80% first try over 5 or more attempts', () => {
-    expect(stickerState(wp(4, 1))).toBe('mastered');
-    expect(stickerState(wp(4, 0))).toBe('learning'); // only 4 attempts
-    expect(stickerState(wp(7, 3))).toBe('learning'); // 70%
+  it('a whole day of right answers is not gold', () => {
+    expect(
+      state([0, 0, 0, 0, 0].map((d, i) => on(d, { ...spelled, ts: D0 + i * 3_600_000 }))),
+    ).toBe('learning');
+  });
+
+  it('spelled right on days 0, 1 and 3 is gold; recognising it is not', () => {
+    expect(state([0, 1, 3].map((d) => on(d, spelled)))).toBe('mastered');
+    expect(state([0, 1, 3].map((d) => on(d, { gameId: 'quale-parola' })))).toBe('learning');
   });
 });
 

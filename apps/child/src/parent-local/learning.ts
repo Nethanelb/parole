@@ -8,6 +8,7 @@ import {
   type Attempt,
   focusItems,
   isoWeek,
+  isSlowButRight,
   isSolid,
   itemNeed,
   median,
@@ -32,7 +33,7 @@ export function letterOf(itemId: string): string | undefined {
 }
 
 export type Trend = 'faster' | 'steady' | 'slower';
-export type LetterStatus = 'needs' | 'getting' | 'solid';
+export type LetterStatus = 'needs' | 'getting' | 'slow' | 'solid';
 
 export interface LetterRow {
   letter: string;
@@ -70,7 +71,8 @@ function avgTries(xs: readonly Attempt[]): number | undefined {
 /**
  * One row per letter she has answered (scored answers only, meets left out), in the order the
  * letters first came up. Status: `solid` when every item of the letter is solid (core's
- * `isSolid`), `needs` when the recent first-try share is under 60% or an item's need is ≥ 3,
+ * `isSolid`: strictly mastered, not slow), `needs` when the recent first-try share is under 60%
+ * or an item's need is ≥ 3, `slow` when an item is right but still slow (S21, `isSlowButRight`),
  * else `getting` (there).
  */
 export function letterRows(
@@ -96,7 +98,9 @@ export function letterRows(
       ? 'solid'
       : recentPct < NEEDS_PRACTICE_PCT || maxNeed >= NEEDS_PRACTICE_NEED
         ? 'needs'
-        : 'getting';
+        : ids.some((id) => isSlowButRight(progress, id))
+          ? 'slow'
+          : 'getting';
     return {
       letter,
       answers: xs.length,
