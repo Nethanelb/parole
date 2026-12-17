@@ -2,6 +2,8 @@
 
 Run this on her phone in Chrome before each release. Tick each line. When something is wrong, report it from the phone: parent area → **🐞 Report a problem** → pick the round → say what you saw (the 🎤 on the keyboard works) → Save, then Send when online (see the README, "How to report a problem"). Claude reads the reports with `pnpm reports`. About 45 minutes the first time.
 
+Runs: **2026-12-17, all 8 sections passed** on her phone (4 rounds; problems and fixes in the table at the end).
+
 App: https://nethanelb.github.io/parole/ · version is shown at the bottom of the parent area ("📱 This device" → "App version").
 
 ## 1. Install and first run (Wi-Fi on)

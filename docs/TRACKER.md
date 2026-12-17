@@ -7,8 +7,8 @@
 
 | Field | Value |
 |---|---|
-| Current milestone | M1: playable offline on her Android phone |
-| Next session | **S20** (units and their prerequisites); start with `pnpm reports`. In parallel: **S19b** section 8 (update banner, after this deploy), then the v0.1.0 tag |
+| Current milestone | M1.5 (M1 works on her phone: checklist passed 2026-12-17; the `v0.1.0` tag waits for the parents' word review) |
+| Next session | **S20** (units and their prerequisites); start with `pnpm reports`. When the parents finish the word review: tag `v0.1.0` (see Next prompt) |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
@@ -50,16 +50,16 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
 Do session S20 (Units and their prerequisites, the class's own order): docs/sessions/S20-units-graph.md.
-Context from the last session: S19c added the event log and sealed problem reports from the parent area. Start with `pnpm reports` and handle any reports first. She is now using the app daily; the S19b checklist continues in the background.
+Context from the last session: the S19b checklist passed on her phone (all 8 sections), she uses the app daily, and S19c added sealed problem reports. Start with `pnpm reports` and handle any reports first. The v0.1.0 tag waits for my wife's word review: don't tag.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
-In parallel, when the parents have checked section 8 (update banner) on her phone:
+When the parents have finished reviewing the words (any time, in parallel):
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Continue session S19b (Phone check and the v0.1.0 release): docs/sessions/S19b-phone-check-release.md.
-Context from the last session: sections 1–7 of the checklist are fine on her phone; "Clear practice history" now offers last hour / today / everything and an undo (PR for round 4). That merge is the deploy for section 8. Section 8 results: <"all fine", or what went wrong>.
+Finish S19b (the v0.1.0 release): docs/sessions/S19b-phone-check-release.md, step 4 only.
+Context: the checklist passed on 2026-12-17. My wife finished the word review: <"no changes", or the words to fix>. Apply any word fixes first (with audio and tests), update docs/releases/v0.1.0.md, then tag v0.1.0 on main and publish the release with those notes.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -89,7 +89,7 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S18b | [Progression: harder as she gets better](sessions/S18b-progression.md) | DONE |
 | S18c | [Measure, focus where she needs it, don't reward memory](sessions/S18c-adaptive-focus.md) | DONE |
 | S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | DONE (phone run + tag moved to S19b) |
-| S19b | [Phone check and the v0.1.0 release](sessions/S19b-phone-check-release.md) | WIP (sections 1–7 ticked, safe clear done: section 8 after the deploy, then tag v0.1.0) |
+| S19b | [Phone check and the v0.1.0 release](sessions/S19b-phone-check-release.md) | DONE except the tag (checklist passed 2026-12-17; `v0.1.0` after the parents' word review, notes in `docs/releases/v0.1.0.md`) |
 | S19c | [Problem reports and the event log](sessions/S19c-reports-log.md) | DONE |
 
 ### M1.5: notebook-led progression, then game pack 2
@@ -153,6 +153,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 | 2026-12-16 | S19 fixes | Parents: test mode now shows all 13 games (a game she hasn't reached plays at its own first stage); progress towards the next level: core `stepProgress`, a bar per game on her home screen (no numbers, never moves backwards: setting `homeBars`), "Prossima tappa: … 🎁 n giochi nuovi", ⭐ "Sfida!" when ready; parent "📈 Next level" card with real counts; e2e `levels.spec.ts`; checklist updated | #30 |
 | 2026-12-16 | S19 | `docs/manual-test-checklist.md` (8 sections: install, parent area, all 13 games offline, letter syllables + S18c hints/Sfida/parent card, comfort, real setup, she plays, update banner), "Pa" icon (blue P, pink a; maskable safe zone), version `0.1.0 (date, commit)` from `apps/child/package.json`, README "For parents" (install, class stage, notebook words), research report → `docs/research/`, M1.5 (S20–S27) and M2 (S28–S34) session files, LATER.md = M3/M4 | #28 |
 | 2026-12-17 | S19c | Parents: she starts this week, everything logged, problems reported from the phone. `@parole/sealed` (ECDH P-256 → AES-GCM, deflate, `PAROLE1.`), Dexie v2 `events` (newest 3,000; `src/log/`: app start, screens, sessions, rounds, misses, calm, sound failures, errors, `[parole]` warnings, online) + `reports`; parent "🐞 Report a problem" card (pick a logged round, note by keyboard mic, offline queue, Send = sealed public GitHub issue with label `parole-report`, Copy) + week summary; `tools/report-reader` (`pnpm reports`, `--paste`, `reports:keys`); e2e `reports.spec.ts` | S19c |
+| 2026-12-17 | S19b (part 7) | Parents: section 8 fine (update banner, version line, progress kept, sounds offline after the update): **all 8 sections passed**. The parents keep reviewing the words, so the `v0.1.0` tag and release wait for that; draft notes in `docs/releases/v0.1.0.md`. M1 works in essence; milestone moves to M1.5 | S19b |
 | 2026-12-17 | S19b (part 6) | Parents: sections 1–7 fine. Their one worry: "Clear practice history" put her back to zero with no way back. Now it asks what to clear (last hour / today / everything, each with its count), a partial clear keeps her album and unlocked step, and **Undo the last clear** restores the answers and reset settings (`data/clearHistory.ts`, one transaction, backup row in settings; `attemptsRepo.clearAll` removed). Unit + card tests, e2e clears, undoes, clears today | S19b |
 | 2026-12-16 | S19b (part 5) | Round 3 photo: 866 of 866 clips stored, version 04e9a64, still silent offline (missing-clip log growing): the files were there but the media element's request didn't get them. Likely cause: GitHub Pages sends `Vary: Accept-Encoding` and Android Chrome's media requests differ from the download's, so the SW's cache lookup missed (desktop Chromium doesn't reproduce it). Fix: the player plays the stored copy as a blob URL (`cachedSource`: `caches.match(…, { ignoreVary: true })`), never through the SW; `player.failure()` keeps why a clip failed; parent "🔊 Test sound" shows it | S19b |
 | 2026-12-16 | S19b (part 4) | Round 2: still silent offline, and the missing-clip fallback showed the word (= the answer). The live site works offline from a fresh install (checked with Playwright on a Pixel profile against GitHub Pages), so the phone was running stale code/cache: Android resumes an installed app without reloading, so no update check and no new download. Now: `registration.update()` on visible/online/hourly; `startPreload` on visible/online (one run at a time); the download list is read from the cache itself (`cache.keys()`), never from the marker alone; parent "📱 This device" shows "Sounds ready offline: N of N"; a missing clip shows 🔇 (CLAUDE.md fallback rule updated). New e2e: resumed app with an emptied cache | S19b |
@@ -163,6 +164,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S19b part 7: don't tag `v0.1.0` until the parents say the word review is done (their call, 2026-12-17). Then: word fixes if any → update `docs/releases/v0.1.0.md` (games, gaps, anything shipped since) → `git tag -a v0.1.0 -m "Parole v0.1.0 (M1)"` on main, ask before pushing → `gh release create v0.1.0 --notes-file docs/releases/v0.1.0.md`.
 - S19c: every session starts with `pnpm reports` (private key in git-ignored `tools/report-reader/.env`; the parents keep a copy). Report issues are public but sealed: close them with a PR reference only, never quote them. A report's round list comes from `round` events, so it works in test mode too. If the key is ever lost, `pnpm reports:keys --force` and redeploy: older reports become unreadable.
 - S19b part 6: sections 1–7 ticked. Clearing history is now scoped (last hour / today / everything) with one undo (`data/clearHistory.ts`; backup in settings key `clearBackup`, no Dexie version bump). Section 8 is the only thing left before the tag; S19c (reports) runs in parallel in its own worktree.
 - S19b part 5 (**confirmed on her phone**: Test sound played ✓, games have sound offline): clips play from the audio cache as blob URLs (`cachedSource` in `audio/player.ts`), so offline sound no longer depends on the service worker answering `<audio>` (unconfirmed root cause on her phone: `Vary` + Android media request headers). If a parent reports no sound, ask for the "🔊 Test sound" line in "📱 This device": it names the error.
@@ -257,11 +259,12 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - [x] ~~Native speaker records the core ~100 words and the letter sounds~~: not needed for now, Palmira's TTS letter sounds are fine (parents, 2026-12-15); revisit if a clip gets flagged
 - [ ] Listen to the 825 clips in `pnpm audio:review` (an Italian speaker; ~30 min with the A key). Not blocking: the app already plays them
 - [ ] A teacher checks the word bank and curriculum map: **ready to send** (`docs/review/word-bank-it.md`, generated in S05)
-- [ ] Phone-test S18b: play Il suono della lettera at the vowels with right answers until the ⭐ "Sfida" comes up; after passing it, M P L should be met and played (the parent Class stage card then shows her own step)
-- [ ] Confirm the fixed letter sounds (15 consonants) on https://claude.ai/artifact/XAFu9TtBGDLMNuMQona8VG and paste the result to Claude; record any still wrong
-- [ ] Phone-test S18c: miss a letter in Il suono della lettera on purpose a few times: the hint names a different word each time, that letter comes back more, and the parent "How she is learning" card lists it as "needs practice"
-- [ ] After the S19 fix deploy: tap "Aggiorna", stay online until the download bar finishes, then re-check A, O, P on the meet card
+- [x] Phone-test S18b: play Il suono della lettera at the vowels with right answers until the ⭐ "Sfida" comes up; after passing it, M P L should be met and played (the parent Class stage card then shows her own step)
+- [x] Confirm the fixed letter sounds (15 consonants) on https://claude.ai/artifact/XAFu9TtBGDLMNuMQona8VG and paste the result to Claude; record any still wrong
+- [x] Phone-test S18c: miss a letter in Il suono della lettera on purpose a few times: the hint names a different word each time, that letter comes back more, and the parent "How she is learning" card lists it as "needs practice"
+- [x] After the S19 fix deploy: tap "Aggiorna", stay online until the download bar finishes, then re-check A, O, P on the meet card
 - [ ] Glance at the pictures in `docs/review/word-bank-it.md` (18 words lost theirs on 2026-12-16; say if one should come back)
 - [x] **Pick takes by ear** (2026-12-16, all applied; TO had none right) on https://claude.ai/artifact/2Rcox73gKuqJLm8UbTCkom (PANE, APE, PAPÀ for Il robot parla; PO PU MO MU… for the letters), then paste the copied line to Claude
-- [ ] **Run [the manual test checklist](manual-test-checklist.md) on her phone** (S19b, with Claude)
-- [ ] **Set her class stage** in the app: home → "Per mamma e papà" → hold 3 s → Class stage (a new phone starts at the vowels)
+- [x] **Run [the manual test checklist](manual-test-checklist.md) on her phone** (S19b, with Claude): all 8 sections passed 2026-12-17
+- [ ] **Finish reviewing the words** (parents, in progress), then tell Claude: the `v0.1.0` tag and release wait for it
+- [x] **Set her class stage** in the app: home → "Per mamma e papà" → hold 3 s → Class stage (a new phone starts at the vowels)
