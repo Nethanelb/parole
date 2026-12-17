@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1: playable offline on her Android phone |
-| Next session | **S19b** (WIP: phone check continues, then the v0.1.0 release) |
+| Next session | **S19b** (WIP: sections 1–7 ticked; section 8 after this merge, then the v0.1.0 release) |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
@@ -49,7 +49,7 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
 Continue session S19b (Phone check and the v0.1.0 release): docs/sessions/S19b-phone-check-release.md.
-Context from the last session: round 1 of the phone check fixed 14 problems (see the "Problems found" table in docs/manual-test-checklist.md), my 26 picked takes are in the app, and offline sound is confirmed on her phone ("🔊 Test sound" played ✓, PR #35). I continued the checklist. Results: <paste the new "Problems found" rows, or "all fine up to section N">.
+Context from the last session: sections 1–7 of the checklist are fine on her phone; "Clear practice history" now offers last hour / today / everything and an undo (PR for round 4). That merge is the deploy for section 8. Section 8 results: <"all fine", or what went wrong>.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -79,7 +79,7 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 | S18b | [Progression: harder as she gets better](sessions/S18b-progression.md) | DONE |
 | S18c | [Measure, focus where she needs it, don't reward memory](sessions/S18c-adaptive-focus.md) | DONE |
 | S19 | [Her phone: install, checklist, M1 release](sessions/S19-m1-release.md) | DONE (phone run + tag moved to S19b) |
-| S19b | [Phone check and the v0.1.0 release](sessions/S19b-phone-check-release.md) | WIP (round 1 fixed, takes applied, offline sound confirmed: finish the checklist) |
+| S19b | [Phone check and the v0.1.0 release](sessions/S19b-phone-check-release.md) | WIP (sections 1–7 ticked, safe clear done: section 8 after the deploy, then tag v0.1.0) |
 
 ### M1.5: notebook-led progression, then game pack 2
 Based on [the grade 1 research report](research/italian-grade1-progression.md). S25–S27 can overlap with M2.
@@ -141,6 +141,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 | 2026-12-15 | S18 fixes 7 | Parents picked all 45 letter-syllable takes + vowels A O by ear (3 rounds; `audio:takes --lang-tag`, IPA for go pe co). Word syllables back to Palmira (`kindVoice.syllable`, new `letterSyllableVoice`); robot plays the word's `syl` clip (one voice per word). e2e 25/25 | #26 |
 | 2026-12-16 | S19 fixes | Parents: test mode now shows all 13 games (a game she hasn't reached plays at its own first stage); progress towards the next level: core `stepProgress`, a bar per game on her home screen (no numbers, never moves backwards: setting `homeBars`), "Prossima tappa: … 🎁 n giochi nuovi", ⭐ "Sfida!" when ready; parent "📈 Next level" card with real counts; e2e `levels.spec.ts`; checklist updated | #30 |
 | 2026-12-16 | S19 | `docs/manual-test-checklist.md` (8 sections: install, parent area, all 13 games offline, letter syllables + S18c hints/Sfida/parent card, comfort, real setup, she plays, update banner), "Pa" icon (blue P, pink a; maskable safe zone), version `0.1.0 (date, commit)` from `apps/child/package.json`, README "For parents" (install, class stage, notebook words), research report → `docs/research/`, M1.5 (S20–S27) and M2 (S28–S34) session files, LATER.md = M3/M4 | #28 |
+| 2026-12-17 | S19b (part 6) | Parents: sections 1–7 fine. Their one worry: "Clear practice history" put her back to zero with no way back. Now it asks what to clear (last hour / today / everything, each with its count), a partial clear keeps her album and unlocked step, and **Undo the last clear** restores the answers and reset settings (`data/clearHistory.ts`, one transaction, backup row in settings; `attemptsRepo.clearAll` removed). Unit + card tests, e2e clears, undoes, clears today | S19b |
 | 2026-12-16 | S19b (part 5) | Round 3 photo: 866 of 866 clips stored, version 04e9a64, still silent offline (missing-clip log growing): the files were there but the media element's request didn't get them. Likely cause: GitHub Pages sends `Vary: Accept-Encoding` and Android Chrome's media requests differ from the download's, so the SW's cache lookup missed (desktop Chromium doesn't reproduce it). Fix: the player plays the stored copy as a blob URL (`cachedSource`: `caches.match(…, { ignoreVary: true })`), never through the SW; `player.failure()` keeps why a clip failed; parent "🔊 Test sound" shows it | S19b |
 | 2026-12-16 | S19b (part 4) | Round 2: still silent offline, and the missing-clip fallback showed the word (= the answer). The live site works offline from a fresh install (checked with Playwright on a Pixel profile against GitHub Pages), so the phone was running stale code/cache: Android resumes an installed app without reloading, so no update check and no new download. Now: `registration.update()` on visible/online/hourly; `startPreload` on visible/online (one run at a time); the download list is read from the cache itself (`cache.keys()`), never from the marker alone; parent "📱 This device" shows "Sounds ready offline: N of N"; a missing clip shows 🔇 (CLAUDE.md fallback rule updated). New e2e: resumed app with an emptied cache | S19b |
 | 2026-12-16 | S19b (part 3) | Parents' 26 picks applied (manifest v153): O/U syllables join `bySyllables` for m n s z f v b d p l r (T: tu only, no TO take was right), so meet rows and rounds use them; per-clip `voice` in `pronunciation.json` (11 syllables kept in Palmira, PANE/PAPÀ syl in Isabella HD, APE syl IPA in Palmira). Every clip verified byte-equal to its take; a fresh generate changes nothing | S19b |
@@ -150,6 +151,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
 
 ## Handoff notes (latest first)
+- S19b part 6: sections 1–7 ticked. Clearing history is now scoped (last hour / today / everything) with one undo (`data/clearHistory.ts`; backup in settings key `clearBackup`, no Dexie version bump). Section 8 is the only thing left before the tag; S19c (reports) runs in parallel in its own worktree.
 - S19b part 5 (**confirmed on her phone**: Test sound played ✓, games have sound offline): clips play from the audio cache as blob URLs (`cachedSource` in `audio/player.ts`), so offline sound no longer depends on the service worker answering `<audio>` (unconfirmed root cause on her phone: `Vary` + Android media request headers). If a parent reports no sound, ask for the "🔊 Test sound" line in "📱 This device": it names the error.
 - S19b part 4: before any offline test, the parents check "📱 This device" → "Sounds ready offline: N of N ✓" and the version line (that is how to tell a stale phone from a real bug). A missing clip never shows the word in a round.
 - S19b part 3: picks are applied (see `docs/audio-letter-sounds.md`); the note below is how it was done, for next time.
@@ -231,6 +233,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - Che lettera picks partners per word stage via a static `italianPack` in `games/shared.ts`; when a second language arrives, `eligible` needs the active pack (extend `GameDef.eligible` with the pack).
 - e2e downloads all 825 clip files in every test (~5–10 s each); if CI gets slow, share a warmed browser context or serve a smaller test manifest.
 - The calm phrase `bravissima-calma` text lives twice (child `it.json` `calm.done` and `tools/audio/src/phrases.ts`); a test could keep them in step.
+- M2 sync (S29/S30): a parent's clear deletes attempt rows that may already be on the server, and undo puts them back. Sync must carry clears (a deletion with the cleared ids) and undos, or the server copy and the phone disagree.
 - No Vitest coverage provider is installed (`@vitest/coverage-v8`); add one if we want coverage numbers in CI.
 
 ## Waiting on the parents (not code)

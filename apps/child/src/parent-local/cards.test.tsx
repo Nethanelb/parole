@@ -28,26 +28,66 @@ describe('parent cards', () => {
     expect(onChange).toHaveBeenCalledWith('lower');
   });
 
-  it('TestingCard toggles test mode and clears only after a second tap', async () => {
+  it('TestingCard toggles test mode, asks what to clear, then clears after a second tap', async () => {
     const onTestMode = vi.fn();
-    const onClear = vi.fn(async () => {});
+    const onClear = vi.fn(async () => 3);
     render(
-      <TestingCard testMode={false} attempts={12} onTestMode={onTestMode} onClear={onClear} />,
+      <TestingCard
+        testMode={false}
+        counts={{ hour: 0, today: 3, all: 12 }}
+        lastClear={undefined}
+        onTestMode={onTestMode}
+        onClear={onClear}
+        onUndo={async () => 0}
+      />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Test mode: off' }));
     expect(onTestMode).toHaveBeenCalledWith(true);
     fireEvent.click(screen.getByRole('button', { name: 'Clear practice history…' }));
-    expect(onClear).not.toHaveBeenCalled();
+    expect(
+      (screen.getByRole('button', { name: 'Last hour (answers: 0)' }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Everything (answers: 12)' }));
     expect(screen.getByText(/Delete all 12 stored answers/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onClear).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Clear practice history…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Today (answers: 3)' }));
+    expect(screen.getByText(/Delete these 3 answers\? .*You can undo this/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete them' }));
-    await vi.waitFor(() => expect(screen.getByText('Practice history cleared.')).toBeTruthy());
-    expect(onClear).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(screen.getByText('Answers cleared: 3.')).toBeTruthy());
+    expect(onClear).toHaveBeenCalledExactlyOnceWith('today');
+  });
+
+  it('TestingCard offers to undo the last clear', async () => {
+    const onUndo = vi.fn(async () => 5);
+    render(
+      <TestingCard
+        testMode={false}
+        counts={{ hour: 0, today: 0, all: 0 }}
+        lastClear={{ ts: Date.UTC(2026, 11, 17, 9), count: 5 }}
+        onTestMode={() => {}}
+        onClear={async () => 0}
+        onUndo={onUndo}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Undo the last clear \(answers: 5,/ }));
+    await vi.waitFor(() => expect(screen.getByText('Answers put back: 5.')).toBeTruthy());
+    expect(onUndo).toHaveBeenCalledTimes(1);
   });
 
   it('TestingCard has nothing to clear without answers', () => {
-    render(<TestingCard testMode attempts={0} onTestMode={() => {}} onClear={async () => {}} />);
+    render(
+      <TestingCard
+        testMode
+        counts={{ hour: 0, today: 0, all: 0 }}
+        lastClear={undefined}
+        onTestMode={() => {}}
+        onClear={async () => 0}
+        onUndo={async () => 0}
+      />,
+    );
     expect(screen.getByRole('button', { name: /Test mode: on/ }).getAttribute('aria-pressed')).toBe(
       'true',
     );
@@ -55,6 +95,7 @@ describe('parent cards', () => {
       (screen.getByRole('button', { name: 'Clear practice history…' }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
+    expect(screen.queryByRole('button', { name: /Undo/ })).toBeNull();
   });
 
   it('StageCard lists every stage and reports the choice', () => {

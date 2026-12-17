@@ -9,8 +9,10 @@ import { applyLetterCase } from '../app/letterCase';
 import { audioReadiness, player } from '../audio';
 import {
   attemptsRepo,
+  clearHistory,
   getActivePack,
   getHardWords,
+  type LastClear,
   type LetterCase,
   localWordsRepo,
   type MissingClip,
@@ -41,7 +43,7 @@ import {
   trickiestWords,
   weekStart,
 } from './stats';
-import { TestingCard } from './TestingCard';
+import { type ClearScope, TestingCard } from './TestingCard';
 import { TipsCard } from './TipsCard';
 
 /** Set at build time (vite.config.ts); 'dev' in tests and dev builds without it. */
@@ -68,6 +70,15 @@ interface ParentData {
   unlocked: string | undefined;
   /** Games whose Sfida she tried at a step and must play once before it comes back. */
   checkWait: Partial<Record<string, string>>;
+  /** The clear of practice history that can be undone, if any. */
+  lastClear: LastClear | undefined;
+}
+
+/** When each "clear practice history" choice starts: the last hour, today (local), everything. */
+export function clearSince(scope: ClearScope, now: number): number {
+  if (scope === 'hour') return now - 60 * 60 * 1000;
+  if (scope === 'today') return new Date(now).setHours(0, 0, 0, 0);
+  return 0;
 }
 
 /** The clip the parents' sound test plays. */
@@ -90,6 +101,7 @@ async function loadParentData(now: number): Promise<ParentData> {
     hard,
     checkWait,
     audio,
+    lastClear,
   ] = await Promise.all([
     getActivePack(),
     progressRepo.get(),
@@ -106,6 +118,7 @@ async function loadParentData(now: number): Promise<ParentData> {
     getHardWords(),
     settingsRepo.get('checkWait'),
     audioReadiness().catch(() => null),
+    clearHistory.last(),
   ]);
   const from = weekStart(now);
   return {
@@ -125,6 +138,7 @@ async function loadParentData(now: number): Promise<ParentData> {
     letterCase,
     unlocked,
     checkWait,
+    lastClear,
   };
 }
 
@@ -237,21 +251,25 @@ export function ParentView({ onBack }: { onBack: () => void }) {
       />
       <TestingCard
         testMode={data.testMode}
-        attempts={data.attempts}
+        counts={{
+          hour: data.log.filter((a) => a.ts >= clearSince('hour', now)).length,
+          today: data.log.filter((a) => a.ts >= clearSince('today', now)).length,
+          all: data.attempts,
+        }}
+        lastClear={data.lastClear}
         onTestMode={(testMode) => {
           setData({ ...data, testMode });
           settingsRepo.set('testMode', testMode).catch(warn('save test mode'));
         }}
-        onClear={async () => {
-          await attemptsRepo.clearAll();
-          await Promise.all([
-            settingsRepo.set('album', []),
-            settingsRepo.set('lastSessionStruggled', false),
-            settingsRepo.set('unlocked', undefined),
-            settingsRepo.set('checkWait', {}),
-            settingsRepo.set('homeBars', {}),
-          ]);
+        onClear={async (scope) => {
+          const n = await clearHistory.clearSince(clearSince(scope, now));
           await reload();
+          return n;
+        }}
+        onUndo={async () => {
+          const n = await clearHistory.undo();
+          await reload();
+          return n;
         }}
       />
       <DeviceCard

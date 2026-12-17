@@ -70,18 +70,6 @@ export function createAttemptsRepo(source: DbSource, options: AttemptsRepoOption
     async count(): Promise<number> {
       return source().attempts.count();
     },
-
-    /**
-     * Deletes every attempt and the progress snapshot: a parent's explicit "clear practice
-     * history" (e.g. after testing the games themselves). Nothing else calls this.
-     */
-    async clearAll(): Promise<void> {
-      const db = source();
-      await db.transaction('rw', db.attempts, db.progress, async () => {
-        await db.attempts.clear();
-        await db.progress.clear();
-      });
-    },
   };
 }
 
