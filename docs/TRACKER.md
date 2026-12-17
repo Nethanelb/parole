@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1.5 (M1 works on her phone: checklist passed 2026-12-17; the `v0.1.0` tag waits for the parents' word review) |
-| Next session | **S23** (voicing and mirror confusions); start with `pnpm reports`. When the parents finish the word review: tag `v0.1.0` (see Next prompt) |
+| Next session | **S22b** (a big word bank: about 1,000 words first), then S23; start with `pnpm reports`. When the parents finish the word review: tag `v0.1.0` (see Next prompt) |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
@@ -46,6 +46,15 @@ Do session SNN (<title>): docs/sessions/SNN-<file>.md.
 Context from the last session: <1-3 lines, or "none">.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 -->
+
+```
+Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
+Do session S22b (A big word bank, about 1,000 words first): docs/sessions/S22b-big-word-bank.md.
+Context from the last session: the app is very repetitive (149 words; M, B, F have 1–2 words). Agreed with the parents: pictures only where they fit (others play in reading/spelling games only), all audio downloaded at once, automatic filters plus a skim list per unit, unit mastery on a sample (S22's `masteredUnits` counts 80% of all items today), first batch about 1,000 words, thinnest units first. Start with `pnpm reports` and handle any reports first. The v0.1.0 tag still waits for my wife's word review of the existing 149 words: don't tag.
+Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
+```
+
+After S22b:
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
@@ -99,7 +108,8 @@ Based on [the grade 1 research report](research/italian-grade1-progression.md). 
 | S20 | [Units and their prerequisites (the class's own order)](sessions/S20-units-graph.md) | DONE |
 | S21 | [Strict mastery and spaced review](sessions/S21-mastery-review.md) | DONE |
 | S22 | [Two frontiers and the gap](sessions/S22-frontiers-gap.md) | DONE |
-| S23 | [Voicing and mirror confusions](sessions/S23-confusions.md) | NEXT |
+| S22b | [A big word bank (about 1,000 words first)](sessions/S22b-big-word-bank.md) | NEXT |
+| S23 | [Voicing and mirror confusions](sessions/S23-confusions.md) | TODO |
 | S24 | [Fluency, daily dose, every game reads and spells](sessions/S24-fluency-dose.md) | TODO |
 | S25 | [Games: Scatole dei suoni, Vero o falso?](sessions/S25-games-scatole-vero.md) | TODO |
 | S26 | [Games: Scrivi col dito, Dura o dolce?](sessions/S26-games-scrivi-dura.md) | TODO |
@@ -248,7 +258,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - S00: prototype = claude.ai artifact slug `011308fe-8d30-45dc-9202-194debf6cbad` (read with the claude-artifacts `read_artifact` tool). S01 saves it to `prototype/index.html`.
 
 ## Follow-ups (found during work, not yet scheduled)
-- S22: a unit is mastered at ≥ 80% of **all** its items (N 11, R 10, hard C/G 16, doppie 16, inverse 15): consolidating a big unit can take weeks. Tune `UNIT_MASTERED_SHARE` or count a sample of a unit's words once her log shows how long the gap stays wide. Pace thresholds (80% / 95%, 1.3× time) are starting values too.
+- S22 (→ S22b step 4): a unit is mastered at ≥ 80% of **all** its items (N 11, R 10, hard C/G 16, doppie 16, inverse 15): consolidating a big unit can take weeks. Tune `UNIT_MASTERED_SHARE` or count a sample of a unit's words once her log shows how long the gap stays wide. Pace thresholds (80% / 95%, 1.3× time) are starting values too.
 - S22: Il treno's `build:`/`read:` syllables are not in `unitItems`, so they don't count towards her frontier (letters and words do). Add them if syllable mastery should move the gap.
 - S21: custom-item games (letters, Il treno, sentences) have no review share, so Leitner boxes don't drive them yet (need + staleness still do). Consider a due bonus in `itemNeed` when tuning.
 - S21: the simulated steady learner needs ~10 days per unit (one random slip resets "last 3 right"); tune `MASTERY_*` from her real log once there are a few weeks of it. Words no production game can play (not eligible for Dettato or Costruisci) can never turn gold.
