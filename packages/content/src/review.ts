@@ -1,5 +1,9 @@
 /** Renders the teacher review sheet for a pack's word bank, grouped by stage. */
 import type { LessonPack } from './schema';
+import { thinUnits } from './validate';
+
+/** A unit with fewer words than this is listed for the next word-bank review. */
+export const THIN_UNIT_WORDS = 3;
 
 const HEADER = (lang: string) =>
   [
@@ -9,6 +13,7 @@ const HEADER = (lang: string) =>
     '',
     'Please check, for each word: is it right for a first-grade child, is the syllable split the one taught at school, and does the picture fit?',
     'The stage is worked out automatically: the first stage at which every letter and sound pattern in the word has been taught.',
+    "Each stage groups one or more units (a letter, a sound or a spelling rule). Parents tick the units the class has done, in the class's own order; this sheet shows the default order.",
     'Mark corrections next to the word; "Checked" turns to yes once a teacher or parent has confirmed it.',
     '',
   ].join('\n');
@@ -20,6 +25,8 @@ export function renderReview(pack: LessonPack): string {
     const words = pack.words.filter((w) => w.stage === st.id);
     const sentences = pack.sentences.filter((s) => s.stage === st.id);
     lines.push(`## ${st.order}. ${st.label} (\`${st.id}\`)`, '');
+    const units = st.units.map((id) => pack.units.find((u) => u.id === id)?.label ?? id);
+    lines.push(`Units: ${units.join(' · ')}`, '');
     const teaches = [...st.letters.map((l) => l.toUpperCase()), ...st.patterns].join(', ');
     if (teaches) lines.push(`Teaches: ${teaches}`, '');
     if (words.length > 0) {
@@ -37,6 +44,20 @@ export function renderReview(pack: LessonPack): string {
       lines.push('');
     }
     if (words.length === 0 && sentences.length === 0) lines.push('No words at this stage.', '');
+  }
+  const thin = thinUnits(pack, THIN_UNIT_WORDS);
+  if (thin.length > 0) {
+    lines.push(
+      `## Units with fewer than ${THIN_UNIT_WORDS} words`,
+      '',
+      'Sessions skip a unit with no words; these could use more words in a later review.',
+      '',
+      ...thin.map((u) => {
+        const label = pack.units.find((x) => x.id === u.id)?.label ?? u.id;
+        return `- ${label} (\`${u.id}\`): ${u.words}`;
+      }),
+      '',
+    );
   }
   const unstaged = pack.words.filter((w) => w.stage === null);
   if (unstaged.length > 0) {

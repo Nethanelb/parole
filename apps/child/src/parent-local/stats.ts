@@ -113,16 +113,17 @@ export interface LevelRow {
  * Her level per game (S18b): the average of core's `itemLevel` over the game's items she has
  * played. Games she hasn't played yet are left out. `games` give each game's items.
  */
-export function levelRows(
+export function levelRows<P>(
   progress: Progress,
   words: readonly PackWord[],
-  games: readonly { id: string; eligible(items: readonly PackWord[]): PackWord[] }[],
+  games: readonly { id: string; eligible(items: readonly PackWord[], pack: P): PackWord[] }[],
+  pack: P,
 ): LevelRow[] {
   const out: LevelRow[] = [];
   for (const g of games) {
     const level = averageLevel(
       progress,
-      g.eligible(words).map((w) => w.id),
+      g.eligible(words, pack).map((w) => w.id),
     );
     if (level !== undefined) out.push({ gameId: g.id, level: Math.round(level * 10) / 10 });
   }

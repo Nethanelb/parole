@@ -1,5 +1,6 @@
 /** Every game the child app knows; the home menu is generated from this list. */
-import type { CurriculumPosition, PackStage, TrackId } from '@parole/core';
+import { type LessonPack, unitDefs } from '@parole/content';
+import { type CurriculumPosition, stageOpen, type TrackId } from '@parole/core';
 import { demoGame } from './_demo';
 import { battiSillabeGame } from './batti-sillabe';
 import { bdpqGame } from './bdpq';
@@ -43,24 +44,39 @@ export function findGame(id: string, games: readonly AnyGame[] = GAMES): AnyGame
   return games.find((g) => g.id === id);
 }
 
-/** True when her current stage is at or after `minStage`. Unknown stages count as not reached. */
+/** The part of a pack that says which games are open: its steps and units. */
+export type StagedPack = Pick<LessonPack, 'curriculum' | 'units'>;
+
+/**
+ * True when the game whose first default stage is `minStage` is open at her step (core's
+ * `stageOpen`: every unit of the earlier stages reached, and one of `minStage`'s). On the
+ * default order: her stage is at or after `minStage`. Unknown stages count as not reached.
+ */
 export function stageReached(
   minStage: string,
   position: CurriculumPosition,
-  curriculum: readonly PackStage[],
+  pack: StagedPack,
 ): boolean {
-  const order = (id: string) => curriculum.find((s) => s.id === id)?.order;
-  const need = order(minStage);
-  const have = order(position.stageId);
-  return need !== undefined && have !== undefined && have >= need;
+  const at = pack.curriculum.find((s) => s.id === position.stageId)?.order;
+  if (at === undefined) return false;
+  const reached = new Set(pack.curriculum.filter((s) => s.order <= at).flatMap((s) => s.units));
+  return stageOpen(unitDefs(pack), minStage, reached);
 }
 
-/** The games of a track she can play now: games whose `minStage` is later than hers are hidden. */
+/** The first step of `pack` at which the game opens (test mode plays a game there). */
+export function firstOpenStep(minStage: string, pack: StagedPack): string | undefined {
+  return pack.curriculum
+    .slice()
+    .sort((a, b) => a.order - b.order)
+    .find((s) => stageReached(minStage, { stageId: s.id, setBy: 'auto', ts: 0 }, pack))?.id;
+}
+
+/** The games of a track she can play now: games not open at her step are hidden. */
 export function gamesForTrack(
   track: TrackId,
   position: CurriculumPosition,
-  curriculum: readonly PackStage[],
+  pack: StagedPack,
   games: readonly AnyGame[] = GAMES,
 ): AnyGame[] {
-  return games.filter((g) => g.track === track && stageReached(g.minStage, position, curriculum));
+  return games.filter((g) => g.track === track && stageReached(g.minStage, position, pack));
 }

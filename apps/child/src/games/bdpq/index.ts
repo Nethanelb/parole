@@ -15,7 +15,7 @@ export const bdpqGame: ChildGame<BdpqRound, BdpqItem> = {
   allowsPreview: false,
   itemsFrom: 'custom',
   sessionLength: ROUNDS,
-  eligible: (words) => eligible(words),
+  eligible: (words, pack) => eligible(words, pack),
   findItem,
   buildRound,
   View: BdpqView,

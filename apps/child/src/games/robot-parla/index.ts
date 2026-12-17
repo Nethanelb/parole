@@ -12,7 +12,7 @@ export const robotParlaGame: ChildGame<RobotParlaRound> = {
   subtitleKey: 'games.robot-parla.subtitle',
   icon: '🤖',
   allowsPreview: true,
-  eligible: (items) => eligible(items),
+  eligible: (items, pack) => eligible(items, pack),
   buildRound,
   View: RobotParlaView,
 };

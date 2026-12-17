@@ -12,7 +12,7 @@ export const qualeParolaGame: ChildGame<QualeParolaRound> = {
   subtitleKey: 'games.quale-parola.subtitle',
   icon: '👂',
   allowsPreview: true,
-  eligible: (items) => eligible(items),
+  eligible: (items, pack) => eligible(items, pack),
   buildRound,
   View: QualeParolaView,
 };

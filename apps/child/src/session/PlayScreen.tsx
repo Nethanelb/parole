@@ -30,7 +30,7 @@ import {
   progressRepo,
   settingsRepo,
 } from '../data';
-import { stageReached } from '../games/registry';
+import { firstOpenStep, stageReached } from '../games/registry';
 import type { AnyGame, PlayClip, PlaySequence } from '../games/types';
 import { t } from '../i18n';
 import { logEvent } from '../log';
@@ -111,17 +111,17 @@ export async function loadSession(
     settingsRepo.get('testMode'),
     settingsRepo.get('checkWait'),
   ]);
-  // Test mode shows every game: one she hasn't reached plays at its own first stage.
+  // Test mode shows every game: one she hasn't reached plays at the first step where it opens.
   const position =
-    testMode && !stageReached(game.minStage, herPosition, pack.curriculum)
-      ? { ...herPosition, stageId: game.minStage }
+    testMode && !stageReached(game.minStage, herPosition, pack)
+      ? { ...herPosition, stageId: firstOpenStep(game.minStage, pack) ?? game.minStage }
       : herPosition;
   if (!testMode) tryAttempts.length = 0;
   const progress = tryAttempts.reduce((p, a) => applyAttempt(p, a), stored);
   const rng = createRng(seed);
   // Learn → play → check → move on: once most of this game's items at her step are mastered,
   // the session is a check (unless she just tried one in this game and needs a play first).
-  const step = stepItems(game.eligible(pack.words), position.stageId);
+  const step = stepItems(game.eligible(pack.words, pack), position.stageId);
   const next = nextStageId(pack, position.stageId);
   if (next && checkWait[game.id] !== position.stageId && checkReady(progress, step)) {
     const plan = buildCheck(step, progress, rng, game.id);

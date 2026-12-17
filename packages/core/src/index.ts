@@ -18,3 +18,4 @@ export * from './rng';
 export * from './session';
 export * from './speed';
 export * from './types';
+export * from './units';

@@ -1,0 +1,254 @@
+[
+  {
+    "id": "vowels",
+    "label": "Vocali: A E I O U",
+    "block": "vowels",
+    "letters": ["a", "e", "i", "o", "u"],
+    "patterns": [],
+    "requires": [],
+    "defaultOrder": 1
+  },
+  {
+    "id": "m",
+    "label": "M",
+    "block": "consonants",
+    "letters": ["m"],
+    "patterns": [],
+    "requires": ["vowels"],
+    "defaultOrder": 2
+  },
+  {
+    "id": "p",
+    "label": "P",
+    "block": "consonants",
+    "letters": ["p"],
+    "patterns": [],
+    "requires": ["vowels"],
+    "defaultOrder": 3
+  },
+  {
+    "id": "l",
+    "label": "L",
+    "block": "consonants",
+    "letters": ["l"],
+    "patterns": [],
+    "requires": ["vowels"],
+    "defaultOrder": 4
+  },
+  {
+    "id": "s",
+    "label": "S",
+    "block": "consonants",
+    "letters": ["s"],
+    "patterns": [],
+    "requires": ["vowels"],
+    "defaultOrder": 5
+  },
+  {
+    "id": "t",
+    "label": "T",
+    "block": "consonants",
+    "letters": ["t"],
+    "patterns": [],
+    "requires": ["vowels"],
+    "defaultOrder": 6
+  },
+  {
+    "id": "n",
+    "label": "N",
+    "block": "consonants",
+    "letters": ["n"],
+    "patterns": [],
+    "requires": ["vowels"],
+    "defaultOrder": 7
+  },
+  {
+    "id": "r",
+    "label": "R",
+    "block": "consonants",
+    "letters": ["r"],
+    "patterns": [],
+    "requires": ["vowels"],
+    "defaultOrder": 8
+  },
+  {
+    "id": "d",
+    "label": "D",
+    "block": "consonants",
+    "letters": ["d"],
+    "patterns": [],
+    "requires": ["vowels"],
+    "defaultOrder": 9
+  },
+  {
+    "id": "f",
+    "label": "F",
+    "block": "consonants",
+    "letters": ["f"],
+    "patterns": [],
+    "requires": ["vowels"],
+    "defaultOrder": 10
+  },
+  {
+    "id": "v",
+    "label": "V",
+    "block": "consonants",
+    "letters": ["v"],
+    "patterns": [],
+    "requires": ["vowels"],
+    "defaultOrder": 11
+  },
+  {
+    "id": "b",
+    "label": "B",
+    "block": "consonants",
+    "letters": ["b"],
+    "patterns": [],
+    "requires": ["vowels"],
+    "defaultOrder": 12
+  },
+  {
+    "id": "c-g-hard",
+    "label": "C e G dure: CA CO CU, GA GO GU",
+    "block": "hard-sounds",
+    "letters": ["c", "g"],
+    "patterns": ["ca", "co", "cu", "ga", "go", "gu"],
+    "requires": ["m", "p", "l", "s", "t", "n", "r", "d", "f", "v", "b"],
+    "defaultOrder": 13
+  },
+  {
+    "id": "c-g-soft",
+    "label": "C e G dolci: CE CI, GE GI",
+    "block": "hard-sounds",
+    "letters": [],
+    "patterns": ["ce", "ci", "ge", "gi"],
+    "requires": ["c-g-hard"],
+    "defaultOrder": 14
+  },
+  {
+    "id": "cia-gia",
+    "label": "CIA CIO CIU, GIA GIO GIU",
+    "block": "hard-sounds",
+    "letters": [],
+    "patterns": ["cia", "cio", "ciu", "cie", "gia", "gio", "giu", "gie"],
+    "requires": ["c-g-soft"],
+    "defaultOrder": 15
+  },
+  {
+    "id": "h",
+    "label": "H: ho, ha, hanno",
+    "block": "hard-sounds",
+    "letters": ["h"],
+    "patterns": [],
+    "requires": ["vowels"],
+    "defaultOrder": 16
+  },
+  {
+    "id": "che-chi",
+    "label": "CHE CHI, GHE GHI",
+    "block": "hard-sounds",
+    "letters": [],
+    "patterns": ["che", "chi", "ghe", "ghi"],
+    "requires": ["c-g-hard"],
+    "defaultOrder": 17
+  },
+  {
+    "id": "z",
+    "label": "Z",
+    "block": "consonants",
+    "letters": ["z"],
+    "patterns": [],
+    "requires": ["vowels"],
+    "defaultOrder": 18
+  },
+  {
+    "id": "qu",
+    "label": "QU, CQU",
+    "block": "hard-sounds",
+    "letters": ["q"],
+    "patterns": ["qu"],
+    "requires": ["c-g-hard"],
+    "defaultOrder": 19
+  },
+  {
+    "id": "doubles",
+    "label": "Doppie: palla, gatto",
+    "block": "groups",
+    "letters": [],
+    "patterns": ["double"],
+    "requires": ["cia-gia", "che-chi", "h", "z", "qu"],
+    "defaultOrder": 20
+  },
+  {
+    "id": "gn",
+    "label": "GN",
+    "block": "hard-sounds",
+    "letters": [],
+    "patterns": ["gn"],
+    "requires": ["cia-gia", "che-chi"],
+    "defaultOrder": 21
+  },
+  {
+    "id": "gli",
+    "label": "GLI",
+    "block": "hard-sounds",
+    "letters": [],
+    "patterns": ["gli"],
+    "requires": ["cia-gia", "che-chi"],
+    "defaultOrder": 22
+  },
+  {
+    "id": "sce-sci",
+    "label": "SCE SCI",
+    "block": "hard-sounds",
+    "letters": [],
+    "patterns": ["sce", "sci"],
+    "requires": ["cia-gia", "che-chi"],
+    "defaultOrder": 23
+  },
+  {
+    "id": "inverse",
+    "label": "Sillabe inverse e lettere ponte: AL, AR, IN, EM (albero, dente)",
+    "block": "groups",
+    "letters": [],
+    "patterns": ["inverse"],
+    "requires": ["m", "p", "l", "s", "t", "n", "r", "d", "f", "v", "b"],
+    "defaultOrder": 24
+  },
+  {
+    "id": "clusters",
+    "label": "Gruppi di consonanti: TR, BR, PL, ST (treno, stella)",
+    "block": "groups",
+    "letters": [],
+    "patterns": ["cluster"],
+    "requires": ["m", "p", "l", "s", "t", "n", "r", "d", "f", "v", "b"],
+    "defaultOrder": 25
+  },
+  {
+    "id": "accento",
+    "label": "Accento: papà, caffè",
+    "block": "last",
+    "letters": [],
+    "patterns": [],
+    "requires": ["doubles"],
+    "defaultOrder": 26
+  },
+  {
+    "id": "apostrofo",
+    "label": "Apostrofo: l’ape, un’amica",
+    "block": "last",
+    "letters": [],
+    "patterns": [],
+    "requires": ["doubles"],
+    "defaultOrder": 27
+  },
+  {
+    "id": "sentences",
+    "label": "Frasi brevi",
+    "block": "last",
+    "letters": [],
+    "patterns": [],
+    "requires": ["vowels"],
+    "defaultOrder": 28
+  }
+]

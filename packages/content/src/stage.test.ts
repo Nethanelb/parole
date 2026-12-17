@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadLanguage } from './load';
-import { CLUSTER, computeStage, DOUBLE, italianStageKeys, untaughtKeys } from './stage';
+import { CLUSTER, computeStage, DOUBLE, INVERSE, italianStageKeys, untaughtKeys } from './stage';
 
 const { curriculum } = loadLanguage('it');
 const stage = (text: string) => computeStage({ text }, curriculum);
@@ -18,6 +18,23 @@ describe('italianStageKeys', () => {
     expect(italianStageKeys('occhio')).toContain(DOUBLE);
     expect(italianStageKeys('acqua')).toEqual(['a', 'c', DOUBLE, 'qu', 'u', 'a']);
     expect(italianStageKeys('treno')).toEqual(['t', CLUSTER, 'r', 'e', 'n', 'o']);
+  });
+
+  it('tells clusters (TR, PL, ST) from sillabe inverse (AL, EN, AM)', () => {
+    expect(italianStageKeys('libro')).toContain(CLUSTER);
+    expect(italianStageKeys('stella')).toEqual(['s', CLUSTER, 't', 'e', 'l', DOUBLE, 'l', 'a']);
+    expect(italianStageKeys('pesca')).toEqual(['p', 'e', 's', CLUSTER, 'ca', 'a']);
+    expect(italianStageKeys('albero')).toEqual(['a', 'l', INVERSE, 'b', 'e', 'r', 'o']);
+    expect(italianStageKeys('dente')).toEqual(['d', 'e', 'n', INVERSE, 't', 'e']);
+    expect(italianStageKeys('unghia')).toEqual(['u', 'n', INVERSE, 'ghi', 'i', 'a']);
+    expect(italianStageKeys('sempre')).toEqual(['s', 'e', 'm', INVERSE, 'p', CLUSTER, 'r', 'e']);
+  });
+
+  it('reads CI/GI before a vowel as its own pattern (ciao, valigia), not CI', () => {
+    expect(italianStageKeys('ciao')).toEqual(['cia', 'i', 'a', 'o']);
+    expect(italianStageKeys('valigia')).toEqual(['v', 'a', 'l', 'i', 'gia', 'i', 'a']);
+    expect(italianStageKeys('cigno')[0]).toBe('ci');
+    expect(italianStageKeys('sciarpa')[0]).toBe('sci');
   });
 
   it('ignores accents', () => {

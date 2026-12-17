@@ -1,19 +1,21 @@
 /**
- * The local parent area (English): progress, class stage, practice mix, notebook words,
+ * The local parent area (English): progress, her class's units, practice mix, notebook words,
  * this device and the calm tips. Everything is read from and saved to this phone only.
  */
-import type { LessonPack } from '@parole/content';
-import { type Attempt, type CurriculumPosition, type Progress, playPosition } from '@parole/core';
-import { useEffect, useState } from 'preact/hooks';
+import { type LessonPack, unitDefs } from '@parole/content';
+import { type Attempt, nextUnits, type Progress, playPosition } from '@parole/core';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { applyLetterCase } from '../app/letterCase';
 import { APP_VERSION } from '../app/version';
 import { audioReadiness, player } from '../audio';
 import {
   attemptsRepo,
+  classPosition,
   clearHistory,
   eventsRepo,
   getActivePack,
   getHardWords,
+  getSchool,
   type LastClear,
   type LetterCase,
   type LogEvent,
@@ -24,6 +26,7 @@ import {
   progressRepo,
   type ReportRow,
   reportsRepo,
+  type SchoolRecord,
   settingsRepo,
 } from '../data';
 import { findGame, GAMES } from '../games/registry';
@@ -41,7 +44,6 @@ import { NextLevelCard } from './NextLevelCard';
 import { NotebookCard } from './NotebookCard';
 import { ProgressCard } from './ProgressCard';
 import { ReportCard, type RoundChoice } from './ReportCard';
-import { StageCard } from './StageCard';
 import {
   confusedPairs,
   levelRows,
@@ -53,11 +55,13 @@ import {
 } from './stats';
 import { type ClearScope, TestingCard } from './TestingCard';
 import { TipsCard } from './TipsCard';
+import { UnitsCard } from './UnitsCard';
 
 interface ParentData {
   pack: LessonPack;
   progress: Progress;
-  position: CurriculumPosition;
+  /** What her class has done (the ticked units). */
+  school: SchoolRecord;
   mix: MixPercent;
   words: NotebookWord[];
   weekTimestamps: number[];
@@ -135,7 +139,7 @@ async function loadParentData(now: number): Promise<ParentData> {
   const [
     pack,
     progress,
-    position,
+    school,
     mix,
     words,
     log,
@@ -154,7 +158,7 @@ async function loadParentData(now: number): Promise<ParentData> {
   ] = await Promise.all([
     getActivePack(),
     progressRepo.get(),
-    settingsRepo.get('position'),
+    getSchool(),
     settingsRepo.get('mix'),
     localWordsRepo.all(),
     attemptsRepo.all(),
@@ -175,7 +179,7 @@ async function loadParentData(now: number): Promise<ParentData> {
   return {
     pack,
     progress,
-    position,
+    school,
     mix: toPercent(mix),
     words,
     weekTimestamps: log.filter((a) => a.ts >= from).map((a) => a.ts),
@@ -201,6 +205,8 @@ const warn = (what: string) => (error: unknown) =>
 export function ParentView({ onBack }: { onBack: () => void }) {
   const [data, setData] = useState<ParentData | undefined>();
   const [stageSaved, setStageSaved] = useState(false);
+  /** Counts class-unit changes, so a slow restage never overwrites a newer one. */
+  const schoolSeq = useRef(0);
   const [caseSaved, setCaseSaved] = useState(false);
   const [now] = useState(() => Date.now());
   const online = useOnline();
@@ -228,7 +234,10 @@ export function ParentView({ onBack }: { onBack: () => void }) {
   }
 
   const { pack, progress } = data;
-  const play = playPosition(pack, data.position, data.unlocked);
+  const classPos = classPosition(pack, data.school);
+  const play = playPosition(pack, classPos, data.unlocked);
+  const stepLabel = (id: string) => pack.curriculum.find((s) => s.id === id)?.label ?? id;
+  const unitLabel = (id: string) => pack.units.find((u) => u.id === id)?.label ?? id;
   return (
     <main class="screen parent" lang="en">
       {header}
@@ -260,29 +269,38 @@ export function ParentView({ onBack }: { onBack: () => void }) {
           await reload();
         }}
       />
-      <StageCard
-        curriculum={pack.curriculum}
-        stageId={data.position.stageId}
+      <UnitsCard
+        units={pack.units}
+        school={data.school}
         saved={stageSaved}
-        aheadId={play.stageId !== data.position.stageId ? play.stageId : undefined}
+        classLabel={stepLabel(classPos.stageId)}
+        nextLabels={nextUnits(unitDefs(pack), data.school.taught, 3).map(unitLabel)}
+        aheadLabel={play.stageId !== classPos.stageId ? stepLabel(play.stageId) : undefined}
         onSetBack={() => {
           setData({ ...data, unlocked: undefined, checkWait: {} });
           Promise.all([settingsRepo.set('unlocked', undefined), settingsRepo.set('checkWait', {})])
             .then(() => setStageSaved(true))
             .catch(warn('set her step back'));
         }}
-        onChange={(stageId) => {
-          const position: CurriculumPosition = { stageId, setBy: 'parent', ts: Date.now() };
-          setData({ ...data, position });
+        onChange={(units) => {
+          const school: SchoolRecord = { ...units, setBy: 'parent', ts: Date.now() };
+          const seq = ++schoolSeq.current;
+          setData((d) => d && { ...d, school });
           settingsRepo
-            .set('position', position)
-            .then(() => setStageSaved(true))
-            .catch(warn('save the stage'));
+            .set('schoolUnits', school)
+            // Her class's steps changed: restage the pack on them. Taps can come faster than
+            // this: only the newest one's pack is kept.
+            .then(() => getActivePack())
+            .then((fresh) => {
+              if (seq === schoolSeq.current) setData((d) => d && { ...d, pack: fresh });
+              setStageSaved(true);
+            })
+            .catch(warn('save her class units'));
         }}
       />
       <NextLevelCard
         info={levelInfo(pack, progress, play, data.checkWait)}
-        stageLabel={pack.curriculum.find((s) => s.id === play.stageId)?.label ?? play.stageId}
+        stageLabel={stepLabel(play.stageId)}
       />
       <ProgressCard
         skills={skillRows(progress)}
@@ -290,7 +308,7 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         pairs={confusedPairs(progress)}
         newThisWeek={newWordsThisWeek(progress, now)}
         minutesThisWeek={Math.round(timePlayedMs(data.weekTimestamps) / 60_000)}
-        levels={levelRows(progress, pack.words, GAMES)}
+        levels={levelRows(progress, pack.words, GAMES, pack)}
       />
       <LearningCard
         letters={letterRows(data.log, progress, now)}

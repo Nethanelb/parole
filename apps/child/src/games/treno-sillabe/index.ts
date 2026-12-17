@@ -23,7 +23,7 @@ export const trenoSillabeGame: ChildGame<TrenoRound, TrenoItem> = {
   // The next stage's consonant comes in through a meet round (core's custom preview).
   allowsPreview: true,
   itemsFrom: 'custom',
-  eligible: (words) => eligible(words),
+  eligible: (words, pack) => eligible(words, pack),
   findItem,
   sameAs,
   buildRound,

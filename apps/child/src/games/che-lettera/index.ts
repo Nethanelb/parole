@@ -12,7 +12,7 @@ export const cheLetteraGame: ChildGame<CheLetteraRound> = {
   subtitleKey: 'games.che-lettera.subtitle',
   icon: '🔤',
   allowsPreview: false,
-  eligible: (items) => eligible(items),
+  eligible: (items, pack) => eligible(items, pack),
   buildRound,
   View: CheLetteraView,
 };

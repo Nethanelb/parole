@@ -11,11 +11,27 @@ import type { CurriculumStage } from './schema';
 
 /** Pattern key for two identical consonants in a row (palla, occhio, acqua). */
 export const DOUBLE = 'double';
-/** Pattern key for two different consonants in a row (treno, dente, pesca). */
+/**
+ * Pattern key for two different consonants that start a syllable together: a consonant + R/L
+ * or S + a consonant (treno, libro, stella, pesca).
+ */
 export const CLUSTER = 'cluster';
+/**
+ * Pattern key for a consonant that closes a syllable before another consonant: sillabe
+ * inverse, lettere ponte (al-be-ro, den-te, cam-po).
+ */
+export const INVERSE = 'inverse';
 
 const IT_VOWELS = new Set(['a', 'e', 'i', 'o', 'u']);
 const FRONT = new Set(['e', 'i']);
+/** Consonants that start a syllable together with a following R or L (tr, pl…). */
+const BEFORE_LIQUID = new Set(['p', 'b', 't', 'd', 'c', 'g', 'f', 'v']);
+
+/** Two consonant graphemes that start a syllable together (treno, stella), not a sillaba inversa. */
+function isOnsetCluster(first: string, second: string): boolean {
+  if (first === 's') return true;
+  return BEFORE_LIQUID.has(first) && (second === 'r' || second === 'l');
+}
 
 /** Lower case, accents removed: "papà" → "papa". */
 function plain(text: string): string {
@@ -58,13 +74,16 @@ export function italianStageKeys(text: string): string[] {
     const vowelNext = IT_VOWELS.has(next) ? next : '';
     if (g === 'ch' || g === 'gh' || g === 'sc') keys.push(g + vowelNext);
     else if (g === 'gl') keys.push('gli');
-    else if (g === 'c' || g === 'g') keys.push(vowelNext ? g + vowelNext : g);
-    else keys.push(g);
+    else if (g === 'c' || g === 'g') {
+      // CI/GI + a vowel is its own spelling (ciao, giallo): the I only softens the letter.
+      const after = gs[i + 2] ?? '';
+      keys.push(vowelNext === 'i' && IT_VOWELS.has(after) ? g + vowelNext + after : g + vowelNext);
+    } else keys.push(g);
 
     if (next === '' || vowelNext) return;
-    // Two consonant graphemes in a row: a double (cc, cch, cq) or a cluster.
+    // Two consonant graphemes in a row: a double (cc, cch, cq), a cluster or a sillaba inversa.
     const isDouble = next.startsWith(g) || (g === 'c' && next === 'qu');
-    keys.push(isDouble ? DOUBLE : CLUSTER);
+    keys.push(isDouble ? DOUBLE : isOnsetCluster(g, next) ? CLUSTER : INVERSE);
   });
   return keys;
 }

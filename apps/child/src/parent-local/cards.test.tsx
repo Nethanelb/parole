@@ -10,9 +10,9 @@ import { MixCard } from './MixCard';
 import { MIX_PRESETS } from './mix';
 import { NextLevelCard } from './NextLevelCard';
 import { NotebookCard } from './NotebookCard';
-import { StageCard } from './StageCard';
 import { TestingCard } from './TestingCard';
 import { TipsCard } from './TipsCard';
+import { UnitsCard } from './UnitsCard';
 
 afterEach(cleanup);
 const curriculum = loadLanguage('it').curriculum;
@@ -98,15 +98,34 @@ describe('parent cards', () => {
     expect(screen.queryByRole('button', { name: /Undo/ })).toBeNull();
   });
 
-  it('StageCard lists every stage and reports the choice', () => {
+  it("UnitsCard ticks a unit with what it needs, and marks this week's", () => {
+    const { units } = loadLanguage('it');
     const onChange = vi.fn();
     render(
-      <StageCard curriculum={curriculum} stageId="vowels" onChange={onChange} saved={false} />,
+      <UnitsCard
+        units={units}
+        school={{ taught: ['vowels'], newest: ['vowels'] }}
+        onChange={onChange}
+        saved={false}
+        classLabel="Vocali"
+        nextLabels={['M', 'P', 'L']}
+      />,
     );
-    const select = screen.getByLabelText('What is her class learning now?') as HTMLSelectElement;
-    expect(select.options).toHaveLength(curriculum.length);
-    fireEvent.change(select, { target: { value: 's-t-n' } });
-    expect(onChange).toHaveBeenCalledWith('s-t-n');
+    expect(
+      screen.getByRole('button', { name: 'Vocali: A E I O U' }).getAttribute('aria-pressed'),
+    ).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: /CHE CHI, GHE GHI/ }));
+    const ticked = onChange.mock.lastCall?.[0];
+    // Hard C/G and the 11 simple consonants come first, so they are ticked with it.
+    expect(ticked.taught).toEqual(
+      expect.arrayContaining(['m', 'p', 'l', 's', 't', 'n', 'r', 'd', 'f', 'v', 'b', 'c-g-hard']),
+    );
+    expect(ticked.taught).not.toContain('z');
+    expect(screen.getByText(/Also ticked, because it comes first/).textContent).toMatch(
+      /C e G dure/,
+    );
+    expect(screen.getByRole('button', { name: 'This week: Vocali: A E I O U' })).toBeDefined();
+    expect(screen.getByText('M · P · L')).toBeDefined();
   });
 
   it('MixCard keeps the sliders at 100% and applies presets', () => {

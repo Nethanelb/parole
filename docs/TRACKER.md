@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1.5 (M1 works on her phone: checklist passed 2026-12-17; the `v0.1.0` tag waits for the parents' word review) |
-| Next session | **S20** (units and their prerequisites); start with `pnpm reports`. When the parents finish the word review: tag `v0.1.0` (see Next prompt) |
+| Next session | **S21** (strict mastery and spaced review); start with `pnpm reports`. When the parents finish the word review: tag `v0.1.0` (see Next prompt) |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
@@ -49,8 +49,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S20 (Units and their prerequisites, the class's own order): docs/sessions/S20-units-graph.md.
-Context from the last session: the S19b checklist passed on her phone (all 8 sections), she uses the app daily, and S19c added sealed problem reports. Start with `pnpm reports` and handle any reports first. The v0.1.0 tag waits for my wife's word review: don't tag.
+Do session S21 (Strict mastery and spaced review): docs/sessions/S21-mastery-review.md.
+Context from the last session: S20 made the curriculum units with prerequisites; parents tick her class's units in the parent area ("What has her class done?"), and sessions follow her class's steps (content `classPack`). For `masteredUnits`, an item's units come from content `computeUnits`. Start with `pnpm reports` and handle any reports first. The v0.1.0 tag still waits for my wife's word review: don't tag.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -96,8 +96,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 Based on [the grade 1 research report](research/italian-grade1-progression.md). S25–S27 can overlap with M2.
 | # | Session | Status |
 |---|---|---|
-| S20 | [Units and their prerequisites (the class's own order)](sessions/S20-units-graph.md) | NEXT |
-| S21 | [Strict mastery and spaced review](sessions/S21-mastery-review.md) | TODO |
+| S20 | [Units and their prerequisites (the class's own order)](sessions/S20-units-graph.md) | DONE |
+| S21 | [Strict mastery and spaced review](sessions/S21-mastery-review.md) | NEXT |
 | S22 | [Two frontiers and the gap](sessions/S22-frontiers-gap.md) | TODO |
 | S23 | [Voicing and mirror confusions](sessions/S23-confusions.md) | TODO |
 | S24 | [Fluency, daily dose, every game reads and spells](sessions/S24-fluency-dose.md) | TODO |
@@ -162,8 +162,10 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 | 2026-12-16 | S19b (part 1) | Phone check: **no sound at all in airplane mode** (blocking). #29 changed clip URLs (`?v=hash`) without a manifest version bump, and the download marker held only the version, so updated phones skipped the download and the hashed URLs were never cached. The marker now stores a fingerprint of the URL list (`fingerprint` in `preload.ts`); old markers have none, so the download runs again on the next online open. `waitForOfflineReady` now requires the hashed URLs; new e2e (fails on the old code). Checklist section 8: check sound offline after an update | S19b |
 | 2026-12-16 | S19 fix | Parents still heard "a-a" and "pia": **no clip fix since the first install had reached the device**. Clips were cached by path and the download skipped cached paths, so remade clips never replaced the old takes. Clip URLs now carry the file hash (`clipUrl` → `…/pa.mp3?v=…`), `pruneStale` drops cached clips the manifest no longer uses (`/clips/` only). Pictures audited: 18 words showed something a child names differently (olio 🫒 = oliva, mora 🫐, noce 🌰, chiodo 🔩, ghiro 🐿️, righe 📏, regina 👸, camicia 👕…): lana → 🧶, the rest have no picture now (validation allows `""`), 2 sentence pictures fixed; `pictures.test.ts` guards them | fix |
 | 2026-12-14 | S04 | Zod schemas (`schema.ts`), `data/it/*.json` from the prototype (67 words, 8 pairs, 7 rhyme groups, 9 doubles, 12 sentences, 21 letters), `loadLanguage`, `validatePack`, `pnpm content:check` in `check`, content guide | #4 |
+| 2026-12-17 | S20 | No reports. Rules table agreed first (research edges except 3 that contradict the old order; inverse stay last; accento/apostrofo tickable, gate nothing). `units.json` (28 units, `requires`, `defaultOrder`), `curriculum.json` = stage → units; stage keys `cia…` and `inverse` vs `cluster` (no stored stage changed); core `units.ts` (`classSteps`, `taughtFromStage`, `withPrerequisites`/`withoutDependants`, `nextUnits`, `stageOpen`, `checkGraph`); content `classPack`, `computeUnits`, `thinUnits`; `GameDef.eligible(items, pack)`; setting `schoolUnits` (migrated from `position`); parent "What has her class done?" card (ticks + ⭐); golden test (12 stages: same pack, pools, sessions); e2e `units.spec.ts` (N L P R) | #40 |
 
 ## Handoff notes (latest first)
+- S20: her class's order = **steps** (`classSteps`): taught by default stage, then the ⭐ units, then the rest; `classPack` restages everything on them, so core pools/checks/games are unchanged. Step ids: a whole default stage keeps its id (default order = old ids, so `unlocked`/`checkWait`/`homeBars` still match), a partial group is `p+l`. Ticking new units can orphan `unlocked` (ignored by `playPosition`, by design). Use `getActivePack()` (class pack) and `getSchool()`/`classPosition()`, never the `position` setting (legacy, read only for migration). For S21's `masteredUnits`: content `computeUnits(word, pack.units)` gives an item's units (custom items: letters `sound:x` → unit `x`, syllables via their text).
 - S19b part 7: don't tag `v0.1.0` until the parents say the word review is done (their call, 2026-12-17). Then: word fixes if any → update `docs/releases/v0.1.0.md` (games, gaps, anything shipped since) → `git tag -a v0.1.0 -m "Parole v0.1.0 (M1)"` on main, ask before pushing → `gh release create v0.1.0 --notes-file docs/releases/v0.1.0.md`.
 - S19c: every session starts with `pnpm reports` (private key in git-ignored `tools/report-reader/.env`; the parents keep a copy). Report issues are public but sealed: close them with a PR reference only, never quote them. A report's round list comes from `round` events, so it works in test mode too. If the key is ever lost, `pnpm reports:keys --force` and redeploy: older reports become unreadable.
 - S19b part 6: sections 1–7 ticked. Clearing history is now scoped (last hour / today / everything) with one undo (`data/clearHistory.ts`; backup in settings key `clearBackup`, no Dexie version bump). Section 8 is the only thing left before the tag; S19c (reports) runs in parallel in its own worktree.
@@ -239,15 +241,16 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - S00: prototype = claude.ai artifact slug `011308fe-8d30-45dc-9202-194debf6cbad` (read with the claude-artifacts `read_artifact` tool). S01 saves it to `prototype/index.html`.
 
 ## Follow-ups (found during work, not yet scheduled)
+- Units with few words (`content:review` lists them): F (2), B (1), H (0: "ho", "ha" exist only in sentences), accento/apostrofo/frasi (0, on purpose). A class that ticks H alone gets no H words; add words in the next word-bank review.
+- Games open by stage (`stageOpen`: every unit before `minStage`, one of it). On a custom order some games wait longer than they need (Che lettera waits for M even if R/L were a pair; bdpq for every simple consonant). Per-game unit needs (`minUnits`) would be finer.
+- Research rule 2/10: sillabe inverse are taught early in some schemes; the default order keeps them last (no change for the default family). Revisit when the notebook pipeline (S32/S33) can tick units from photos.
 - Event log in M2: sync `events` and `reports` to Supabase (parent login) instead of GitHub issues; the dashboard can then show the week summary itself.
 - A report could attach a screenshot (not possible from a PWA without a share target; consider in M2).
 - Syllables with no picture word yet (no meet row, never a round prompt): su tu lo bu do vu ru zo pu. Add words (teacher review of the word bank) and they appear automatically. TO needs new takes if T should have it.
 - b d p q: q has one picture word ("quadro"); more qu- words would vary its rounds.
-- `packages/audio-assets` `checkManifest` test runs ~4.7 s against Vitest's 5 s limit and timed out once under full `pnpm check` load: raise its timeout or speed it up.
 - Il suono della lettera still has text `revealNote`s (mouth hints) after a win; consider a picture or nothing, like the hints.
 - The local parent view (S16) will move to / sync with `apps/parent` in M2; the notebook form then gets photo reading.
 - The parent "What each game trains" tip is the prototype's text (asked to port it exactly); it doesn't name the 4 new games yet.
-- Che lettera picks partners per word stage via a static `italianPack` in `games/shared.ts`; when a second language arrives, `eligible` needs the active pack (extend `GameDef.eligible` with the pack).
 - e2e downloads all 825 clip files in every test (~5–10 s each); if CI gets slow, share a warmed browser context or serve a smaller test manifest.
 - The calm phrase `bravissima-calma` text lives twice (child `it.json` `calm.done` and `tools/audio/src/phrases.ts`); a test could keep them in step.
 - M2 sync (S29/S30): a parent's clear deletes attempt rows that may already be on the server, and undo puts them back. Sync must carry clears (a deletion with the cleared ids) and undos, or the server copy and the phone disagree.

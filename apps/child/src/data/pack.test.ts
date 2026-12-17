@@ -3,7 +3,8 @@ import { buildSession, type CurriculumPosition, createRng, emptyProgress } from 
 import { describe, expect, it } from 'vitest';
 import type { NotebookWord } from './db';
 import { createLocalWordsRepo } from './localWords';
-import { getActivePack, getHardWords, mergeWords } from './pack';
+import { classPosition, getActivePack, getHardWords, getSchool, mergeWords } from './pack';
+import { createSettingsRepo } from './settings';
 import { dbOnce, testDb } from './testing';
 
 function word(id: string, over: Partial<NotebookWord> = {}): NotebookWord {
@@ -82,5 +83,48 @@ describe('mergeWords', () => {
       ['b', '!'],
       ['c', '📓'],
     ]);
+  });
+});
+
+describe('her class units (S20)', () => {
+  it('migrates the old class stage: its units, the newest being that stage', async () => {
+    const source = dbOnce();
+    const settings = createSettingsRepo(source);
+    await settings.set('position', { stageId: 's-t-n', setBy: 'parent', ts: 5 });
+    expect(await getSchool(settings)).toEqual({
+      taught: ['vowels', 'm', 'p', 'l', 's', 't', 'n'],
+      newest: ['s', 't', 'n'],
+      setBy: 'parent',
+      ts: 5,
+    });
+    const pack = await getActivePack(source);
+    expect(pack.curriculum).toEqual(loadLanguage('it').curriculum);
+    expect(classPosition(pack, await getSchool(settings)).stageId).toBe('s-t-n');
+  });
+
+  it('a new phone starts at the vowels', async () => {
+    expect(await getSchool(createSettingsRepo(dbOnce()))).toMatchObject({
+      taught: ['vowels'],
+      newest: ['vowels'],
+    });
+  });
+
+  it('ticked units win over the old stage and restage the words', async () => {
+    const source = dbOnce();
+    const settings = createSettingsRepo(source);
+    await settings.set('position', { stageId: 'clusters', setBy: 'parent', ts: 0 });
+    await settings.set('schoolUnits', {
+      taught: ['n', 'l', 'p', 'r'],
+      newest: ['r'],
+      setBy: 'parent',
+      ts: 9,
+    });
+    const school = await getSchool(settings);
+    expect(school.taught).toEqual(['vowels', 'p', 'l', 'n', 'r']);
+    const pack = await getActivePack(source);
+    expect(pack.curriculum.map((s) => s.id).slice(0, 5)).toEqual(['vowels', 'p+l', 'n', 'r', 'm']);
+    expect(classPosition(pack, school).stageId).toBe('r');
+    expect(pack.words.find((w) => w.id === 'rana')?.stage).toBe('r');
+    expect(pack.words.find((w) => w.id === 'mela')?.stage).toBe('m');
   });
 });

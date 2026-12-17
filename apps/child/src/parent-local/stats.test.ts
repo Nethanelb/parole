@@ -102,7 +102,7 @@ describe('levelRows (S18b)', () => {
       ...[1, 2, 3, 4].map(() => attempt({ itemId: 'mano', correctFirstTry: true })),
       attempt({ itemId: 'luna', correctFirstTry: true }),
     ];
-    expect(levelRows(computeProgress(log), words, games as never)).toEqual([
+    expect(levelRows(computeProgress(log), words, games as never, undefined)).toEqual([
       { gameId: 'quale-parola', level: 2 },
     ]);
   });

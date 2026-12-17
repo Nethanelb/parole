@@ -12,7 +12,7 @@ export const unaODueGame: ChildGame<UnaODueRound> = {
   icon: '👯',
   // Choosing a spelling of a word she hasn't met is not a sure win.
   allowsPreview: false,
-  eligible: (words) => eligible(words),
+  eligible: (words, pack) => eligible(words, pack),
   buildRound,
   View: UnaODueView,
 };

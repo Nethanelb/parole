@@ -8,7 +8,7 @@ import { Home, type HomeProps } from './Home';
 
 afterEach(cleanup);
 
-const curriculum = loadLanguage('it').curriculum;
+const pack = loadLanguage('it');
 const at = (stageId: string): CurriculumPosition => ({ stageId, setBy: 'parent', ts: 0 });
 const games: AnyGame[] = [
   demoGame,
@@ -21,7 +21,7 @@ function show(stageId: string, extra: Partial<HomeProps> = {}) {
       stars={7}
       {...extra}
       position={at(stageId)}
-      curriculum={curriculum}
+      pack={pack}
       updateReady={false}
       onUpdate={() => {}}
       games={games}
