@@ -2,8 +2,10 @@
  * Content rules that a schema can't express: unique ids, resolving references,
  * syllables that spell the word, emoji present, allowed letters, no duplicate pairs.
  */
-import type { LessonPack } from './schema';
-import { computeStage, untaughtKeys } from './stage';
+import { checkGraph } from '@parole/core';
+import type { CurriculumFileStage, LessonPack, UnitFile } from './schema';
+import { computeStage, STAGE_KEYS, untaughtKeys } from './stage';
+import { unitDefs } from './units';
 
 export interface ContentError {
   /** Where the problem is, e.g. `words[3]` or `relations.minimalPairs[2]`. */
@@ -109,8 +111,83 @@ export function validatePack(pack: LessonPack): ContentError[] {
     }
   });
   if (pack.curriculum.length > 0) checkStages(pack, stageOrder, err);
+  checkUnits(pack, err);
 
   return errors;
+}
+
+/**
+ * The two curriculum files agree: every stage lists known units, and every unit sits in
+ * exactly one stage.
+ */
+export function validateCurriculumFiles(
+  stages: readonly CurriculumFileStage[],
+  units: readonly UnitFile[],
+): ContentError[] {
+  const errors: ContentError[] = [];
+  const known = new Set(units.map((u) => u.id));
+  const seen = new Map<string, string>();
+  for (const st of stages) {
+    for (const id of st.units) {
+      const at = `curriculum "${st.id}"`;
+      if (!known.has(id)) errors.push({ path: at, message: `unknown unit "${id}"` });
+      const other = seen.get(id);
+      if (other) errors.push({ path: at, message: `unit "${id}" is also in stage "${other}"` });
+      seen.set(id, st.id);
+    }
+  }
+  for (const u of units) {
+    if (!seen.has(u.id)) errors.push({ path: `units "${u.id}"`, message: 'is in no stage' });
+  }
+  return errors;
+}
+
+/**
+ * The unit graph has no cycle and no prerequisite later in the default order, and the default
+ * order walks the stages in their order (so the default order gives the old stages back).
+ */
+function checkUnits(pack: LessonPack, err: (path: string, message: string) => void): void {
+  for (const message of checkGraph(unitDefs(pack))) err('units', message);
+  const stageOrder = new Map(pack.curriculum.map((st) => [st.id, st.order]));
+  let last = Number.NEGATIVE_INFINITY;
+  for (const u of pack.units) {
+    const order = stageOrder.get(u.stage) ?? Number.NEGATIVE_INFINITY;
+    if (order < last) {
+      err(
+        `units "${u.id}"`,
+        `default order puts it after a unit of a later stage than "${u.stage}"`,
+      );
+    }
+    last = Math.max(last, order);
+  }
+}
+
+/**
+ * Units with fewer than `min` words in the bank (empty units are skipped by sessions; these
+ * want words in a later word-bank review). Unit id → word count, in default order.
+ */
+export function thinUnits(pack: LessonPack, min: number): { id: string; words: number }[] {
+  const byUnit = new Map<string, number>(pack.units.map((u) => [u.id, 0]));
+  for (const w of pack.words) {
+    const st = pack.curriculum.find((s) => s.id === w.stage);
+    if (!st) continue;
+    // A word belongs to the latest unit of its stage that it needs.
+    for (const unit of lastUnits(w.text, pack, st.units)) {
+      byUnit.set(unit, (byUnit.get(unit) ?? 0) + 1);
+    }
+  }
+  return pack.units
+    .map((u) => ({ id: u.id, words: byUnit.get(u.id) ?? 0 }))
+    .filter((u) => u.words < min);
+}
+
+/** The units of `stageUnits` that the text needs. */
+function lastUnits(text: string, pack: LessonPack, stageUnits: readonly string[]): string[] {
+  const keys = new Set(text.split(/[^\p{L}]+/u).flatMap((t) => STAGE_KEYS[pack.lang](t)));
+  return pack.units
+    .filter((u) => stageUnits.includes(u.id))
+    .filter((u) => [...u.letters, ...u.patterns].some((k) => keys.has(k)))
+    .map((u) => u.id);
 }
 
 /** Stored stages equal computed ones, sentences only use earlier words, stages are full enough. */

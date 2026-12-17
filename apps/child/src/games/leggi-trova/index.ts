@@ -13,7 +13,7 @@ export const leggiTrovaGame: ChildGame<LeggiTrovaRound, SentenceItem> = {
   icon: '📖',
   allowsPreview: false,
   itemsFrom: 'custom',
-  eligible: (words) => eligible(words),
+  eligible: (words, pack) => eligible(words, pack),
   findItem,
   buildRound,
   View: LeggiTrovaView,

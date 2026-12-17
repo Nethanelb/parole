@@ -781,6 +781,32 @@
   font-weight: 700;
 }
 
+/* What has her class done? (S20): a unit chip, with its ⭐ when ticked. */
+.units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.units legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.unit {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.chip.star {
+  min-width: var(--tap);
+  padding: 6px 8px;
+}
+
 .emoji-choice {
   display: inline-flex;
   align-items: center;

@@ -12,7 +12,7 @@ export const faiRimaGame: ChildGame<FaiRimaRound> = {
   subtitleKey: 'games.fai-rima.subtitle',
   icon: '🎵',
   allowsPreview: true,
-  eligible: (items) => eligible(items),
+  eligible: (items, pack) => eligible(items, pack),
   buildRound,
   View: FaiRimaView,
 };

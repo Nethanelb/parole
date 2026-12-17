@@ -4,7 +4,7 @@
  * through `playClip`, and records what `onAnswer` reports.
  */
 import type { LessonPack, Word } from '@parole/content';
-import type { GameDef, Level, Progress, Rng, SkillId, TrackId } from '@parole/core';
+import type { GameDef, Level, PackWord, Progress, Rng, SkillId, TrackId } from '@parole/core';
 import type { ComponentType } from 'preact';
 import type { MessageKey } from '../i18n';
 
@@ -142,8 +142,13 @@ export interface MeetCard {
 export interface ChildGame<R extends Round = Round, I = Word> extends GameDef {
   track: TrackId;
   skill: SkillId;
-  /** Curriculum stage id from which the game appears on the home screen. */
+  /**
+   * Default curriculum stage from which the game appears on the home screen: once every unit of
+   * the earlier stages is reached and one of this stage's (core's `stageOpen`, S20).
+   */
   minStage: string;
+  /** Items this game plays; `pack` is the pack being played (her class's steps). */
+  eligible(items: readonly PackWord[], pack: LessonPack): PackWord[];
   titleKey: MessageKey;
   subtitleKey: MessageKey;
   /** An emoji. */

@@ -105,16 +105,52 @@ export const languageConfigSchema = z.object({
 });
 export type LanguageConfig = z.infer<typeof languageConfigSchema>;
 
-export const curriculumStageSchema = z.object({
+/**
+ * One unit of the curriculum (S20): a letter, a sound pattern or a spelling rule, taught as one
+ * block at school. Parents tick the units her class has done; `requires` are ticked with it.
+ */
+export const unitSchema = z.object({
+  id,
+  /** Italian, as the class says it ("C e G dure: CA CO CU, GA GO GU"). */
+  label: z.string().min(1),
+  /** Group in the parent list: vowels, consonants, hard-sounds, groups, last. */
+  block: z.enum(['vowels', 'consonants', 'hard-sounds', 'groups', 'last']),
+  /** Letters (stage keys) the unit teaches. */
+  letters: z.array(z.string()),
+  /** Sound patterns (stage keys) the unit teaches: `ca`, `chi`, `double`… */
+  patterns: z.array(z.string()),
+  /** Unit ids taught before this one (prerequisites). */
+  requires: z.array(id),
+  /** Position in the default order, when the class's order isn't known. */
+  defaultOrder: z.number().int().positive(),
+});
+export type UnitFile = z.infer<typeof unitSchema>;
+
+/** A unit as the pack holds it: plus the default stage it belongs to. */
+export const packUnitSchema = unitSchema.extend({ stage: id });
+export type Unit = z.infer<typeof packUnitSchema>;
+
+/** A default stage in `curriculum.json`: a group of units, in the old 12-stage order. */
+export const curriculumFileStageSchema = z.object({
   id,
   order: z.number().int().nonnegative(),
-  letters: z.array(z.string()),
-  patterns: z.array(z.string()),
+  /** The units this stage groups, in default order. */
+  units: z.array(id).min(1),
   label: z.string().min(1),
   /** The bank must hold at least this many words at this stage. */
   minWords: z.number().int().nonnegative().optional(),
   /** The bank must hold at least this many sentences at this stage. */
   minSentences: z.number().int().nonnegative().optional(),
+});
+export type CurriculumFileStage = z.infer<typeof curriculumFileStageSchema>;
+
+/**
+ * A curriculum stage as the pack holds it: a default stage, or one step of her class's order
+ * (`classPack`). `letters` and `patterns` are its units' keys, filled in on load.
+ */
+export const curriculumStageSchema = curriculumFileStageSchema.extend({
+  letters: z.array(z.string()),
+  patterns: z.array(z.string()),
 });
 export type CurriculumStage = z.infer<typeof curriculumStageSchema>;
 
@@ -128,6 +164,8 @@ export const lessonPackSchema = z.object({
   sentences: z.array(sentenceSchema),
   letters: z.array(letterSoundSchema),
   curriculum: z.array(curriculumStageSchema),
+  /** Every unit, in default order, with its default stage. */
+  units: z.array(packUnitSchema),
 });
 export type LessonPack = z.infer<typeof lessonPackSchema>;
 

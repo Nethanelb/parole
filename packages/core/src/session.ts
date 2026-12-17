@@ -34,9 +34,10 @@ export interface GameDef {
   id: GameId;
   /**
    * The words this game can play with (e.g. only words with a double letter). For
-   * `itemsFrom: 'custom'` it ignores the words and returns the game's own items.
+   * `itemsFrom: 'custom'` it ignores the words and returns the game's own items. `pack` is the
+   * pack being played (her class's steps as its curriculum), so own items can be staged on it.
    */
-  eligible(items: readonly PackWord[]): PackWord[];
+  eligible(items: readonly PackWord[], pack: SessionPack): PackWord[];
   /** Easy enough (listening, picture choice) for preview words. */
   allowsPreview: boolean;
   /** Default `words`. */
@@ -357,7 +358,7 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   if (game?.itemsFrom === 'custom') {
     // Custom items with a stage (sentences, letters) wait until she reaches it; games that
     // allow preview can show one item of the next stages, after a meet round.
-    const items = game.eligible(pack.words);
+    const items = game.eligible(pack.words, pack);
     const step = items.filter((w) => w.stage === position.stageId);
     const plan = buildCustomSession(reachedItems(items, pack, position), {
       length: game.sessionLength ?? length,
@@ -383,7 +384,9 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   const needOpts: NeedOptions = { skill: game?.skill, now: input.now };
   const weight = (w: PackWord) => itemNeed({ id: w.id, hard: hard.has(w.id) }, progress, needOpts);
 
-  const eligibleIds = new Set((game ? game.eligible(pack.words) : pack.words).map((w) => w.id));
+  const eligibleIds = new Set(
+    (game ? game.eligible(pack.words, pack) : pack.words).map((w) => w.id),
+  );
   const ok = (w: PackWord) => eligibleIds.has(w.id);
   const current = currentWords(pack, position).filter(ok);
   const currentIds = new Set(current.map((w) => w.id));

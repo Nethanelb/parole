@@ -11,7 +11,7 @@ test('the parent gate blocks a quick tap', async ({ page }) => {
   await expect(page.getByText('Keep holding the button for 3 seconds.')).toBeVisible();
   await page.waitForTimeout(3500);
   await expect(page.getByLabel(/plus/)).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Class stage' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /What has her class done/ })).toHaveCount(0);
 });
 
 test('a notebook word comes up in the next session as current, offline', async ({ page }) => {
@@ -31,9 +31,8 @@ test('a notebook word comes up in the next session as current, offline', async (
   expect(rounds.every((r) => r.role === 'current' || r.role === 'surewin')).toBe(true);
 });
 
-test('changing the class stage changes the preview words', async ({ page }) => {
+test('ticking her class units changes the preview words', async ({ page }) => {
   await openParent(page);
-  const stage = page.getByLabel('What is her class learning now?');
   const previewStages = async () =>
     new Set(
       (await planSessions(page, 'batti-sillabe'))
@@ -42,21 +41,34 @@ test('changing the class stage changes the preview words', async ({ page }) => {
         .map((r) => r.stage),
     );
 
-  await stage.selectOption('m-p-l');
-  await expect(page.getByText('Saved.')).toBeVisible();
+  // Migrated from the old class stage (s-t-n): the next two stages are previewed.
+  await expect(page.getByText('Her class is on:')).toBeVisible();
   const early = await previewStages();
   expect(early.size).toBeGreaterThan(0);
-  for (const s of early) expect(['s-t-n', 'r-d-f-v-b']).toContain(s);
+  for (const s of early) expect(['r-d-f-v-b', 'c-g-hard']).toContain(s);
 
-  await stage.selectOption('r-d-f-v-b');
+  // Hard C/G needs every simple consonant: ticking it ticks R D F V B too.
+  await page.getByRole('button', { name: /^C e G dure/ }).click();
+  await expect(page.getByText(/Also ticked, because it comes first: R, D, F, V, B/)).toBeVisible();
+  await page.getByRole('button', { name: /^This week: C e G dure/ }).click();
+  for (const u of ['S', 'T', 'N'])
+    await page.getByRole('button', { name: `This week: ${u}` }).click();
+  await expect(page.getByText('Saved.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^This week: C e G dure/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   const later = await previewStages();
   expect(later.size).toBeGreaterThan(0);
-  for (const s of later) expect(['c-g-hard', 'c-g-soft']).toContain(s);
+  for (const s of later) expect(['c-g-soft', 'ch-gh']).toContain(s);
 
-  // Saved for good: the stage survives a reload.
+  // Saved for good: the units survive a reload.
   await page.reload();
   await openParent(page);
-  await expect(page.getByLabel('What is her class learning now?')).toHaveValue('r-d-f-v-b');
+  await expect(page.getByRole('button', { name: /^C e G dure/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });
 
 test('her word album shows the words she met, offline', async ({ page }) => {

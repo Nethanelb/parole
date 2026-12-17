@@ -12,7 +12,10 @@ export interface ReportContext {
   /** Clips ready offline, or null if the app can't tell. */
   audio: { ready: number; total: number } | null;
   testMode: boolean;
+  /** The step her class is on (S20: a default stage id, or its units joined by `+`). */
   stageId: string;
+  /** The units her class has done, space separated. */
+  units?: string;
   /** Her step if checks moved her ahead of the class stage. */
   unlocked?: string;
   userAgent: string;
@@ -72,6 +75,7 @@ function deviceLines(ctx: ReportContext): string[] {
       ctx.testMode ? 'on' : 'off'
     }`,
     `- Class stage: ${ctx.stageId}${ctx.unlocked ? ` · her step: ${ctx.unlocked}` : ''}`,
+    ...(ctx.units ? [`- Class units: ${ctx.units}`] : []),
     `- Browser: ${ctx.userAgent}`,
   ];
 }

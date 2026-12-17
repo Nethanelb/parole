@@ -22,7 +22,7 @@ export const suonoLetteraGame: ChildGame<SuonoLetteraRound, SuonoLetteraItem> = 
   // Letters of the next stages come in through a meet round (core's custom preview).
   allowsPreview: true,
   itemsFrom: 'custom',
-  eligible: (words) => eligible(words),
+  eligible: (words, pack) => eligible(words, pack),
   findItem,
   buildRound,
   meetCard: (item, pack, variant) =>

@@ -65,7 +65,8 @@ describe('clipStageOrders', () => {
   });
 });
 
-describe('checkManifest', () => {
+// Each test hashes every clip file (~4.7 s alone): more room under a busy `pnpm check`.
+describe('checkManifest', { timeout: 30_000 }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'parole-audio-'));
   const bytes = silentMp3().bytes;
   const real = (file: string) => {

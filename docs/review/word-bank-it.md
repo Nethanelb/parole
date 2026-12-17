@@ -4,15 +4,20 @@
 
 Please check, for each word: is it right for a first-grade child, is the syllable split the one taught at school, and does the picture fit?
 The stage is worked out automatically: the first stage at which every letter and sound pattern in the word has been taught.
+Each stage groups one or more units (a letter, a sound or a spelling rule). Parents tick the units the class has done, in the class's own order; this sheet shows the default order.
 Mark corrections next to the word; "Checked" turns to yes once a teacher or parent has confirmed it.
 
 ## 1. Vocali: A E I O U (`vowels`)
+
+Units: Vocali: A E I O U
 
 Teaches: A, E, I, O, U
 
 No words at this stage.
 
 ## 2. M, P, L (`m-p-l`)
+
+Units: M · P · L
 
 Teaches: M, P, L
 
@@ -30,6 +35,8 @@ Teaches: M, P, L
 | piuma | piu-ma | 🪶 | no |
 
 ## 3. S, T, N (`s-t-n`)
+
+Units: S · T · N
 
 Teaches: S, T, N
 
@@ -55,6 +62,8 @@ Teaches: S, T, N
 | panino | pa-ni-no | 🥪 | no |
 
 ## 4. R, D, F, V, B (`r-d-f-v-b`)
+
+Units: R · D · F · V · B
 
 Teaches: R, D, F, V, B
 
@@ -93,6 +102,8 @@ Sentences:
 
 ## 5. C e G dure: CA CO CU, GA GO GU (`c-g-hard`)
 
+Units: C e G dure: CA CO CU, GA GO GU
+
 Teaches: C, G, ca, co, cu, ga, go, gu
 
 | Word | Syllables | Picture | Checked |
@@ -119,7 +130,9 @@ Sentences:
 
 ## 6. C e G dolci: CE CI, GE GI (`c-g-soft`)
 
-Teaches: ce, ci, ge, gi
+Units: C e G dolci: CE CI, GE GI · CIA CIO CIU, GIA GIO GIU
+
+Teaches: ce, ci, ge, gi, cia, cio, ciu, cie, gia, gio, giu, gie
 
 | Word | Syllables | Picture | Checked |
 |---|---|---|---|
@@ -141,6 +154,8 @@ Sentences:
 - 🍒 La regina ama le ciliegie
 
 ## 7. CHE CHI, GHE GHI (`ch-gh`)
+
+Units: H: ho, ha, hanno · CHE CHI, GHE GHI
 
 Teaches: H, che, chi, ghe, ghi
 
@@ -165,6 +180,8 @@ Sentences:
 
 ## 8. Z e QU (`z-q`)
 
+Units: Z · QU, CQU
+
 Teaches: Z, Q, qu
 
 | Word | Syllables | Picture | Checked |
@@ -186,6 +203,8 @@ Sentences:
 - 🧪 Lo zio ha una pozione
 
 ## 9. Doppie: palla, gatto (`doubles`)
+
+Units: Doppie: palla, gatto
 
 Teaches: double
 
@@ -218,6 +237,8 @@ Sentences:
 
 ## 10. GN, GLI, SCE SCI (`gn-gl-sc`)
 
+Units: GN · GLI · SCE SCI
+
 Teaches: gn, gli, sce, sci
 
 | Word | Syllables | Picture | Checked |
@@ -241,7 +262,9 @@ Sentences:
 
 ## 11. Gruppi di consonanti: BR, TR, ST, NT… (`clusters`)
 
-Teaches: cluster
+Units: Sillabe inverse e lettere ponte: AL, AR, IN, EM (albero, dente) · Gruppi di consonanti: TR, BR, PL, ST (treno, stella)
+
+Teaches: inverse, cluster
 
 | Word | Syllables | Picture | Checked |
 |---|---|---|---|
@@ -280,4 +303,18 @@ Sentences:
 
 ## 12. Frasi brevi (`sentences`)
 
+Units: Accento: papà, caffè · Apostrofo: l’ape, un’amica · Frasi brevi
+
 No words at this stage.
+
+## Units with fewer than 3 words
+
+Sessions skip a unit with no words; these could use more words in a later review.
+
+- Vocali: A E I O U (`vowels`): 0
+- F (`f`): 2
+- B (`b`): 1
+- H: ho, ha, hanno (`h`): 0
+- Accento: papà, caffè (`accento`): 0
+- Apostrofo: l’ape, un’amica (`apostrofo`): 0
+- Frasi brevi (`sentences`): 0

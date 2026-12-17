@@ -21,7 +21,7 @@ App: https://nethanelb.github.io/parole/ · version is shown at the bottom of th
 
 - [ ] Home → "Per mamma e papà": holding the button for less than 3 s says to keep holding; holding 3 s shows a sum in words.
 - [ ] A wrong answer to the sum gives a new sum; the right one opens the parent area (English).
-- [ ] **🏫 Class stage**: set the stage her class is on now. Back on home, the games for that stage show.
+- [ ] **🏫 What has her class done?**: tick the units her class has done and ⭐ this week's. Back on home, the games for those units show.
 - [ ] **📓 Notebook words**: add one word from her notebook (with "She wrote" filled in). It shows under "In her practice", and comes up in her next word-game session (shown as text, no recorded voice: that is expected).
 - [ ] **🔠 Letters**: CAPITALS is on by default; words in games show in capitals.
 - [ ] The page says Parole is a practice aid, not a diagnosis.
@@ -83,7 +83,7 @@ Still offline, test mode off, class stage at the vowels or M P L.
 
 - [ ] Turn **test mode off** (no "Prova" badge on home).
 - [ ] Section 4 stored your answers as hers: "🧪 Trying the games yourself" → **Clear practice history…** → **Today** (only today's answers go; her album, unlocked step, stage, mix and notebook words stay). **Everything** starts her from zero. Either way, **Undo the last clear** puts them back.
-- [ ] Set her **real class stage**.
+- [ ] Tick her **real class units** (⭐ this week's).
 - [ ] Airplane mode off.
 
 ## 7. She plays
@@ -96,7 +96,7 @@ Do this after the next change is merged (any PR; it deploys in about 6 minutes).
 
 - [ ] Open the app online: the banner "C'è una versione nuova ✨" appears. Tap "Aggiorna": the app reloads.
 - [ ] The version line in "📱 This device" shows the new date and commit.
-- [ ] Her stars, album stickers, class stage, notebook words and "Answers stored" count are all still there.
+- [ ] Her stars, album stickers, class units, notebook words and "Answers stored" count are all still there.
 - [ ] "📱 This device" shows **Sounds ready offline: N of N ✓** (it can take a minute after an update). Then airplane mode on: a game still plays its sounds (found 2026-12-16: an update left the phone silent offline).
 - [ ] Airplane mode again: the app still opens and plays (the update didn't break offline play).
 

@@ -2,10 +2,18 @@ import { loadLanguage } from '@parole/content';
 import { type CurriculumPosition, reachedItems } from '@parole/core';
 import { describe, expect, it } from 'vitest';
 import { demoGame } from './_demo';
-import { findGame, GAMES, gamesForTrack, stageReached, type TRACKS } from './registry';
+import {
+  findGame,
+  firstOpenStep,
+  GAMES,
+  gamesForTrack,
+  stageReached,
+  type TRACKS,
+} from './registry';
 import type { AnyGame } from './types';
 
-const curriculum = loadLanguage('it').curriculum;
+const base = loadLanguage('it');
+const { curriculum } = base;
 const at = (stageId: string): CurriculumPosition => ({ stageId, setBy: 'parent', ts: 0 });
 const late: AnyGame = { ...demoGame, id: 'dettato', track: 'parole', minStage: 'doubles' };
 
@@ -20,7 +28,7 @@ describe('registry', () => {
     const real = GAMES.filter((g) => g.id !== 'demo');
     expect(real).toHaveLength(13);
     const ids = (track: (typeof TRACKS)[number], stage: string) =>
-      gamesForTrack(track, at(stage), curriculum, real).map((g) => g.id);
+      gamesForTrack(track, at(stage), base, real).map((g) => g.id);
     expect(ids('ascolto', 'm-p-l')).toEqual(['quale-parola', 'batti-sillabe', 'robot-parla']);
     expect(ids('ascolto', 's-t-n')).toEqual([
       'quale-parola',
@@ -50,7 +58,7 @@ describe('registry', () => {
           (curriculum.find((s) => s.id === w.stage)?.order ?? 99) <=
           (curriculum.find((s) => s.id === g.minStage)?.order ?? -1),
       );
-      const items = reachedItems(g.eligible(words), pack, at(g.minStage));
+      const items = reachedItems(g.eligible(words, pack), pack, at(g.minStage));
       expect(items.length, g.id).toBeGreaterThanOrEqual(g.itemsFrom === 'custom' ? 4 : 2);
     }
   });
@@ -63,15 +71,30 @@ describe('registry', () => {
 
   it('hides games whose first stage is later than hers', () => {
     const games = [demoGame, late];
-    expect(gamesForTrack('ascolto', at('vowels'), curriculum, games)).toEqual([]);
-    expect(gamesForTrack('ascolto', at('m-p-l'), curriculum, games)).toEqual([demoGame]);
-    expect(gamesForTrack('parole', at('s-t-n'), curriculum, games)).toEqual([]);
-    expect(gamesForTrack('parole', at('doubles'), curriculum, games)).toEqual([late]);
-    expect(gamesForTrack('frasi', at('doubles'), curriculum, games)).toEqual([]);
+    expect(gamesForTrack('ascolto', at('vowels'), base, games)).toEqual([]);
+    expect(gamesForTrack('ascolto', at('m-p-l'), base, games)).toEqual([demoGame]);
+    expect(gamesForTrack('parole', at('s-t-n'), base, games)).toEqual([]);
+    expect(gamesForTrack('parole', at('doubles'), base, games)).toEqual([late]);
+    expect(gamesForTrack('frasi', at('doubles'), base, games)).toEqual([]);
   });
 
   it('treats unknown stages as not reached', () => {
-    expect(stageReached('m-p-l', at('nowhere'), curriculum)).toBe(false);
-    expect(stageReached('nowhere', at('m-p-l'), curriculum)).toBe(false);
+    expect(stageReached('m-p-l', at('nowhere'), base)).toBe(false);
+    expect(stageReached('nowhere', at('m-p-l'), base)).toBe(false);
+  });
+
+  it("opens games by units on her class's order (N L P R, no M)", async () => {
+    const { classPack } = await import('@parole/content');
+    const pack = classPack(base, { taught: ['vowels', 'n', 'l', 'p', 'r'], newest: ['r'] });
+    const real = GAMES.filter((g) => g.id !== 'demo');
+    const open = real.filter((g) => stageReached(g.minStage, at('r'), pack)).map((g) => g.id);
+    // Word games need any consonant; Che lettera (M/N) and Fai rima wait for M S T.
+    expect(open).toEqual(
+      expect.arrayContaining(['quale-parola', 'treno-sillabe', 'suono-lettera', 'dettato']),
+    );
+    expect(open).not.toContain('che-lettera');
+    expect(open).not.toContain('fai-rima');
+    // In test mode Che lettera plays at the first step where it opens: once M is reached.
+    expect(firstOpenStep('s-t-n', pack)).toBe('m');
   });
 });

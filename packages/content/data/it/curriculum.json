@@ -2,31 +2,27 @@
   {
     "id": "vowels",
     "order": 1,
-    "letters": ["a", "e", "i", "o", "u"],
-    "patterns": [],
+    "units": ["vowels"],
     "label": "Vocali: A E I O U"
   },
   {
     "id": "m-p-l",
     "order": 2,
-    "letters": ["m", "p", "l"],
-    "patterns": [],
+    "units": ["m", "p", "l"],
     "label": "M, P, L",
     "minWords": 10
   },
   {
     "id": "s-t-n",
     "order": 3,
-    "letters": ["s", "t", "n"],
-    "patterns": [],
+    "units": ["s", "t", "n"],
     "label": "S, T, N",
     "minWords": 10
   },
   {
     "id": "r-d-f-v-b",
     "order": 4,
-    "letters": ["r", "d", "f", "v", "b"],
-    "patterns": [],
+    "units": ["r", "d", "f", "v", "b"],
     "label": "R, D, F, V, B",
     "minWords": 10,
     "minSentences": 2
@@ -34,8 +30,7 @@
   {
     "id": "c-g-hard",
     "order": 5,
-    "letters": ["c", "g"],
-    "patterns": ["ca", "co", "cu", "ga", "go", "gu"],
+    "units": ["c-g-hard"],
     "label": "C e G dure: CA CO CU, GA GO GU",
     "minWords": 10,
     "minSentences": 2
@@ -43,8 +38,7 @@
   {
     "id": "c-g-soft",
     "order": 6,
-    "letters": [],
-    "patterns": ["ce", "ci", "ge", "gi"],
+    "units": ["c-g-soft", "cia-gia"],
     "label": "C e G dolci: CE CI, GE GI",
     "minWords": 10,
     "minSentences": 2
@@ -52,8 +46,7 @@
   {
     "id": "ch-gh",
     "order": 7,
-    "letters": ["h"],
-    "patterns": ["che", "chi", "ghe", "ghi"],
+    "units": ["h", "che-chi"],
     "label": "CHE CHI, GHE GHI",
     "minWords": 10,
     "minSentences": 2
@@ -61,8 +54,7 @@
   {
     "id": "z-q",
     "order": 8,
-    "letters": ["z", "q"],
-    "patterns": ["qu"],
+    "units": ["z", "qu"],
     "label": "Z e QU",
     "minWords": 10,
     "minSentences": 2
@@ -70,8 +62,7 @@
   {
     "id": "doubles",
     "order": 9,
-    "letters": [],
-    "patterns": ["double"],
+    "units": ["doubles"],
     "label": "Doppie: palla, gatto",
     "minWords": 10,
     "minSentences": 2
@@ -79,8 +70,7 @@
   {
     "id": "gn-gl-sc",
     "order": 10,
-    "letters": [],
-    "patterns": ["gn", "gli", "sce", "sci"],
+    "units": ["gn", "gli", "sce-sci"],
     "label": "GN, GLI, SCE SCI",
     "minWords": 10,
     "minSentences": 2
@@ -88,8 +78,7 @@
   {
     "id": "clusters",
     "order": 11,
-    "letters": [],
-    "patterns": ["cluster"],
+    "units": ["inverse", "clusters"],
     "label": "Gruppi di consonanti: BR, TR, ST, NT…",
     "minWords": 10,
     "minSentences": 2
@@ -97,8 +86,7 @@
   {
     "id": "sentences",
     "order": 12,
-    "letters": [],
-    "patterns": [],
+    "units": ["accento", "apostrofo", "sentences"],
     "label": "Frasi brevi"
   }
 ]

@@ -11,7 +11,7 @@ const real = GAMES.filter((g) => g.id !== 'demo');
 
 /** The item a game plays (custom items through `findItem`). */
 function firstItem(game: AnyGame): unknown {
-  const [w] = game.eligible(pack.words);
+  const [w] = game.eligible(pack.words, pack);
   if (!w) return undefined;
   return game.findItem ? game.findItem(w.id, pack) : w;
 }

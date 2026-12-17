@@ -4,7 +4,16 @@
  */
 import type { Attempt } from '@parole/core';
 import { audioReadiness } from '../audio';
-import { eventsRepo, type LogEvent, type ReportRow, reportsRepo, settingsRepo } from '../data';
+import {
+  classPosition,
+  eventsRepo,
+  getActivePack,
+  getSchool,
+  type LogEvent,
+  type ReportRow,
+  reportsRepo,
+  settingsRepo,
+} from '../data';
 import { buildProblemReport, buildWeekReport, type ReportContext } from './build';
 import { fitReport, issueBody, issueUrl, sealReport } from './send';
 
@@ -14,8 +23,9 @@ export const WEEK_MS = 7 * 24 * 60 * 60_000;
 const SUMMARY_CHARS = 60;
 
 export async function reportContext(version: string): Promise<ReportContext> {
-  const [position, unlocked, testMode, audio] = await Promise.all([
-    settingsRepo.get('position'),
+  const [pack, school, unlocked, testMode, audio] = await Promise.all([
+    getActivePack(),
+    getSchool(),
     settingsRepo.get('unlocked'),
     settingsRepo.get('testMode'),
     audioReadiness().catch(() => null),
@@ -25,7 +35,8 @@ export async function reportContext(version: string): Promise<ReportContext> {
     online: navigator.onLine,
     audio,
     testMode,
-    stageId: position.stageId,
+    stageId: classPosition(pack, school).stageId,
+    units: school.taught.join(' '),
     unlocked,
     userAgent: navigator.userAgent,
   };

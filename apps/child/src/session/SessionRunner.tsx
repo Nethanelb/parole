@@ -155,7 +155,7 @@ export function SessionRunner(props: SessionRunnerProps) {
   const words = useMemo(() => new Map(pack.words.map((w) => [w.id, w])), [pack]);
   // The easy item brought in after 2 misses must be one this game can play.
   const candidates = useMemo(
-    () => new Set(game.eligible(pack.words).map((w) => w.id)),
+    () => new Set(game.eligible(pack.words, pack).map((w) => w.id)),
     [game, pack],
   );
   const planned = plan[index];

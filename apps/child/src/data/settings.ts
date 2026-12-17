@@ -1,6 +1,11 @@
 /** Typed key/value settings with defaults. */
 import { loadLanguage } from '@parole/content';
-import { type CurriculumPosition, DEFAULT_MIX, type SessionMix } from '@parole/core';
+import {
+  type CurriculumPosition,
+  DEFAULT_MIX,
+  type SchoolUnits,
+  type SessionMix,
+} from '@parole/core';
 import { getDb, type ParoleDb } from './db';
 
 export interface Settings {
@@ -8,7 +13,16 @@ export interface Settings {
   childId: string;
   /** Random id for this phone, made on first run. */
   deviceId: string;
+  /**
+   * The class stage before S20 (one of the 12 default stages). Only read to make `schoolUnits`
+   * when the parents haven't ticked units yet (`getSchool`).
+   */
   position: CurriculumPosition;
+  /**
+   * What her class has done (S20): the units the parents ticked and this week's newest. Unset
+   * until they tick one: `getSchool` then derives it from `position`.
+   */
+  schoolUnits: SchoolRecord | undefined;
   mix: SessionMix;
   /** Word ids in her album at her last visit; stickers not in it get a "Nuovo!" badge. */
   album: string[];
@@ -49,6 +63,12 @@ export interface Settings {
 
 export type LetterCase = 'upper' | 'lower';
 
+/** Core's `SchoolUnits`, with who set it and when. */
+export interface SchoolRecord extends SchoolUnits {
+  setBy: CurriculumPosition['setBy'];
+  ts: number;
+}
+
 export type SettingKey = keyof Settings;
 
 /** The first curriculum stage of the base pack, set by nobody yet. */
@@ -61,6 +81,7 @@ function firstStage(): CurriculumPosition {
 
 const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Settings[K] } = {
   position: firstStage,
+  schoolUnits: () => undefined,
   mix: () => ({ ...DEFAULT_MIX }),
   album: () => [],
   storagePersisted: () => undefined,

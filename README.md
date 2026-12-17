@@ -25,9 +25,9 @@ Parole is a practice aid, not a diagnosis or treatment.
 3. Open Parole from the icon and wait for the download bar to finish (about 5 MB of recorded voices). From then on it works in airplane mode.
 4. When a new version is out, a banner says "C'è una versione nuova ✨" the next time the app is opened online: tap **Aggiorna**. Her progress is kept.
 
-### How to set her class stage
+### How to tell the app what her class has done
 
-A new phone starts at the vowels. Home → **Per mamma e papà** → hold the button 3 seconds → answer the sum → **🏫 Class stage**: pick what her class is learning now (for example "M, P, L"). The games and words follow that stage; new letters are previewed from the next stages. When she masters most of a stage, a game gives her a short "Sfida" and may move her ahead; "Set her back to the class stage" undoes that.
+A new phone starts at the vowels. Home → **Per mamma e papà** → hold the button 3 seconds → answer the sum → **🏫 What has her class done?**: tick every letter and sound her class has done, in her class's own order (N L P R first, or M P B L…). What a unit needs is ticked with it (hard C/G ticks the simple consonants), with a note. Mark ⭐ this week's units: new words come from those, earlier ones are reviewed, and the next units in the usual order are previewed. When she masters most of a step, a game gives her a short "Sfida" and may move her ahead; "Set her back to her class's step" undoes that. Phones that had a class stage before keep it, as ticked units. The units and their prerequisites are in `packages/content/data/it/units.json` ([rules](docs/architecture.md#units-and-her-classs-order-s20)).
 
 ### How to add notebook words
 
@@ -60,7 +60,7 @@ pnpm format    # format code with Biome
 pnpm test      # unit tests only (Vitest)
 pnpm deps      # dependency guard only
 pnpm content:check  # validate lesson content (data/<lang>/*.json)
-pnpm content:stages # write computed curriculum stages into words/sentences JSON
+pnpm content:stages # write computed default stages into words/sentences JSON (stages come from units.json + curriculum.json)
 pnpm content:review # regenerate docs/review/word-bank-it.md (teacher review sheet)
 pnpm audio:audition     # voice audition: 20 items in each TTS voice → tools/audio/audition/index.html
 pnpm audio:generate     # make every clip with the chosen voices (needs tools/audio/.env); skips unchanged ones

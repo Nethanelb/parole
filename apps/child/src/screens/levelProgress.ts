@@ -41,8 +41,11 @@ export function levelInfo(
   const nextStage = pack.curriculum.find((s) => s.id === nextId);
   const rows: GameLevel[] = [];
   for (const game of games) {
-    if (!stageReached(game.minStage, position, pack.curriculum)) continue;
-    const step = stepProgress(progress, stepItems(game.eligible(pack.words), position.stageId));
+    if (!stageReached(game.minStage, position, pack)) continue;
+    const step = stepProgress(
+      progress,
+      stepItems(game.eligible(pack.words, pack), position.stageId),
+    );
     if (step) rows.push({ game, step, waiting: checkWait[game.id] === position.stageId });
   }
   return {
@@ -52,7 +55,11 @@ export function levelInfo(
         ? {
             id: nextId,
             label: nextStage.label,
-            newGames: games.filter((g) => g.minStage === nextId),
+            newGames: games.filter(
+              (g) =>
+                !stageReached(g.minStage, position, pack) &&
+                stageReached(g.minStage, { ...position, stageId: nextId }, pack),
+            ),
           }
         : undefined,
     games: rows,

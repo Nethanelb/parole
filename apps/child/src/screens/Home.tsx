@@ -3,12 +3,12 @@
  * are hidden; in test mode every game shows), her stars, her word album, the next stage with its
  * new games, a bar per game towards its Sfida, the breathing corner and a link for the parents.
  */
-import type { CurriculumPosition, PackStage } from '@parole/core';
+import type { CurriculumPosition } from '@parole/core';
 import { Stars } from '@parole/ui';
 import { href, navigate } from '../app/router';
 import { UpdateBanner } from '../app/UpdateBanner';
 import { PreloadBar } from '../audio';
-import { GAMES, gamesForTrack, TRACKS } from '../games/registry';
+import { GAMES, gamesForTrack, type StagedPack, TRACKS } from '../games/registry';
 import type { AnyGame } from '../games/types';
 import { t } from '../i18n';
 
@@ -17,7 +17,8 @@ export interface HomeProps {
   /** A parent is testing: a small badge says nothing is being saved. */
   testMode?: boolean;
   position: CurriculumPosition;
-  curriculum: readonly PackStage[];
+  /** Her class's steps and the units (which games are open). */
+  pack: StagedPack;
   updateReady: boolean;
   onUpdate: () => void;
   /** Test seam; defaults to the registry. */
@@ -59,7 +60,7 @@ export function Home({
   stars,
   testMode = false,
   position,
-  curriculum,
+  pack,
   updateReady,
   onUpdate,
   games = GAMES,
@@ -71,7 +72,7 @@ export function Home({
     // first stage when hers is earlier).
     games: testMode
       ? games.filter((g) => g.track === track)
-      : gamesForTrack(track, position, curriculum, games),
+      : gamesForTrack(track, position, pack, games),
   })).filter((s) => s.games.length > 0);
   const next = level?.next;
 

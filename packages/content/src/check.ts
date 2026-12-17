@@ -7,14 +7,33 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SUPPORTED_LANGUAGES } from '@parole/core';
 import { z } from 'zod';
-import { RAW_PACKS } from './load';
+import { RAW_CURRICULA, RAW_PACKS } from './load';
 import { renderReview, reviewPath } from './review';
-import { lessonPackSchema } from './schema';
-import { formatErrors, validatePack } from './validate';
+import { curriculumFileStageSchema, lessonPackSchema, unitSchema } from './schema';
+import { buildCurriculum } from './units';
+import { formatErrors, validateCurriculumFiles, validatePack } from './validate';
 
 let failed = false;
 for (const lang of SUPPORTED_LANGUAGES) {
-  const parsed = lessonPackSchema.safeParse(RAW_PACKS[lang]);
+  const stages = curriculumFileStageSchema.array().safeParse(RAW_CURRICULA[lang].curriculum);
+  const units = unitSchema.array().safeParse(RAW_CURRICULA[lang].units);
+  if (!stages.success || !units.success) {
+    failed = true;
+    const error = !stages.success ? stages.error : units.success ? undefined : units.error;
+    console.error(`[${lang}] curriculum or units have the wrong shape:`);
+    if (error) console.error(z.prettifyError(error));
+    continue;
+  }
+  const fileErrors = validateCurriculumFiles(stages.data, units.data);
+  if (fileErrors.length > 0) {
+    failed = true;
+    console.error(`[${lang}] curriculum error(s):\n${formatErrors(lang, fileErrors)}`);
+    continue;
+  }
+  const parsed = lessonPackSchema.safeParse({
+    ...RAW_PACKS[lang],
+    ...buildCurriculum(stages.data, units.data),
+  });
   if (!parsed.success) {
     failed = true;
     console.error(`[${lang}] content has the wrong shape:\n${z.prettifyError(parsed.error)}`);
@@ -39,7 +58,7 @@ for (const lang of SUPPORTED_LANGUAGES) {
   console.log(
     `[${lang}] OK: ${p.words.length} words, ${p.relations.minimalPairs.length} minimal pairs, ` +
       `${p.relations.rhymeGroups.length} rhyme groups, ${p.relations.doubles.length} doubles, ` +
-      `${p.sentences.length} sentences, ${p.letters.length} letters.`,
+      `${p.sentences.length} sentences, ${p.letters.length} letters, ${p.units.length} units.`,
   );
 }
 if (failed) process.exit(1);

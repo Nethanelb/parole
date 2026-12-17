@@ -1,11 +1,10 @@
 import { useRegisterSW } from 'virtual:pwa-register/preact';
-import { loadLanguage } from '@parole/content';
 import type { CurriculumPosition } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
 import { Album } from '../album/Album';
 import { Calm } from '../calm/Calm';
 import { getActivePack, getPlayPosition, progressRepo, settingsRepo } from '../data';
-import { findGame } from '../games/registry';
+import { findGame, type StagedPack } from '../games/registry';
 import { logEvent } from '../log';
 import { ParentLocal } from '../parent-local/ParentLocal';
 import { Home, type HomeLevel } from '../screens/Home';
@@ -14,11 +13,14 @@ import { PlayScreen } from '../session/PlayScreen';
 import { applyLetterCase } from './letterCase';
 import { navigate, useRoute } from './router';
 
-const curriculum = loadLanguage('it').curriculum;
+/** Before the home data loads: no steps, so no game shows yet. */
+const NO_STEPS: StagedPack = { curriculum: [], units: [] };
 
 interface HomeData {
   stars: number;
   position: CurriculumPosition;
+  /** Her class's steps: which games are open. */
+  steps: StagedPack;
   testMode: boolean;
   level: HomeLevel;
 }
@@ -42,7 +44,13 @@ async function loadHomeData(): Promise<HomeData> {
   const next = info.next
     ? { label: info.next.label, newGames: info.next.newGames.length }
     : undefined;
-  return { stars: progress.stars, position, testMode, level: { next, bars } };
+  return {
+    stars: progress.stars,
+    position,
+    steps: { curriculum: pack.curriculum, units: pack.units },
+    testMode,
+    level: { next, bars },
+  };
 }
 
 function useHomeData(active: boolean): HomeData | undefined {
@@ -119,7 +127,7 @@ export function App() {
           stars={home?.stars ?? 0}
           testMode={home?.testMode ?? false}
           position={home?.position ?? { stageId: '', setBy: 'auto', ts: 0 }}
-          curriculum={curriculum}
+          pack={home?.steps ?? NO_STEPS}
           level={home?.level}
           updateReady={updateReady}
           onUpdate={() => {

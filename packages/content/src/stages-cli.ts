@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SUPPORTED_LANGUAGES } from '@parole/core';
-import { curriculumStageSchema } from './schema';
+import { loadCurriculum } from './load';
 import { computeStage } from './stage';
 
 const written: string[] = [];
@@ -14,7 +14,7 @@ for (const lang of SUPPORTED_LANGUAGES) {
   const file = (name: string) =>
     fileURLToPath(new URL(`../data/${lang}/${name}.json`, import.meta.url));
   const read = (name: string): unknown => JSON.parse(readFileSync(file(name), 'utf8'));
-  const curriculum = curriculumStageSchema.array().parse(read('curriculum'));
+  const { curriculum } = loadCurriculum(lang);
   for (const name of ['words', 'sentences']) {
     const items = read(name) as { id: string; text: string; stage: string | null }[];
     let changed = 0;
