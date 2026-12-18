@@ -1,5 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/preact';
-import { type CurriculumPosition, canMoveOn, MAX_STEPS_AHEAD, nextStageId } from '@parole/core';
+import type { CurriculumPosition } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
 import { Album } from '../album/Album';
 import { Calm } from '../calm/Calm';
@@ -39,15 +39,8 @@ async function loadHomeData(): Promise<HomeData> {
     settingsRepo.get('homeBars'),
   ]);
   const position = positions.play;
-  const { plan } = await getLearningPlan(pack, progress, { remember: !testMode });
-  const canCheck = canMoveOn(
-    pack,
-    positions.classPos,
-    nextStageId(pack, position.stageId),
-    plan.sfida,
-    MAX_STEPS_AHEAD,
-  );
-  const info = levelInfo(pack, progress, position, checkWait, GAMES, canCheck);
+  const { sessions } = await getLearningPlan(pack, progress, { remember: !testMode });
+  const info = levelInfo(pack, progress, positions, checkWait, sessions, GAMES);
   const { bars, best: updated } = homeBars(info, best);
   if (updated !== best && !testMode) await settingsRepo.set('homeBars', updated);
   const next = info.next

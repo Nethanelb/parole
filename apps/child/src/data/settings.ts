@@ -3,6 +3,7 @@ import { loadLanguage } from '@parole/content';
 import {
   type CurriculumPosition,
   DEFAULT_MIX,
+  type GameSteps,
   type SchoolUnits,
   type SessionMix,
 } from '@parole/core';
@@ -48,6 +49,12 @@ export interface Settings {
    */
   unlocked: string | undefined;
   /**
+   * Each game's own step (S22d, core's `GameSteps`): set when that game's Sfida is passed, with
+   * the time, so only sessions since then count towards its next Sfida. A game plays at the
+   * latest of the class step, `unlocked` (the shared step from before S22d) and its own.
+   */
+  gameSteps: GameSteps;
+  /**
    * Games whose last check she didn't pass, with the step it was for: that game offers the
    * check again only after one normal session.
    */
@@ -92,6 +99,7 @@ const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Sett
   testMode: () => false,
   letterCase: () => 'upper',
   unlocked: () => undefined,
+  gameSteps: () => ({}),
   checkWait: () => ({}),
   homeBars: () => ({}),
   howToSeen: () => [],

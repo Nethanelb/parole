@@ -3,15 +3,7 @@
  * this device and the calm tips. Everything is read from and saved to this phone only.
  */
 import { type LessonPack, unitDefs } from '@parole/content';
-import {
-  type Attempt,
-  canMoveOn,
-  MAX_STEPS_AHEAD,
-  nextStageId,
-  nextUnits,
-  type Progress,
-  playPosition,
-} from '@parole/core';
+import { type Attempt, nextUnits, type Progress } from '@parole/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { applyLetterCase } from '../app/letterCase';
 import { APP_VERSION } from '../app/version';
@@ -25,6 +17,7 @@ import {
   getClassSchool,
   getHardWords,
   getLearningPlan,
+  getPositions,
   type HerPlan,
   type LastClear,
   type LetterCase,
@@ -33,6 +26,7 @@ import {
   type MissingClip,
   missingClipsRepo,
   type NotebookWord,
+  type Positions,
   progressRepo,
   type ReportRow,
   reportsRepo,
@@ -90,8 +84,10 @@ interface ParentData {
   audio: Readiness | null;
   testMode: boolean;
   letterCase: LetterCase;
-  /** The step she unlocked by passing checks (see core's `playPosition`). */
+  /** The step she unlocked by passing checks before S22d (see core's `playPosition`). */
   unlocked: string | undefined;
+  /** Her class's step and each game's (S22d). */
+  positions: Positions;
   /** Games whose Sfida she tried at a step and must play once before it comes back. */
   checkWait: Partial<Record<string, string>>;
   /** The clear of practice history that can be undone, if any. */
@@ -192,7 +188,9 @@ async function loadParentData(now: number): Promise<ParentData> {
   ]);
   const from = weekStart(now);
   const herPlan = await getLearningPlan(pack, progress, { now, remember: !testMode });
+  const positions = await getPositions(pack, now);
   return {
+    positions,
     pack,
     progress,
     herPlan,
@@ -253,7 +251,7 @@ export function ParentView({ onBack }: { onBack: () => void }) {
 
   const { pack, progress } = data;
   const classPos = classPosition(pack, data.classSchool);
-  const play = playPosition(pack, classPos, data.unlocked, MAX_STEPS_AHEAD);
+  const play = data.positions.play;
   const { herPlan } = data;
   const stepLabel = (id: string) => pack.curriculum.find((s) => s.id === id)?.label ?? id;
   const unitLabel = (id: string) => pack.units.find((u) => u.id === id)?.label ?? id;
@@ -296,9 +294,16 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         nextLabels={nextUnits(unitDefs(pack), data.school.taught, 3).map(unitLabel)}
         aheadLabel={play.stageId !== classPos.stageId ? stepLabel(play.stageId) : undefined}
         onSetBack={() => {
-          setData({ ...data, unlocked: undefined, checkWait: {} });
-          Promise.all([settingsRepo.set('unlocked', undefined), settingsRepo.set('checkWait', {})])
-            .then(() => setStageSaved(true))
+          Promise.all([
+            settingsRepo.set('unlocked', undefined),
+            settingsRepo.set('gameSteps', {}),
+            settingsRepo.set('checkWait', {}),
+          ])
+            .then(() => getPositions(pack))
+            .then((positions) => {
+              setData((d) => d && { ...d, unlocked: undefined, checkWait: {}, positions });
+              setStageSaved(true);
+            })
             .catch(warn('set her step back'));
         }}
         onChange={(units) => {
@@ -312,8 +317,18 @@ export function ParentView({ onBack }: { onBack: () => void }) {
             .then(() => Promise.all([getActivePack(), getClassSchool()]))
             .then(async ([fresh, cls]) => {
               const plan = await getLearningPlan(fresh, progress, { remember: !data.testMode });
+              const positions = await getPositions(fresh);
               if (seq === schoolSeq.current)
-                setData((d) => d && { ...d, pack: fresh, classSchool: cls.school, herPlan: plan });
+                setData(
+                  (d) =>
+                    d && {
+                      ...d,
+                      pack: fresh,
+                      classSchool: cls.school,
+                      herPlan: plan,
+                      positions,
+                    },
+                );
               setStageSaved(true);
             })
             .catch(warn('save her class units'));
@@ -331,21 +346,8 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         wideGapNote={herPlan.wideGapNote}
       />
       <NextLevelCard
-        info={levelInfo(
-          pack,
-          progress,
-          play,
-          data.checkWait,
-          GAMES,
-          canMoveOn(
-            pack,
-            classPos,
-            nextStageId(pack, play.stageId),
-            herPlan.plan.sfida,
-            MAX_STEPS_AHEAD,
-          ),
-        )}
-        stageLabel={stepLabel(play.stageId)}
+        info={levelInfo(pack, progress, data.positions, data.checkWait, herPlan.sessions)}
+        stepLabel={stepLabel}
       />
       <ProgressCard
         skills={skillRows(progress)}

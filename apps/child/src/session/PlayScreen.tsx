@@ -11,8 +11,8 @@ import {
   buildSession,
   canMoveOn,
   checkPassed,
-  checkReady,
   createRng,
+  gameLadder,
   MAX_STEPS_AHEAD,
   nextStageId,
   type PlannedRound,
@@ -20,6 +20,7 @@ import {
   type Rng,
   sessionWentBadly,
   stepItems,
+  stepsBehind,
 } from '@parole/core';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { navigate } from '../app/router';
@@ -33,7 +34,7 @@ import {
   progressRepo,
   settingsRepo,
 } from '../data';
-import { firstOpenStep, stageReached } from '../games/registry';
+import { stepForGame } from '../games/registry';
 import type { AnyGame, PlayClip, PlaySequence } from '../games/types';
 import { t } from '../i18n';
 import { logEvent } from '../log';
@@ -51,8 +52,10 @@ export interface Loaded {
   check?: { stageId: string; next: string };
   /** Her first session of this game: show its "how to play" demo first. */
   showHowTo?: boolean;
-  /** Her pace is slow (S22): rounds play one level easier. */
+  /** Her pace is slow (S22) or this game is paused (S22d): rounds play one level easier. */
   easier?: boolean;
+  /** Steps an item is behind this game's step (core's `stepsBehind`): review plays harder. */
+  behind?: (itemId: string) => number;
 }
 
 /**
@@ -117,27 +120,31 @@ export async function loadSession(
     settingsRepo.get('testMode'),
     settingsRepo.get('checkWait'),
   ]);
-  const herPosition = positions.play;
-  // Test mode shows every game: one she hasn't reached plays at the first step where it opens.
-  const position =
-    testMode && !stageReached(game.minStage, herPosition, pack)
-      ? { ...herPosition, stageId: firstOpenStep(game.minStage, pack) ?? game.minStage }
-      : herPosition;
+  // S22d: each game plays at its own step (test mode too: a game not open yet plays where it opens).
+  const position = stepForGame(game, positions.game(game.id), pack);
   if (!testMode) tryAttempts.length = 0;
   const progress = tryAttempts.reduce((p, a) => applyAttempt(p, a), stored);
   const rng = createRng(seed);
   // S22: the gap between the class and her, and her pace, shape the session.
-  const { plan: learning } = await getLearningPlan(pack, progress, { now, remember: !testMode });
-  // Learn → play → check → move on: once most of this game's items at her step are mastered,
-  // the session is a check (unless she just tried one in this game and needs a play first).
-  // S22: only at gap 0, and at most one step past the class.
+  const herPlan = await getLearningPlan(pack, progress, { now, remember: !testMode });
+  const learning = herPlan.plan;
+  // S22d: learn → play → Sfida → move on, per game: after enough good sessions of this game at
+  // its step, with most of its items secure, the session is a Sfida (unless she just tried one
+  // here and needs a play first). At most one step past the class.
   const step = stepItems(game.eligible(pack.words, pack), position.stageId);
   const next = nextStageId(pack, position.stageId);
-  const moveOn = canMoveOn(pack, positions.classPos, next, learning.sfida, MAX_STEPS_AHEAD);
-  if (next && moveOn && checkWait[game.id] !== position.stageId && checkReady(progress, step)) {
+  const ladder = gameLadder(herPlan.sessions, game.id, positions.since(game.id), step, progress);
+  const moveOn = canMoveOn(pack, positions.classPos, next, true, MAX_STEPS_AHEAD);
+  if (next && moveOn && checkWait[game.id] !== position.stageId && ladder?.ready) {
     const plan = buildCheck(step, progress, rng, game.id);
     return { pack, progress, plan, rng, ids, testMode, check: { stageId: position.stageId, next } };
   }
+  // S22d: 2 weak sessions in a row pause this game: nothing new, rounds one level easier.
+  const paused = ladder?.paused ?? false;
+  const focus = paused ? { ...learning.session, newItems: 0, slow: true } : learning.session;
+  const stageOf = new Map(
+    game.eligible(pack.words, pack).map((w) => [w.id, w.source === 'notebook' ? null : w.stage]),
+  );
   const plan = buildSession({
     pack,
     progress,
@@ -150,13 +157,14 @@ export async function loadSession(
     meetNew: true,
     // For days unseen in the need score (an item she hasn't seen for days comes back).
     now,
-    focus: learning.session,
+    focus,
   });
   logEvent('plan', {
     game: game.id,
     mode: learning.mode,
     ...(learning.focus ? { focus: learning.focus } : {}),
     pace: learning.pace,
+    ...(paused ? { paused: true } : {}),
   });
   return {
     pack,
@@ -166,7 +174,8 @@ export async function loadSession(
     ids,
     testMode,
     showHowTo: await needsHowTo(game, testMode),
-    easier: learning.easier,
+    easier: learning.easier || paused,
+    behind: (id) => stepsBehind(pack, stageOf.get(id), position),
   };
 }
 
@@ -178,12 +187,19 @@ export async function saveSessionEnd(
   gameId: string,
   firstTries: readonly boolean[],
   check: Loaded['check'],
+  now = Date.now(),
 ): Promise<void> {
   await settingsRepo.set('lastSessionStruggled', sessionWentBadly(firstTries));
   const wait = { ...(await settingsRepo.get('checkWait')) };
   delete wait[gameId];
-  if (check && checkPassed(firstTries)) await settingsRepo.set('unlocked', check.next);
-  else if (check) wait[gameId] = check.stageId;
+  // S22d: a passed Sfida moves only this game; its next Sfida counts sessions from now.
+  if (check && checkPassed(firstTries)) {
+    const steps = await settingsRepo.get('gameSteps');
+    await settingsRepo.set('gameSteps', {
+      ...steps,
+      [gameId]: { stageId: check.next, since: now },
+    });
+  } else if (check) wait[gameId] = check.stageId;
   await settingsRepo.set('checkWait', wait);
 }
 
@@ -259,6 +275,7 @@ export function PlayScreen({ game }: { game: AnyGame }) {
       playSequence={players.playSequence}
       check={!!loaded.check}
       easier={loaded.easier}
+      behind={loaded.behind}
       showHowTo={loaded.showHowTo}
       onHowToDone={() =>
         void sawHowTo(game, loaded.testMode).catch((error: unknown) =>

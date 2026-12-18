@@ -268,12 +268,27 @@ Rules agreed with the parents on 2026-12-17 (research report rules 4, 8, 12, 13,
 | Consolidate (gap ≥ 2) | No preview. Word games: the current share is the **oldest** gap unit's words plus notebook words (a game with none of them keeps its usual current words). Custom games: those items weigh ×2 (`FOCUS_BOOST`). Gap > 3 for 14 days (`wideGapSince` setting, `trackWideGap`): a neutral note in the parent card. |
 | Pace | A session = one game's attempts < 10 min apart (`splitSessions`). **Slow** if her last 2 sessions are each < 80% first try, or ≥ half of the items first met in her last 5 sessions were missed at their next session (≥ 2 items), or her times on mastered items in the last 2 sessions are > 1.3× her earlier median for the same skill. **Fast** if her last 4 sessions are each ≥ 95% and review in them ≥ 90%. Slow wins. |
 | New items | Meets of never-met items (preview and `meetNewCurrent` together): 1 slow, 2 normal, 3 fast (`NEW_ITEMS`). Slow also halves the preview share (as `effectiveMix`) and plays rounds one level easier (`SessionRunner` `easier`). |
-| Sfida | Offered only at gap 0 and at most **1 step** past the class (`canMoveOn`); `playPosition(…, MAX_STEPS_AHEAD)` caps an older `unlocked`. The home "Sfida!" star and the parent card follow the same gate. |
+| Sfida | ~~Offered only at gap 0~~ (S22d: no longer gated by the gap, see below); at most **1 step** past the class (`canMoveOn`); `playPosition(…, MAX_STEPS_AHEAD)` caps an older `unlocked`. |
 | Confidence rules | Unchanged and still win: sure wins first and last, never 2 previews in a row, easy item after 2 misses. |
 
 App: `data/plan.ts` `getLearningPlan(pack, progress)` (attempts of the last 30 days for pace) is called by `PlayScreen` (passes `focus: plan.session` to `buildSession`, logs a `plan` event), the home bars and the parent area ("🧭 Her frontier and the class", `FrontierCard`: taught / assumed / solid / gap / unmeasured, the plan and pace in plain words, the "Which letter this week?" prompt after 14 days). The child's screens don't change.
 
 Simulated learners through the plan (`simulate.test.ts`): a stalled one whose class moves 2 units ahead gets consolidation on the oldest unit, no preview and at most 1 new item a session; a steady one grows with preview from the next 2 units only.
+
+## Each game its own pace (S22d)
+
+Rules agreed with the user on 2026-12-18 ([session file](sessions/S22d-game-pace.md)); numbers in `core/src/ladder.ts`.
+
+| Rule | What it means in code |
+|---|---|
+| Own step | `gameSteps` setting: `{ [gameId]: { stageId, since } }`, written when that game's Sfida is passed (`saveSessionEnd`). `gamePosition` = later of class step, legacy `unlocked`, own step, ≤ 1 past the class. App: `getPositions()` → `play` (furthest: which games are open), `game(id)`, `since(id)` (`stepSince`: own `since`, else the class's `ts`). Registry `stepForGame` lifts a game opened by another game's Sfida to its first open step. |
+| Ladder | `gameLadder(sessions, gameId, since, stepItems, progress)`: sessions from `splitSessions` (data `getLearningPlan` → `sessions`, last 30 days), only that game's, not Sfida sessions, ≥ 3 scored. Good ≥ 80%, great ≥ 95%. `sessionsOk` = 5 good or 4 great in a row; `ready` = `sessionsOk` + ≥ 80% of items secure (`isMastered`) + not paused. |
+| Bar | `Ladder.bar`: good/5 (or great run/4), capped at 0.9 until items are secure. `homeBars` keeps the best per game **and its step**. |
+| Pause | `gamePaused`: last 2 sessions each < 60%. PlayScreen: `newItems: 0`, `slow: true`, `easier`; logged in the `plan` event (`paused`). |
+| Harder review | `roundLevel(progress, id, { role, behind, easier })`: review/current rounds of an earlier step (`stepsBehind`, notebook words count 0) with no recent miss: +1 level per step, cap 3, then `easier` −1. SessionRunner gets `behind` from PlayScreen. |
+| Review pool | `buildSession`: earlier words she has played join the review pool even if never missed (drawn by `itemNeed`, so staleness brings back the longest unseen). |
+
+Strict mastery (S21) still decides album gold, Solid, units, the gap and consolidation.
 
 ## Word bank (S22b)
 

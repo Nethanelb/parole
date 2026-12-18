@@ -11,6 +11,7 @@ export * from './adaptive';
 export * from './adjust';
 export * from './clips';
 export * from './curriculum';
+export * from './ladder';
 export * from './lang';
 export * from './mastery';
 export * from './pace';

@@ -10,7 +10,7 @@ import type { Settings } from './settings';
 /** Settings a clear resets, because they follow from her answers. */
 const ALWAYS_RESET = ['lastSessionStruggled', 'checkWait', 'homeBars', 'wideGapSince'] as const;
 /** Reset only when everything is cleared (a partial clear keeps her album and unlocked step). */
-const FULL_RESET = ['album', 'unlocked'] as const;
+const FULL_RESET = ['album', 'unlocked', 'gameSteps'] as const;
 type ResetKey = (typeof ALWAYS_RESET)[number] | (typeof FULL_RESET)[number];
 
 const RESET_VALUES: { [K in ResetKey]: Settings[K] } = {
@@ -20,6 +20,7 @@ const RESET_VALUES: { [K in ResetKey]: Settings[K] } = {
   wideGapSince: undefined,
   album: [],
   unlocked: undefined,
+  gameSteps: {},
 };
 
 /** Settings-table key of the backup (not a `Settings` key: only this module reads it). */

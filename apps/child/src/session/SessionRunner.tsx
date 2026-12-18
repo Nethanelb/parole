@@ -12,12 +12,12 @@ import {
   checkPassed,
   clip,
   hidePicture,
-  itemLevel,
   type Level,
   LOWER_CASE_LEVEL,
   type PlannedRound,
   type Progress,
   type Rng,
+  roundLevel,
 } from '@parole/core';
 import { ColoredWord, Stars, TapButton } from '@parole/ui';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -93,8 +93,10 @@ export interface SessionRunnerProps {
   onHowToDone?: () => void;
   /** The session is a check ("Sfida"): a badge while playing, and the result at the end. */
   check?: boolean;
-  /** Her pace is slow (S22): every round plays one level easier. */
+  /** Her pace is slow (S22) or the game is paused (S22d): every round plays one level easier. */
   easier?: boolean;
+  /** Steps an item is behind the game's step: review rounds of earlier steps play harder (S22d). */
+  behind?: (itemId: string) => number;
 }
 
 type Phase = 'playing' | 'won' | 'end';
@@ -172,9 +174,14 @@ export function SessionRunner(props: SessionRunnerProps) {
     : undefined;
 
   // Her level for the item, from her results when the session started (fixed for the session,
-  // like the letter-sound speed). From level 3 the round is shown in lower case.
+  // like the letter-sound speed), harder for earlier steps (core's `roundLevel`). From level 3
+  // the round is shown in lower case.
   const level: Level = planned
-    ? (Math.max(1, itemLevel(props.progress, planned.itemId) - (props.easier ? 1 : 0)) as Level)
+    ? roundLevel(props.progress, planned.itemId, {
+        role: planned.role,
+        behind: props.behind?.(planned.itemId) ?? 0,
+        easier: props.easier,
+      })
     : 1;
   const lowerCase = !isMeet && level >= LOWER_CASE_LEVEL;
   // A check round at level ≥ 2 hides the picture: only reading gets it right (S18c).

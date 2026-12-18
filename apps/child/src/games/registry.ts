@@ -71,6 +71,20 @@ export function firstOpenStep(minStage: string, pack: StagedPack): string | unde
     .find((s) => stageReached(minStage, { stageId: s.id, setBy: 'auto', ts: 0 }, pack))?.id;
 }
 
+/**
+ * The step one game plays at (S22d): its own step (`ownStep`, data's `Positions.game`). A game
+ * that another game's Sfida opened, still below its own first step, plays at that first step.
+ */
+export function stepForGame(
+  game: Pick<AnyGame, 'minStage'>,
+  ownStep: CurriculumPosition,
+  pack: StagedPack,
+): CurriculumPosition {
+  if (stageReached(game.minStage, ownStep, pack)) return ownStep;
+  const first = firstOpenStep(game.minStage, pack);
+  return first ? { ...ownStep, stageId: first, setBy: 'auto' } : ownStep;
+}
+
 /** The games of a track she can play now: games not open at her step are hidden. */
 export function gamesForTrack(
   track: TrackId,

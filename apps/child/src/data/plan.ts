@@ -8,9 +8,11 @@ import {
   frontiers,
   type LearningPlan,
   learningPlan,
+  type PlayedSession,
   type Progress,
   schoolStale,
   sessionPace,
+  splitSessions,
   trackWideGap,
   wideGapNote,
 } from '@parole/core';
@@ -31,6 +33,8 @@ export interface HerPlan {
   stale: boolean;
   /** The gap has been wide for 2 weeks: the neutral note for the parents. */
   wideGapNote: boolean;
+  /** Her sessions of the last 30 days (core's `splitSessions`): each game's ladder (S22d). */
+  sessions: PlayedSession[];
 }
 
 /**
@@ -71,5 +75,6 @@ export async function getLearningPlan(
     assumed,
     stale: schoolStale(record, now),
     wideGapNote: wideGapNote(wide, now),
+    sessions: splitSessions(recent),
   };
 }
