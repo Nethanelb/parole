@@ -179,10 +179,30 @@ describe('rule: never both letters of a pair new in one session', () => {
     expect(heldItems(items, met, cfg, order).size).toBe(0);
   });
 
-  it('buildSession never meets or plays a held item, so b and d are never both new', () => {
+  it('buildSession never meets or previews a held item, so b and d are never both met new', () => {
     const game: GameDef = { id: 'quale-parola', eligible: (ws) => ws.slice(), allowsPreview: true };
     const held = heldItems(items, p1, cfg, order);
     for (let seed = 1; seed <= 100; seed++) {
+      const plan = buildSession({
+        pack,
+        progress: p1,
+        position: position('s3'),
+        rng: createRng(seed),
+        lastSessionStruggled: false,
+        game,
+        meetNew: true,
+        focus: { previewOk: () => true, newItems: 2, slow: false, held },
+      });
+      const introduced = plan.filter((r) => r.role === 'meet' || r.role === 'preview');
+      expect(introduced.length).toBeGreaterThan(0);
+      for (const r of introduced) expect(held.has(r.itemId)).toBe(false);
+      const fresh = new Set(introduced.flatMap((r) => lettersOf(r.itemId)));
+      expect(fresh.has('b') && fresh.has('d')).toBe(false);
+      // The session keeps its length: held words can still be played.
+      expect(plan.filter((r) => r.role !== 'meet')).toHaveLength(6);
+    }
+    // At the step that teaches them, held words still play, without a meet card.
+    for (let seed = 1; seed <= 30; seed++) {
       const plan = buildSession({
         pack,
         progress: p1,
@@ -193,9 +213,7 @@ describe('rule: never both letters of a pair new in one session', () => {
         meetNew: true,
         focus: { previewOk: () => true, newItems: 2, slow: false, held },
       });
-      const fresh = new Set(plan.flatMap((r) => lettersOf(r.itemId)));
-      expect(fresh.has('b') && fresh.has('d')).toBe(false);
-      for (const r of plan) expect(held.has(r.itemId)).toBe(false);
+      for (const r of plan.filter((x) => x.role === 'meet')) expect(held.has(r.itemId)).toBe(false);
     }
   });
 

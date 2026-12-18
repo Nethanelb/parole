@@ -115,8 +115,9 @@ export interface SessionFocus {
   /** Slowed pace: the preview share is halved, as after a session that went badly. */
   slow: boolean;
   /**
-   * Unmet items that teach a letter held back this session (S23 `heldItems`): never met,
-   * previewed or played, so no session meets both letters of a pair as new.
+   * Unmet items that teach a letter held back this session (S23 `heldItems`): never met or
+   * previewed (custom games, whose items are the letters themselves, leave them out), so no
+   * session meets both letters of a pair as new.
    */
   held?: ReadonlySet<string>;
   /** Custom games draw these `FOCUS_BOOST` times as often (a flagged voicing pair's letters). */
@@ -462,8 +463,11 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   const eligibleIds = new Set(
     (game ? game.eligible(pack.words, pack) : pack.words).map((w) => w.id),
   );
-  // Rule (S23): items that would meet a held-back letter stay out of the session.
-  const ok = (w: PackWord) => eligibleIds.has(w.id) && !focus?.held?.has(w.id);
+  const ok = (w: PackWord) => eligibleIds.has(w.id);
+  // Rule (S23): an item that would meet a held-back letter is never met or previewed. Word games
+  // can still play it (most words hold several letters: keeping them out emptied sessions).
+  const held = focus?.held;
+  const notHeld = (w: PackWord) => !held?.has(w.id);
   // Rule (S22): consolidating, the current share is the oldest unmastered unit (plus notebook
   // words); a game with none of its items plays the usual current words.
   const focusWords = focus?.focus
@@ -480,6 +484,7 @@ export function buildSession(input: SessionInput): PlannedRound[] {
       : previewWords(pack, position)
           .filter(ok)
           .filter(notCurrent)
+          .filter(notHeld)
           .filter((w) => previewOk(w.id));
   const previewIds = new Set(preview.map((w) => w.id));
   const review = reviewWords(pack, position, progress, hard)
@@ -561,7 +566,7 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   return meetNewCurrent(
     rounds,
     progress,
-    (id) => base.has(id),
+    (id) => base.has(id) && !held?.has(id),
     undefined,
     Math.min(MAX_NEW_MEETS, newItems - previewMeets),
   );
