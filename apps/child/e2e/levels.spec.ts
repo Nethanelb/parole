@@ -13,7 +13,9 @@ test('home shows the next stage and a bar towards the Sfida; the parent card has
 
   await openParent(page);
   await expect(page.getByRole('heading', { name: '📈 Next level' })).toBeVisible();
-  await expect(page.getByText('0 of 5 mastered (Sfida at 4). 4 more to go.')).toBeVisible();
+  await expect(
+    page.getByText('0 of 5 good sessions, 0 of 5 secure (needs 4). 5 more good sessions to go.'),
+  ).toBeVisible();
   await expect(page.getByTestId('next-games')).toContainText('Il robot parla');
 });
 

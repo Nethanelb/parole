@@ -13,9 +13,12 @@ import {
 import {
   type CurriculumPosition,
   driftSchool,
+  furthestPosition,
+  gamePosition,
   MAX_STEPS_AHEAD,
   normaliseSchool,
   playPosition,
+  stepSince,
   taughtFromStage,
 } from '@parole/core';
 import { getDb, type NotebookWord, type ParoleDb } from './db';
@@ -126,17 +129,29 @@ export async function getHardWords(source: () => ParoleDb = getDb): Promise<Set<
   return new Set(local.filter((w) => w.wrote.trim() !== '').map((w) => w.id));
 }
 
-/** Her class's step and the step she plays at (at most `MAX_STEPS_AHEAD` past the class). */
-export async function getPositions(
-  pack: LessonPack,
-  now = Date.now(),
-): Promise<{ classPos: CurriculumPosition; play: CurriculumPosition }> {
-  const [{ school }, unlocked] = await Promise.all([
+/** Her class's step, each game's step and the furthest step any game has reached. */
+export interface Positions {
+  classPos: CurriculumPosition;
+  /** The furthest step of any game (S22d): which games are open, the home's step. */
+  play: CurriculumPosition;
+  /** One game's step (core's `gamePosition`), at most `MAX_STEPS_AHEAD` past the class. */
+  game: (gameId: string) => CurriculumPosition;
+  /** When one game's current step began (core's `stepSince`). */
+  since: (gameId: string) => number;
+}
+
+/** Her class's step and the steps she plays at (at most `MAX_STEPS_AHEAD` past the class). */
+export async function getPositions(pack: LessonPack, now = Date.now()): Promise<Positions> {
+  const [{ school }, unlocked, steps] = await Promise.all([
     getClassSchool(settingsRepo, now),
     settingsRepo.get('unlocked'),
+    settingsRepo.get('gameSteps'),
   ]);
   const classPos = classPosition(pack, school);
-  return { classPos, play: playPosition(pack, classPos, unlocked, MAX_STEPS_AHEAD) };
+  const game = (id: string) => gamePosition(pack, classPos, unlocked, steps, id, MAX_STEPS_AHEAD);
+  const base = playPosition(pack, classPos, unlocked, MAX_STEPS_AHEAD);
+  const play = furthestPosition(pack, Object.keys(steps).map(game), base);
+  return { classPos, play, game, since: (id) => stepSince(steps, id, game(id)) };
 }
 
 /** The step she plays at in `pack`: the later of her class's step and the step she unlocked. */

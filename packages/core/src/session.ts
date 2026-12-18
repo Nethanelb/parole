@@ -458,6 +458,12 @@ export function buildSession(input: SessionInput): PlannedRound[] {
     .filter(ok)
     .filter(notCurrent);
   const earlier = earlierWords(pack, position).filter(ok).filter(notCurrent);
+  // Rule (S22d): earlier steps keep coming back, words she always got right too (drawn by need,
+  // so the ones unseen longest come first), not only missed, slow or due ones.
+  const reviewIds = new Set(review.map((w) => w.id));
+  review.push(
+    ...earlier.filter((w) => !reviewIds.has(w.id) && (progress.words[w.id]?.appearances ?? 0) > 0),
+  );
   // Rule (S21): the review share takes due items first (most overdue first), then by need.
   const due = dueItems(
     progress,

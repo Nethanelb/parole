@@ -15,6 +15,7 @@ export {
   getPlayPosition,
   getPositions,
   getSchool,
+  type Positions,
 } from './pack';
 export { requestPersistence } from './persist';
 export { getLearningPlan, type HerPlan } from './plan';

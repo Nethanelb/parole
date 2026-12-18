@@ -3,7 +3,7 @@ import { emptyProgress } from '@parole/core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { NotebookWord } from '../data';
-import { levelInfo } from '../screens/levelProgress';
+import { levelInfo, sameStep } from '../screens/levelProgress';
 import { FrontierCard, type FrontierCardProps } from './FrontierCard';
 import { LearningCard } from './LearningCard';
 import { LettersCard } from './LettersCard';
@@ -207,11 +207,15 @@ describe('LearningCard (S18c)', () => {
     const info = levelInfo(
       pack,
       emptyProgress(),
-      { stageId: 'vowels', setBy: 'parent', ts: 0 },
+      sameStep({ stageId: 'vowels', setBy: 'parent', ts: 0 }),
       {},
     );
-    render(<NextLevelCard info={info} stageLabel="Vocali: A E I O U" />);
-    expect(screen.getByText(/0 of 5 mastered \(Sfida at 4\)\. 4 more to go\./)).toBeTruthy();
+    render(<NextLevelCard info={info} stepLabel={() => 'Vocali: A E I O U'} />);
+    expect(
+      screen.getByText(
+        /0 of 5 good sessions, 0 of 5 secure \(needs 4\)\. 5 more good sessions to go\./,
+      ),
+    ).toBeTruthy();
     expect(screen.getByText('M, P, L')).toBeTruthy();
     expect(screen.getByTestId('next-games').textContent).toContain('Il robot parla');
   });

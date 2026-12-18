@@ -184,3 +184,40 @@ export function checkPassed(firstTries: readonly boolean[]): boolean {
 export function hidePicture(role: AttemptRole | undefined, level: Level): boolean {
   return role === 'check' && level >= CHECK_NO_PICTURE_LEVEL;
 }
+
+/**
+ * How many steps before `pos` an item's stage is (0 for her step, later stages, no stage or an
+ * unknown one).
+ */
+export function stepsBehind(
+  pack: SessionPack,
+  stage: string | null | undefined,
+  pos: CurriculumPosition,
+): number {
+  if (!stage) return 0;
+  const sorted = pack.curriculum.slice().sort((a, b) => a.order - b.order);
+  const item = sorted.findIndex((s) => s.id === stage);
+  const mine = sorted.findIndex((s) => s.id === pos.stageId);
+  return item >= 0 && mine >= 0 ? Math.max(0, mine - item) : 0;
+}
+
+/**
+ * Rule (S22d): a round's level. Her level for the item (`itemLevel`); a review or current round
+ * of an item from an earlier step (custom games call those `current`), with no recent miss, plays
+ * one level higher per step behind (up to 3), so earlier material gets harder as she moves on.
+ * Sure wins, meets, previews and checks keep her own level. `easier` (slow pace or a paused game) takes
+ * one level off. Never below 1.
+ */
+export function roundLevel(
+  progress: Progress,
+  itemId: string,
+  opts: { role?: AttemptRole; behind?: number; easier?: boolean } = {},
+): Level {
+  let level: number = itemLevel(progress, itemId);
+  const recentMiss = (progress.words[itemId]?.koRecent ?? 0) > 0;
+  const again = opts.role === 'review' || opts.role === 'current';
+  if (again && !recentMiss) level += opts.behind ?? 0;
+  level = Math.min(3, level);
+  if (opts.easier) level -= 1;
+  return Math.max(1, level) as Level;
+}

@@ -47,7 +47,7 @@ test('learn → play → check → move on: right answers make the next sessions
   context,
 }) => {
   test.setTimeout(300_000);
-  // Strict mastery (S21) takes 3 separate days with a gap: two sessions a day on days 0, 1, 3, 4…
+  // Two sessions a day on days 0, 1, 3, 4… (S22d: 4 great sessions bring the Sfida).
   // The browser's clock moves before each session is planned (timers keep running).
   const T0 = Date.UTC(2027, 0, 4, 11);
   // A brand-new learner at the vowels: the parents' phone test only ever showed A E I O U L P.
@@ -74,10 +74,11 @@ test('learn → play → check → move on: right answers make the next sessions
   expect(sessions[0]?.options.every((n) => n === 3)).toBe(true);
   expect(sessions[0]?.lower).toBe(0);
 
-  // Not on the first days: one or two days of right answers are not mastery.
+  // S22d: the Sfida comes after 4 great sessions (all right), not before.
   expect(sessions.slice(0, 4).every((x) => x.check === undefined)).toBe(true);
+  expect(sessions).toHaveLength(5);
 
-  // Once most vowels are mastered, the session is a short check, and passing it says so.
+  // Then the session is a short check, and passing it says so.
   const check = sessions.at(-1);
   expect(check?.check).toBe('passed');
   expect(check?.options).toHaveLength(5);

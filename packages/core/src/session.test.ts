@@ -632,3 +632,30 @@ describe('rule (S22): the learning plan shapes the session', () => {
     expect(count(focus)).toBeGreaterThan(count() * 1.3);
   });
 });
+
+describe('rule (S22d): earlier steps keep coming back', () => {
+  it('review draws earlier words she always got right, not only missed or due ones', () => {
+    // Every s1 and s2 word right twice today: none missed, none due (box 1 is due tomorrow).
+    const now = Date.UTC(2026, 11, 14, 18);
+    const log = pack.words
+      .filter((w) => w.stage === 's1' || w.stage === 's2')
+      .flatMap((w, i) => [
+        attempt({ itemId: w.id, ts: Date.UTC(2026, 11, 14, 8) + i * 60_000 }),
+        attempt({ itemId: w.id, ts: Date.UTC(2026, 11, 14, 9) + i * 60_000 }),
+      ]);
+    const progress = computeProgress(log);
+    let review = 0;
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const plan = buildSession({
+        pack,
+        progress,
+        position: position('s3'),
+        rng: createRng(seed),
+        lastSessionStruggled: false,
+        now,
+      });
+      review += plan.filter((r) => r.role === 'review').length;
+    }
+    expect(review).toBeGreaterThan(20);
+  });
+});
