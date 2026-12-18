@@ -34,9 +34,12 @@ export const lettersOf = (w: Word): string[] => Array.from(w.text.toLowerCase())
 /** Joins the tapped letters into the answer `onAnswer` reports. */
 export const spell = (letters: readonly string[]): string => letters.join('');
 
-/** Words with a picture and at most `MAX_LETTERS` letters. */
+/**
+ * Words with at most `MAX_LETTERS` letters, with or without a picture (S22b): she spells what she
+ * hears, so a word with no fitting picture plays with 👂 in its place.
+ */
 export function eligible(items: readonly PackWord[]): PackWord[] {
-  return items.filter((w) => isWord(w) && hasEmoji(w) && lettersOf(w).length <= MAX_LETTERS);
+  return items.filter((w) => isWord(w) && lettersOf(w).length <= MAX_LETTERS);
 }
 
 /**
@@ -76,8 +79,8 @@ export function buildRound(
     clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
     hintKey: 'games.dettato.hint',
     revealText: item.text,
-    emoji: noPicture ? NO_PICTURE : item.emoji,
-    picture: !noPicture,
+    emoji: noPicture || !hasEmoji(item) ? NO_PICTURE : item.emoji,
+    picture: !noPicture && hasEmoji(item),
     size: letters.length,
     tiles: shuffle(rng, tiles),
   };

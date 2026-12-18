@@ -38,10 +38,13 @@ describe('base pack (it)', () => {
     expect(new Set(sounds.values()).size).toBe(sounds.size);
   });
 
-  it('holds the prototype content plus the S05 bank', () => {
-    // 67 prototype words (50 reviewed) + 82 added in S05.
-    expect(pack.words).toHaveLength(149);
-    expect(pack.words.filter((w) => w.reviewed)).toHaveLength(50);
+  it('holds the prototype content, the S05 bank and the S22b word bank', () => {
+    // 67 prototype words (50 reviewed) + 82 added in S05, then the generated bank (tag `bank`).
+    const handMade = pack.words.filter((w) => !w.tags.includes('bank'));
+    expect(handMade).toHaveLength(149);
+    expect(handMade.filter((w) => w.reviewed)).toHaveLength(50);
+    expect(pack.words.length).toBeGreaterThanOrEqual(900);
+    expect(pack.words.slice(0, 149)).toEqual(handMade);
     expect(pack.relations.minimalPairs).toHaveLength(16);
     expect(pack.relations.rhymeGroups).toHaveLength(15);
     expect(pack.relations.doubles).toHaveLength(16);
@@ -109,8 +112,8 @@ describe('validatePack catches broken content', () => {
 
   it('unresolved sentence word ids', () => {
     const p = fixture();
-    p.sentences[0]?.wordIds.push('drago');
-    expect(messages(p).join()).toMatch(/unknown word id "drago"/);
+    p.sentences[0]?.wordIds.push('dragone');
+    expect(messages(p).join()).toMatch(/unknown word id "dragone"/);
   });
 
   it('syllables that do not spell the word', () => {

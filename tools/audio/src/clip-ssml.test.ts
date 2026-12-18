@@ -1,10 +1,52 @@
 import { loadLanguage } from '@parole/content';
 import { clip, requiredClips, UI_CLIP_KEYS } from '@parole/core';
 import { describe, expect, it } from 'vitest';
-import { clipSource, letterSound, pronunciationSchema, readPronunciation } from './clip-ssml';
+import {
+  autoIpaIds,
+  clipSource,
+  letterSound,
+  pronunciationSchema,
+  readPronunciation,
+} from './clip-ssml';
 import { UI_PHRASES } from './phrases';
 
 const pack = loadLanguage('it');
+
+describe('automatic IPA for the word bank (S22b)', () => {
+  const auto = autoIpaIds(pack);
+  const bankPicture = pack.words.find((w) => w.tags.includes('bank') && w.emoji !== '');
+
+  it('covers syllables only bank words need and bank words’ syl clips, nothing hand-made', () => {
+    expect(auto.has(clip.syllable('gna'))).toBe(true);
+    expect(auto.has(clip.syllable('ma'))).toBe(false);
+    expect(auto.has(clip.word('mano', 'syl'))).toBe(false);
+    expect(bankPicture).toBeDefined();
+    expect(auto.has(clip.word(bankPicture?.id ?? '', 'syl'))).toBe(true);
+    expect([...auto].every((id) => id.includes('/syllable/') || id.endsWith('/syl'))).toBe(true);
+  });
+
+  it('says them through IPA, a syllable with a Z in plain text', () => {
+    expect(clipSource(clip.syllable('gna'), pack, {}, 'it-IT', auto).ssml).toBe(
+      '<speak xml:lang="it-IT"><phoneme alphabet="ipa" ph="ɲa">gna</phoneme></speak>',
+    );
+    const syl = clipSource(
+      clip.word('lavagna', 'syl'),
+      pack,
+      {},
+      'it-IT',
+      new Set(['it/word/lavagna/syl']),
+    );
+    expect(syl.ssml).toContain('<phoneme alphabet="ipa" ph="ɲa">gna</phoneme>');
+    expect(syl.ssml).toContain('<break time="400ms"/>');
+    const z = clipSource(clip.syllable('raz'), pack, {}, 'it-IT', new Set(['it/syllable/raz']));
+    expect(z.ssml).toBe('<speak xml:lang="it-IT">raz</speak>');
+  });
+
+  it('an override in pronunciation.json still wins', () => {
+    const o = { 'it/syllable/gna': { ipa: 'ɲɲa' } };
+    expect(clipSource(clip.syllable('gna'), pack, o, 'it-IT', auto).ssml).toContain('ph="ɲɲa"');
+  });
+});
 
 describe('clipSource', () => {
   it('has SSML for every clip the Italian pack needs', () => {

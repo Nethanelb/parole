@@ -23,6 +23,9 @@
       "path": "tools/audio"
     },
     {
+      "path": "tools/wordbank"
+    },
+    {
       "path": "apps/child"
     },
     {

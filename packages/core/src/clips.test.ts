@@ -48,6 +48,19 @@ describe('requiredClips', () => {
   });
 });
 
+describe('requiredClips for a word with no picture (S22b)', () => {
+  it('has no syl clip (only picture games play it), but its syllables still have clips', () => {
+    const ids = requiredClips({
+      ...pack,
+      words: [{ id: 'pipa', syllables: ['pi', 'pa'], emoji: '' }],
+    });
+    expect(ids).toContain('it/word/pipa/normal');
+    expect(ids).toContain('it/word/pipa/slow');
+    expect(ids).not.toContain('it/word/pipa/syl');
+    expect(ids).toContain('it/syllable/pi');
+  });
+});
+
 describe('requiredClips with letters said by syllables', () => {
   it("adds a letter's bySyllables syllables, even ones no word or open syllable has", () => {
     const ids = requiredClips({

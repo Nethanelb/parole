@@ -21,9 +21,12 @@ export interface CostruisciRound extends Round {
 /** Joins syllables into the answer `onAnswer` reports, e.g. "ma-no". */
 export const joinSyllables = (syllables: readonly string[]): string => syllables.join('-');
 
-/** Words with a picture and at least 2 syllables. */
+/**
+ * Words with at least 2 syllables, with or without a picture (S22b): she builds what she hears,
+ * so a word with no fitting picture plays with 👂 in its place.
+ */
 export function eligible(items: readonly PackWord[]): PackWord[] {
-  return items.filter((w) => isWord(w) && hasEmoji(w) && w.syllables.length >= 2);
+  return items.filter((w) => isWord(w) && w.syllables.length >= 2);
 }
 
 /** A shuffle of the tiles that doesn't spell the word, when one exists. */
@@ -46,8 +49,8 @@ export function buildRound(item: Word, { rng, noPicture = false }: RoundContext)
     clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
     hintKey: 'games.costruisci-parola.hint',
     revealText: item.text,
-    emoji: noPicture ? NO_PICTURE : item.emoji,
-    picture: !noPicture,
+    emoji: noPicture || !hasEmoji(item) ? NO_PICTURE : item.emoji,
+    picture: !noPicture && hasEmoji(item),
     tiles,
     tileClipIds: Object.fromEntries(tiles.map((t) => [t.id, clip.syllable(t.text)])),
   };

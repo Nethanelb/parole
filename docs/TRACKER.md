@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1.5 (M1 works on her phone: checklist passed 2026-12-17; the `v0.1.0` tag waits for the parents' word review) |
-| Next session | **S22b** (a big word bank: about 1,000 words first), then S23; start with `pnpm reports`. When the parents finish the word review: tag `v0.1.0` (see Next prompt) |
+| Next session | **S22c** (pictograms for the word bank, ARASAAC), then S23; start with `pnpm reports`. When the parents finish the word review: tag `v0.1.0` (see Next prompt) |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
@@ -49,17 +49,17 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S22b (A big word bank, about 1,000 words first): docs/sessions/S22b-big-word-bank.md.
-Context from the last session: the app is very repetitive (149 words; M, B, F have 1–2 words). Agreed with the parents: pictures only where they fit (others play in reading/spelling games only), all audio downloaded at once, automatic filters plus a skim list per unit, unit mastery on a sample (S22's `masteredUnits` counts 80% of all items today), first batch about 1,000 words, thinnest units first. Start with `pnpm reports` and handle any reports first. The v0.1.0 tag still waits for my wife's word review of the existing 149 words: don't tag.
+Do session S22c (Pictograms for the word bank): docs/sessions/S22c-pictograms.md.
+Context from the last session: S22b added 844 bank words (993 in all, tag `bank`, `data/it/words-bank.json` made by `pnpm words:import` from `tools/wordbank/it/*.txt`); only 259 have a picture, so picture games still see few words. Agreed with the parents: ARASAAC pictograms (CC BY-NC-SA 4.0) where one fits, with credits and a skim list; emoji stay where they are. Units are now mastered on a sample (letters + 12 most-practised words). Start with `pnpm reports` and handle any reports first. The v0.1.0 tag still waits for my wife's word review of the 149 hand-made words: don't tag.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
-After S22b:
+After S22c:
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
 Do session S23 (Voicing and mirror confusions): docs/sessions/S23-confusions.md.
-Context from the last session: S22 added the learning plan (core `plan.ts`/`pace.ts`, app `getLearningPlan`): gap ≥ 2 consolidates the oldest unmastered unit with no preview, preview only from the next 2 units, new items per session by pace (1/2/3), Sfida only at gap 0. S23's "never both letters of a pair new in one session" belongs next to the new-item budget in `buildSession`/`SessionFocus`. Start with `pnpm reports` and handle any reports first. The v0.1.0 tag still waits for my wife's word review: don't tag.
+Context from the last session: S22 added the learning plan (new items per session by pace, `buildSession` `focus`); S22b a word bank of ~1,000 words (unit mastery on a sample); S22c pictograms. S23's "never both letters of a pair new in one session" belongs next to the new-item budget in `buildSession`/`SessionFocus`. Start with `pnpm reports` and handle any reports first. The v0.1.0 tag still waits for my wife's word review: don't tag.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -108,7 +108,8 @@ Based on [the grade 1 research report](research/italian-grade1-progression.md). 
 | S20 | [Units and their prerequisites (the class's own order)](sessions/S20-units-graph.md) | DONE |
 | S21 | [Strict mastery and spaced review](sessions/S21-mastery-review.md) | DONE |
 | S22 | [Two frontiers and the gap](sessions/S22-frontiers-gap.md) | DONE |
-| S22b | [A big word bank (about 1,000 words first)](sessions/S22b-big-word-bank.md) | NEXT |
+| S22b | [A big word bank (about 1,000 words first)](sessions/S22b-big-word-bank.md) | DONE |
+| S22c | [Pictograms for the word bank (ARASAAC)](sessions/S22c-pictograms.md) | NEXT |
 | S23 | [Voicing and mirror confusions](sessions/S23-confusions.md) | TODO |
 | S24 | [Fluency, daily dose, every game reads and spells](sessions/S24-fluency-dose.md) | TODO |
 | S25 | [Games: Scatole dei suoni, Vero o falso?](sessions/S25-games-scatole-vero.md) | TODO |
@@ -175,8 +176,12 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 | 2026-12-17 | S20 | No reports. Rules table agreed first (research edges except 3 that contradict the old order; inverse stay last; accento/apostrofo tickable, gate nothing). `units.json` (28 units, `requires`, `defaultOrder`), `curriculum.json` = stage → units; stage keys `cia…` and `inverse` vs `cluster` (no stored stage changed); core `units.ts` (`classSteps`, `taughtFromStage`, `withPrerequisites`/`withoutDependants`, `nextUnits`, `stageOpen`, `checkGraph`); content `classPack`, `computeUnits`, `thinUnits`; `GameDef.eligible(items, pack)`; setting `schoolUnits` (migrated from `position`); parent "What has her class done?" card (ticks + ⭐); golden test (12 stages: same pack, pools, sessions); e2e `units.spec.ts` (N L P R) | #40 |
 | 2026-12-17 | S21 | No reports. Rules table agreed first (all 4 recommended: production for words/built syllables, letters any game; Sfida = strict with any game; boxes move up only when due; slow = 1.5×). Core `mastery.ts` (`isMasteredStrict`, `masteredUnits`, `dayNumber`, `slowItems`) and `review.ts` (Leitner boxes, `dueItems`), folded in `progress.ts` (`PROGRESS_SHAPE` 3, `Progress.slow`); review share takes due items first; album gold, Solid, Sfida and bars use strict mastery; parent "Right, still slow"; content `unitItems`; simulated learners (`simulate.test.ts`); e2e `progression.spec.ts` moves the browser clock across days | #41 |
 | 2026-12-17 | S22 | No reports. Rules table agreed first (Sfida kept but gated: gap 0, ≤ 1 step past the class; stale school: prompt + slow drift, ≤ 2 assumed units; latency trigger included). Core `pace.ts` (`splitSessions`, `sessionPace`) and `plan.ts` (`frontiers`, `driftSchool`, `schoolStale`, `trackWideGap`, `learningPlan`); `buildSession` takes `focus` (consolidate the oldest gap unit, preview only from the next 2 units, new-item budget, slow pace); `playPosition` cap + `canMoveOn`; content `itemUnitsOf`; app `getClassSchool`/`getPositions`/`getLearningPlan`, runner `easier`, gated home star, parent "🧭 Her frontier and the class"; simulated learners through the plan; e2e `frontier.spec.ts` | #42 |
+| 2026-12-18 | S22b | No reports. Rules agreed first (sample = letters + 12 most-practised words; nouns, verbs, adjectives, short function words; Claude's candidates checked against a frequency list; pictograms moved to S22c). New `tools/wordbank` (`pnpm words:import`, `words:freq`: filters, deny/syllables/pictures lists, 45 per unit, import report) → 844 bank words (993 in all, 127 new emoji); content `syllabify`, `italianIpa`, `bankSample`, skim lists `docs/review/bank-it/`; core `unitSample`/`masteredUnits` on a sample, no `syl` clip without a picture; Dettato/Costruisci take picture-less words; audio from automatic IPA for new syllables and `syl` clips (2 listening rounds with the parents; il held out, girasole syl and Isabella ho/gli flagged); full run 5.5 min, ~200k SSML characters (about $3 of Azure), 19.2 MB in 3,701 files; test mode ships a bank sample; clip paths named like Windows devices get a trailing `_` (`con_.mp3`) | #44 |
 
 ## Handoff notes (latest first)
+- S22b: bank words live in `data/it/words-bank.json` (tag `bank`), **generated**: edit `tools/wordbank/it/*.txt` (candidates, deny, syllables, pictures) and run `pnpm words:import` then `pnpm content:review`. `MAX_PER_UNIT` (45, import-cli.ts) caps each unit; raise it for the next batch (665 wait). The 149 hand-made ids never change.
+- S22b: syllable clips and `syl` clips of bank words are spoken from automatic IPA (`autoIpaIds`, `italianIpa`): without it Azure read "gna" as G-N-A and "be" in English. Hand-made words keep their picked takes. Picture-less words get no `syl` clip (only picture games play it).
+- S22b: test mode (`--mode test`, e2e) ships the hand-made words + every 20th bank word (`bankSample`), so e2e downloads ~870 clips, not ~3,500. Vite needs `--configLoader runner` to import workspace TS in `vite.config.ts`.
 - S22: every session asks `getLearningPlan(pack, progress)` (data/plan.ts) and passes `focus: plan.session` to `buildSession`; without `focus` core behaves as before (old tests). Gap = ticked units she hasn't mastered; units with < 3 items (M, B, H…) and assumed (drifted) units never count. Consolidating = gap ≥ 2: no preview, current = oldest gap unit's words (+ notebook). A plan event is logged per session (`plan`: mode, focus, pace).
 - S22: drift: `getClassSchool()` adds up to 2 assumed units after 14+ days without a parent update; `getActivePack`/`getPositions` follow it, the UnitsCard still edits the stored ticks (`record`). e2e `setStage`/`startOffline` take the time the parents set the class (default now): a test that moves the browser clock must pass its own `T0`, or the class drifts.
 - S22: after the deploy her phone will likely show consolidation (strict mastery is new, so the gap is wide): expected. Check the parent card with the parents before tuning anything.
@@ -258,11 +263,12 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - S00: prototype = claude.ai artifact slug `011308fe-8d30-45dc-9202-194debf6cbad` (read with the claude-artifacts `read_artifact` tool). S01 saves it to `prototype/index.html`.
 
 ## Follow-ups (found during work, not yet scheduled)
-- S22 (→ S22b step 4): a unit is mastered at ≥ 80% of **all** its items (N 11, R 10, hard C/G 16, doppie 16, inverse 15): consolidating a big unit can take weeks. Tune `UNIT_MASTERED_SHARE` or count a sample of a unit's words once her log shows how long the gap stays wide. Pace thresholds (80% / 95%, 1.3× time) are starting values too.
+- S22b: units are mastered on a sample (letters + 12 most-practised words, `UNIT_SAMPLE`); tune it and the pace thresholds (80% / 95%, 1.3× time) from her log.
+- S22b: units still under 20 words: M 14, P 14, QU 15, H 3 (Italian has few). "il" waits out of the bank until the parents pick a take (the L was unclear); girasole's syllable clip is flagged ("gie" for "le"); ho and gli play Palmira only (Isabella flagged).
+- S22b: bank words have no minimal pairs, rhymes or Una o due relations yet; those games still use the hand-made sets.
 - S22: Il treno's `build:`/`read:` syllables are not in `unitItems`, so they don't count towards her frontier (letters and words do). Add them if syllable mastery should move the gap.
 - S21: custom-item games (letters, Il treno, sentences) have no review share, so Leitner boxes don't drive them yet (need + staleness still do). Consider a due bonus in `itemNeed` when tuning.
 - S21: the simulated steady learner needs ~10 days per unit (one random slip resets "last 3 right"); tune `MASTERY_*` from her real log once there are a few weeks of it. Words no production game can play (not eligible for Dettato or Costruisci) can never turn gold.
-- Units with few words (`content:review` lists them): F (2), B (1), H (0: "ho", "ha" exist only in sentences), accento/apostrofo/frasi (0, on purpose). A class that ticks H alone gets no H words; add words in the next word-bank review.
 - Games open by stage (`stageOpen`: every unit before `minStage`, one of it). On a custom order some games wait longer than they need (Che lettera waits for M even if R/L were a pair; bdpq for every simple consonant). Per-game unit needs (`minUnits`) would be finer.
 - Research rule 2/10: sillabe inverse are taught early in some schemes; the default order keeps them last (no change for the default family). Revisit when the notebook pipeline (S32/S33) can tick units from photos.
 - Event log in M2: sync `events` and `reports` to Supabase (parent login) instead of GitHub issues; the dashboard can then show the week summary itself.
@@ -278,6 +284,8 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - No Vitest coverage provider is installed (`@vitest/coverage-v8`); add one if we want coverage numbers in CI.
 
 ## Waiting on the parents (not code)
+- [ ] Skim the new words, one list per unit in `docs/review/bank-it/` (strike a word: add it to `tools/wordbank/it/deny.txt`, or tell Claude). Not blocking
+- [ ] Pick takes by ear for "il" (held out of the bank) and the syllable-by-syllable GIRASOLE
 - [ ] Sign in to GitHub once in Chrome on the phone used for reports (Send opens a new issue there), and save the report private key (`tools/report-reader/.env`, `PAROLE_REPORT_KEY=…`) in a password manager
 - [x] Voice audition with an Italian speaker (2026-12-15): Azure, Palmira primary + Isabella for words and sentences
 - [x] ~~Native speaker records the core ~100 words and the letter sounds~~: not needed for now, Palmira's TTS letter sounds are fine (parents, 2026-12-15); revisit if a clip gets flagged

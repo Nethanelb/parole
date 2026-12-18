@@ -1,0 +1,40 @@
+# Settled syllable splits for words where stress decides (S22b). Format: word = syl-la-bles
+# `pnpm words:import` lists new unsure words in docs/review/word-bank-import-it.md.
+# Settled by Claude from the usual school split (hiatus on a stressed I/U: zi-o, mi-o, du-e);
+# parents: correct any line and run `pnpm words:import`.
+mio = mi-o
+mia = mi-a
+mie = mi-e
+lui = lui
+suo = su-o
+sua = su-a
+sue = su-e
+tuo = tu-o
+tua = tu-a
+tue = tu-e
+due = du-e
+bue = bu-e
+via = vi-a
+vie = vi-e
+zia = zi-a
+zie = zi-e
+zii = zi-i
+addio = ad-di-o
+pausa = pau-sa
+flauto = flau-to
+dinosauro = di-no-sau-ro
+aria = a-ria
+sedia = se-dia
+sedie = se-die
+radio = ra-dio
+diario = dia-rio
+gabbia = gab-bia
+notizia = no-ti-zia
+notizie = no-ti-zie
+cuffia = cuf-fia
+scimmia = scim-mia
+scimmie = scim-mie
+anguria = an-gu-ria
+grazie = gra-zie
+spazio = spa-zio
+cetriolo = ce-trio-lo

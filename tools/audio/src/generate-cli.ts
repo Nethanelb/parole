@@ -96,7 +96,7 @@ console.log(
     `${stats.human} human, ${stats.failed.length} failed, ${removed} old files removed.`,
 );
 console.log(
-  `Audio total: ${(bytes / 1024 / 1024).toFixed(1)} MB in ${all.length} files (aim: under 15 MB). ` +
+  `Audio total: ${(bytes / 1024 / 1024).toFixed(1)} MB in ${all.length} files (parents agreed up to about 90 MB, S22b). ` +
     `${all.filter((r) => r.review === 'pending').length} pending review.`,
 );
 for (const o of stats.odd) console.warn(`  check: ${o.file} is ${o.durationMs} ms`);

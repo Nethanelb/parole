@@ -102,5 +102,37 @@
   "it/word/ape/syl": {
     "ssml": "<speak xml:lang=\"it-IT\"><phoneme alphabet=\"ipa\" ph=\"a\">a</phoneme><break time=\"400ms\"/><phoneme alphabet=\"ipa\" ph=\"pe\">pe</phoneme></speak>",
     "note": "Plain text sounded like \"ate\"; each syllable in IPA, picked by the parents, 2026-12-16 (S19b)"
+  },
+  "it/word/il/normal": {
+    "ipa": "il",
+    "note": "Parents' listening page, 2026-12-18 (S22b): plain text wrong (no note)"
+  },
+  "it/word/il/slow": {
+    "ipa": "il",
+    "note": "Parents' listening page, 2026-12-18 (S22b): plain text wrong (no note)"
+  },
+  "it/word/ho/normal": {
+    "ipa": "ɔ",
+    "note": "Parents' listening page, 2026-12-18 (S22b): normal clip wrong; slow and syllables were right"
+  },
+  "it/word/gli/normal": {
+    "ipa": "ʎi",
+    "note": "Parents' listening page, 2026-12-18 (S22b): Isabella said it wrong"
+  },
+  "it/word/sirena/normal": {
+    "ipa": "siˈrɛna",
+    "note": "Parents' listening page, 2026-12-18 (S22b): Palmira wrong, Isabella right"
+  },
+  "it/word/sirena/slow": {
+    "ipa": "siˈrɛna",
+    "note": "Parents' listening page, 2026-12-18 (S22b): Palmira wrong, Isabella right"
+  },
+  "it/word/aiuto/normal": {
+    "ipa": "aˈjuto",
+    "note": "Parents' listening page, 2026-12-18 (S22b): the final TO was not a clear O"
+  },
+  "it/word/aiuto/slow": {
+    "ipa": "aˈjuto",
+    "note": "Parents' listening page, 2026-12-18 (S22b): the final TO was not a clear O"
   }
 }

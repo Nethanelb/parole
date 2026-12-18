@@ -70,3 +70,39 @@ describe('against memorising answers (S18c)', () => {
     if ('emoji' in hidden) expect(hidden.emoji).toBe(NO_PICTURE);
   });
 });
+
+describe('a game never gets a word it can’t show (S22b)', () => {
+  /** Games where she hears the word and spells or builds it: they take words with no picture. */
+  const LISTENING = new Set(['dettato', 'costruisci-parola']);
+  const wordGames = real.filter((g) => g.itemsFrom !== 'custom');
+  const noPicture = pack.words.filter((w) => w.emoji === '');
+
+  it('the pack has words with no picture', () => {
+    expect(noPicture.length).toBeGreaterThan(100);
+  });
+
+  it.each(wordGames.filter((g) => !LISTENING.has(g.id)).map((g) => [g.id, g] as const))(
+    '%s (a picture game) only gets words with a picture',
+    (_id, game) => {
+      const words = game.eligible(pack.words, pack) as unknown as { id: string; emoji: string }[];
+      expect(words.length).toBeGreaterThan(0);
+      expect(words.filter((w) => w.emoji === '').map((w) => w.id)).toEqual([]);
+    },
+  );
+
+  it.each([...LISTENING].map((id) => [id, real.find((g) => g.id === id) as AnyGame] as const))(
+    '%s takes words with no picture and shows 👂 for them',
+    (_id, game) => {
+      const words = game.eligible(pack.words, pack) as unknown as { id: string; emoji: string }[];
+      const bare = words.filter((w) => w.emoji === '');
+      expect(bare.length).toBeGreaterThan(100);
+      for (const w of bare.slice(0, 20)) {
+        const round = game.buildRound(w, { pack, rng: createRng(1) }) as Round & {
+          emoji: string;
+        };
+        expect(round.emoji).toBe(NO_PICTURE);
+        expect(round.picture).toBe(false);
+      }
+    },
+  );
+});

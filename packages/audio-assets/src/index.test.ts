@@ -34,6 +34,10 @@ describe('file names', () => {
     expect(voiceSlug('it-IT-IsabellaMultilingualNeural')).toBe('isabella');
     expect(voiceSlug('it-IT-Neural2-A')).toBe('neural2-a');
     expect(clipFile('it/word/mano/normal')).toBe('clips/it/word/mano/normal.mp3');
+    // Windows device names get a trailing _ (S22b: the word and syllable "con").
+    expect(clipFile('it/syllable/con')).toBe('clips/it/syllable/con_.mp3');
+    expect(clipFile('it/word/con/slow')).toBe('clips/it/word/con_/slow.mp3');
+    expect(clipFile('it/word/cono/slow')).toBe('clips/it/word/cono/slow.mp3');
     expect(clipFile('it/word/mano/normal', 'it-IT-IsabellaNeural')).toBe(
       'clips/it/word/mano/normal.isabella.mp3',
     );

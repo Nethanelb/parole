@@ -1,0 +1,78 @@
+# Words never imported into the bank (S22b), one per line.
+# Parents: to remove a word from the app, add it here and run `pnpm words:import`
+# (then `pnpm content:review`). The import report counts denied words but never lists them.
+
+# Violence and weapons
+arma
+armi
+bomba
+bombe
+fucile
+pistola
+spada
+sparare
+spara
+uccidere
+uccide
+guerra
+battaglia
+lancia
+ascia
+sega
+seghe
+rapina
+ladro
+picchiare
+pugno
+coltello
+
+# Death and fear
+morto
+morta
+morte
+morire
+muore
+bara
+tomba
+cimitero
+funerale
+sangue
+vedova
+maremoto
+
+# Body (intimate) and toilet
+cacca
+pipì
+culo
+nudo
+nuda
+peto
+coscia
+
+# Insults and unkind words
+scemo
+scema
+stupido
+stupida
+cretino
+idiota
+pazzo
+pazza
+matto
+matta
+ciccione
+vacca
+zingaro
+odio
+odiare
+
+# Alcohol, smoking, drugs
+vino
+birra
+liquore
+sigaretta
+fumare
+coca
+
+# Slang with a second meaning
+palle

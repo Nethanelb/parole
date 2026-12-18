@@ -38,7 +38,17 @@ export function voiceSlug(voice: string): string {
 function asciiPath(id: string): string {
   return id
     .normalize('NFC')
-    .replace(/[^\x20-\x7e]/gu, (c) => `_u${(c.codePointAt(0) ?? 0).toString(16).padStart(4, '0')}`);
+    .replace(/[^\x20-\x7e]/gu, (c) => `_u${(c.codePointAt(0) ?? 0).toString(16).padStart(4, '0')}`)
+    .split('/')
+    .map(safeSegment)
+    .join('/');
+}
+
+/** Names Windows keeps for devices: `con.mp3` or a `con/` folder can't exist there (S22b: "con"). */
+const RESERVED = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/iu;
+
+function safeSegment(segment: string): string {
+  return RESERVED.test(segment) ? `${segment}_` : segment;
 }
 
 /** The file of a clip, relative to the package (and to the app's `audio/` folder). */

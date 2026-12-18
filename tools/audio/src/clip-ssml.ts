@@ -4,14 +4,15 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import type { LessonPack } from '@parole/content';
-import { UI_CLIP_KEYS, type UiClipKey } from '@parole/core';
+import { isBankWord, italianIpa, type LessonPack } from '@parole/content';
+import { requiredClips, UI_CLIP_KEYS, type UiClipKey } from '@parole/core';
 import { z } from 'zod';
 import type { ClipKind } from './config';
 import { UI_PHRASES } from './phrases';
 import {
   escapeXml,
   LETTER_SOUND_RATES,
+  SYLLABLE_BREAK_MS,
   sentence,
   speak,
   syllables,
@@ -95,12 +96,38 @@ function withIpa(ipa: string, text: string, rate: number, locale: string): strin
   );
 }
 
+/**
+ * Clips said through IPA with no override (S22b): the syllables only the word bank needs and
+ * the `syl` clips of bank words. Plain text made lone syllables come out as letter names
+ * ("gna" → G N A, "be" in English; parents, 2026-12-18). Clips the hand-made words and the
+ * letters need keep their text and the takes the parents picked. Italian only (`italianIpa`).
+ */
+export function autoIpaIds(pack: LessonPack): Set<string> {
+  if (pack.lang !== 'it') return new Set();
+  const handMade = new Set(
+    requiredClips({ ...pack, words: pack.words.filter((w) => !isBankWord(w)) }),
+  );
+  return new Set(
+    requiredClips(pack).filter(
+      (id) => !handMade.has(id) && (id.includes('/syllable/') || id.endsWith('/syl')),
+    ),
+  );
+}
+
+/** A syllable in IPA, or in plain text when it has a Z (TS or DZ: the spelling doesn't say). */
+function ipaPart(syllable: string): string {
+  return syllable.includes('z')
+    ? escapeXml(syllable)
+    : `<phoneme alphabet="ipa" ph="${escapeXml(italianIpa(syllable))}">${escapeXml(syllable)}</phoneme>`;
+}
+
 /** The SSML of one clip id from the pack, or an error saying why there is none. */
 export function clipSource(
   id: string,
   pack: LessonPack,
   overrides: Pronunciation = {},
   locale = `${pack.lang}-${pack.lang.toUpperCase()}`,
+  autoIpa: ReadonlySet<string> = new Set(),
 ): ClipSource {
   const [lang, kind, key, variant] = id.split('/');
   if (lang !== pack.lang) throw new Error(`${id}: not a ${pack.lang} clip`);
@@ -112,6 +139,7 @@ export function clipSource(
   let rate = 100;
   let ssml: string;
   let label: string;
+  let parts: readonly string[] = [];
   switch (kind) {
     case 'word': {
       const w = pack.words.find((x) => x.id === key) ?? fail('no such word');
@@ -124,6 +152,7 @@ export function clipSource(
         ssml = word(text, rate, locale);
         label = `${text} (slow)`;
       } else if (variant === 'syl') {
+        parts = w.syllables;
         ssml = syllables(w.syllables, locale);
         label = w.syllables.join(' · ');
       } else return fail('unknown word variant');
@@ -173,6 +202,11 @@ export function clipSource(
       return fail('unknown clip kind');
   }
   const o = overrides[id];
+  if (!o && autoIpa.has(id)) {
+    if (kind === 'syllable') ssml = speak(ipaPart(text), locale);
+    else if (kind === 'word' && variant === 'syl')
+      ssml = speak(parts.map(ipaPart).join(`<break time="${SYLLABLE_BREAK_MS}ms"/>`), locale);
+  }
   if (o && 'ssml' in o) {
     unwrapSpeak(o.ssml); // throws if it isn't one <speak> document
     ssml = o.ssml;
