@@ -1,7 +1,7 @@
 import { loadLanguage, type Word } from '@parole/content';
 import { createRng } from '@parole/core';
 import { describe, expect, it } from 'vitest';
-import { buildRound, eligible, pairsOf } from './round';
+import { buildRound, contrastAnswers, eligible, pairsOf, THROAT_CUE } from './round';
 
 const pack = loadLanguage('it');
 const word = (id: string): Word => {
@@ -63,5 +63,41 @@ describe('levels (S18b)', () => {
       expect(names).toContain(w.text);
       expect(names.some((n) => pair.includes(n ?? ''))).toBe(true);
     }
+  });
+});
+
+describe('quale-parola contrast rounds (S23)', () => {
+  it('only real pack words are answers; nonwords never', () => {
+    const answers = contrastAnswers(pack, ['B/P']);
+    expect(answers.get('pera')).toBe('B/P');
+    expect(answers.get('palla')).toBe('B/P');
+    expect(answers.get('balla')).toBe('B/P');
+    expect(answers.has('bera')).toBe(false);
+    expect(contrastAnswers(pack, ['D/T']).has('pera')).toBe(false);
+  });
+
+  it('both spellings written, no pictures, the pair recorded, the throat cue after a miss', () => {
+    const round = buildRound(word('pera'), { pack, rng: createRng(1), contrast: 'B/P' });
+    expect(round.choices.map((c) => c.label).sort()).toEqual(['bera', 'pera']);
+    expect(round.choices.every((c) => c.emoji === '')).toBe(true);
+    expect(round.picture).toBe(false);
+    expect(round.pair).toBe('B/P');
+    expect(round.correctId).toBe('pera');
+    expect(round.hintShow?.emoji).toBe(THROAT_CUE);
+    expect(round.hintClipIds).toContain('it/form/bera/slow');
+    expect(round.hintClipIds).toContain('it/word/pera/slow');
+    expect(round.hintClipIds?.at(-1)).toBe('it/ui/gola-vibra');
+  });
+
+  it('two real words: the other is a pack word with its own clips', () => {
+    const round = buildRound(word('topo'), { pack, rng: createRng(2), contrast: 'D/T' });
+    expect(round.choices.map((c) => c.id).sort()).toEqual(['dopo', 'topo']);
+    expect(round.hintClipIds).toContain('it/word/dopo/slow');
+  });
+
+  it('a word with no contrast for the pair plays a normal round', () => {
+    const round = buildRound(word('lana'), { pack, rng: createRng(1), contrast: 'B/P' });
+    expect(round.pair).toBeUndefined();
+    expect(round.choices.some((c) => c.id === 'luna' || c.id === 'lama')).toBe(true);
   });
 });

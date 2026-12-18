@@ -193,3 +193,22 @@ export function itemUnitsOf(
     return units;
   };
 }
+
+/**
+ * The letters an item teaches (S23), lower case: the letters of its units that it spells
+ * (C and G hard are one unit, but "cane" teaches C only). Any item id `itemUnitsOf` reads.
+ */
+export function itemLettersOf(
+  pack: Pick<LessonPack, 'units' | 'words' | 'sentences' | 'language'>,
+): (itemId: string) => string[] {
+  const unitsOf = itemUnitsOf(pack);
+  const letters = new Map(pack.units.map((u) => [u.id, u.letters]));
+  const texts = new Map(pack.words.map((w) => [w.id, w.text]));
+  return (itemId) => {
+    const colon = itemId.indexOf(':');
+    const text = (colon >= 0 ? itemId.slice(colon + 1) : (texts.get(itemId) ?? '')).toLowerCase();
+    const spelt = new Set(Array.from(text));
+    const out = unitsOf(itemId).flatMap((u) => letters.get(u) ?? []);
+    return [...new Set(out.filter((l) => spelt.has(l)))];
+  };
+}

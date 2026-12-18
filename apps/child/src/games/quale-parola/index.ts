@@ -14,6 +14,8 @@ export const qualeParolaGame: ChildGame<QualeParolaRound> = {
   subtitleKey: 'games.quale-parola.subtitle',
   icon: '👂',
   allowsPreview: true,
+  // Flagged voicing pairs get contrast rounds here (S23).
+  playsContrast: true,
   eligible: (items, pack) => eligible(items, pack),
   buildRound,
   demoTaps: correctLabeled,

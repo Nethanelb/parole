@@ -97,4 +97,17 @@ describe('requiredClips with a language', () => {
     expect(ids.some((id) => id.startsWith('it/syllable/q'))).toBe(false);
     expect(ids.some((id) => id.startsWith('it/syllable/a'))).toBe(false);
   });
+
+  it('contrast spellings that are not pack words get form clips (S23)', () => {
+    const ids = requiredClips({
+      lang: 'it',
+      words: [{ id: 'pera', syllables: ['pe', 'ra'], emoji: '🍐' }],
+      letters: [],
+      sentences: [],
+      relations: { contrasts: [{ words: ['pera', 'bera'] }] },
+    });
+    expect(ids).toContain('it/form/bera/normal');
+    expect(ids).toContain('it/form/bera/slow');
+    expect(ids.some((id) => id.startsWith('it/form/pera'))).toBe(false);
+  });
 });

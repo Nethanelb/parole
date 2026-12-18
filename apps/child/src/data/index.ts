@@ -1,6 +1,7 @@
 /** The child app's storage API. Nothing outside `src/data/` imports Dexie or `db.ts`. */
 export { type AttemptsRepo, attemptsRepo } from './attempts';
 export { type ClearHistory, clearHistory, type LastClear } from './clearHistory';
+export { CONFUSION_WINDOW_MS, getConfusions, type HerConfusions, letterItem } from './confusions';
 export type { LogEvent, MissingClip, NotebookWord, ReportRow } from './db';
 export { type EventsRepo, eventsRepo } from './events';
 export { type LocalWordsRepo, localWordsRepo } from './localWords';

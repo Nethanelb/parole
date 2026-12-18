@@ -50,11 +50,70 @@ export function eligible(items: readonly PackWord[], pack: LessonPack = italianP
  * the rng picks which of its pairs to play when it has several. A word with no pair (the runner
  * can bring in an easy known word after 2 misses) is played against any other picture.
  */
-/** Level 3 adds a third picture, one that starts like the word when there is one. */
-export function buildRound(
+/**
+ * Contrast answers (S23): pack words that answer a contrast pair of one of `pairs` (flagged
+ * voicing pairs), each with its pair. A nonword is never an answer.
+ */
+export function contrastAnswers(pack: LessonPack, pairs: readonly string[]): Map<string, string> {
+  const words = new Set(pack.words.map((w) => w.id));
+  const out = new Map<string, string>();
+  for (const c of pack.relations.contrasts)
+    if (pairs.includes(c.pair))
+      for (const w of c.words) if (words.has(w) && !c.nonword.includes(w)) out.set(w, c.pair);
+  return out;
+}
+
+/** The voicing cue's picture (a hand on the throat): "Metti la mano sulla gola: vibra?". */
+export const THROAT_CUE = '🖐️';
+
+/**
+ * A contrast round (S23): she hears the word and picks it from its contrast spelling (pera /
+ * bera), both written, no pictures, so the letters are what she looks at. After a miss: both
+ * spellings slowly, then the throat cue. Undefined when the word has no contrast for `pair`.
+ */
+export function buildContrastRound(
   item: Word,
-  { pack, rng, level = 1, noPicture = false }: RoundContext,
-): QualeParolaRound {
+  pair: string,
+  { pack, rng }: RoundContext,
+): QualeParolaRound | undefined {
+  const others = pack.relations.contrasts
+    .filter((c) => c.pair === pair && c.words.includes(item.id))
+    .map((c) => c.words.find((w) => w !== item.id) as string);
+  const [otherId] = shuffle(rng, others);
+  if (!otherId) return undefined;
+  const other = pack.words.find((w) => w.id === otherId);
+  const otherText = other?.text ?? otherId;
+  const slowOf = (id: string) =>
+    id === item.id
+      ? clip.word(id, 'slow')
+      : other
+        ? clip.word(other.id, 'slow')
+        : clip.form(id, 'slow');
+  const choices = shuffle(rng, [
+    { id: item.id, emoji: '', label: item.text },
+    { id: otherId, emoji: '', label: otherText },
+  ]);
+  const [a, b] = choices as [PictureChoice, PictureChoice];
+  return {
+    itemId: item.id,
+    correctId: item.id,
+    clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
+    hintKey: 'games.quale-parola.contrastHint',
+    hintParams: { a: a.label, b: b.label },
+    hintShow: { emoji: THROAT_CUE, text: `${a.label} · ${b.label}` },
+    hintClipIds: [slowOf(a.id), slowOf(b.id), clip.ui('gola-vibra')],
+    revealText: item.text,
+    choices,
+    picture: false,
+    pair,
+  };
+}
+
+/** Level 3 adds a third picture, one that starts like the word when there is one. */
+export function buildRound(item: Word, ctx: RoundContext): QualeParolaRound {
+  const contrast = ctx.contrast ? buildContrastRound(item, ctx.contrast, ctx) : undefined;
+  if (contrast) return contrast;
+  const { pack, rng, level = 1, noPicture = false } = ctx;
   const [pair] = shuffle(rng, pairsOf(item.id, pack));
   let other = pair?.[1];
   if (!other) {

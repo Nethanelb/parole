@@ -73,6 +73,7 @@
   "games.quale-parola.subtitle": "sole o sale? luna o lana?",
   "games.quale-parola.question": "Quale parola senti?",
   "games.quale-parola.hint": "Quasi! Ascolta la differenza: {a} … {b}",
+  "games.quale-parola.contrastHint": "Quasi! Ascolta: {a} … {b}. Metti la mano sulla gola: vibra?",
   "games.che-lettera.title": "Che lettera?",
   "games.che-lettera.subtitle": "M o N? S o Z?",
   "games.che-lettera.question": "Con quale lettera inizia?",

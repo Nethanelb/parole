@@ -50,6 +50,8 @@ export const UI_CLIP_KEYS = [
   'verifica-via',
   'ok-avanti',
   'verifica-adesivo',
+  // The voicing cue of contrast rounds (S23): "Metti la mano sulla gola: vibra?"
+  'gola-vibra',
 ] as const;
 export type UiClipKey = (typeof UI_CLIP_KEYS)[number];
 
@@ -61,6 +63,9 @@ export function clipsFor(lang: string) {
       `${lang}/letter/${letter.toLowerCase()}/${variant}`,
     syllable: (syllable: string) => `${lang}/syllable/${syllable.toLowerCase()}`,
     sentence: (id: string) => `${lang}/sentence/${id}/normal`,
+    /** A contrast spelling that is not a pack word (S23: "bera", "vino"), by its text. */
+    form: (text: string, variant: 'normal' | 'slow' = 'normal') =>
+      `${lang}/form/${text}/${variant}`,
     ui: (key: UiClipKey) => `${lang}/ui/${key}`,
   };
 }
@@ -84,8 +89,17 @@ export interface ClipPack {
   /** `bySyllables`: the syllables said in place of the letter's sound; each gets a clip. */
   letters: readonly { letter: string; kind: 'sound' | 'name'; bySyllables?: readonly string[] }[];
   sentences: readonly { id: string }[];
+  /** Contrast pairs (S23): a side that is not a pack word gets `form` clips. */
+  relations?: { contrasts?: readonly { words: readonly string[] }[] };
   /** With a language, every open syllable (consonant + vowel) of its letters gets a clip. */
   language?: LanguageRules;
+}
+
+/** The contrast spellings (S23) that are not pack words, so they need their own clips. */
+export function contrastForms(pack: Pick<ClipPack, 'words' | 'relations'>): string[] {
+  const words = new Set(pack.words.map((w) => w.id));
+  const forms = (pack.relations?.contrasts ?? []).flatMap((c) => c.words);
+  return [...new Set(forms.filter((f) => !words.has(f)))].sort();
 }
 
 /** Every clip id the pack needs, plus the UI phrases; sorted, no duplicates. */
@@ -107,6 +121,8 @@ export function requiredClips(pack: ClipPack): string[] {
   if (pack.language)
     for (const s of openSyllables(pack.letters, pack.language)) ids.add(c.syllable(s.text));
   for (const s of pack.sentences) ids.add(c.sentence(s.id));
+  for (const f of contrastForms(pack))
+    for (const v of ['normal', 'slow'] as const) ids.add(c.form(f, v));
   for (const k of UI_CLIP_KEYS) ids.add(c.ui(k));
   return [...ids].sort();
 }

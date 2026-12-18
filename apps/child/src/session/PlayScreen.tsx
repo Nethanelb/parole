@@ -21,6 +21,7 @@ import {
   type Progress,
   type Rng,
   restEasier,
+  reachedItems,
   sessionWentBadly,
   stepItems,
   stepsBehind,
@@ -31,12 +32,14 @@ import { player } from '../audio';
 import {
   attemptsRepo,
   getActivePack,
+  getConfusions,
   getHardWords,
   getLearningPlan,
   getPositions,
   progressRepo,
   settingsRepo,
 } from '../data';
+import { contrastAnswers } from '../games/quale-parola/round';
 import { GAMES, gameReady, stepForGame } from '../games/registry';
 import type { AnyGame, PlayClip, PlaySequence } from '../games/types';
 import { t } from '../i18n';
@@ -68,6 +71,8 @@ export interface Loaded {
   behind?: (itemId: string) => number;
   /** The game offered if this one has to rest (S22f). */
   nextGame?: AnyGame;
+  /** Letters she flips (S23): their rounds stay in capitals. */
+  capitals?: ReadonlySet<string>;
 }
 
 /**
@@ -152,6 +157,11 @@ export async function loadSession(
   // S22d/S22g: learn → play → Sfida → harder, per game: after enough good sessions of this game
   // at its level, with most of its step's items secure, the session is a Sfida (unless she just
   // tried one here and needs a play first). Passing it moves the game up a level, up to 3.
+  // S23: the pairs she mixes up, and the letters held back so a pair is never new twice over.
+  const ownItems = GAMES.filter((g) => g.itemsFrom === 'custom').flatMap((g) =>
+    g.eligible(pack.words, pack).map((w) => w.id),
+  );
+  const mixups = await getConfusions(pack, progress, ownItems, { now });
   const step = stepItems(game.eligible(pack.words, pack), position.stageId);
   const level = positions.level(game.id);
   const key = checkKey(position.stageId, level);
@@ -173,6 +183,12 @@ export async function loadSession(
   const stageOf = new Map(
     game.eligible(pack.words, pack).map((w) => [w.id, w.source === 'notebook' ? null : w.stage]),
   );
+  // Contrast rounds (S23): only words she can read at her own step (both spellings are written,
+  // even in a listening game).
+  const reached = new Set(reachedItems(pack.words, pack, positions.mine).map((w) => w.id));
+  const contrast = game.playsContrast
+    ? new Map([...contrastAnswers(pack, mixups.plan.contrast)].filter(([id]) => reached.has(id)))
+    : new Map<string, string>();
   const plan = buildSession({
     pack,
     progress,
@@ -185,7 +201,12 @@ export async function loadSession(
     meetNew: true,
     // For days unseen in the need score (an item she hasn't seen for days comes back).
     now,
-    focus,
+    focus: {
+      ...focus,
+      held: mixups.held,
+      boost: mixups.plan.boost,
+      ...(contrast.size > 0 ? { contrast } : {}),
+    },
   });
   logEvent('plan', {
     game: game.id,
@@ -194,6 +215,9 @@ export async function loadSession(
     pace: learning.pace,
     ...(paused ? { paused: true } : {}),
     ...(afterRest ? { afterRest: true } : {}),
+    ...(mixups.flags.length > 0
+      ? { mixups: mixups.flags.map((f) => `${f.pair}:${f.kind}:${f.days}d`).join(' ') }
+      : {}),
   });
   const open = GAMES.filter((g) => testMode || gameReady(g, positions.mine, pack));
   return {
@@ -208,6 +232,7 @@ export async function loadSession(
     floor: level,
     behind: (id) => stepsBehind(pack, stageOf.get(id), position),
     nextGame: offerGame(game.id, open, avail, herPlan.sessions),
+    capitals: mixups.plan.capitals,
   };
 }
 
@@ -310,6 +335,7 @@ export function PlayScreen({ game }: { game: AnyGame }) {
       easier={loaded.easier}
       floor={loaded.floor}
       behind={loaded.behind}
+      capitals={loaded.capitals}
       showHowTo={loaded.showHowTo}
       nextGame={loaded.nextGame}
       onRest={() => {

@@ -34,6 +34,25 @@
     ["lezione", "pozione", "colazione"],
     ["gallina", "regina"]
   ],
+  "contrasts": [
+    { "pair": "B/P", "words": ["pera", "bera"], "nonword": ["bera"] },
+    { "pair": "B/P", "words": ["palla", "balla"] },
+    { "pair": "B/P", "words": ["pipa", "bipa"], "nonword": ["bipa"] },
+    { "pair": "B/P", "words": ["banana", "panana"], "nonword": ["panana"] },
+    { "pair": "D/T", "words": ["topo", "dopo"] },
+    { "pair": "D/T", "words": ["tana", "dana"], "nonword": ["dana"] },
+    { "pair": "D/T", "words": ["dado", "tado"], "nonword": ["tado"] },
+    { "pair": "D/T", "words": ["dito", "tito"], "nonword": ["tito"] },
+    { "pair": "F/V", "words": ["fino", "vino"] },
+    { "pair": "F/V", "words": ["fata", "vata"], "nonword": ["vata"] },
+    { "pair": "F/V", "words": ["vela", "fela"], "nonword": ["fela"] },
+    { "pair": "F/V", "words": ["vaso", "faso"], "nonword": ["faso"] },
+    { "pair": "C/G", "words": ["cara", "gara"] },
+    { "pair": "C/G", "words": ["casa", "gasa"], "nonword": ["gasa"] },
+    { "pair": "C/G", "words": ["gufo", "cufo"], "nonword": ["cufo"] },
+    { "pair": "C/G", "words": ["gola", "cola"] },
+    { "pair": "C/G", "words": ["gatto", "catto"], "nonword": ["catto"] }
+  ],
   "doubles": [
     {
       "correct": "palla",

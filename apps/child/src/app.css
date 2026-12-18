@@ -1044,6 +1044,15 @@
   text-transform: none;
 }
 
+/* S23: a round with letters she flips (b/d) is in capitals, whatever the letter case setting:
+   upper-case B and D aren't mirror images. */
+main.session[data-round-case="upper"] {
+  text-transform: uppercase;
+}
+main.session[data-round-case="upper"] :is(button, input, select, textarea) {
+  text-transform: inherit;
+}
+
 /* A check ("Sfida") of her step: a friendly badge, never a timer. */
 .check-badge {
   align-self: flex-start;

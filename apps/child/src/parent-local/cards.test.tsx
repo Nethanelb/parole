@@ -197,8 +197,27 @@ describe('LearningCard (S18c)', () => {
     expect(screen.getByText('2027-W01')).toBeTruthy();
   });
 
+  it('sounds she mixes up and letters she flips, apart, in plain words (S23)', () => {
+    render(
+      <LearningCard
+        letters={[]}
+        weeks={[]}
+        focus={[]}
+        mixups={[
+          { pair: 'B/P', kind: 'voicing', days: 3, swaps: 4, lastTs: 0 },
+          { pair: 'B/D', kind: 'mirror', days: 2, swaps: 2, lastTs: 0 },
+        ]}
+      />,
+    );
+    const text = screen.getByTestId('mixups').textContent ?? '';
+    expect(text).toContain('Sounds she mixes up: B and P (on 3 days)');
+    expect(text).toContain('Letters she flips: b and d (on 2 days)');
+    expect(screen.getByText(/not a diagnosis/)).toBeTruthy();
+  });
+
   it('says what will show before there is data', () => {
     render(<LearningCard letters={[]} weeks={[]} focus={[]} />);
+    expect(screen.getByTestId('mixups').textContent).toContain('none so far');
     expect(screen.getByText(/once she has played the letter games/)).toBeTruthy();
     expect(screen.getByText(/after her first session/)).toBeTruthy();
   });

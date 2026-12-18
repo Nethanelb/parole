@@ -3,10 +3,10 @@
  * class's order of units as its curriculum (S20: content's `classPack`).
  */
 import {
-  bankSample,
   classPack,
   type LessonPack,
   loadLanguage,
+  samplePack,
   unitDefs,
   type Word,
 } from '@parole/content';
@@ -41,7 +41,7 @@ let base: LessonPack | undefined;
 export function basePack(): LessonPack {
   if (!base) {
     const full = loadLanguage('it');
-    base = import.meta.env.MODE === 'test' ? { ...full, words: bankSample(full.words) } : full;
+    base = import.meta.env.MODE === 'test' ? samplePack(full) : full;
   }
   return base;
 }

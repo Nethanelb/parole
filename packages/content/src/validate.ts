@@ -2,7 +2,7 @@
  * Content rules that a schema can't express: unique ids, resolving references,
  * syllables that spell the word, emoji present, allowed letters, no duplicate pairs.
  */
-import { checkGraph } from '@parole/core';
+import { checkGraph, pairKey } from '@parole/core';
 import type { CurriculumFileStage, LessonPack, UnitFile } from './schema';
 import { computeStage, STAGE_KEYS, untaughtKeys } from './stage';
 import { unitDefs } from './units';
@@ -74,6 +74,53 @@ export function validatePack(pack: LessonPack): ContentError[] {
     ref(at, d.correct);
     if (d.wrong === d.correct) err(at, `misspelling equals the word "${d.correct}"`);
     if (!hasEmoji(d.emoji)) err(at, 'missing emoji');
+  });
+
+  // Pair kinds and contrast pairs (S23)
+  const kinds = language.confusionKinds;
+  for (const key of Object.keys(kinds)) {
+    const letters = key.toLowerCase().split('/');
+    if (letters.some((l) => !language.alphabet.includes(l)))
+      err(`language.confusionKinds "${key}"`, 'not two letters of the alphabet');
+    else if (pairKey(letters[0] as string, letters[1] as string) !== key)
+      err(
+        `language.confusionKinds "${key}"`,
+        `write it "${pairKey(letters[0] as string, letters[1] as string)}"`,
+      );
+  }
+  for (const [letter, wordId] of Object.entries(language.shapeAnchors)) {
+    const at = `language.shapeAnchors "${letter}"`;
+    if (!(letter in language.shapeHints))
+      err(at, `"${letter}" has no shape hint (not a mirror letter)`);
+    const w = pack.words.find((x) => x.id === wordId);
+    if (!w) err(at, `unknown word id "${wordId}"`);
+    else if (!w.text.startsWith(letter)) err(at, `"${w.text}" doesn't start with ${letter}`);
+  }
+  const seenContrasts = new Set<string>();
+  pack.relations.contrasts.forEach((c, i) => {
+    const at = `relations.contrasts[${i}] "${c.words.join(' / ')}"`;
+    if (kinds[c.pair] !== 'voicing') err(at, `"${c.pair}" is not a voicing pair in confusionKinds`);
+    const [a, b] = c.words;
+    if (a.length !== b.length) err(at, 'the two spellings differ in length');
+    else {
+      const diff = Array.from(a).flatMap((ch, j) => (ch === b[j] ? [] : [[ch, b[j] as string]]));
+      const [d] = diff;
+      if (diff.length !== 1 || !d || pairKey(d[0] as string, d[1] as string) !== c.pair)
+        err(at, `must differ by one letter of the pair ${c.pair}`);
+    }
+    for (const n of c.nonword) {
+      if (!c.words.includes(n)) err(at, `nonword "${n}" is not one of the two spellings`);
+      if (wordIds.has(n)) err(at, `nonword "${n}" is a pack word`);
+    }
+    if (!c.words.some((w) => wordIds.has(w) && !c.nonword.includes(w)))
+      err(at, 'neither side is a pack word (the answer must be a real word she learns)');
+    for (const w of c.words) {
+      const bad = Array.from(w).filter((ch) => !allowed.has(ch));
+      if (w !== w.toLowerCase() || bad.length > 0) err(at, `"${w}" must be lower-case letters`);
+    }
+    const key = [...c.words].sort().join('|');
+    if (seenContrasts.has(key)) err(at, 'duplicate contrast pair');
+    seenContrasts.add(key);
   });
 
   // Sentences

@@ -44,11 +44,11 @@ describe('dettato', () => {
   });
 
   it('takes distractors from confusable partners first', () => {
-    // mela: m → n (l, e, a have no partner); fata: f → v.
+    // mela: m → n (l, e, a have no partner); fata: f → v, t → d (voicing pairs, S23).
     for (let seed = 1; seed < 20; seed++) {
       expect(distractors(word('mela'), pack, createRng(seed))).toContain('n');
       const fata = distractors(word('fata'), pack, createRng(seed));
-      expect(fata[0]).toBe('v');
+      expect(['v', 'd']).toContain(fata[0]);
     }
   });
 

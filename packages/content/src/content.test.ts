@@ -121,6 +121,32 @@ describe('validatePack catches broken content', () => {
     expect(all).toMatch(/doubles\[\d+\]: unknown word id "missing"/);
   });
 
+  it('Italian pair kinds and contrast pairs (S23)', () => {
+    const pack = loadLanguage('it');
+    expect(pack.language.confusionKinds['B/P']).toBe('voicing');
+    expect(pack.language.confusionKinds['B/D']).toBe('mirror');
+    // Every voicing pair has contrast pairs, and the answer side is a real pack word.
+    for (const pair of ['B/P', 'D/T', 'F/V', 'C/G'])
+      expect(pack.relations.contrasts.filter((c) => c.pair === pair).length).toBeGreaterThan(2);
+  });
+
+  it('bad contrast pairs and pair kinds', () => {
+    const p = fixture();
+    p.language.confusionKinds = { 'B/P': 'voicing', 'N/M': 'other', 'M/N': 'other' };
+    p.relations.contrasts.push(
+      { pair: 'B/P', words: ['mano', 'bano'], nonword: ['bano'] },
+      { pair: 'M/N', words: ['mano', 'nano'], nonword: [] },
+      { pair: 'B/P', words: ['pipo', 'bipo'], nonword: [] },
+      { pair: 'B/P', words: ['mano', 'mana'], nonword: ['mano'] },
+    );
+    const all = messages(p).join('\n');
+    expect(all).toMatch(/confusionKinds "N\/M": write it "M\/N"/);
+    expect(all).toMatch(/"mano \/ bano": must differ by one letter of the pair B\/P/);
+    expect(all).toMatch(/"mano \/ nano": "M\/N" is not a voicing pair/);
+    expect(all).toMatch(/"pipo \/ bipo": neither side is a pack word/);
+    expect(all).toMatch(/"mano \/ mana": nonword "mano" is a pack word/);
+  });
+
   it('unresolved sentence word ids', () => {
     const p = fixture();
     p.sentences[0]?.wordIds.push('dragone');

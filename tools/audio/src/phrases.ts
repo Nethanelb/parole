@@ -35,5 +35,7 @@ export const UI_PHRASES: Record<string, Record<UiClipKey, string>> = {
     'verifica-via': 'Ascolta e scrivi quello che senti.',
     'ok-avanti': 'Ok, avanti!',
     'verifica-adesivo': 'Hai finito! Bravissima. Scegli un adesivo.',
+    // The voicing cue after a miss in a contrast round (S23).
+    'gola-vibra': 'Metti la mano sulla gola: vibra?',
   },
 };

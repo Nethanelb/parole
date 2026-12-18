@@ -8,6 +8,8 @@ export interface LanguageRules {
   vowels: readonly string[];
   /** Letters whose sounds are easy to mix up, lower case, e.g. ["m", "n"]. */
   confusablePairs: readonly (readonly [string, string])[];
+  /** The kind of each pair (S23), keyed by `pairKey`: voicing (P/B), mirror (b/d) or other. */
+  confusionKinds?: Readonly<Record<string, 'voicing' | 'mirror' | 'other'>>;
   /** Letters that only appear in loanwords (Italian: j k w x y), lower case. */
   foreignLetters?: readonly string[];
   /**

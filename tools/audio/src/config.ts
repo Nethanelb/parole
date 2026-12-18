@@ -6,7 +6,7 @@ import { z } from 'zod';
 export const CONFIG_PATH = fileURLToPath(new URL('../config.json', import.meta.url));
 
 /** Clip kinds, from the second part of a clip id (`it/word/mano/normal` → `word`). */
-export const CLIP_KINDS = ['word', 'letter', 'syllable', 'sentence', 'ui'] as const;
+export const CLIP_KINDS = ['word', 'letter', 'syllable', 'sentence', 'ui', 'form'] as const;
 export type ClipKind = (typeof CLIP_KINDS)[number];
 
 export const audioConfigSchema = z.object({

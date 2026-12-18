@@ -3,7 +3,13 @@
  * this device and the calm tips. Everything is read from and saved to this phone only.
  */
 import { type LessonPack, unitDefs } from '@parole/content';
-import { type Attempt, nextUnits, type Progress, verificaResults } from '@parole/core';
+import {
+  type Attempt,
+  type ConfusionFlag,
+  nextUnits,
+  type Progress,
+  verificaResults,
+} from '@parole/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { applyLetterCase } from '../app/letterCase';
 import { navigate } from '../app/router';
@@ -16,6 +22,7 @@ import {
   eventsRepo,
   getActivePack,
   getClassSchool,
+  getConfusions,
   getHardWords,
   getLearningPlan,
   getPositions,
@@ -70,6 +77,8 @@ import { VerificaCard } from './VerificaCard';
 
 interface ParentData {
   pack: LessonPack;
+  /** The pairs she mixes up now (S23). */
+  mixups: ConfusionFlag[];
   /** Her learning plan: both frontiers, the gap, her pace (S22). */
   herPlan: HerPlan;
   /** The class's units with assumed ones (drift): what her steps follow. */
@@ -202,10 +211,12 @@ async function loadParentData(now: number): Promise<ParentData> {
     return !!g && gameReady(g, positions.mine, pack);
   };
   const availability = await loadAvailability(GAMES, herPlan.sessions, { now, testMode, ready });
+  const { flags: mixups } = await getConfusions(pack, progress, [], { now });
   return {
     availability,
     positions,
     pack,
+    mixups,
     progress,
     herPlan,
     classSchool: school.school,
@@ -400,6 +411,7 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         weeks={weeklyHistory(data.log)}
         focus={focusNext(progress, pack.words, now, data.hard)}
         topPair={confusedPairs(progress)[0]?.pair}
+        mixups={data.mixups}
       />
       <LettersCard
         letterCase={data.letterCase}
