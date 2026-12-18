@@ -1,6 +1,7 @@
 import { Option } from '@parole/ui';
 import { useState } from 'preact/hooks';
 import { t } from '../../i18n';
+import { picture } from '../picture';
 import { useShake } from '../shared';
 import type { GameViewProps } from '../types';
 import type { BattiSillabeRound } from './round';
@@ -16,7 +17,7 @@ export function BattiSillabeView({ round, onAnswer }: GameViewProps<BattiSillabe
   return (
     <div class="game-batti-sillabe">
       <div class="pic" role="img" aria-label={round.text}>
-        {round.emoji}
+        {picture(round.emoji)}
       </div>
       <p class="game-question">{t('games.batti-sillabe.question')}</p>
       <div class="game-options">

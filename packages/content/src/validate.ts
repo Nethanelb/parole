@@ -39,6 +39,9 @@ export function validatePack(pack: LessonPack): ContentError[] {
     // Empty = no fitting picture (2026-12-16: better none than a wrong one, like "olio" 🫒):
     // the word then stays out of the picture games. Anything else must be a real emoji.
     if (w.emoji !== '' && !hasEmoji(w.emoji)) err(at, 'missing emoji');
+    // A pictogram is only for a word with no emoji (emoji stay where they are, S22c). Related
+    // forms may share one (nero/nera); the games never put two equal pictures side by side.
+    if (w.pictogram !== undefined && w.emoji !== '') err(at, 'has both an emoji and a pictogram');
     if (w.text !== w.text.toLowerCase()) err(at, `text "${w.text}" must be lower case`);
     const bad = [...new Set(Array.from(w.text.toLowerCase()).filter((c) => !allowed.has(c)))];
     if (bad.length > 0 || w.text.length === 0) {

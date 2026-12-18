@@ -19,6 +19,44 @@ process.env.VITE_APP_VERSION ??= `${version} (${new Date().toISOString().slice(0
 const base = process.env.BASE_PATH ?? '/parole/';
 
 const AUDIO_ASSETS = fileURLToPath(new URL('../../packages/audio-assets', import.meta.url));
+const PICTURE_ASSETS = fileURLToPath(new URL('../../packages/picture-assets', import.meta.url));
+
+/**
+ * The pictogram files the pack uses (S22c), as `it/<id>.png`; test builds only the sample's
+ * (as for clips). Picked by the parents with `pnpm words:pictures`; licence in the folder's README.
+ */
+function pictureFiles(mode: string): string[] {
+  const full = loadLanguage('it');
+  const words = mode === 'test' ? bankSample(full.words) : full.words;
+  return [...new Set(words.flatMap((w) => (w.pictogram ? [`it/${w.pictogram}.png`] : [])))];
+}
+
+/** Copies the pictograms into the build under `pictures/`, and serves them in dev. */
+function pictureAssets(mode: string): Plugin {
+  return {
+    name: 'parole-picture-assets',
+    generateBundle() {
+      for (const file of pictureFiles(mode)) {
+        this.emitFile({
+          type: 'asset',
+          fileName: `pictures/${file}`,
+          source: readFileSync(join(PICTURE_ASSETS, file)),
+        });
+      }
+    },
+    configureServer(server) {
+      const prefix = `${base}pictures/`;
+      server.middlewares.use((req, res, next) => {
+        const path = req.url?.split('?')[0] ?? '';
+        if (!path.startsWith(prefix)) return next();
+        const file = decodeURIComponent(path.slice(prefix.length));
+        if (!pictureFiles(mode).includes(file)) return next();
+        res.setHeader('Content-Type', 'image/png');
+        res.end(readFileSync(join(PICTURE_ASSETS, file)));
+      });
+    },
+  };
+}
 
 /** `manifest.json` plus every file under `clips/`, as paths relative to the package. */
 function audioFiles(): string[] {
@@ -100,6 +138,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     preact(),
     audioAssets(mode),
+    pictureAssets(mode),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
@@ -133,6 +172,8 @@ export default defineConfig(({ mode }) => ({
         // The audio manifest is precached too; clip files go to the runtime cache below
         // (downloaded on first run by src/audio/preload.ts).
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}', 'audio/manifest.json'],
+        // Pictograms (S22c) are downloaded with the clips (src/audio/preload.ts), not precached.
+        globIgnores: ['pictures/**'],
         navigateFallback: 'index.html',
         // The parent app lives inside this scope (/parole/parents/); never answer it with the child shell.
         navigateFallbackDenylist: [new RegExp(`^${base}parents/`)],
@@ -143,7 +184,7 @@ export default defineConfig(({ mode }) => ({
         runtimeCaching: [
           {
             // Must match src/audio/preload.ts (AUDIO_CACHE), which fills this cache.
-            urlPattern: /\/(clips|packs)\//,
+            urlPattern: /\/(clips|packs|pictures)\//,
             handler: 'CacheFirst',
             options: {
               cacheName: 'parole-audio-v1',

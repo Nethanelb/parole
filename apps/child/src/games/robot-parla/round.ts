@@ -7,11 +7,12 @@
 import type { LessonPack, Word } from '@parole/content';
 import { clip, isSimplyDecodable, type PackWord, shuffle } from '@parole/core';
 import {
-  hasEmoji,
+  hasPicture,
   isWord,
   italianPack,
   type PictureChoice,
   pictureChoice,
+  pictureOf,
   withoutPicture,
 } from '../shared';
 import type { Round, RoundContext } from '../types';
@@ -34,7 +35,10 @@ export function soundLetters(text: string): string[] {
 export function isRobotWord(w: Word, pack: LessonPack = italianPack): boolean {
   const n = Array.from(w.text).length;
   return (
-    hasEmoji(w) && n >= MIN_LETTERS && n <= MAX_LETTERS && isSimplyDecodable(w.text, pack.language)
+    hasPicture(w) &&
+    n >= MIN_LETTERS &&
+    n <= MAX_LETTERS &&
+    isSimplyDecodable(w.text, pack.language)
   );
 }
 
@@ -61,12 +65,12 @@ export function distractors(
     (w.text[0] === word.text[0] ? 2 : 0) + (w.text.length === word.text.length ? 1 : 0);
   const pool = shuffle(
     rng,
-    pack.words.filter((w) => w.id !== word.id && hasEmoji(w) && w.emoji !== word.emoji),
+    pack.words.filter((w) => w.id !== word.id && hasPicture(w) && pictureOf(w) !== pictureOf(word)),
   ).sort((a, b) => alike(b) - alike(a));
   const out: Word[] = [];
   for (const w of pool) {
     if (out.length >= choices - 1) break;
-    if (!out.some((o) => o.emoji === w.emoji || o.text === w.text)) out.push(w);
+    if (!out.some((o) => pictureOf(o) === pictureOf(w) || o.text === w.text)) out.push(w);
   }
   return out;
 }

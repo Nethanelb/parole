@@ -8,7 +8,7 @@
  */
 import type { LessonPack, Word } from '@parole/content';
 import { type CustomItem, clip, type PackWord, shuffle } from '@parole/core';
-import { italianPack } from '../shared';
+import { italianPack, pictureOf } from '../shared';
 import { exampleClips, findItem as findLetter, soundExamples } from '../suono-lettera/round';
 import type { Round, RoundContext } from '../types';
 
@@ -79,7 +79,7 @@ export function buildRound(item: BdpqItem, { pack, rng }: RoundContext): BdpqRou
     clipIds: { prompt, slow },
     hintKey: 'hint.listenAgain',
     // The word, never its spelling: that would show the answer.
-    hintShow: word ? { emoji: word.emoji } : {},
+    hintShow: word ? { emoji: pictureOf(word) } : {},
     hintClipIds: said ? [said.slow] : [slow],
     revealText: word?.text ?? item.letter,
     mode: item.kind,
@@ -87,7 +87,7 @@ export function buildRound(item: BdpqItem, { pack, rng }: RoundContext): BdpqRou
     choices,
   };
   if (item.kind === 'word' && word) {
-    round.emoji = word.emoji;
+    round.emoji = pictureOf(word);
     round.picture = true;
   }
   return round;

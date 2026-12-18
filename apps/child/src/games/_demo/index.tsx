@@ -19,11 +19,11 @@ export interface DemoRound extends Round {
   choices: DemoChoice[];
 }
 
-const hasEmoji = (w: Word) => w.emoji.trim().length > 0;
+const hasPicture = (w: Word) => w.emoji.trim().length > 0;
 
 export function buildDemoRound(item: Word, { pack, rng }: RoundContext): DemoRound {
   const others = pack.words.filter(
-    (w) => w.id !== item.id && hasEmoji(w) && w.emoji !== item.emoji,
+    (w) => w.id !== item.id && hasPicture(w) && w.emoji !== item.emoji,
   );
   const [other] = shuffle(rng, others);
   const options = other ? [item, other] : [item];
@@ -69,7 +69,7 @@ export const demoGame: ChildGame<DemoRound> = {
   icon: '🧪',
   allowsPreview: true,
   eligible: (items: readonly PackWord[]) =>
-    items.filter((w) => !('emoji' in w) || hasEmoji(w as Word)),
+    items.filter((w) => !('emoji' in w) || hasPicture(w as Word)),
   buildRound: buildDemoRound,
   View: DemoView,
 };

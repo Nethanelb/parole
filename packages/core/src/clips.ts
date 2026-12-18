@@ -50,8 +50,16 @@ export const clip = clipsFor('it');
 /** The part of content's `LessonPack` that decides which clips exist (core can't import content). */
 export interface ClipPack {
   lang: string;
-  /** `emoji: ""` = no picture: such a word gets no `syl` clip (only picture games play it). */
-  words: readonly { id: string; syllables: readonly string[]; emoji?: string }[];
+  /**
+   * `emoji: ""` and no `pictogram` = no picture: such a word gets no `syl` clip (only picture
+   * games play it).
+   */
+  words: readonly {
+    id: string;
+    syllables: readonly string[];
+    emoji?: string;
+    pictogram?: number;
+  }[];
   /** `bySyllables`: the syllables said in place of the letter's sound; each gets a clip. */
   letters: readonly { letter: string; kind: 'sound' | 'name'; bySyllables?: readonly string[] }[];
   sentences: readonly { id: string }[];
@@ -66,7 +74,8 @@ export function requiredClips(pack: ClipPack): string[] {
   for (const w of pack.words) {
     // The syllable-by-syllable clip plays only in picture games (Batti le sillabe, Il robot
     // parla), so a word with no picture doesn't need one (S22b).
-    for (const v of WORD_VARIANTS) if (v !== 'syl' || w.emoji !== '') ids.add(c.word(w.id, v));
+    const picture = w.emoji !== '' || w.pictogram !== undefined;
+    for (const v of WORD_VARIANTS) if (v !== 'syl' || picture) ids.add(c.word(w.id, v));
     for (const s of w.syllables) ids.add(c.syllable(s));
   }
   for (const l of pack.letters) {

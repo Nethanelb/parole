@@ -1,7 +1,14 @@
 /** Quale parola? (port of the prototype's `minpair`): hear a word, pick it from its minimal pair. */
 import type { LessonPack, Word } from '@parole/content';
 import { clip, type PackWord, shuffle } from '@parole/core';
-import { hasEmoji, isWord, italianPack, type PictureChoice, withoutPicture } from '../shared';
+import {
+  hasPicture,
+  isWord,
+  italianPack,
+  type PictureChoice,
+  pictureOf,
+  withoutPicture,
+} from '../shared';
 import type { Round, RoundContext } from '../types';
 
 export type { PictureChoice };
@@ -10,7 +17,10 @@ export interface QualeParolaRound extends Round {
   choices: PictureChoice[];
 }
 
-/** The minimal pairs `wordId` belongs to, as [word, partner], where both have a picture. */
+/**
+ * The minimal pairs `wordId` belongs to, as [word, partner], where both have a picture and the
+ * pictures differ (related forms like nero/nera can share a pictogram, S22c).
+ */
 export function pairsOf(wordId: string, pack: LessonPack): [Word, Word][] {
   const byId = new Map(pack.words.map((w) => [w.id, w]));
   const out: [Word, Word][] = [];
@@ -18,7 +28,14 @@ export function pairsOf(wordId: string, pack: LessonPack): [Word, Word][] {
     const partner = a === wordId ? b : b === wordId ? a : undefined;
     const word = byId.get(wordId);
     const other = partner ? byId.get(partner) : undefined;
-    if (word && other && hasEmoji(word) && hasEmoji(other)) out.push([word, other]);
+    if (
+      word &&
+      other &&
+      hasPicture(word) &&
+      hasPicture(other) &&
+      pictureOf(word) !== pictureOf(other)
+    )
+      out.push([word, other]);
   }
   return out;
 }
@@ -42,7 +59,7 @@ export function buildRound(
   let other = pair?.[1];
   if (!other) {
     const pictures = pack.words.filter(
-      (w) => w.id !== item.id && hasEmoji(w) && w.emoji !== item.emoji,
+      (w) => w.id !== item.id && hasPicture(w) && pictureOf(w) !== pictureOf(item),
     );
     [other] = shuffle(rng, pictures);
   }
@@ -52,7 +69,8 @@ export function buildRound(
     const extra = shuffle(
       rng,
       pack.words.filter(
-        (w) => hasEmoji(w) && !options.some((o) => o.id === w.id || o.emoji === w.emoji),
+        (w) =>
+          hasPicture(w) && !options.some((o) => o.id === w.id || pictureOf(o) === pictureOf(w)),
       ),
     ).sort((a, b) => Number(b.text[0] === first) - Number(a.text[0] === first))[0];
     if (extra) options.push(extra);
@@ -64,7 +82,7 @@ export function buildRound(
     hintKey: 'hint.listenAgain',
     revealText: item.text,
     choices: shuffle(rng, options)
-      .map((w) => ({ id: w.id, emoji: w.emoji, label: w.text }))
+      .map((w) => ({ id: w.id, emoji: pictureOf(w), label: w.text }))
       .map((c) => (noPicture ? withoutPicture(c) : c)),
     picture: !noPicture,
   };

@@ -97,6 +97,18 @@ describe('mergeWords', () => {
       ['c', '📓'],
     ]);
   });
+
+  it('a notebook word with no emoji keeps the base pictogram; one with an emoji drops it (S22c)', () => {
+    const plain = (id: string, over: Partial<Word> = {}): Word => ({ ...word(id), ...over });
+    const merged = mergeWords(
+      [plain('mora', { emoji: '', pictogram: 8360 }), plain('oro', { emoji: '', pictogram: 6161 })],
+      [plain('mora', { emoji: '' }), plain('oro', { emoji: '🥇' })],
+    );
+    expect(merged.map((w) => [w.id, w.emoji, w.pictogram])).toEqual([
+      ['mora', '', 8360],
+      ['oro', '🥇', undefined],
+    ]);
+  });
 });
 
 describe('her class units (S20)', () => {

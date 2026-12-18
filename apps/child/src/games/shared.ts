@@ -11,6 +11,22 @@ export function isWord(w: PackWord): w is Word {
   return 'text' in w && 'syllables' in w && 'emoji' in w;
 }
 
+/**
+ * A word's picture as rounds carry it (S22c): its emoji, or `pic:<ARASAAC id>` for a pictogram
+ * the parents picked, or '' for none. Views draw it with `picture()` (games/picture.tsx).
+ */
+export const PICTOGRAM_PREFIX = 'pic:';
+
+export const pictureOf = (w: Word): string =>
+  w.emoji.trim() !== ''
+    ? w.emoji
+    : w.pictogram !== undefined
+      ? `${PICTOGRAM_PREFIX}${w.pictogram}`
+      : '';
+
+/** True when the word has a picture (emoji or pictogram), so a picture game can play it. */
+export const hasPicture = (w: Word): boolean => pictureOf(w) !== '';
+
 /** A picture with its word under it (Quale parola, Fai rima). */
 export interface PictureChoice {
   id: string;
@@ -20,11 +36,9 @@ export interface PictureChoice {
 
 export const pictureChoice = (w: Word): PictureChoice => ({
   id: w.id,
-  emoji: w.emoji,
+  emoji: pictureOf(w),
   label: w.text,
 });
-
-export const hasEmoji = (w: Word): boolean => w.emoji.trim().length > 0;
 
 /**
  * The Italian pack, for `eligible`, which only gets the words (version 1 is Italian only).

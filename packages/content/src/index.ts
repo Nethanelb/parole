@@ -3,6 +3,7 @@
 export { BANK_TAG, bankSample, E2E_BANK_EVERY, isBankWord } from './bank';
 export { italianIpa } from './ipa';
 export { BASE_PACK_VERSION, loadCurriculum, loadLanguage } from './load';
+export { hasPicture, PICTOGRAM_CREDIT, pictureLabel } from './pictures';
 export {
   bankReviewDir,
   renderBankReview,

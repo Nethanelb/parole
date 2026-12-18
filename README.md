@@ -10,9 +10,10 @@ An offline-first learning app for a young reader with dyslexia. Version 1: Itali
 - `packages/content`: word bank and lesson-pack schemas; data in `data/<lang>/*.json` (hand-made `words.json` + generated `words-bank.json`), checked by `pnpm content:check` (see [docs/content-guide.md](docs/content-guide.md))
 - `packages/ui`: design tokens and shared Preact components
 - `packages/audio-assets`: pre-generated audio clips and manifest
+- `packages/picture-assets`: ARASAAC pictograms the parents picked (not our work: CC BY-NC-SA, see its README)
 - `supabase/`: database migrations and edge functions (EU region)
 - `tools/audio`: pre-generated speech pipeline
-- `tools/wordbank`: the word-bank import (`pnpm words:import`: candidates, filters, syllables, pictures)
+- `tools/wordbank`: the word-bank import (`pnpm words:import`: candidates, filters, syllables, pictures) and pictograms (`pnpm words:pictures`)
 - `prototype/index.html`: the original ten-game prototype (reference only)
 
 ## For parents
@@ -36,7 +37,11 @@ In the parent area → **📓 Notebook words**: type a word from her school note
 
 ### How to look at the new words
 
-The app has about 1,000 words (S22b): the 149 hand-made ones and a generated word bank. Each unit has a short list to skim in `docs/review/bank-it/` (word, syllables, picture). Tick anything odd for a 6-year-old, a wrong split or a picture that doesn't fit, and tell Claude, or fix it yourself: a word to remove goes on one line of `tools/wordbank/it/deny.txt`, a split in `tools/wordbank/it/syllables.txt`, a picture in `tools/wordbank/it/pictures.txt`; then `pnpm words:import` and `pnpm content:review`. Most new words have no picture: they play in the listening and spelling games (Dettato, Costruisci la parola) with 👂 instead of a picture. Where the words come from: [docs/wordbank-sources.md](docs/wordbank-sources.md).
+The app has about 1,000 words (S22b): the 149 hand-made ones and a generated word bank. Each unit has a short list to skim in `docs/review/bank-it/` (word, syllables, picture). Tick anything odd for a 6-year-old, a wrong split or a picture that doesn't fit, and tell Claude, or fix it yourself: a word to remove goes on one line of `tools/wordbank/it/deny.txt`, a split in `tools/wordbank/it/syllables.txt`, a picture in `tools/wordbank/it/pictures.txt`; then `pnpm words:import` and `pnpm content:review`. Words with no fitting emoji can get an ARASAAC pictogram (S22c): `pnpm words:pictures` makes a page with up to 4 candidates per word; you tap the one that shows the word (or "nessuna") and paste the copied line to Claude. Only pictures a parent picked are used. Words with no picture at all play in the listening and spelling games (Dettato, Costruisci la parola) with 👂 instead of a picture. Where the words and pictures come from: [docs/wordbank-sources.md](docs/wordbank-sources.md).
+
+### Credits
+
+Pictograms: Sergio Palao. Source: [ARASAAC](https://arasaac.org). Licence: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Owner: Government of Aragón (Spain). Parole is free and non-commercial; the pictograms keep their own licence (`packages/picture-assets/README.md`).
 
 ### How to see how she is doing
 
@@ -69,6 +74,8 @@ pnpm content:stages # write computed default stages into words/sentences JSON (s
 pnpm content:review # regenerate docs/review/word-bank-it.md (teacher sheet) and the per-unit skim lists in docs/review/bank-it/
 pnpm words:import    # build the word bank (data/it/words-bank.json) from tools/wordbank/it/*.txt; report in docs/review/word-bank-import-it.md
 pnpm words:freq      # mark rare candidates (frequency list, cached locally, not committed)
+pnpm words:pictures  # ARASAAC candidates for words with no emoji → review page in tools/wordbank/.cache/review/ (git-ignored)
+pnpm words:pictures apply "pictograms: mora=8360 sera=- …"  # record the parents' picks, copy the PNGs, write data/it/pictograms.json
 pnpm audio:audition     # voice audition: 20 items in each TTS voice → tools/audio/audition/index.html
 pnpm audio:generate     # make every clip with the chosen voices (needs tools/audio/.env); skips unchanged ones
 pnpm audio:review       # review page at http://127.0.0.1:4310/: play, approve or flag each clip

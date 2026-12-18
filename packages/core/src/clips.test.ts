@@ -61,6 +61,16 @@ describe('requiredClips for a word with no picture (S22b)', () => {
   });
 });
 
+describe('requiredClips for a word with a pictogram (S22c)', () => {
+  it('has its syl clip, as a word with an emoji does', () => {
+    const ids = requiredClips({
+      ...pack,
+      words: [{ id: 'mora', syllables: ['mo', 'ra'], emoji: '', pictogram: 8360 }],
+    });
+    expect(ids).toContain('it/word/mora/syl');
+  });
+});
+
 describe('requiredClips with letters said by syllables', () => {
   it("adds a letter's bySyllables syllables, even ones no word or open syllable has", () => {
     const ids = requiredClips({

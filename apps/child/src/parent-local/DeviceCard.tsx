@@ -8,8 +8,8 @@ export interface DeviceCardProps {
   persisted: boolean | null | undefined;
   attempts: number;
   missing: readonly MissingClip[];
-  /** Clips ready offline, from the audio cache itself (S19b). */
-  audio?: { ready: number; total: number } | null;
+  /** Clips ready offline, from the audio cache itself (S19b); pictograms apart (S22c). */
+  audio?: { ready: number; total: number; pictures?: { ready: number; total: number } } | null;
   version: string;
   /** Plays one clip; resolves undefined if it played, else why not (S19b). */
   onTestSound?: () => Promise<string | undefined>;
@@ -53,6 +53,19 @@ export function DeviceCard({
                 total: audio.total,
               })}
             </strong>
+            {audio.pictures && audio.pictures.total > 0 ? (
+              <>
+                <br />
+                <strong>
+                  {tp(
+                    audio.pictures.ready >= audio.pictures.total
+                      ? 'device.picturesReady'
+                      : 'device.picturesNotReady',
+                    { ready: audio.pictures.ready, total: audio.pictures.total },
+                  )}
+                </strong>
+              </>
+            ) : null}
           </>
         ) : null}
       </p>

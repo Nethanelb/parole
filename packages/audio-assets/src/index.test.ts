@@ -25,7 +25,8 @@ describe('manifest.json', () => {
       expect(existsSync(path), r.file).toBe(true);
       expect(sha(readFileSync(path)), r.file).toBe(r.sha256);
     }
-  });
+    // Hashes ~3,700 files (S22b): slow when the whole suite runs at once.
+  }, 60_000);
 });
 
 describe('file names', () => {

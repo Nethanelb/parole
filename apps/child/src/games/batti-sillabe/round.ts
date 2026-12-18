@@ -1,7 +1,7 @@
 /** Batti le sillabe (port of the prototype's `count`): how many syllables does the word have? */
 import type { Word } from '@parole/content';
 import { clip, type PackWord } from '@parole/core';
-import { hasEmoji, isWord, NO_PICTURE } from '../shared';
+import { hasPicture, isWord, NO_PICTURE, pictureOf } from '../shared';
 import type { Round, RoundContext } from '../types';
 
 /** The answers on offer: 1 to 4 claps. */
@@ -21,7 +21,7 @@ export interface BattiSillabeRound extends Round {
 export function eligible(items: readonly PackWord[]): PackWord[] {
   return items.filter(
     (w) =>
-      isWord(w) && hasEmoji(w) && w.syllables.length >= 1 && w.syllables.length <= MAX_SYLLABLES,
+      isWord(w) && hasPicture(w) && w.syllables.length >= 1 && w.syllables.length <= MAX_SYLLABLES,
   );
 }
 
@@ -43,7 +43,7 @@ export function buildRound(item: Word, { noPicture = false }: RoundContext): Bat
     hintClipIds: [clip.word(item.id, 'syl')],
     winClipIds: [clip.word(item.id, 'syl')],
     revealText: split,
-    emoji: noPicture ? NO_PICTURE : item.emoji,
+    emoji: noPicture ? NO_PICTURE : pictureOf(item),
     picture: !noPicture,
     text: item.text,
     syllables: item.syllables,

@@ -3,6 +3,7 @@ import type { LanguageCode } from '@parole/core';
 import curriculumIt from '../data/it/curriculum.json' with { type: 'json' };
 import languageIt from '../data/it/language.json' with { type: 'json' };
 import lettersIt from '../data/it/letters.json' with { type: 'json' };
+import pictogramsIt from '../data/it/pictograms.json' with { type: 'json' };
 import relationsIt from '../data/it/relations.json' with { type: 'json' };
 import sentencesIt from '../data/it/sentences.json' with { type: 'json' };
 import unitsIt from '../data/it/units.json' with { type: 'json' };
@@ -19,6 +20,18 @@ export const RAW_CURRICULA: Record<LanguageCode, { curriculum: unknown; units: u
   it: { curriculum: curriculumIt, units: unitsIt },
 };
 
+/**
+ * A word's picked ARASAAC pictogram (S22c, `data/<lang>/pictograms.json`), next to its emoji.
+ * One map for hand-made and bank words, so neither word file changes.
+ */
+function withPictograms(words: readonly unknown[], map: Record<string, number>): unknown[] {
+  return words.map((w) => {
+    const id = (w as { id?: string }).id;
+    const pictogram = id === undefined ? undefined : map[id];
+    return pictogram === undefined ? w : { ...(w as object), pictogram };
+  });
+}
+
 /** The unparsed base pack for each language, straight from the JSON files. */
 export const RAW_PACKS: Record<LanguageCode, Record<string, unknown>> = {
   it: {
@@ -27,7 +40,7 @@ export const RAW_PACKS: Record<LanguageCode, Record<string, unknown>> = {
     lang: 'it',
     language: languageIt,
     // Hand-made words first (S04–S05), then the generated word bank (S22b, `pnpm words:import`).
-    words: [...wordsIt, ...bankIt],
+    words: withPictograms([...wordsIt, ...bankIt], pictogramsIt),
     relations: relationsIt,
     sentences: sentencesIt,
     letters: lettersIt,

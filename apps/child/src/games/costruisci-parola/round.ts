@@ -1,7 +1,7 @@
 /** Costruisci la parola (port of the prototype's `syl`): put the syllable tiles in order. */
 import type { Word } from '@parole/content';
 import { clip, type PackWord, shuffle } from '@parole/core';
-import { hasEmoji, isWord, NO_PICTURE } from '../shared';
+import { hasPicture, isWord, NO_PICTURE, pictureOf } from '../shared';
 import type { Round, RoundContext } from '../types';
 
 export interface SyllableTile {
@@ -49,8 +49,8 @@ export function buildRound(item: Word, { rng, noPicture = false }: RoundContext)
     clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
     hintKey: 'games.costruisci-parola.hint',
     revealText: item.text,
-    emoji: noPicture || !hasEmoji(item) ? NO_PICTURE : item.emoji,
-    picture: !noPicture && hasEmoji(item),
+    emoji: noPicture || !hasPicture(item) ? NO_PICTURE : pictureOf(item),
+    picture: !noPicture && hasPicture(item),
     tiles,
     tileClipIds: Object.fromEntries(tiles.map((t) => [t.id, clip.syllable(t.text)])),
   };

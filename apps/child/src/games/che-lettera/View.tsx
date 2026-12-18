@@ -1,6 +1,7 @@
 import { ColoredWord, Option } from '@parole/ui';
 import { t } from '../../i18n';
 import { italianVowel } from '../../session/lang';
+import { picture } from '../picture';
 import { useShake } from '../shared';
 import type { GameViewProps } from '../types';
 import type { CheLetteraRound } from './round';
@@ -13,7 +14,7 @@ export function CheLetteraView({ round, onAnswer }: GameViewProps<CheLetteraRoun
   return (
     <div class="game-che-lettera">
       <div class="pic" role="img" aria-label={round.revealText}>
-        {round.emoji}
+        {picture(round.emoji)}
       </div>
       <p class="game-question">{t('games.che-lettera.question')}</p>
       <div class="game-options">
