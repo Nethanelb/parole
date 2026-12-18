@@ -30,12 +30,21 @@ function wordsById(pack: LessonPack): Map<string, Word> {
   return new Map(pack.words.map((w) => [w.id, w]));
 }
 
-/** The other words of `wordId`'s rhyme groups that have a picture. */
+/**
+ * The other words of `wordId`'s rhyme groups that have a picture, not the same picture as its
+ * own (related forms can share a pictogram, S22c: two equal pictures would give no choice).
+ */
 export function matesOf(wordId: string, pack: LessonPack): Word[] {
   const byId = wordsById(pack);
+  const own = byId.get(wordId);
   const ids = new Set(pack.relations.rhymeGroups.filter((g) => g.includes(wordId)).flat());
   ids.delete(wordId);
-  return [...ids].map((id) => byId.get(id)).filter((w): w is Word => !!w && hasPicture(w));
+  return [...ids]
+    .map((id) => byId.get(id))
+    .filter(
+      (w): w is Word =>
+        !!w && hasPicture(w) && (own === undefined || pictureOf(w) !== pictureOf(own)),
+    );
 }
 
 /** Words with a picture that have at least one rhyme mate with a picture. */

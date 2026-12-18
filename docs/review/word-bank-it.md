@@ -30,7 +30,7 @@ Teaches: M, P, L
 | pila | pi-la | 🔋 | no |
 | papà | pa-pà | 👨 | no |
 | amo | a-mo | 🪝 | no |
-| olio | o-lio |  | no |
+| olio | o-lio | ARASAAC 2246 | no |
 | maiale | ma-ia-le | 🐷 | no |
 | piuma | piu-ma | 🪶 | no |
 
@@ -69,7 +69,7 @@ Teaches: R, D, F, V, B
 
 | Word | Syllables | Picture | Checked |
 |---|---|---|---|
-| mora | mo-ra |  | yes |
+| mora | mo-ra | ARASAAC 8360 | yes |
 | nave | na-ve | 🚢 | yes |
 | nido | ni-do | 🪺 | yes |
 | vela | ve-la | ⛵ | yes |
@@ -88,7 +88,7 @@ Teaches: R, D, F, V, B
 | sera | se-ra |  | no |
 | duna | du-na | 🏜️ | no |
 | amore | a-mo-re | 💕 | no |
-| oro | o-ro |  | no |
+| oro | o-ro | ARASAAC 6161 | no |
 | pomodoro | po-mo-do-ro | 🍅 | no |
 | fata | fa-ta | 🧚 | no |
 | uva | u-va | 🍇 | no |
@@ -141,12 +141,12 @@ Teaches: ce, ci, ge, gi, cia, cio, ciu, cie, gia, gio, giu, gie
 | ciao | ciao | 👋 | no |
 | cielo | cie-lo | 🌤️ | no |
 | ciliegia | ci-lie-gia | 🍒 | no |
-| luce | lu-ce |  | no |
-| noce | no-ce |  | no |
-| regina | re-gi-na |  | no |
+| luce | lu-ce | ARASAAC 26753 | no |
+| noce | no-ce | ARASAAC 2880 | no |
+| regina | re-gi-na | ARASAAC 5559 | no |
 | valigia | va-li-gia | 🧳 | no |
 | bacio | ba-cio | 💋 | no |
-| camicia | ca-mi-cia |  | no |
+| camicia | ca-mi-cia | ARASAAC 13640 | no |
 
 Sentences:
 
@@ -162,15 +162,15 @@ Teaches: H, che, chi, ghe, ghi
 | Word | Syllables | Picture | Checked |
 |---|---|---|---|
 | chiave | chia-ve | 🔑 | no |
-| chiodo | chio-do |  | no |
+| chiodo | chio-do | ARASAAC 8306 | no |
 | chiesa | chie-sa | ⛪ | no |
 | chiuso | chiu-so | 🔒 | no |
 | oche | o-che | 🪿 | no |
 | ghiro | ghi-ro |  | no |
-| giochi | gio-chi |  | no |
+| giochi | gio-chi | ARASAAC 9810 | no |
 | aghi | a-ghi | 🪡 | no |
 | fuochi | fuo-chi | 🎆 | no |
-| righe | ri-ghe |  | no |
+| righe | ri-ghe | ARASAAC 2815 | no |
 | amiche | a-mi-che | 👭 | no |
 
 Sentences:
@@ -192,10 +192,10 @@ Teaches: Z, Q, qu
 | aquilone | a-qui-lo-ne | 🪁 | no |
 | pozione | po-zio-ne | 🧪 | no |
 | polizia | po-li-zi-a | 👮 | no |
-| colazione | co-la-zio-ne |  | no |
-| lezione | le-zio-ne |  | no |
-| liquido | li-qui-do |  | no |
-| zio | zi-o |  | no |
+| colazione | co-la-zio-ne | ARASAAC 4626 | no |
+| lezione | le-zio-ne | ARASAAC 27465 | no |
+| liquido | li-qui-do | ARASAAC 36325 | no |
+| zio | zi-o | ARASAAC 30257 | no |
 
 Sentences:
 
@@ -273,7 +273,7 @@ Teaches: inverse, cluster
 | fungo | fun-go | 🍄 | yes |
 | dente | den-te | 🦷 | yes |
 | barca | bar-ca | 🛶 | yes |
-| mensa | men-sa |  | yes |
+| mensa | men-sa | ARASAAC 5970 | yes |
 | banca | ban-ca | 🏦 | yes |
 | albero | al-be-ro | 🌳 | yes |
 | anatra | a-na-tra | 🦆 | yes |

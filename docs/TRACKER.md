@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1.5 (M1 works on her phone: checklist passed 2026-12-17; the `v0.1.0` tag waits for the parents' word review) |
-| Next session | **S22c** (pictograms for the word bank, ARASAAC), then S23; start with `pnpm reports`. When the parents finish the word review: tag `v0.1.0` (see Next prompt) |
+| Next session | **S23** (voicing and mirror confusions); start with `pnpm reports`. When the parents finish the word review: tag `v0.1.0` (see Next prompt) |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
@@ -49,17 +49,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S22c (Pictograms for the word bank): docs/sessions/S22c-pictograms.md.
-Context from the last session: S22b added 844 bank words (993 in all, tag `bank`, `data/it/words-bank.json` made by `pnpm words:import` from `tools/wordbank/it/*.txt`); only 259 have a picture, so picture games still see few words. Agreed with the parents: ARASAAC pictograms (CC BY-NC-SA 4.0) where one fits, with credits and a skim list; emoji stay where they are. Units are now mastered on a sample (letters + 12 most-practised words). Start with `pnpm reports` and handle any reports first. The v0.1.0 tag still waits for my wife's word review of the 149 hand-made words: don't tag.
-Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
-```
-
-After S22c:
-
-```
-Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
 Do session S23 (Voicing and mirror confusions): docs/sessions/S23-confusions.md.
-Context from the last session: S22 added the learning plan (new items per session by pace, `buildSession` `focus`); S22b a word bank of ~1,000 words (unit mastery on a sample); S22c pictograms. S23's "never both letters of a pair new in one session" belongs next to the new-item budget in `buildSession`/`SessionFocus`. Start with `pnpm reports` and handle any reports first. The v0.1.0 tag still waits for my wife's word review: don't tag.
+Context from the last session: S22 added the learning plan (new items per session by pace, `buildSession` `focus`); S22b a word bank of ~1,000 words (unit mastery on a sample); S22c ARASAAC pictograms picked by the parents (478 words, picture games now see 737 words; related forms share a picture, rounds never show two equal pictures). S23's "never both letters of a pair new in one session" belongs next to the new-item budget in `buildSession`/`SessionFocus`. Start with `pnpm reports` and handle any reports first. The v0.1.0 tag still waits for my wife's word review: don't tag.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -109,8 +100,8 @@ Based on [the grade 1 research report](research/italian-grade1-progression.md). 
 | S21 | [Strict mastery and spaced review](sessions/S21-mastery-review.md) | DONE |
 | S22 | [Two frontiers and the gap](sessions/S22-frontiers-gap.md) | DONE |
 | S22b | [A big word bank (about 1,000 words first)](sessions/S22b-big-word-bank.md) | DONE |
-| S22c | [Pictograms for the word bank (ARASAAC)](sessions/S22c-pictograms.md) | NEXT |
-| S23 | [Voicing and mirror confusions](sessions/S23-confusions.md) | TODO |
+| S22c | [Pictograms for the word bank (ARASAAC)](sessions/S22c-pictograms.md) | DONE |
+| S23 | [Voicing and mirror confusions](sessions/S23-confusions.md) | NEXT |
 | S24 | [Fluency, daily dose, every game reads and spells](sessions/S24-fluency-dose.md) | TODO |
 | S25 | [Games: Scatole dei suoni, Vero o falso?](sessions/S25-games-scatole-vero.md) | TODO |
 | S26 | [Games: Scrivi col dito, Dura o dolce?](sessions/S26-games-scrivi-dura.md) | TODO |
@@ -177,8 +168,11 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 | 2026-12-17 | S21 | No reports. Rules table agreed first (all 4 recommended: production for words/built syllables, letters any game; Sfida = strict with any game; boxes move up only when due; slow = 1.5×). Core `mastery.ts` (`isMasteredStrict`, `masteredUnits`, `dayNumber`, `slowItems`) and `review.ts` (Leitner boxes, `dueItems`), folded in `progress.ts` (`PROGRESS_SHAPE` 3, `Progress.slow`); review share takes due items first; album gold, Solid, Sfida and bars use strict mastery; parent "Right, still slow"; content `unitItems`; simulated learners (`simulate.test.ts`); e2e `progression.spec.ts` moves the browser clock across days | #41 |
 | 2026-12-17 | S22 | No reports. Rules table agreed first (Sfida kept but gated: gap 0, ≤ 1 step past the class; stale school: prompt + slow drift, ≤ 2 assumed units; latency trigger included). Core `pace.ts` (`splitSessions`, `sessionPace`) and `plan.ts` (`frontiers`, `driftSchool`, `schoolStale`, `trackWideGap`, `learningPlan`); `buildSession` takes `focus` (consolidate the oldest gap unit, preview only from the next 2 units, new-item budget, slow pace); `playPosition` cap + `canMoveOn`; content `itemUnitsOf`; app `getClassSchool`/`getPositions`/`getLearningPlan`, runner `easier`, gated home star, parent "🧭 Her frontier and the class"; simulated learners through the plan; e2e `frontier.spec.ts` | #42 |
 | 2026-12-18 | S22b | No reports. Rules agreed first (sample = letters + 12 most-practised words; nouns, verbs, adjectives, short function words; Claude's candidates checked against a frequency list; pictograms moved to S22c). New `tools/wordbank` (`pnpm words:import`, `words:freq`: filters, deny/syllables/pictures lists, 45 per unit, import report) → 844 bank words (993 in all, 127 new emoji); content `syllabify`, `italianIpa`, `bankSample`, skim lists `docs/review/bank-it/`; core `unitSample`/`masteredUnits` on a sample, no `syl` clip without a picture; Dettato/Costruisci take picture-less words; audio from automatic IPA for new syllables and `syl` clips (2 listening rounds with the parents; il held out, girasole syl and Isabella ho/gli flagged); full run 5.5 min, ~200k SSML characters (about $3 of Azure), 19.2 MB in 3,701 files; test mode ships a bank sample; clip paths named like Windows devices get a trailing `_` (`con_.mp3`) | #44 |
+| 2026-12-18 | S22c | No reports. Rules agreed first (≤ 4 ARASAAC candidates, a parent picks one or none; emoji and pictograms mix; 300 px PNG on a cream tile in both modes; credit in the parent area + README). ARASAAC terms checked (CC BY-NC-SA, non-commercial, credit Sergio Palao / Gobierno de Aragón). `pnpm words:pictures` (search cache, review page published privately with data-URL JSON files, `apply "<line>"`); the parents picked 478 words (382 pictures: related forms share one), 24 none, 6 open; content `Word.pictogram` from `pictograms.json`, `hasPicture`; rounds carry `pic:<id>`, `picture()` draws an `<img alt="">`; pairs/mates never share a picture; PNGs (4.9 MB) download with the clips, "Pictures ready offline"; 478 new `syl` clips (Palmira, no length outliers), 23.1 MB in 4,179 files; e2e `pictograms.spec.ts` | #PR |
 
 ## Handoff notes (latest first)
+- S22c: pictograms are data, not word fields: `tools/wordbank/it/pictograms.txt` (`word id` / `word -`) → `pnpm words:pictures apply` writes `data/it/pictograms.json` + `packages/picture-assets/it/<id>.png`; `loadLanguage` merges them. `pnpm words:pictures` makes a review page for undecided words only (`.cache/review/`). A picked word needs its `syl` clip: `pnpm audio:generate` after applying.
+- S22c: rounds keep one `emoji` string: an emoji or `pic:<id>` (`pictureOf`); views must draw it with `picture()`, never as text. Pictures may be shared by related forms (nero/nera…), so any new multi-picture game must skip a choice whose `pictureOf` is already on screen (`picture.test.ts` checks every game).
 - S22b: bank words live in `data/it/words-bank.json` (tag `bank`), **generated**: edit `tools/wordbank/it/*.txt` (candidates, deny, syllables, pictures) and run `pnpm words:import` then `pnpm content:review`. `MAX_PER_UNIT` (45, import-cli.ts) caps each unit; raise it for the next batch (665 wait). The 149 hand-made ids never change.
 - S22b: syllable clips and `syl` clips of bank words are spoken from automatic IPA (`autoIpaIds`, `italianIpa`): without it Azure read "gna" as G-N-A and "be" in English. Hand-made words keep their picked takes. Picture-less words get no `syl` clip (only picture games play it).
 - S22b: test mode (`--mode test`, e2e) ships the hand-made words + every 20th bank word (`bankSample`), so e2e downloads ~870 clips, not ~3,500. Vite needs `--configLoader runner` to import workspace TS in `vite.config.ts`.
@@ -263,6 +257,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - S00: prototype = claude.ai artifact slug `011308fe-8d30-45dc-9202-194debf6cbad` (read with the claude-artifacts `read_artifact` tool). S01 saves it to `prototype/index.html`.
 
 ## Follow-ups (found during work, not yet scheduled)
+- S22c: 226 picture-less words had no exact ARASAAC hit (sera, ghiro…), 24 were marked none, 6 are undecided (rerun `pnpm words:pictures` for a page of just those). A wider search (synonyms, `search` not `bestsearch`) could find more; the 665 words waiting for the next bank batch will need the same pass.
 - S22b: units are mastered on a sample (letters + 12 most-practised words, `UNIT_SAMPLE`); tune it and the pace thresholds (80% / 95%, 1.3× time) from her log.
 - S22b: units still under 20 words: M 14, P 14, QU 15, H 3 (Italian has few). "il" waits out of the bank until the parents pick a take (the L was unclear); girasole's syllable clip is flagged ("gie" for "le"); ho and gli play Palmira only (Isabella flagged).
 - S22b: bank words have no minimal pairs, rhymes or Una o due relations yet; those games still use the hand-made sets.
@@ -284,6 +279,8 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - No Vitest coverage provider is installed (`@vitest/coverage-v8`); add one if we want coverage numbers in CI.
 
 ## Waiting on the parents (not code)
+- [x] Pick ARASAAC pictograms (S22c, 2026-12-18): 502 of 508 words decided on https://claude.ai/artifact/7dvMUBDxPfdAR3zjxouWYd
+- [ ] On her phone after the S22c deploy: tap "Aggiorna", stay online until "Pictures ready offline: N of N" ✓, then glance at a few pictogram rounds (Quale parola, Il robot parla)
 - [ ] Skim the new words, one list per unit in `docs/review/bank-it/` (strike a word: add it to `tools/wordbank/it/deny.txt`, or tell Claude). Not blocking
 - [ ] Pick takes by ear for "il" (held out of the bank) and the syllable-by-syllable GIRASOLE
 - [ ] Sign in to GitHub once in Chrome on the phone used for reports (Send opens a new issue there), and save the report private key (`tools/report-reader/.env`, `PAROLE_REPORT_KEY=…`) in a password manager

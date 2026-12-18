@@ -1,5 +1,5 @@
 /** S18c, against memorising: every game moves the right answer, and check rounds can hide pictures. */
-import { loadLanguage } from '@parole/content';
+import { loadLanguage, type Word } from '@parole/content';
 import { createRng } from '@parole/core';
 import { describe, expect, it } from 'vitest';
 import { GAMES } from './registry';
@@ -64,7 +64,7 @@ describe('against memorising answers (S18c)', () => {
     const hidden = game.buildRound(item, { pack, rng: createRng(1), noPicture: true, level: 2 });
     expect(hidden.picture).toBe(false);
     const text = JSON.stringify(hidden);
-    const emoji = (item as { emoji: string }).emoji;
+    const emoji = pictureOf(item as Word);
     // The item's picture is nowhere in the round; single-picture games show 👂 instead.
     expect(text.includes(emoji)).toBe(false);
     if ('emoji' in hidden) expect(hidden.emoji).toBe(NO_PICTURE);
@@ -144,6 +144,40 @@ describe('pictograms play like emoji (S22c)', () => {
       }
     },
   );
+
+  it('related forms share a pictogram, yet no round shows two equal pictures', () => {
+    // The parents gave nero/nera/neri/nere one picture; the real pack carries their picks.
+    const ids = pack.words.flatMap((w) => (w.pictogram === undefined ? [] : [w.pictogram]));
+    expect(new Set(ids).size).toBeLessThan(ids.length);
+    const shared = new Set(ids.filter((id, i) => ids.indexOf(id) !== i));
+    /** Every list of choices in a round: arrays of objects that carry a picture. */
+    const choiceLists = (v: unknown): { emoji: string }[][] => {
+      if (Array.isArray(v)) {
+        const here = v.every((x) => typeof x === 'object' && x !== null && 'emoji' in x)
+          ? [v as { emoji: string }[]]
+          : [];
+        return [...here, ...v.flatMap(choiceLists)];
+      }
+      return typeof v === 'object' && v !== null ? Object.values(v).flatMap(choiceLists) : [];
+    };
+    for (const game of pictureGames) {
+      const risky = game
+        .eligible(pack.words, pack)
+        .filter(isWord)
+        .filter((w) => w.pictogram !== undefined && shared.has(w.pictogram));
+      for (const w of risky) {
+        for (const level of [1, 3] as const) {
+          for (const seed of [1, 2]) {
+            const round = game.buildRound(w, { pack, rng: createRng(seed), level });
+            for (const list of choiceLists(round)) {
+              const shown = list.map((c) => c.emoji).filter((e) => e !== '');
+              expect(new Set(shown).size, `${game.id} ${w.text}`).toBe(shown.length);
+            }
+          }
+        }
+      }
+    }
+  }, 60_000);
 
   it('picture games get more words with pictograms', () => {
     const quale = real.find((g) => g.id === 'quale-parola') as AnyGame;

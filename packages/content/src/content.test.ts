@@ -93,7 +93,7 @@ describe('base pack (it)', () => {
 });
 
 describe('validatePack catches broken content', () => {
-  it('a pictogram on a word that has an emoji, or one pictogram on two words (S22c)', () => {
+  it('a pictogram on a word that has an emoji; one pictogram may serve two words (S22c)', () => {
     const p = fixture();
     p.words.push(word({ id: 'x1', text: 'mani', syllables: ['ma', 'ni'], pictogram: 7 }));
     p.words.push(
@@ -101,7 +101,7 @@ describe('validatePack catches broken content', () => {
     );
     const all = messages(p).join('\n');
     expect(all).toMatch(/"x1": has both an emoji and a pictogram/);
-    expect(all).toMatch(/"x2": pictogram 7 is already "x1"'s picture/);
+    expect(all).not.toMatch(/pictogram 7/);
   });
 
   it('duplicate word ids', () => {

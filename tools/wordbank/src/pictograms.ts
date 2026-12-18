@@ -85,8 +85,9 @@ export function parsePickLine(line: string): Map<string, Decision> {
 }
 
 /**
- * Applies new picks: every picked id must be one of that word's candidates and used by one
- * word only (a picture is used once, as an emoji is). Returns the merged decisions.
+ * Applies new picks: every picked id must be one of that word's candidates. Several words may
+ * share a picture (the parents give related forms like nero/nera/neri one pictogram); the games
+ * never show two equal pictures side by side. Returns the merged decisions.
  */
 export function mergePicks(
   old: ReadonlyMap<string, Decision>,
@@ -98,13 +99,6 @@ export function mergePicks(
     if (pick !== null && !offered.get(word)?.includes(pick))
       throw new Error(`${word}: ${pick} was not one of its candidates`);
     out.set(word, pick);
-  }
-  const owner = new Map<number, string>();
-  for (const [word, pick] of out) {
-    if (pick === null) continue;
-    const other = owner.get(pick);
-    if (other) throw new Error(`pictogram ${pick} picked for both "${other}" and "${word}"`);
-    owner.set(pick, word);
   }
   return out;
 }

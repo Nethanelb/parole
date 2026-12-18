@@ -17,7 +17,10 @@ export interface QualeParolaRound extends Round {
   choices: PictureChoice[];
 }
 
-/** The minimal pairs `wordId` belongs to, as [word, partner], where both have a picture. */
+/**
+ * The minimal pairs `wordId` belongs to, as [word, partner], where both have a picture and the
+ * pictures differ (related forms like nero/nera can share a pictogram, S22c).
+ */
 export function pairsOf(wordId: string, pack: LessonPack): [Word, Word][] {
   const byId = new Map(pack.words.map((w) => [w.id, w]));
   const out: [Word, Word][] = [];
@@ -25,7 +28,14 @@ export function pairsOf(wordId: string, pack: LessonPack): [Word, Word][] {
     const partner = a === wordId ? b : b === wordId ? a : undefined;
     const word = byId.get(wordId);
     const other = partner ? byId.get(partner) : undefined;
-    if (word && other && hasPicture(word) && hasPicture(other)) out.push([word, other]);
+    if (
+      word &&
+      other &&
+      hasPicture(word) &&
+      hasPicture(other) &&
+      pictureOf(word) !== pictureOf(other)
+    )
+      out.push([word, other]);
   }
   return out;
 }

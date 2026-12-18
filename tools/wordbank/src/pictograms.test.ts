@@ -77,7 +77,7 @@ describe('the copied line', () => {
     expect(() => parsePickLine('pictograms: mora=abc')).toThrow(/bad pick/);
   });
 
-  it('accepts only offered ids, each for one word', () => {
+  it('accepts only offered ids; related forms may share one', () => {
     const offered = new Map([
       ['mora', [1, 2]],
       ['more', [2, 3]],
@@ -86,7 +86,7 @@ describe('the copied line', () => {
     expect(merged.get('mora')).toBe(2);
     expect(merged.get('sera')).toBe(null);
     expect(() => mergePicks(new Map(), new Map([['mora', 9]]), offered)).toThrow(/not one of/);
-    expect(() => mergePicks(merged, new Map([['more', 2]]), offered)).toThrow(/both "mora"/);
+    expect(mergePicks(merged, new Map([['more', 2]]), offered).get('more')).toBe(2);
   });
 });
 
