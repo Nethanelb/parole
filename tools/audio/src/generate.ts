@@ -11,7 +11,7 @@ import { clipFile } from '@parole/audio-assets';
 import type { AudioManifest, ClipEntry, ClipVariant, LessonPack } from '@parole/content';
 import { clipsFor } from '@parole/core';
 import { HttpError, type TtsAdapter, type Voice } from './adapters';
-import { clipSource, type Pronunciation } from './clip-ssml';
+import { autoIpaIds, clipSource, type Pronunciation } from './clip-ssml';
 import type { AudioConfig, ClipKind } from './config';
 import { mp3DurationMs, trimTrailingSilence } from './mp3';
 
@@ -72,9 +72,10 @@ export function planJobs(
 ): GenJob[] {
   const locale = voiceLocale(config.voice);
   const letterSyllables = letterSyllableIds(pack);
+  const autoIpa = autoIpaIds(pack);
   const jobs: GenJob[] = [];
   for (const id of ids) {
-    const src = clipSource(id, pack, overrides, locale);
+    const src = clipSource(id, pack, overrides, locale, autoIpa);
     const base = { id, kind: src.kind, label: src.label, ssml: src.ssml };
     jobs.push({
       ...base,

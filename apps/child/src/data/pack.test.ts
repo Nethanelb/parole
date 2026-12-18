@@ -1,4 +1,4 @@
-import { loadLanguage, type Word } from '@parole/content';
+import { bankSample, loadLanguage, type Word } from '@parole/content';
 import { buildSession, type CurriculumPosition, createRng, emptyProgress } from '@parole/core';
 import { describe, expect, it } from 'vitest';
 import type { NotebookWord } from './db';
@@ -33,9 +33,12 @@ function word(id: string, over: Partial<NotebookWord> = {}): NotebookWord {
 }
 
 describe('getActivePack', () => {
+  // Tests run in Vite's test mode: the base pack holds a sample of the word bank (S22b).
+  const baseWords = () => bankSample(loadLanguage('it').words);
+
   it('is the base pack when there are no notebook words', async () => {
     const pack = await getActivePack(dbOnce());
-    expect(pack.words).toEqual(loadLanguage('it').words);
+    expect(pack.words).toEqual(baseWords());
   });
 
   it('adds notebook words and lets them override base words', async () => {
@@ -48,7 +51,7 @@ describe('getActivePack', () => {
       word('quaderno', { stage: null }),
     ]);
     const pack = await getActivePack(() => db);
-    expect(pack.words).toHaveLength(base.words.length + 1);
+    expect(pack.words).toHaveLength(baseWords().length + 1);
     expect(pack.words.find((w) => w.id === existing.id)).toMatchObject({
       source: 'notebook',
       syllables: ['x', 'y'],

@@ -29,10 +29,12 @@ export const MASTERY_LAST_RIGHT = 3;
 export const MASTERY_RECENT = 10;
 /** First-try share over the last `MASTERY_RECENT` answers. */
 export const MASTERY_ACCURACY = 0.9;
-/** A unit is mastered when this share of its items is… */
+/** A unit is mastered when this share of its sample (`unitSample`) is… */
 export const UNIT_MASTERED_SHARE = 0.8;
-/** …and it has at least this many items. */
+/** …and the sample has at least this many items. */
 export const UNIT_MIN_ITEMS = 3;
+/** Words in a unit's sample: the ones she has practised most (S22b). */
+export const UNIT_SAMPLE = 12;
 /** Slow but right: her median time on the item above this × her peers' median. */
 export const FLUENCY_SLOW_RATIO = 1.5;
 /** Timed answers on the item (in one skill) before it can be called slow. */
@@ -172,21 +174,44 @@ export function isMasteredStrict(
 }
 
 /**
- * Rule: a unit is mastered when ≥ `UNIT_MASTERED_SHARE` of its items are (strict, `auto`) and it
- * has at least `minItems` items. `unitItems` maps a unit id to its item ids (content's
- * `computeUnits` gives a word's units). Returns the mastered unit ids, in `unitItems` order.
+ * Rule (S22b, agreed with the parents 2026-12-18): a unit is judged on a sample, so a unit of 100+
+ * words can still be mastered. The sample is every non-word item (its letters: `sound:m`) plus
+ * the `sampleSize` words she has practised most (scored answers; ties by id). When she has
+ * practised fewer, words she hasn't practised fill the sample as "not yet", so she must have met
+ * `min(sampleSize, words)` of them; words beyond the sample never block the unit.
+ */
+export function unitSample(
+  progress: Pick<Progress, 'words'>,
+  ids: readonly string[],
+  sampleSize = UNIT_SAMPLE,
+): string[] {
+  const items = [...new Set(ids)];
+  const isWord = (id: string) => !id.includes(':');
+  const practised = (id: string) => progress.words[id]?.appearances ?? 0;
+  const words = items
+    .filter(isWord)
+    .sort((a, b) => practised(b) - practised(a) || (a < b ? -1 : a > b ? 1 : 0))
+    .slice(0, sampleSize);
+  return [...items.filter((id) => !isWord(id)), ...words];
+}
+
+/**
+ * Rule: a unit is mastered when ≥ `UNIT_MASTERED_SHARE` of its sample (`unitSample`) is (strict,
+ * `auto`) and the sample has at least `minItems` items. `unitItems` maps a unit id to its item ids
+ * (content's `unitItems`). Returns the mastered unit ids, in `unitItems` order.
  */
 export function masteredUnits(
   progress: Progress,
   unitItems: ReadonlyMap<string, readonly string[]>,
   minItems = UNIT_MIN_ITEMS,
+  sampleSize = UNIT_SAMPLE,
 ): string[] {
   return [...unitItems]
     .filter(([, ids]) => {
-      const items = [...new Set(ids)];
-      if (items.length < minItems) return false;
-      const done = items.filter((id) => isMasteredStrict(progress, id)).length;
-      return done / items.length >= UNIT_MASTERED_SHARE - 1e-9;
+      const sample = unitSample(progress, ids, sampleSize);
+      if (sample.length < minItems) return false;
+      const done = sample.filter((id) => isMasteredStrict(progress, id)).length;
+      return done / sample.length >= UNIT_MASTERED_SHARE - 1e-9;
     })
     .map(([unit]) => unit);
 }

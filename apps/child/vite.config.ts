@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { bankSample, loadLanguage } from '@parole/content';
+import { requiredClips } from '@parole/core';
 import preact from '@preact/preset-vite';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -29,11 +31,48 @@ function audioFiles(): string[] {
   return ['manifest.json', ...files.map((f) => relative(AUDIO_ASSETS, f).replaceAll('\\', '/'))];
 }
 
+interface ClipFile {
+  file: string;
+  variants?: { file: string }[];
+}
+
+/**
+ * Test builds (S22b): only the clips of the test pack (hand-made words + a sample of the word
+ * bank, as `basePack()` makes it), so each e2e test downloads hundreds of files, not thousands.
+ * This config needs `--configLoader runner` (package.json) to import the workspace packages.
+ */
+function testAudio(): { manifest: string; files: string[] } {
+  const raw = JSON.parse(readFileSync(join(AUDIO_ASSETS, 'manifest.json'), 'utf8')) as {
+    version: number;
+    clips: Record<string, ClipFile>;
+  };
+  const full = loadLanguage('it');
+  const keep = new Set(requiredClips({ ...full, words: bankSample(full.words) }));
+  const clips = Object.fromEntries(Object.entries(raw.clips).filter(([id]) => keep.has(id)));
+  const files = Object.values(clips).flatMap((c) => [
+    c.file,
+    ...(c.variants ?? []).map((v) => v.file),
+  ]);
+  return { manifest: `${JSON.stringify({ ...raw, clips }, null, 2)}\n`, files };
+}
+
 /** Copies @parole/audio-assets into the build under `audio/`, and serves it in dev. */
-function audioAssets(): Plugin {
+function audioAssets(mode: string): Plugin {
   return {
     name: 'parole-audio-assets',
     generateBundle() {
+      if (mode === 'test') {
+        const { manifest, files } = testAudio();
+        this.emitFile({ type: 'asset', fileName: 'audio/manifest.json', source: manifest });
+        for (const file of files) {
+          this.emitFile({
+            type: 'asset',
+            fileName: `audio/${file}`,
+            source: readFileSync(join(AUDIO_ASSETS, file)),
+          });
+        }
+        return;
+      }
       for (const file of audioFiles()) {
         this.emitFile({
           type: 'asset',
@@ -56,11 +95,11 @@ function audioAssets(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base,
   plugins: [
     preact(),
-    audioAssets(),
+    audioAssets(mode),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
@@ -116,4 +155,4 @@ export default defineConfig({
       },
     }),
   ],
-});
+}));

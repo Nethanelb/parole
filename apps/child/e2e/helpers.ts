@@ -27,11 +27,15 @@ export async function waitForOfflineReady(page: Page): Promise<void> {
               .map((f) => `/audio/${f.file}?v=${f.sha256.slice(0, 16)}`),
           );
           const cache = await caches.open('parole-audio-v1');
-          const cached = (await cache.keys()).map((r) => {
-            const u = new URL(r.url);
-            return decodeURIComponent(u.pathname) + u.search;
-          });
-          return [...wanted].filter((w) => !cached.some((c) => c.endsWith(w))).length;
+          // Cached URLs from `/audio/` on (the base path differs), in a set: thousands of clips.
+          const cached = new Set(
+            (await cache.keys()).map((r) => {
+              const u = new URL(r.url);
+              const path = decodeURIComponent(u.pathname) + u.search;
+              return path.slice(path.indexOf('/audio/'));
+            }),
+          );
+          return [...wanted].filter((w) => !cached.has(w)).length;
         }),
       { timeout: 60_000, message: 'clip files still downloading' },
     )

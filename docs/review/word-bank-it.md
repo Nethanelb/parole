@@ -312,9 +312,6 @@ No words at this stage.
 Sessions skip a unit with no words; these could use more words in a later review.
 
 - Vocali: A E I O U (`vowels`): 0
-- F (`f`): 2
-- B (`b`): 1
-- H: ho, ha, hanno (`h`): 0
 - Accento: papà, caffè (`accento`): 0
 - Apostrofo: l’ape, un’amica (`apostrofo`): 0
 - Frasi brevi (`sentences`): 0

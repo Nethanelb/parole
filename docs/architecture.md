@@ -18,7 +18,8 @@ parole/
 ├─ tools/
 │  ├─ check-deps.mjs    dependency guard (pnpm deps)
 │  ├─ audio/            TTS adapters, audition, generate, review page (S17–S18)
-│  └─ report-reader/    `pnpm reports`: unlocks the parents' sealed reports (S19c)
+│  ├─ report-reader/    `pnpm reports`: unlocks the parents' sealed reports (S19c)
+│  └─ wordbank/         `pnpm words:import`: candidates → filters → words-bank.json (S22b)
 ├─ supabase/            migrations and edge functions (milestone 2)
 ├─ docs/                plan, tracker, session files, ADRs, this file
 └─ prototype/index.html the original one-file prototype: reference only, never built
@@ -247,7 +248,7 @@ Rules agreed with the parents on 2026-12-17 (research report rules 5, 6, 7, 9). 
 | Strict mastery | `isMasteredStrict(progress, id)`: right on **3 separate days**, one of them **≥ 2 days** after the previous success day, the **last 3** counted answers right and **≥ 90%** of the last 10. Folded per item (`successDays`, `gapSuccess`, `lastResults`…). |
 | Production | `PRODUCTION_GAMES` = Dettato, Costruisci la parola, Il treno (build rounds only, `build:` items); S25/S26 add Scatole and Scrivi col dito. Words and built syllables need production successes (`prodDays`, `gapProd`); letters, read syllables and sentences count any game until they have a production game (`needsProduction`). |
 | Uses | Album gold (`stickerState`, production), Solid (`isSolid` = strict + not slow), Sfida and its bars (`checkReady`/`stepProgress`/`masteredShare`: strict with successes from **any** game, `mode: 'any'`). Sure wins and the easy item after misses keep `isMastered` (2 right, no recent miss). `itemLevel` is unchanged: levels are about how hard rounds are. |
-| Units | `masteredUnits(progress, unitItems)`: ≥ 80% of a unit's items strictly mastered, ≥ 3 items. Content `unitItems(pack, words, order?)` gives each unit its letters' `sound:` items and the words whose newest unit it is (pass her class's order to follow it). |
+| Units | `masteredUnits(progress, unitItems)`: ≥ 80% of a unit's **sample** strictly mastered (S22b: letters + her 12 most-practised words, see "Word bank"), ≥ 3 items. Content `unitItems(pack, words, order?)` gives each unit its letters' `sound:` items and the words whose newest unit it is (pass her class's order to follow it). |
 | Boxes | `BOX_DAYS` = 0 (again this session), 1, 3, 7, 14, 30 days. A right answer on or after the due day moves up one box; right before it is due changes nothing; a miss drops one box (min 0) and restarts the gap that day. Fields `box`, `boxDay` on `WordProgress`. |
 | Review share | `buildSession` fills the review share with **due** earlier items first (`dueItems`: most overdue relative to the box's gap, then lower box), then by need from `reviewWords`. `SessionInput.now`/`timeZone`. Custom-item games have no review share: their items keep following need (staleness). |
 | Slow but right | `slowItems`: the last 3 answers right, but the item's median time in a skill (last 5 per skill) > **1.5×** the median of her strictly mastered items (any game) of the same length (letters after any `kind:` prefix) in that skill, with ≥ 3 such peers. Stored as `Progress.slow`; such items are never solid, stay in `reviewWords`, and the parent card lists them as "Right, still slow". `PROGRESS_SHAPE` = 3. |
@@ -273,3 +274,19 @@ Rules agreed with the parents on 2026-12-17 (research report rules 4, 8, 12, 13,
 App: `data/plan.ts` `getLearningPlan(pack, progress)` (attempts of the last 30 days for pace) is called by `PlayScreen` (passes `focus: plan.session` to `buildSession`, logs a `plan` event), the home bars and the parent area ("🧭 Her frontier and the class", `FrontierCard`: taught / assumed / solid / gap / unmeasured, the plan and pace in plain words, the "Which letter this week?" prompt after 14 days). The child's screens don't change.
 
 Simulated learners through the plan (`simulate.test.ts`): a stalled one whose class moves 2 units ahead gets consolidation on the oldest unit, no preview and at most 1 new item a session; a steady one grows with preview from the next 2 units only.
+
+## Word bank (S22b)
+
+Rules agreed with the parents on 2026-12-17/18. The pack grows from 149 hand-made words to about 1,000: `data/it/words.json` (hand-made, untouched, ids stable) + `data/it/words-bank.json` (generated, every word tagged `bank`, `reviewed: false`), merged by `loadLanguage` in that order.
+
+| Rule | What it means in code |
+|---|---|
+| Import | `pnpm words:import` (`tools/wordbank`, Node only): candidates (`it/candidates.txt`) → filters (`filters.ts`, see [wordbank-sources.md](wordbank-sources.md)) → stage (`computeStage`) and unit (newest of `computeUnits`) → syllables (`syllabify`, or `it/syllables.txt`) → picture (`it/pictures.txt`, an emoji used once) → `words-bank.json` and the report `docs/review/word-bank-import-it.md` (per unit, splits to settle, next batch, left out). Re-runnable: same inputs, same file. |
+| Syllables | Content `syllabify(text)`: single consonant to the next vowel, doubles split, S + consonants and consonant + L/R (not TL/DL) start a syllable, CH GH GN QU and the I of CIA/GIO/SCIA/GLIA stay with the consonant, I/U next to A/E/O one syllable, A/E/O apart, I/U between vowels starts the next syllable. `certain: false` where stress decides (I/U + vowel at the end after a consonant, A/E/O + U in the middle, a group after two consonants, a lone H). It agrees with all 149 hand-made words but "ciao". |
+| Batch | `MAX_PER_UNIT` = 45 new words per unit in batch 1 (pictures first, then shorter words); the rest are "Next batch" in the report. |
+| Review | `pnpm content:review` writes `docs/review/word-bank-it.md` (hand-made words only, the teacher sheet) and one skim list per unit in `docs/review/bank-it/` (word, syllables, picture, `rare`, a tick box). `content:check` fails if either is stale and prints words per unit and per kind of game. Removing a word = one line in `tools/wordbank/it/deny.txt`, then `pnpm words:import`. |
+| Pictures | Most bank words have `emoji: ""`. Picture games keep filtering on a picture; Dettato and Costruisci la parola take every word and show 👂 (`NO_PICTURE`) when there is none (`pictureShown: false`). `games/picture.test.ts` proves no picture game gets a picture-less word. |
+| Unit mastery | Core `unitSample(progress, ids)`: the unit's non-word items (letters) + the `UNIT_SAMPLE` = 12 words she has practised most (scored answers); when she has practised fewer, unpractised words fill the sample as "not yet". `masteredUnits` = ≥ 80% of the sample strictly mastered, sample ≥ 3. Words beyond the sample never block a unit. |
+| Sessions | Unchanged: the plan's new-item budget (1/2/3) paces how many bank words she meets. `session/bigBank.test.ts`: 30 all-right Dettato sessions at S T N meet ~80 different words (221 available, 28 before the bank), never more meets than the budget, planning < 500 ms. |
+| Audio | 4 files per word (Palmira normal, slow, by syllables + Isabella normal) and a Palmira clip per new syllable; everything downloads on the first run (agreed: up to ~90 MB). |
+| e2e | Test builds (`--mode test`) play the hand-made words + one bank word in 20 (`bankSample`, content), and `vite.config.ts` ships only that pack's clips (`requiredClips`), so each test downloads hundreds of files, not thousands. The config imports the workspace packages, hence `--configLoader runner` in the child's scripts. |

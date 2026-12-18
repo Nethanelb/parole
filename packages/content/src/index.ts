@@ -1,8 +1,17 @@
 /** Content schemas, the base lesson packs and their validator. */
+
+export { BANK_TAG, bankSample, E2E_BANK_EVERY, isBankWord } from './bank';
+export { italianIpa } from './ipa';
 export { BASE_PACK_VERSION, loadCurriculum, loadLanguage } from './load';
-export { renderReview, reviewPath } from './review';
+export {
+  bankReviewDir,
+  renderBankReview,
+  renderReview,
+  reviewPath,
+} from './review';
 export * from './schema';
 export { CLUSTER, computeStage, DOUBLE, INVERSE, STAGE_KEYS, untaughtKeys } from './stage';
+export { type Syllabified, syllabify } from './syllables';
 export {
   buildCurriculum,
   classPack,

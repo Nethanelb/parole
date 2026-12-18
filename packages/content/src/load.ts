@@ -7,6 +7,7 @@ import relationsIt from '../data/it/relations.json' with { type: 'json' };
 import sentencesIt from '../data/it/sentences.json' with { type: 'json' };
 import unitsIt from '../data/it/units.json' with { type: 'json' };
 import wordsIt from '../data/it/words.json' with { type: 'json' };
+import bankIt from '../data/it/words-bank.json' with { type: 'json' };
 import { curriculumFileStageSchema, type LessonPack, lessonPackSchema, unitSchema } from './schema';
 import { buildCurriculum } from './units';
 
@@ -25,7 +26,8 @@ export const RAW_PACKS: Record<LanguageCode, Record<string, unknown>> = {
     version: BASE_PACK_VERSION,
     lang: 'it',
     language: languageIt,
-    words: wordsIt,
+    // Hand-made words first (S04–S05), then the generated word bank (S22b, `pnpm words:import`).
+    words: [...wordsIt, ...bankIt],
     relations: relationsIt,
     sentences: sentencesIt,
     letters: lettersIt,

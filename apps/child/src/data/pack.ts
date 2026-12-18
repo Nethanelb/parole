@@ -2,7 +2,14 @@
  * The pack sessions are built from: the base pack plus the parents' notebook words, with her
  * class's order of units as its curriculum (S20: content's `classPack`).
  */
-import { classPack, type LessonPack, loadLanguage, unitDefs, type Word } from '@parole/content';
+import {
+  bankSample,
+  classPack,
+  type LessonPack,
+  loadLanguage,
+  unitDefs,
+  type Word,
+} from '@parole/content';
 import {
   type CurriculumPosition,
   driftSchool,
@@ -16,9 +23,15 @@ import { createSettingsRepo, type SchoolRecord, type SettingsRepo, settingsRepo 
 
 let base: LessonPack | undefined;
 
-/** The base pack, on the default order of units. */
+/**
+ * The base pack, on the default order of units. Test builds (`--mode test`: e2e and unit tests)
+ * keep a sample of the word bank (`bankSample`), and vite.config.ts ships only its clips.
+ */
 export function basePack(): LessonPack {
-  base ??= loadLanguage('it');
+  if (!base) {
+    const full = loadLanguage('it');
+    base = import.meta.env.MODE === 'test' ? { ...full, words: bankSample(full.words) } : full;
+  }
   return base;
 }
 

@@ -157,6 +157,15 @@ importers:
         specifier: workspace:*
         version: link:../../packages/sealed
 
+  tools/wordbank:
+    dependencies:
+      '@parole/content':
+        specifier: workspace:*
+        version: link:../../packages/content
+      '@parole/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+
 packages:
 
   '@apideck/better-ajv-errors@0.3.7':

@@ -9,6 +9,8 @@ import {
   itemLength,
   masteredUnits,
   needsProduction,
+  UNIT_SAMPLE,
+  unitSample,
 } from './mastery';
 import { computeProgress } from './progress';
 import { attempt, masteredLog, position, testPack } from './testing';
@@ -126,6 +128,47 @@ describe('mastered units (rule: ≥ 80% of the unit’s items, at least 3 items)
   });
   it('a unit with fewer than 3 items is never mastered', () => {
     expect(masteredUnits(p, new Map([['two', ['a', 'b']]]))).toEqual([]);
+  });
+});
+
+describe('unit sample (S22b rule: letters + the 12 words she has practised most)', () => {
+  const words = (n: number, from = 0) => Array.from({ length: n }, (_, i) => `w${i + from}`);
+  // A 100-word unit: she has practised w0…w11 (mastered w0…w9) and nothing else.
+  const big = [...words(100)];
+  const log = [
+    ...words(10).flatMap((id) => masteredLog(id)),
+    ...words(2, 10).map((id) => attempt({ itemId: id, correctFirstTry: false })),
+  ];
+  const p = computeProgress(log);
+
+  it('the sample is her most-practised words, and the letters always', () => {
+    const sample = unitSample(p, ['sound:m', ...big]);
+    expect(sample).toHaveLength(1 + UNIT_SAMPLE);
+    expect(sample[0]).toBe('sound:m');
+    expect(new Set(sample.slice(1))).toEqual(new Set(words(12)));
+  });
+
+  it('words she never practised don’t block a big unit (10 of 12 ≥ 80%)', () => {
+    expect(masteredUnits(p, new Map([['big', big]]))).toEqual(['big']);
+  });
+
+  it('unpractised words fill the sample: 3 mastered words of a 100-word unit are not enough', () => {
+    const few = computeProgress(words(3).flatMap((id) => masteredLog(id)));
+    expect(unitSample(few, big)).toHaveLength(UNIT_SAMPLE);
+    expect(masteredUnits(few, new Map([['big', big]]))).toEqual([]);
+  });
+
+  it('a unit smaller than the sample is judged on all its items, as before', () => {
+    expect(unitSample(p, ['w0', 'w1', 'w2', 'w3', 'zz'])).toHaveLength(5);
+    expect(masteredUnits(p, new Map([['small', ['w0', 'w1', 'w2', 'w3', 'zz']]]))).toEqual([
+      'small',
+    ]);
+  });
+
+  it('an unmastered letter still counts against the unit', () => {
+    const ids = ['sound:m', 'sound:n', ...words(4)];
+    // 4 of 6 mastered (the letters are not): 67% < 80%.
+    expect(masteredUnits(p, new Map([['u', ids]]))).toEqual([]);
   });
 });
 

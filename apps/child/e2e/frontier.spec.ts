@@ -28,7 +28,8 @@ test('a class 3 units ahead of her: no preview rounds, she practises the oldest 
   context,
 }) => {
   await startOffline(page, context, 'vowels');
-  // She has the vowels; her class has also done M P L S (M has too few words to tell).
+  // She has the vowels; her class has also done M P L S. Since the word bank (S22b) M has
+  // enough words to count, so M is the oldest unit she hasn't mastered.
   await addAttempts(page, vowelsMastered(Date.now() - 10 * DAY));
   await setSetting(page, 'schoolUnits', {
     taught: ['vowels', 'm', 'p', 'l', 's'],
@@ -38,28 +39,28 @@ test('a class 3 units ahead of her: no preview rounds, she practises the oldest 
   });
   await page.reload();
 
-  // Word games: no preview, and the current rounds are P words (the oldest unmastered unit).
+  // Word games: no preview, and the rounds aimed at her are M words (the oldest unmastered unit;
+  // the test pack holds only amo and ama, so they come as current or sure-win rounds).
   const listening = (await planSessions(page, 'quale-parola')).flat();
   expect(listening.length).toBeGreaterThan(0);
   expect(listening.filter((r) => r.role === 'preview')).toEqual([]);
   const words = (await planSessions(page, 'costruisci-parola')).flat();
-  const current = words.filter((r) => r.role === 'current');
-  expect(current.length).toBeGreaterThan(0);
-  for (const r of current) expect(['ape', 'papà', 'piuma']).toContain(r.itemId);
+  const focus = words.filter((r) => r.role === 'current' || r.role === 'surewin');
+  expect(focus.length).toBeGreaterThan(0);
+  for (const r of focus) expect(['amo', 'ama']).toContain(r.itemId);
 
-  // A letter game: no preview either, and P comes up more than any other letter.
+  // A letter game: no preview either, and M comes up more than any other letter.
   const letters = (await planSessions(page, 'suono-lettera')).flat();
   expect(letters.filter((r) => r.role === 'preview')).toEqual([]);
   const count = (id: string) => letters.filter((r) => r.itemId === id).length;
-  for (const other of ['sound:l', 'sound:s'])
-    expect(count('sound:p')).toBeGreaterThan(count(other));
+  for (const other of ['sound:p', 'sound:l', 'sound:s'])
+    expect(count('sound:m')).toBeGreaterThan(count(other));
 
   // The parents see why, in plain words.
   await openParent(page);
   const card = page.getByTestId('frontier');
   await expect(card).toContainText('Solid for her: Vocali');
   await expect(page.getByTestId('frontier-plan')).toContainText(
-    'consolidating P before anything new',
+    'consolidating M before anything new',
   );
-  await expect(card).toContainText('Too few words in the app to tell: M');
 });

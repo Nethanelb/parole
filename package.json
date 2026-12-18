@@ -25,6 +25,8 @@
     "audio:import": "tsx tools/audio/src/import-cli.ts",
     "audio:takes": "tsx tools/audio/src/takes-cli.ts",
     "audio:pick": "tsx tools/audio/src/pick-cli.ts",
+    "words:import": "tsx tools/wordbank/src/import-cli.ts",
+    "words:freq": "tsx tools/wordbank/src/freq-cli.ts",
     "reports": "tsx tools/report-reader/src/reports-cli.ts",
     "reports:keys": "tsx tools/report-reader/src/keys-cli.ts"
   },
