@@ -5,7 +5,7 @@
  * answer, and must not be read out where it is.
  */
 import type { JSX } from 'preact';
-import { pictogramUrl } from '../audio/pictures';
+import { pictogramUrl } from '../pictures';
 import { PICTOGRAM_PREFIX } from './shared';
 
 /** The ARASAAC id of a `pic:` value, else undefined. */

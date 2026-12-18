@@ -5,8 +5,8 @@
  */
 import type { AudioManifest } from '@parole/content';
 import { basePack, settingsRepo } from '../data';
+import { pictureUrls } from '../pictures';
 import { clipUrl, loadManifest, type Recording } from './manifest';
-import { pictureUrls } from './pictures';
 
 export const AUDIO_CACHE = 'parole-audio-v1';
 export const BATCH_SIZE = 20;
