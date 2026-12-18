@@ -4,7 +4,7 @@
  */
 import type { LessonPack, Word } from '@parole/content';
 import { clip, type PackWord, shuffle } from '@parole/core';
-import { hasEmoji, isWord, italianPack, NO_PICTURE } from '../shared';
+import { hasPicture, isWord, italianPack, NO_PICTURE, pictureOf } from '../shared';
 import type { Round, RoundContext } from '../types';
 
 export interface UnaODueRound extends Round {
@@ -20,7 +20,7 @@ export function wrongSpelling(wordId: string, pack: LessonPack): string | undefi
 
 /** Words with a picture and a single-letter misspelling in `relations.doubles`. */
 export function eligible(items: readonly PackWord[], pack: LessonPack = italianPack): PackWord[] {
-  return items.filter((w) => isWord(w) && hasEmoji(w) && wrongSpelling(w.id, pack) !== undefined);
+  return items.filter((w) => isWord(w) && hasPicture(w) && wrongSpelling(w.id, pack) !== undefined);
 }
 
 /**
@@ -39,7 +39,7 @@ export function buildRound(
     clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
     hintKey: 'games.una-o-due.hint',
     revealText: right,
-    emoji: noPicture ? NO_PICTURE : item.emoji,
+    emoji: noPicture ? NO_PICTURE : pictureOf(item),
     picture: !noPicture,
     choices: shuffle(rng, [right, wrong]),
   };

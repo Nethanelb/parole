@@ -43,6 +43,7 @@ const SLOW: PlayOptions = { slow: true };
 const slowOpts = (round: Round): PlayOptions =>
   round.slowRate ? { ...SLOW, rate: round.slowRate } : SLOW;
 
+import { picture } from '../games/picture';
 import { type MessageKey, t } from '../i18n';
 import { logEvent } from '../log';
 import { italianVowel } from './lang';
@@ -477,7 +478,7 @@ export function SessionRunner(props: SessionRunnerProps) {
                 </span>
                 {hint.show?.emoji ? (
                   <span class="hint-pic" aria-hidden="true">
-                    {hint.show.emoji}
+                    {picture(hint.show.emoji)}
                   </span>
                 ) : null}
                 {hint.show?.text ? (

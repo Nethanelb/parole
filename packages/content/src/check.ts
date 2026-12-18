@@ -9,6 +9,7 @@ import { SUPPORTED_LANGUAGES } from '@parole/core';
 import { z } from 'zod';
 import { isBankWord } from './bank';
 import { RAW_CURRICULA, RAW_PACKS } from './load';
+import { hasPicture } from './pictures';
 import { bankReviewDir, renderBankReview, renderReview, reviewPath } from './review';
 import { curriculumFileStageSchema, lessonPackSchema, unitSchema } from './schema';
 import { buildCurriculum, unitItems } from './units';
@@ -75,10 +76,11 @@ for (const lang of SUPPORTED_LANGUAGES) {
       `${p.sentences.length} sentences, ${p.letters.length} letters, ${p.units.length} units.`,
   );
   // Counts per unit (the unit a word counts for: its newest) and per kind of game.
-  const pictures = p.words.filter((w) => w.emoji !== '').length;
+  const pictures = p.words.filter(hasPicture).length;
+  const pictograms = p.words.filter((w) => w.pictogram !== undefined).length;
   console.log(
     `[${lang}] ${p.words.filter(isBankWord).length} bank words; picture games: ${pictures} ` +
-      `picture words; reading and spelling games: all ${p.words.length}.`,
+      `picture words (${pictograms} pictograms); reading and spelling games: all ${p.words.length}.`,
   );
   const perUnit = unitItems(p, p.words);
   console.log(

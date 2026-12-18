@@ -1,7 +1,8 @@
 import type { JSX } from 'preact';
 
 export interface OptionProps {
-  emoji?: string;
+  /** An emoji, or an element that draws a picture (the child app's pictograms, S22c). */
+  emoji?: JSX.Element | string;
   /** Word shown on the card; also the accessible name when present. */
   word?: JSX.Element | string;
   /** Accessible name; required when the card shows only an emoji. */
@@ -10,7 +11,7 @@ export interface OptionProps {
   onSelect?: () => void;
 }
 
-/** A large answer card with an emoji and/or a word. */
+/** A large answer card with a picture (emoji) and/or a word. */
 export function Option({ emoji, word, label, selected, onSelect }: OptionProps) {
   return (
     <button

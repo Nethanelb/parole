@@ -7,6 +7,8 @@ import type { Word } from '@parole/content';
 import { clip } from '@parole/core';
 import { ColoredWord, TapButton } from '@parole/ui';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { picture } from '../games/picture';
+import { pictureOf } from '../games/shared';
 import type { MeetCard, PlayClip } from '../games/types';
 import { t } from '../i18n';
 import { italianVowel } from './lang';
@@ -17,7 +19,7 @@ export function wordMeetCard(word: Word): MeetCard {
     titleKey: 'meet.title',
     text: word.text,
     label: t('meet.word', { word: word.text }),
-    emoji: word.emoji,
+    emoji: pictureOf(word),
     clips: { normal: clip.word(word.id), slow: clip.word(word.id, 'slow') },
     parts: word.syllables.map((syl) => ({
       text: syl,
@@ -67,7 +69,7 @@ export function MeetRound({ card, playClip, onDone }: MeetRoundProps) {
       <p class="game-question">{t(card.titleKey)}</p>
       {card.emoji ? (
         <div class="pic" aria-hidden="true">
-          {card.emoji}
+          {picture(card.emoji)}
         </div>
       ) : null}
       <TapButton class="meet-word" aria-label={card.label} onClick={hear}>
@@ -85,7 +87,7 @@ export function MeetRound({ card, playClip, onDone }: MeetRoundProps) {
             <ColoredWord text={part.text} lang="it" isVowel={italianVowel} />
             {part.emoji ? (
               <span class="meet-row-pic" aria-hidden="true">
-                {part.emoji}
+                {picture(part.emoji)}
               </span>
             ) : null}
             {part.word ? (

@@ -35,10 +35,17 @@ export function basePack(): LessonPack {
   return base;
 }
 
-/** Notebook words replace base words with the same id; the others are appended. */
+/**
+ * Notebook words replace base words with the same id; the others are appended. A notebook word
+ * with no emoji keeps the base word's pictogram (S22c): the parents' form has no pictograms.
+ */
 export function mergeWords(baseWords: readonly Word[], local: readonly Word[]): Word[] {
   const byId = new Map(local.map((w) => [w.id, w]));
-  const merged = baseWords.map((w) => byId.get(w.id) ?? w);
+  const merged = baseWords.map((w) => {
+    const own = byId.get(w.id);
+    if (!own) return w;
+    return own.emoji === '' && w.pictogram !== undefined ? { ...own, pictogram: w.pictogram } : own;
+  });
   const baseIds = new Set(baseWords.map((w) => w.id));
   return merged.concat(local.filter((w) => !baseIds.has(w.id)));
 }

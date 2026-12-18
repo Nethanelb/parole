@@ -2,11 +2,12 @@
 import type { LessonPack, Word } from '@parole/content';
 import { clip, type PackWord, shuffle } from '@parole/core';
 import {
-  hasEmoji,
+  hasPicture,
   isWord,
   italianPack,
   type PictureChoice,
   pictureChoice,
+  pictureOf,
   withoutPicture,
 } from '../shared';
 import type { Round, RoundContext } from '../types';
@@ -34,12 +35,12 @@ export function matesOf(wordId: string, pack: LessonPack): Word[] {
   const byId = wordsById(pack);
   const ids = new Set(pack.relations.rhymeGroups.filter((g) => g.includes(wordId)).flat());
   ids.delete(wordId);
-  return [...ids].map((id) => byId.get(id)).filter((w): w is Word => !!w && hasEmoji(w));
+  return [...ids].map((id) => byId.get(id)).filter((w): w is Word => !!w && hasPicture(w));
 }
 
 /** Words with a picture that have at least one rhyme mate with a picture. */
 export function eligible(items: readonly PackWord[], pack: LessonPack = italianPack): PackWord[] {
-  return items.filter((w) => isWord(w) && hasEmoji(w) && matesOf(w.id, pack).length > 0);
+  return items.filter((w) => isWord(w) && hasPicture(w) && matesOf(w.id, pack).length > 0);
 }
 
 /**
@@ -58,7 +59,7 @@ function distractors(
   own.add(item.id);
   const ending = rhymeEnding(item);
   const fits = (w: Word | undefined): w is Word =>
-    !!w && !own.has(w.id) && hasEmoji(w) && rhymeEnding(w) !== ending;
+    !!w && !own.has(w.id) && hasPicture(w) && rhymeEnding(w) !== ending;
   const grouped = shuffle(
     rng,
     pack.relations.rhymeGroups
@@ -68,11 +69,11 @@ function distractors(
   );
   const others = shuffle(rng, pack.words.filter(fits));
   const out: Word[] = [];
-  const emojis = new Set([item.emoji, answer.emoji]);
+  const emojis = new Set([pictureOf(item), pictureOf(answer)]);
   for (const w of [...grouped, ...others]) {
     if (out.length >= n) break;
-    if (emojis.has(w.emoji)) continue;
-    emojis.add(w.emoji);
+    if (emojis.has(pictureOf(w))) continue;
+    emojis.add(pictureOf(w));
     out.push(w);
   }
   return out;

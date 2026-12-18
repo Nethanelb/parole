@@ -15,7 +15,7 @@ import {
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { applyLetterCase } from '../app/letterCase';
 import { APP_VERSION } from '../app/version';
-import { audioReadiness, player } from '../audio';
+import { audioReadiness, player, type Readiness } from '../audio';
 import {
   attemptsRepo,
   classPosition,
@@ -86,8 +86,8 @@ interface ParentData {
   hard: ReadonlySet<string>;
   persisted: boolean | null | undefined;
   missing: MissingClip[];
-  /** Clips ready offline on this device, or null if it can't tell. */
-  audio: { ready: number; total: number } | null;
+  /** Clips (and pictograms) ready offline on this device, or null if it can't tell. */
+  audio: Readiness | null;
   testMode: boolean;
   letterCase: LetterCase;
   /** The step she unlocked by passing checks (see core's `playPosition`). */
@@ -427,6 +427,12 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         }
       />
       <TipsCard />
+      <p class="aid credits">
+        {tp('parent.credits')}{' '}
+        <a href="https://arasaac.org" target="_blank" rel="noreferrer">
+          arasaac.org
+        </a>
+      </p>
     </main>
   );
 }

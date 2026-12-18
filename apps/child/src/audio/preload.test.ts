@@ -185,6 +185,27 @@ describe('preloadClips', () => {
     expect([...fake.stored]).toEqual([`/a/clips/pa.mp3?v=${'b'.repeat(16)}`]);
   });
 
+  it('downloads the pictograms with the clips, and drops one no word uses any more (S22c)', async () => {
+    const m = manifestWith(['clips/a.mp3'], 1);
+    const { caches, stored } = fakeCaches();
+    stored.add('/a/pictures/it/1.png');
+    const markDone = vi.fn(async () => {});
+    const r = await preloadClips({
+      manifest: m,
+      caches,
+      done: undefined,
+      markDone,
+      url: ({ file }) => `/a/${file}`,
+      extra: ['/a/pictures/it/2.png'],
+    });
+    expect(r).toBe('done');
+    expect([...stored].sort()).toEqual(['/a/clips/a.mp3', '/a/pictures/it/2.png']);
+    expect(markDone).toHaveBeenCalledWith(
+      1,
+      fingerprint(['/a/clips/a.mp3', '/a/pictures/it/2.png']),
+    );
+  });
+
   it('never prunes what is not a clip (packs share the cache)', async () => {
     const fake = fakeCaches();
     fake.stored.add('/a/packs/it.json');

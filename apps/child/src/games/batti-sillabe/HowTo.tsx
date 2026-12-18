@@ -9,6 +9,8 @@ import { ColoredWord, Option, TapButton } from '@parole/ui';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../i18n';
 import { italianVowel } from '../../session/lang';
+import { picture } from '../picture';
+import { pictureOf } from '../shared';
 import type { HowToProps } from '../types';
 import { MAX_SYLLABLES } from './round';
 
@@ -20,7 +22,7 @@ export const DEMO_GAP_MS = 500;
 export function demoWord(words: readonly Word[]): Word | undefined {
   return (
     words.find((w) => w.id === DEMO_WORD) ??
-    words.find((w) => w.syllables.length === 2 && w.emoji !== '')
+    words.find((w) => w.syllables.length === 2 && pictureOf(w) !== '')
   );
 }
 
@@ -63,7 +65,7 @@ export function BattiSillabeHowTo({ pack, playClip, onDone }: HowToProps) {
         {t('howto.title')}
       </p>
       <div class="pic" role="img" aria-label={word.text}>
-        {word.emoji}
+        {picture(pictureOf(word))}
       </div>
       <p class="claps howto-claps" role="img" aria-label={t('games.batti-sillabe.claps', { n })}>
         {word.syllables.map((s, i) => (

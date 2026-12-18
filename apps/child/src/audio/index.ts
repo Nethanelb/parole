@@ -2,4 +2,4 @@
 
 export { PreloadBar } from './PreloadBar';
 export { CLIP_MISSING, type ClipMissingEvent, type PlayResult, player } from './player';
-export { audioReadiness, startPreload } from './preload';
+export { audioReadiness, type Readiness, startPreload } from './preload';

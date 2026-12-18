@@ -9,7 +9,7 @@ import {
   pairKey,
   shuffle,
 } from '@parole/core';
-import { isWord, italianPack, NO_PICTURE } from '../shared';
+import { hasPicture, isWord, italianPack, NO_PICTURE, pictureOf } from '../shared';
 import type { Round, RoundContext } from '../types';
 
 export interface LetterChoice {
@@ -50,9 +50,7 @@ export function knownPartners(word: Word, pack: LessonPack): string[] {
 
 /** Words with a picture whose first letter has a confusable partner she already knows. */
 export function eligible(items: readonly PackWord[], pack: LessonPack = italianPack): PackWord[] {
-  return items.filter(
-    (w) => isWord(w) && w.emoji.trim().length > 0 && knownPartners(w, pack).length > 0,
-  );
+  return items.filter((w) => isWord(w) && hasPicture(w) && knownPartners(w, pack).length > 0);
 }
 
 /**
@@ -100,7 +98,7 @@ export function buildRound(
     clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
     hintKey: hint ? 'games.che-lettera.hint' : 'hint.listenAgain',
     revealText: item.text,
-    emoji: noPicture ? NO_PICTURE : item.emoji,
+    emoji: noPicture ? NO_PICTURE : pictureOf(item),
     picture: !noPicture,
     choices: shuffle(rng, letters).map((l) => ({ id: l, text: l })),
   };

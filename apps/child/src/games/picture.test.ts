@@ -3,7 +3,7 @@ import { loadLanguage } from '@parole/content';
 import { createRng } from '@parole/core';
 import { describe, expect, it } from 'vitest';
 import { GAMES } from './registry';
-import { NO_PICTURE } from './shared';
+import { hasPicture, isWord, NO_PICTURE, PICTOGRAM_PREFIX, pictureOf } from './shared';
 import type { AnyGame, Round } from './types';
 
 const pack = loadLanguage('it');
@@ -75,7 +75,7 @@ describe('a game never gets a word it can’t show (S22b)', () => {
   /** Games where she hears the word and spells or builds it: they take words with no picture. */
   const LISTENING = new Set(['dettato', 'costruisci-parola']);
   const wordGames = real.filter((g) => g.itemsFrom !== 'custom');
-  const noPicture = pack.words.filter((w) => w.emoji === '');
+  const noPicture = pack.words.filter((w) => !hasPicture(w));
 
   it('the pack has words with no picture', () => {
     expect(noPicture.length).toBeGreaterThan(100);
@@ -84,17 +84,17 @@ describe('a game never gets a word it can’t show (S22b)', () => {
   it.each(wordGames.filter((g) => !LISTENING.has(g.id)).map((g) => [g.id, g] as const))(
     '%s (a picture game) only gets words with a picture',
     (_id, game) => {
-      const words = game.eligible(pack.words, pack) as unknown as { id: string; emoji: string }[];
+      const words = game.eligible(pack.words, pack).filter(isWord);
       expect(words.length).toBeGreaterThan(0);
-      expect(words.filter((w) => w.emoji === '').map((w) => w.id)).toEqual([]);
+      expect(words.filter((w) => !hasPicture(w)).map((w) => w.id)).toEqual([]);
     },
   );
 
   it.each([...LISTENING].map((id) => [id, real.find((g) => g.id === id) as AnyGame] as const))(
     '%s takes words with no picture and shows 👂 for them',
     (_id, game) => {
-      const words = game.eligible(pack.words, pack) as unknown as { id: string; emoji: string }[];
-      const bare = words.filter((w) => w.emoji === '');
+      const words = game.eligible(pack.words, pack).filter(isWord);
+      const bare = words.filter((w) => !hasPicture(w));
       expect(bare.length).toBeGreaterThan(100);
       for (const w of bare.slice(0, 20)) {
         const round = game.buildRound(w, { pack, rng: createRng(1) }) as Round & {
@@ -105,4 +105,50 @@ describe('a game never gets a word it can’t show (S22b)', () => {
       }
     },
   );
+});
+
+describe('pictograms play like emoji (S22c)', () => {
+  // Every picture-less word gets a made-up pictogram id; emoji words keep their emoji.
+  let next = 900_000;
+  const withPictograms = {
+    ...pack,
+    words: pack.words.map((w) => (hasPicture(w) ? w : { ...w, pictogram: next++ })),
+  };
+  const pictured = (w: { emoji: string; pictogram?: number }) =>
+    w.emoji === '' && w.pictogram !== undefined;
+  const pictureGames = real.filter((g) => g.itemsFrom !== 'custom');
+
+  it('a word with a pictogram shows it, never with its emoji', () => {
+    const w = withPictograms.words.find(pictured);
+    expect(w && pictureOf(w)).toMatch(new RegExp(`^${PICTOGRAM_PREFIX}\\d+$`));
+    const e = withPictograms.words.find((x) => x.emoji !== '');
+    expect(e && pictureOf(e)).toBe(e?.emoji);
+  });
+
+  it.each(pictureGames.map((g) => [g.id, g] as const))(
+    '%s plays pictogram words and shows their pictogram',
+    (_id, game) => {
+      const words = game.eligible(withPictograms.words, withPictograms).filter(isWord);
+      const pic = words.filter(pictured);
+      // Games limited to hand-made relations (rhymes, doubles, minimal pairs) may have none.
+      for (const w of pic.slice(0, 10)) {
+        const round = game.buildRound(w, { pack: withPictograms, rng: createRng(1) });
+        expect(JSON.stringify(round)).toContain(pictureOf(w));
+        const hidden = game.buildRound(w, {
+          pack: withPictograms,
+          rng: createRng(1),
+          noPicture: true,
+          level: 2,
+        });
+        expect(JSON.stringify(hidden)).not.toContain(pictureOf(w));
+      }
+    },
+  );
+
+  it('picture games get more words with pictograms', () => {
+    const quale = real.find((g) => g.id === 'quale-parola') as AnyGame;
+    const before = quale.eligible(pack.words, pack).length;
+    const after = quale.eligible(withPictograms.words, withPictograms).length;
+    expect(after).toBeGreaterThan(before);
+  });
 });

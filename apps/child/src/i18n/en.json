@@ -1,6 +1,7 @@
 {
   "parent.title": "For parents",
   "parent.back": "Back",
+  "parent.credits": "Pictograms: Sergio Palao, ARASAAC, licence CC BY-NC-SA 4.0, owned by the Government of Aragón (Spain). Parole is free and non-commercial.",
   "parent.aid": "Parole is a practice aid, not a diagnosis or treatment. Her specialist and school can tailor support.",
   "parent.loading": "Loading…",
   "parent.saved": "Saved.",
@@ -118,6 +119,8 @@
   "device.testFailed": "No sound: {why}. Send Claude this line.",
   "device.audioReady": "Sounds ready offline: {ready} of {total} ✓",
   "device.audioNotReady": "Sounds ready offline: {ready} of {total}. Open Parole with Wi-Fi on and wait for the download bar before airplane mode.",
+  "device.picturesReady": "Pictures ready offline: {ready} of {total} ✓",
+  "device.picturesNotReady": "Pictures ready offline: {ready} of {total}. Open Parole with Wi-Fi on and wait for the download bar.",
   "device.missing": "Missing sound clips:",
   "device.missingNone": "No missing sound clips.",
   "device.missingRow": "{clip} ({n}×)",

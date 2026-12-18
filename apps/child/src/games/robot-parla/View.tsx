@@ -1,6 +1,7 @@
 import { ColoredWord, Option } from '@parole/ui';
 import { t } from '../../i18n';
 import { italianVowel } from '../../session/lang';
+import { picture } from '../picture';
 import { useShake } from '../shared';
 import type { GameViewProps } from '../types';
 import type { RobotParlaRound } from './round';
@@ -24,7 +25,7 @@ export function RobotParlaView({ round, onAnswer }: GameViewProps<RobotParlaRoun
         {round.choices.map((c) => (
           <span key={c.id} class={shaking === c.id ? 'shake' : undefined}>
             <Option
-              emoji={c.emoji || undefined}
+              emoji={c.emoji ? picture(c.emoji) : undefined}
               word={
                 c.emoji ? undefined : (
                   <ColoredWord text={c.label} lang="it" isVowel={italianVowel} />

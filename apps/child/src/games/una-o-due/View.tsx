@@ -1,6 +1,7 @@
 import { ColoredWord, Option } from '@parole/ui';
 import { t } from '../../i18n';
 import { italianVowel } from '../../session/lang';
+import { picture } from '../picture';
 import { useShake } from '../shared';
 import type { GameViewProps } from '../types';
 import type { UnaODueRound } from './round';
@@ -13,7 +14,7 @@ export function UnaODueView({ round, onAnswer }: GameViewProps<UnaODueRound>) {
   return (
     <div class="game-una-o-due">
       <div class="pic" aria-hidden="true">
-        {round.emoji}
+        {picture(round.emoji)}
       </div>
       <p class="game-question">{t('games.una-o-due.question')}</p>
       <div class="game-options">

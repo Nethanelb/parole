@@ -19,7 +19,7 @@ import {
   pairKey,
   shuffle,
 } from '@parole/core';
-import { hasEmoji, italianPack, SYLLABLE_SOUND_GAP_MS } from '../shared';
+import { hasPicture, italianPack, pictureOf, SYLLABLE_SOUND_GAP_MS } from '../shared';
 import type { ClipRef, MeetCard, Round, RoundContext } from '../types';
 
 export const CHOICES = 3;
@@ -161,7 +161,7 @@ export function buildRound(
   if (example && said) {
     round.hintKey = mouth ? 'games.suono-lettera.hintWordMouth' : 'games.suono-lettera.hintWord';
     round.hintParams = { ...round.hintParams, word: example.word.text };
-    round.hintShow = { emoji: example.word.emoji, text: exampleText(example) };
+    round.hintShow = { emoji: pictureOf(example.word), text: exampleText(example) };
     round.hintClipIds = [said.slow];
   }
   if (partner) round.pair = pairKey(item.letter, partner);
@@ -234,7 +234,7 @@ export function exampleWords(letter: string, pack: LessonPack): Word[] {
   const startsWithSound = (text: string) =>
     text.startsWith(letter) && !other.some((re) => re.test(text));
   return pack.words
-    .filter((w) => w.source === 'base' && hasEmoji(w) && startsWithSound(w.text.toLowerCase()))
+    .filter((w) => w.source === 'base' && hasPicture(w) && startsWithSound(w.text.toLowerCase()))
     .sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1));
 }
 
@@ -278,7 +278,7 @@ export function meetCard(
       label: label('word', ex.syllable ? `${ex.syllable}, ${ex.word.text}` : ex.word.text),
       clipId: ex.syllable ? clip.syllable(ex.syllable) : clip.word(ex.word.id),
       ...(ex.syllable ? { word: ex.word.text, thenClipId: clip.word(ex.word.id) } : {}),
-      emoji: ex.word.emoji,
+      emoji: pictureOf(ex.word),
     })),
   };
   // The letter says all its syllables, "pa … pe … pi"; a vowel says its sound then its word.

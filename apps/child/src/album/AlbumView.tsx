@@ -1,5 +1,7 @@
 /** The sticker grid: tap a sticker to hear the word. No scores, no mistakes. */
 import { ColoredWord, TapButton } from '@parole/ui';
+import { picture } from '../games/picture';
+import { pictureOf } from '../games/shared';
 import { t } from '../i18n';
 import { italianVowel } from '../session/lang';
 import type { Sticker } from './stickers';
@@ -30,7 +32,7 @@ export function AlbumView({ stickers, onPlay, onHome }: AlbumViewProps) {
               >
                 {isNew ? <span class="sticker-new">{t('album.new')}</span> : null}
                 <span class="sticker-emoji" aria-hidden="true">
-                  {word.emoji.trim() || '🔤'}
+                  {picture(pictureOf(word)) || '🔤'}
                 </span>
                 <ColoredWord text={word.text} lang="it" isVowel={italianVowel} />
                 {state === 'mastered' ? <span class="p-sr">{t('album.mastered')}</span> : null}

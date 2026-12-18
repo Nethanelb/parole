@@ -1,10 +1,12 @@
 /**
- * First-run download: puts every clip file of the manifest into the `parole-audio-v1` cache
- * (the same cache the service worker serves clips from), so games work in airplane mode.
+ * First-run download: puts every clip file of the manifest, and every pictogram (S22c), into the
+ * `parole-audio-v1` cache (the same cache the service worker serves them from), so games work in
+ * airplane mode.
  */
 import type { AudioManifest } from '@parole/content';
-import { settingsRepo } from '../data';
+import { basePack, settingsRepo } from '../data';
 import { clipUrl, loadManifest, type Recording } from './manifest';
+import { pictureUrls } from './pictures';
 
 export const AUDIO_CACHE = 'parole-audio-v1';
 export const BATCH_SIZE = 20;
@@ -17,6 +19,8 @@ export interface PreloadDeps {
   markDone: (version: number, urls: string) => Promise<void>;
   onProgress?: (fraction: number) => void;
   url?: (rec: Recording) => string;
+  /** More files to cache with the clips: the pictograms (S22c). */
+  extra?: readonly string[];
 }
 
 export type PreloadResult = 'already' | 'done' | 'incomplete';
@@ -48,7 +52,7 @@ async function notCached(cache: Cache, urls: readonly string[]): Promise<string[
  */
 export async function preloadClips(deps: PreloadDeps): Promise<PreloadResult> {
   const { manifest } = deps;
-  const urls = clipUrls(manifest, deps.url);
+  const urls = [...clipUrls(manifest, deps.url), ...(deps.extra ?? [])];
   const key = fingerprint(urls);
   const cache = await deps.caches.open(AUDIO_CACHE);
   await pruneStale(cache, new Set(urls));
@@ -86,15 +90,16 @@ export function fingerprint(urls: readonly string[]): string {
 
 /**
  * Removes cached clips this manifest no longer uses: old takes of remade clips (and clips cached
- * before URLs carried a hash), so the device can never play them again. Only `/clips/` entries:
- * packs share this cache. Audio only, so no unsynced data is ever touched.
+ * before URLs carried a hash), so the device can never play them again; and pictograms no word
+ * uses any more. Only `/clips/` and `/pictures/` entries: packs share this cache. Audio and
+ * pictures only, so no unsynced data is ever touched.
  */
 export async function pruneStale(cache: Cache, keep: ReadonlySet<string>): Promise<number> {
   const wanted = new Set([...keep].map(pathOf));
   let removed = 0;
   for (const req of await cache.keys()) {
     const path = pathOf(req.url);
-    if (!path.includes('/clips/')) continue;
+    if (!path.includes('/clips/') && !path.includes('/pictures/')) continue;
     if (wanted.has(path)) continue;
     if (await cache.delete(req)) removed += 1;
   }
@@ -118,14 +123,28 @@ export function subscribePreload(listener: Listener): () => void {
   return () => listeners.delete(listener);
 }
 
-/** How many clips are ready offline on this device (for the parents' "📱 This device"). */
-export async function audioReadiness(): Promise<{ ready: number; total: number } | null> {
+export interface Readiness {
+  ready: number;
+  total: number;
+  /** Pictograms (S22c), counted apart so the parents see both. */
+  pictures: { ready: number; total: number };
+}
+
+/** How many clips and pictures are ready offline on this device ("📱 This device"). */
+export async function audioReadiness(): Promise<Readiness | null> {
   if (typeof caches === 'undefined') return null;
   const manifest = await loadManifest();
   if (!manifest) return null;
+  const cache = await caches.open(AUDIO_CACHE);
   const urls = clipUrls(manifest);
-  const missing = await notCached(await caches.open(AUDIO_CACHE), urls);
-  return { ready: urls.length - missing.length, total: urls.length };
+  const missing = await notCached(cache, urls);
+  const pics = pictureUrls(basePack().words);
+  const picsMissing = await notCached(cache, pics);
+  return {
+    ready: urls.length - missing.length,
+    total: urls.length,
+    pictures: { ready: pics.length - picsMissing.length, total: pics.length },
+  };
 }
 
 let running: Promise<PreloadResult | 'offline' | 'unavailable'> | undefined;
@@ -155,6 +174,7 @@ async function runPreload(): Promise<PreloadResult | 'offline' | 'unavailable'> 
       markDone: (version, urls) =>
         settingsRepo.set('audioPreloaded', { version, urls, ts: Date.now() }),
       onProgress: emit,
+      extra: pictureUrls(basePack().words),
     });
     return result;
   } catch (error) {

@@ -15,6 +15,12 @@ export const wordSchema = z.object({
   text: z.string(),
   syllables: z.array(z.string()).min(1),
   emoji: z.string(),
+  /**
+   * ARASAAC pictogram id (S22c), for a word with no fitting emoji: the parents picked it
+   * (`pnpm words:pictures`); the PNG is `packages/picture-assets/<lang>/<id>.png`. Merged in by
+   * `loadLanguage` from `data/<lang>/pictograms.json`. CC BY-NC-SA, Sergio Palao, Gobierno de Aragón.
+   */
+  pictogram: z.number().int().positive().optional(),
   tags: z.array(z.string()),
   /** Curriculum stage id where the word becomes readable; `pnpm content:stages` computes it. */
   stage: z.string().nullable(),

@@ -5,7 +5,7 @@
  */
 import type { LessonPack, Word } from '@parole/content';
 import { clip, confusableOf, type PackWord, shuffle } from '@parole/core';
-import { hasEmoji, isWord, NO_PICTURE } from '../shared';
+import { hasPicture, isWord, NO_PICTURE, pictureOf } from '../shared';
 import type { Round, RoundContext } from '../types';
 
 /** Longer words make too many tiles for a phone screen. */
@@ -79,8 +79,8 @@ export function buildRound(
     clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
     hintKey: 'games.dettato.hint',
     revealText: item.text,
-    emoji: noPicture || !hasEmoji(item) ? NO_PICTURE : item.emoji,
-    picture: !noPicture && hasEmoji(item),
+    emoji: noPicture || !hasPicture(item) ? NO_PICTURE : pictureOf(item),
+    picture: !noPicture && hasPicture(item),
     size: letters.length,
     tiles: shuffle(rng, tiles),
   };

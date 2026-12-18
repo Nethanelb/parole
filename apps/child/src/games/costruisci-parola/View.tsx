@@ -2,6 +2,7 @@ import { ColoredWord, Slots, TapButton, Tiles } from '@parole/ui';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../i18n';
 import { italianVowel } from '../../session/lang';
+import { picture } from '../picture';
 import type { GameViewProps } from '../types';
 import { type CostruisciRound, joinSyllables } from './round';
 
@@ -48,7 +49,7 @@ export function CostruisciView({ round, onAnswer, playClip }: GameViewProps<Cost
   return (
     <div class="game-costruisci">
       <div class="pic" aria-hidden="true">
-        {round.emoji}
+        {picture(round.emoji)}
       </div>
       <p class="game-question">{t('games.costruisci-parola.question')}</p>
       <Slots
