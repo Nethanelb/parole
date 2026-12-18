@@ -50,7 +50,7 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
 Do session S23 (Voicing and mirror confusions): docs/sessions/S23-confusions.md.
-Context from the last session: S22 added the learning plan (new items per session by pace, `buildSession` `focus`); S22b a word bank of ~1,000 words (unit mastery on a sample); S22c ARASAAC pictograms picked by the parents (478 words, picture games now see 737 words; related forms share a picture, rounds never show two equal pictures). S23's "never both letters of a pair new in one session" belongs next to the new-item budget in `buildSession`/`SessionFocus`. Start with `pnpm reports` and handle any reports first. The v0.1.0 tag still waits for my wife's word review: don't tag.
+Context from the last session: S22d gave each game its own step and pace (core `ladder.ts`: Sfida after 5 good sessions or 4 great + 80% secure items; 2 weak sessions pause a game; earlier steps come back in review one level harder via `roundLevel`). A game's step is `getPositions().game(id)` + `stepForGame`, never `positions.play`. S23's "never both letters of a pair new in one session" belongs next to the new-item budget in `buildSession`/`SessionFocus`. Start with `pnpm reports` and handle any reports first. The v0.1.0 tag still waits for my wife's word review: don't tag.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -284,6 +284,7 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - No Vitest coverage provider is installed (`@vitest/coverage-v8`); add one if we want coverage numbers in CI.
 
 ## Waiting on the parents (not code)
+- [ ] After the S22d deploy: tap "Aggiorna" on her phone; after a few sessions, check "📈 Next level" (good sessions and secure items per game) and send a problem report if a bar still sits still, so Claude can audit her log
 - [x] Pick ARASAAC pictograms (S22c, 2026-12-18): 502 of 508 words decided on https://claude.ai/artifact/7dvMUBDxPfdAR3zjxouWYd
 - [ ] On her phone after the S22c deploy: tap "Aggiorna", stay online until "Pictures ready offline: N of N" ✓, then glance at a few pictogram rounds (Quale parola, Il robot parla)
 - [ ] Skim the new words, one list per unit in `docs/review/bank-it/` (strike a word: add it to `tools/wordbank/it/deny.txt`, or tell Claude). Not blocking
