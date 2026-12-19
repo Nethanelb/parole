@@ -110,6 +110,22 @@ export async function startOffline(
   await page.reload();
 }
 
+/**
+ * A game's first session starts with its demo (S22f): waits for the session's first screen and,
+ * if it is the demo, lets the hand play and taps ▶️. Returns whether a demo was shown.
+ */
+export async function passDemo(page: Page): Promise<boolean> {
+  const howTo = page.locator('.howto');
+  const first = howTo
+    .or(page.getByRole('button', { name: /Ho capito/ }))
+    .or(page.locator('.game-stage'));
+  await expect(first.first()).toBeVisible();
+  if (!(await howTo.isVisible())) return false;
+  await page.locator('[data-howto-go]').click({ timeout: 20_000 });
+  await expect(howTo).toBeHidden();
+  return true;
+}
+
 /** No ✗ and nothing red on screen (vowel letters aside): mistakes only get a gentle hint. */
 export async function expectNoRed(page: Page): Promise<void> {
   const main = page.locator('main.session');

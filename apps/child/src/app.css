@@ -1310,3 +1310,14 @@ table.learning td {
     animation: none;
   }
 }
+
+/* S22f: with ❓ the session's top bar no longer fits a phone's width: the dots get their own
+   row under the buttons, so the page never scrolls sideways. */
+.session .top {
+  flex-wrap: wrap;
+}
+
+.session .top .dots {
+  order: 1;
+  flex-basis: 100%;
+}
