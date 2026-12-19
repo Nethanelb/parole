@@ -273,6 +273,7 @@ export function PlayScreen({ game }: { game: AnyGame }) {
       record={record}
       playClip={players.playClip}
       playSequence={players.playSequence}
+      stopAudio={player.stop}
       check={!!loaded.check}
       easier={loaded.easier}
       behind={loaded.behind}

@@ -34,6 +34,10 @@ export interface Settings {
    * fingerprint of their URLs (`preload.ts`), and when. Markers without `urls` predate it.
    */
   audioPreloaded: { version: number; urls?: string; ts: number } | undefined;
+  /** Stickers she picked from full star jars (S22e), oldest first: emoji. A clear keeps them. */
+  prizes: string[];
+  /** Full star jars already counted (core's `prizeOwed`); unset until the first look (`getPrizes`). */
+  jarMark: number | undefined;
   /** Whether the last finished session went badly (core's `sessionWentBadly`). */
   lastSessionStruggled: boolean;
   /** A parent is trying the games: sessions store no attempts (no stars, no progress). */
@@ -104,6 +108,8 @@ const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Sett
   homeBars: () => ({}),
   howToSeen: () => [],
   wideGapSince: () => undefined,
+  prizes: () => [],
+  jarMark: () => undefined,
 };
 
 function isIdKey(key: SettingKey): key is 'childId' | 'deviceId' {

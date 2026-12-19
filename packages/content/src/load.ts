@@ -1,6 +1,7 @@
 /** Loads the base lesson pack for a language from the JSON in `data/`. */
 import type { LanguageCode } from '@parole/core';
 import curriculumIt from '../data/it/curriculum.json' with { type: 'json' };
+import functionWordsIt from '../data/it/function-words.json' with { type: 'json' };
 import languageIt from '../data/it/language.json' with { type: 'json' };
 import lettersIt from '../data/it/letters.json' with { type: 'json' };
 import pictogramsIt from '../data/it/pictograms.json' with { type: 'json' };
@@ -20,13 +21,36 @@ export const RAW_CURRICULA: Record<LanguageCode, { curriculum: unknown; units: u
   it: { curriculum: curriculumIt, units: unitsIt },
 };
 
+/** The groups of `data/<lang>/function-words.json` as one set (`_note` is a comment). */
+function wordSet(file: Record<string, unknown>): ReadonlySet<string> {
+  return new Set(
+    Object.entries(file)
+      .filter(([key, value]) => !key.startsWith('_') && Array.isArray(value))
+      .flatMap(([, value]) => value as string[]),
+  );
+}
+
+/**
+ * Words no picture can show (S22e: articles, prepositions, pronouns, possessives, …): they never
+ * get one, so picture games leave them out; reading and spelling games still play them.
+ */
+export const FUNCTION_WORDS: Record<LanguageCode, ReadonlySet<string>> = {
+  it: wordSet(functionWordsIt),
+};
+
 /**
  * A word's picked ARASAAC pictogram (S22c, `data/<lang>/pictograms.json`), next to its emoji.
- * One map for hand-made and bank words, so neither word file changes.
+ * One map for hand-made and bank words, so neither word file changes. A function word gets
+ * neither (S22e), whatever the files say.
  */
-function withPictograms(words: readonly unknown[], map: Record<string, number>): unknown[] {
+function withPictograms(
+  words: readonly unknown[],
+  map: Record<string, number>,
+  noPicture: ReadonlySet<string>,
+): unknown[] {
   return words.map((w) => {
-    const id = (w as { id?: string }).id;
+    const { id, text } = w as { id?: string; text?: string };
+    if (text !== undefined && noPicture.has(text)) return { ...(w as object), emoji: '' };
     const pictogram = id === undefined ? undefined : map[id];
     return pictogram === undefined ? w : { ...(w as object), pictogram };
   });
@@ -40,7 +64,7 @@ export const RAW_PACKS: Record<LanguageCode, Record<string, unknown>> = {
     lang: 'it',
     language: languageIt,
     // Hand-made words first (S04–S05), then the generated word bank (S22b, `pnpm words:import`).
-    words: withPictograms([...wordsIt, ...bankIt], pictogramsIt),
+    words: withPictograms([...wordsIt, ...bankIt], pictogramsIt, FUNCTION_WORDS.it),
     relations: relationsIt,
     sentences: sentencesIt,
     letters: lettersIt,

@@ -29,6 +29,7 @@ export const UI_CLIP_KEYS = [
   'inspira',
   'espira',
   'bravissima-calma',
+  'scegli-adesivo',
 ] as const;
 export type UiClipKey = (typeof UI_CLIP_KEYS)[number];
 

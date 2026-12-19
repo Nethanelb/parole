@@ -3,12 +3,19 @@
  * (their own test play) or everything, and undo the last clear. The cleared answers and the
  * settings the clear reset are kept in one backup row until the next clear or an undo.
  */
+import { fullJars } from '@parole/core';
 import { rebuildSnapshot } from './attempts';
 import { getDb, type ParoleDb, type StoredAttempt } from './db';
 import type { Settings } from './settings';
 
 /** Settings a clear resets, because they follow from her answers. */
-const ALWAYS_RESET = ['lastSessionStruggled', 'checkWait', 'homeBars', 'wideGapSince'] as const;
+const ALWAYS_RESET = [
+  'lastSessionStruggled',
+  'checkWait',
+  'homeBars',
+  'wideGapSince',
+  'jarMark',
+] as const;
 /** Reset only when everything is cleared (a partial clear keeps her album and unlocked step). */
 const FULL_RESET = ['album', 'unlocked', 'gameSteps'] as const;
 type ResetKey = (typeof ALWAYS_RESET)[number] | (typeof FULL_RESET)[number];
@@ -18,6 +25,8 @@ const RESET_VALUES: { [K in ResetKey]: Settings[K] } = {
   checkWait: {},
   homeBars: {},
   wideGapSince: undefined,
+  // Replaced by the jars left once the snapshot is rebuilt (S22e: no pick lost or gained).
+  jarMark: undefined,
   album: [],
   unlocked: undefined,
   gameSteps: {},
@@ -63,7 +72,8 @@ export function createClearHistory(source: () => ParoleDb) {
         await db.settings.put({ key: CLEAR_BACKUP_KEY, value: backup });
         await db.attempts.bulkDelete(rows.map((r) => r.id));
         for (const key of keys) await db.settings.put({ key, value: RESET_VALUES[key] });
-        await rebuildSnapshot(db);
+        const snap = await rebuildSnapshot(db);
+        await db.settings.put({ key: 'jarMark', value: fullJars(snap.progress.stars) });
         return rows.length;
       });
     },

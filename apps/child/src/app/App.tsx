@@ -2,8 +2,18 @@ import { useRegisterSW } from 'virtual:pwa-register/preact';
 import type { CurriculumPosition } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
 import { Album } from '../album/Album';
+import { player } from '../audio';
 import { Calm } from '../calm/Calm';
-import { getActivePack, getLearningPlan, getPositions, progressRepo, settingsRepo } from '../data';
+import {
+  getActivePack,
+  getLearningPlan,
+  getPositions,
+  getPrizes,
+  type Prizes,
+  pickPrize,
+  progressRepo,
+  settingsRepo,
+} from '../data';
 import { findGame, GAMES, type StagedPack } from '../games/registry';
 import { logEvent } from '../log';
 import { ParentLocal } from '../parent-local/ParentLocal';
@@ -23,6 +33,7 @@ interface HomeData {
   steps: StagedPack;
   testMode: boolean;
   level: HomeLevel;
+  prize: Prizes;
 }
 
 /**
@@ -47,6 +58,7 @@ async function loadHomeData(): Promise<HomeData> {
     ? { label: info.next.label, newGames: info.next.newGames.length }
     : undefined;
   return {
+    prize: await getPrizes(progress.stars),
     stars: progress.stars,
     position,
     steps: { curriculum: pack.curriculum, units: pack.units },
@@ -55,7 +67,7 @@ async function loadHomeData(): Promise<HomeData> {
   };
 }
 
-function useHomeData(active: boolean): HomeData | undefined {
+function useHomeData(active: boolean, version: number): HomeData | undefined {
   const [data, setData] = useState<HomeData | undefined>();
   useEffect(() => {
     if (!active) return;
@@ -66,7 +78,7 @@ function useHomeData(active: boolean): HomeData | undefined {
     return () => {
       live = false;
     };
-  }, [active]);
+  }, [active, version]);
   return data;
 }
 
@@ -119,7 +131,8 @@ export function App() {
   useEffect(() => {
     if (updateReady) logEvent('update-ready');
   }, [updateReady]);
-  const home = useHomeData(route.name === 'home');
+  const [homeVersion, setHomeVersion] = useState(0);
+  const home = useHomeData(route.name === 'home', homeVersion);
   useLetterCase(route.name);
 
   switch (route.name) {
@@ -131,6 +144,17 @@ export function App() {
           position={home?.position ?? { stageId: '', setBy: 'auto', ts: 0 }}
           pack={home?.steps ?? NO_STEPS}
           level={home?.level}
+          prize={home && !home.testMode ? home.prize : undefined}
+          playClip={(id) => player.play(id)}
+          onPickPrize={(sticker) => {
+            const stars = home?.stars ?? 0;
+            logEvent('prize', { sticker });
+            void pickPrize(sticker, stars)
+              .then(() => setHomeVersion((v) => v + 1))
+              .catch((error: unknown) =>
+                console.warn('[parole] could not save the sticker', error),
+              );
+          }}
           updateReady={updateReady}
           onUpdate={() => {
             logEvent('update-applied');

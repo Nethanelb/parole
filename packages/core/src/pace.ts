@@ -13,7 +13,7 @@
  *   review answers in them ≥ `FAST_REVIEW_ACCURACY` (retention holding). Slow wins over fast.
  */
 import { isMasteredStrict } from './mastery';
-import type { Progress } from './progress';
+import { type Progress, timeCounts } from './progress';
 import type { Attempt, GameId, SkillId } from './types';
 
 /** A pause this long (or a change of game) starts a new session. */
@@ -140,7 +140,7 @@ export function slowerOnKnown(sessions: readonly PlayedSession[], progress: Prog
   const cut = sessions.length - TIME_RECENT_SESSIONS;
   if (cut < 1) return false;
   const known = (a: Attempt) =>
-    scored(a) && a.correctFirstTry && isMasteredStrict(progress, a.itemId, 'any');
+    scored(a) && a.correctFirstTry && timeCounts(a) && isMasteredStrict(progress, a.itemId, 'any');
   const earlier = new Map<SkillId, number[]>();
   for (const s of sessions.slice(0, cut)) {
     for (const a of s.attempts.filter(known)) {

@@ -5,7 +5,9 @@ import {
   emptyProgress,
   isoWeek,
   MASTERY_WINDOW,
+  MAX_COUNTED_MS,
   type Progress,
+  timeCounts,
 } from './progress';
 import { createRng, shuffle } from './rng';
 import { attempt } from './testing';
@@ -101,10 +103,10 @@ describe('computeProgress', () => {
     expect(p.pairs).toEqual({ 'M/N': { ok: 1, ko: 1 }, 'B/D': { ok: 0, ko: 1 } });
   });
 
-  describe('stars', () => {
-    it('gives one per correct answer and none for a miss', () => {
-      const p = computeProgress([attempt({}), attempt({ correctFirstTry: false })]);
-      expect(p.stars).toBe(1);
+  describe('stars (S22e: effort, not accuracy)', () => {
+    it('gives one per finished round, right or wrong on the first try', () => {
+      const p = computeProgress([attempt({}), attempt({ correctFirstTry: false, tries: 3 })]);
+      expect(p.stars).toBe(2);
     });
     it('gives one per meet', () => {
       const p = computeProgress([
@@ -113,14 +115,35 @@ describe('computeProgress', () => {
       ]);
       expect(p.stars).toBe(2);
     });
-    it('gives a bonus the first time a preview word is tried, right or wrong', () => {
+    it('gives no extra star for a first preview', () => {
       const p = computeProgress([
-        attempt({ itemId: 'luna', role: 'preview', correctFirstTry: false }),
         attempt({ itemId: 'luna', role: 'preview', correctFirstTry: false }),
         attempt({ itemId: 'sole', role: 'preview', correctFirstTry: true }),
       ]);
-      // luna: 1 bonus; sole: 1 bonus + 1 correct
-      expect(p.stars).toBe(3);
+      expect(p.stars).toBe(2);
+    });
+    it('gives none for a round she left, but the miss still counts', () => {
+      const p = computeProgress([
+        attempt({ itemId: 'luna', correctFirstTry: false, tries: 1, left: true }),
+      ]);
+      expect(p.stars).toBe(0);
+      expect(p.words.luna?.ko).toBe(1);
+    });
+  });
+
+  describe('answer times (S22e)', () => {
+    it('leave answers over a minute out of the time records', () => {
+      const p = computeProgress([
+        attempt({ itemId: 'luna', responseMs: 2000 }),
+        attempt({ itemId: 'luna', responseMs: MAX_COUNTED_MS + 1 }),
+      ]);
+      expect(p.words.luna?.recentMs).toEqual([2000]);
+      expect(p.skills['minimal-pairs']?.recentMs).toEqual([2000]);
+      expect(p.words.luna?.ok).toBe(2);
+    });
+    it('count an answer of exactly a minute', () => {
+      expect(timeCounts({ responseMs: MAX_COUNTED_MS })).toBe(true);
+      expect(timeCounts({ responseMs: MAX_COUNTED_MS + 1 })).toBe(false);
     });
   });
 

@@ -77,4 +77,17 @@ describe('clearHistory (parents: clear practice history, S19b)', () => {
     expect(await clear.last()).toEqual({ ts: 5, count: 1 });
     expect(await db.settings.get(CLEAR_BACKUP_KEY)).toBeDefined();
   });
+
+  it('keeps her prizes and counts her jars from the stars left (S22e)', async () => {
+    const times = Array.from({ length: 25 }, (_, i) => i + 1);
+    const { settings, clear } = await setup(times);
+    await settings.set('prizes', ['🦄', '🐬']);
+    await settings.set('jarMark', 2);
+    await clear.clearSince(13);
+    expect(await settings.get('prizes')).toEqual(['🦄', '🐬']);
+    // 12 stars left: 1 full jar, already counted, so no free pick.
+    expect(await settings.get('jarMark')).toBe(1);
+    await clear.undo();
+    expect(await settings.get('jarMark')).toBe(2);
+  });
 });

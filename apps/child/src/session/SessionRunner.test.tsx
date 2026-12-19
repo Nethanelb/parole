@@ -3,7 +3,7 @@ import { type Attempt, computeProgress, createRng, type PlannedRound } from '@pa
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ChildGame, GameViewProps, Round } from '../games/types';
-import { type AttemptDraft, SessionRunner } from './SessionRunner';
+import { type AttemptDraft, SessionRunner, type SessionRunnerProps } from './SessionRunner';
 
 const pack = loadLanguage('it');
 
@@ -45,6 +45,7 @@ function setup(
   history: Attempt[] = [],
   game: ChildGame<Round> = fakeGame,
   check = false,
+  extra: Partial<SessionRunnerProps> = {},
 ) {
   const drafts: AttemptDraft[] = [];
   const played: string[] = [];
@@ -80,6 +81,7 @@ function setup(
       onMenu={vi.fn()}
       pauseMs={0}
       check={check}
+      {...extra}
     />,
   );
   return { drafts, played, onFinish, writes: () => n };
@@ -121,8 +123,8 @@ describe('SessionRunner', () => {
     expect(onFinish).toHaveBeenCalledWith([true, true, true]);
     expect(played).toContain('p/mano');
     expect(played).toContain('it/ui/bravissima');
-    // mano, the meet, pane's first preview (+1) and luna: 5 stars.
-    expect(screen.getByText('Hai finito! Stelle di oggi: 5')).toBeTruthy();
+    // One star per finished round (S22e): mano, the meet, pane and luna.
+    expect(screen.getByText('Hai finito! Stelle di oggi: 4')).toBeTruthy();
   });
 
   it('waits for the win sound to end before the next round (S19b: "ca-mi-cia" was cut)', async () => {
@@ -538,7 +540,9 @@ describe('SessionRunner: measuring and pictures (S18c)', () => {
     const { drafts } = setup([round('mano', 'surewin'), round('luna', 'surewin')]);
     fireEvent.click(screen.getByText('wrong'));
     cleanup();
-    expect(drafts.map((d) => [d.itemId, d.correctFirstTry, d.tries])).toEqual([['mano', false, 1]]);
+    expect(drafts.map((d) => [d.itemId, d.correctFirstTry, d.tries, d.left])).toEqual([
+      ['mano', false, 1, true],
+    ]);
   });
 
   it('a check round hides the picture from level 2, other rounds keep it', async () => {
@@ -548,5 +552,66 @@ describe('SessionRunner: measuring and pictures (S18c)', () => {
     fireEvent.click(screen.getByText('right'));
     await waitFor(() => expect(item()).toBe('luna'));
     expect(screen.getByTestId('picture').textContent).toBe('yes'); // level 1: new item
+  });
+});
+
+describe('SessionRunner: pause (S22e)', () => {
+  /** A clock the test moves by hand. */
+  function clock() {
+    let t = 0;
+    return { now: () => t, tick: (ms: number) => (t += ms) };
+  }
+
+  it('⏸ stops the audio and the round clock; ▶️ goes on and says the prompt again', async () => {
+    const c = clock();
+    const stopAudio = vi.fn();
+    const { drafts, played } = setup([round('mano'), round('luna')], [], fakeGame, false, {
+      now: c.now,
+      stopAudio,
+    });
+    c.tick(2000);
+    fireEvent.click(screen.getByRole('button', { name: 'Pausa' }));
+    expect(stopAudio).toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: /In pausa/ })).toBeTruthy();
+    c.tick(5 * 60_000); // called to dinner
+    const before = played.filter((p) => p === 'p/mano').length;
+    fireEvent.click(screen.getByRole('button', { name: /Continua/ }));
+    expect(screen.queryByRole('dialog', { name: /In pausa/ })).toBeNull();
+    expect(played.filter((p) => p === 'p/mano').length).toBe(before + 1);
+    c.tick(1000);
+    fireEvent.click(screen.getByText('right'));
+    await waitFor(() => expect(item()).toBe('luna'));
+    expect(drafts[0]?.responseMs).toBe(3000);
+  });
+
+  it('pauses by itself when the screen turns off', async () => {
+    setup([round('mano')]);
+    const state = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    state.mockRestore();
+    expect(await screen.findByRole('dialog', { name: /In pausa/ })).toBeTruthy();
+  });
+
+  it('a win during the pause waits for ▶️ before the next round', async () => {
+    setup([round('mano'), round('luna')]);
+    fireEvent.click(screen.getByText('right'));
+    fireEvent.click(screen.getByRole('button', { name: 'Pausa' }));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(item()).toBe('mano');
+    fireEvent.click(screen.getByRole('button', { name: /Continua/ }));
+    await waitFor(() => expect(item()).toBe('luna'));
+  });
+
+  it('time in the calm corner is not counted either', async () => {
+    const c = clock();
+    const { drafts } = setup([round('mano'), round('luna')], [], fakeGame, false, { now: c.now });
+    c.tick(1000);
+    fireEvent.click(screen.getByRole('button', { name: 'Respiriamo' }));
+    c.tick(60_000);
+    fireEvent.click(await screen.findByRole('button', { name: 'Esci' }));
+    c.tick(500);
+    fireEvent.click(screen.getByText('right'));
+    await waitFor(() => expect(item()).toBe('luna'));
+    expect(drafts[0]?.responseMs).toBe(1500);
   });
 });

@@ -1,5 +1,5 @@
 {
-  "version": 202,
+  "version": 203,
   "clips": {
     "it/letter/a/sound": {
       "file": "clips/it/letter/a/sound.mp3",
@@ -4214,6 +4214,15 @@
       "review": "pending",
       "genHash": "28ed3e9f08bac9632038604229c1973533658659a31543da2e85c0a909059231"
     },
+    "it/ui/scegli-adesivo": {
+      "file": "clips/it/ui/scegli-adesivo.mp3",
+      "durationMs": 3264,
+      "sha256": "995a1fb9b2948caf57cd60238a21a7e8c3176be2fc68a63e352bffea50f0283d",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "b00b48a5657ca2542339b9485a0649d0d2a943b6e311aa503c54dec487e9051d"
+    },
     "it/word/abete/normal": {
       "file": "clips/it/word/abete/normal.mp3",
       "durationMs": 816,
@@ -5053,15 +5062,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "d0e053e2becb65cdb31821f5225ea55d3ba845dcde8f73148413ce69162fd9a4"
-    },
-    "it/word/al/syl": {
-      "file": "clips/it/word/al/syl.mp3",
-      "durationMs": 576,
-      "sha256": "2dcf7e89b89e6b08b96075fc2df1ad1fcc58b5bb85f793aff65c5df3e761b3d1",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "23272ab4bf1fefd9ebe845e1e4f5e6c525eae4b18238aba1122d1f7acf10fcb0"
     },
     "it/word/ala/normal": {
       "file": "clips/it/word/ala/normal.mp3",
@@ -6425,15 +6425,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "83828096a98d2b0b2b6990b9901f0dd94a5ad8956113639d15f73e2427a23dbf"
-    },
-    "it/word/avere/syl": {
-      "file": "clips/it/word/avere/syl.mp3",
-      "durationMs": 1896,
-      "sha256": "3cf04fc5275609caaca8609ba2bbe32e267cecba5abef5145a7f90c457f5e4cd",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "3b3e70a2acfc809630c2727cc00287a897d4d04457046120c4dd69af50c0b48e"
     },
     "it/word/azione/normal": {
       "file": "clips/it/word/azione/normal.mp3",
@@ -10397,15 +10388,6 @@
       "review": "pending",
       "genHash": "357be30a94cd896d719916487da85cc89dbe56865586dd541b29ed97c9a5beac"
     },
-    "it/word/chi/syl": {
-      "file": "clips/it/word/chi/syl.mp3",
-      "durationMs": 480,
-      "sha256": "d396aba4e0e44980abf9dfd7b8ea9e40eef1d957add12089de0503128f62a731",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "f4623eb812daf8d40cd5e4c73cdf8df69a3020febc9f1c80776e86afbd3474da"
-    },
     "it/word/chiama/normal": {
       "file": "clips/it/word/chiama/normal.mp3",
       "durationMs": 720,
@@ -12656,15 +12638,6 @@
       "review": "pending",
       "genHash": "64d05052121804f2bd08b707f180a96e0c6d69efdf3f5f0471908433d0c4e818"
     },
-    "it/word/cosa/syl": {
-      "file": "clips/it/word/cosa/syl.mp3",
-      "durationMs": 1296,
-      "sha256": "9e104171a5a6cd1bf4536dd0edc866f130f62e619d02f34cca917b76d6e3250a",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "7088a025e6327a1ad4da8d0054931f60f8d9d4a290f73709d12522b0cf6864d6"
-    },
     "it/word/cose/normal": {
       "file": "clips/it/word/cose/normal.mp3",
       "durationMs": 696,
@@ -13435,15 +13408,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "e7b31021abd8192c084d4bd6b2063afac3a735c9208a8a5e1405bab375733db5"
-    },
-    "it/word/da/syl": {
-      "file": "clips/it/word/da/syl.mp3",
-      "durationMs": 552,
-      "sha256": "ef64cc20db0f92163d8e6646d8c8a3667aaaa33174ede17a2b5580c88eb985a3",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "04b1c1c52b556bec1ef4b2b528089e815c38d9ecbf44b0bf46fa8e6713b4c43d"
     },
     "it/word/dadi/normal": {
       "file": "clips/it/word/dadi/normal.mp3",
@@ -14704,15 +14668,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "d617383aa15b9efe2aaa8c7b671a2e4ad0c9c920c0d6e583a0b81f771e227239"
-    },
-    "it/word/dove/syl": {
-      "file": "clips/it/word/dove/syl.mp3",
-      "durationMs": 1272,
-      "sha256": "07ab5b018526fc021823540411233ed8f7a34e335eaeaf0148e36077f0b83ef1",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "0010e83064a9c5a56f3b3baf62e78d5eeb14d56fa2ed0ca26041d8cf7a6ce84a"
     },
     "it/word/drago/normal": {
       "file": "clips/it/word/drago/normal.mp3",
@@ -19256,15 +19211,6 @@
       "review": "pending",
       "genHash": "5143b87f8142fc670de895e9db25c96f4bd498298859b7d5ff7c11372b007089"
     },
-    "it/word/gli/syl": {
-      "file": "clips/it/word/gli/syl.mp3",
-      "durationMs": 552,
-      "sha256": "bfb19b23bc11fc545b20f9583d80c24bc6f42daa2f6f1423b004e423907d9faf",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "03c6278c3e453e92167d3eea564cd42702d6253372291089352360668132c4fc"
-    },
     "it/word/gnocchi/normal": {
       "file": "clips/it/word/gnocchi/normal.mp3",
       "durationMs": 840,
@@ -20030,15 +19976,6 @@
       "review": "pending",
       "genHash": "5bcefe121f73e3c35b598f8d3c60c4a5857d3b3cb9031ebfbe778f68d8817026"
     },
-    "it/word/in/syl": {
-      "file": "clips/it/word/in/syl.mp3",
-      "durationMs": 552,
-      "sha256": "9a0704a1ad1208cc1a6f9e47e520d39bb1c876ef19bb8c5d7c93390f26ab9ba7",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "e24c70a3cfab881978403ea08f1778ed71626ecccd5d38a020699bf2eb9b51c7"
-    },
     "it/word/indice/normal": {
       "file": "clips/it/word/indice/normal.mp3",
       "durationMs": 912,
@@ -20181,15 +20118,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "2b4f21c624026ebb8aacdb01c00567e36b35526780ab84aa37afcffae72a36fa"
-    },
-    "it/word/la/syl": {
-      "file": "clips/it/word/la/syl.mp3",
-      "durationMs": 528,
-      "sha256": "b68971e95afd01784266f65357fa25d47608e8d214218cda59cc37512368bdc4",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "fecb6b3ece303f8c4b01298b98af2c3481d3363df74457b991e51012e439072a"
     },
     "it/word/laghi/normal": {
       "file": "clips/it/word/laghi/normal.mp3",
@@ -20783,15 +20711,6 @@
       "review": "pending",
       "genHash": "dacf01c566ecddbf576c1a020441259eb29e2e86c5521b1fcbd87bc6b367b509"
     },
-    "it/word/le/syl": {
-      "file": "clips/it/word/le/syl.mp3",
-      "durationMs": 528,
-      "sha256": "2c7e03621eddd934ed8047aaa4e2f25767a761683268e09d41821e4c162ec55c",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "67c2ecd707b45ea31f4d7b17ba48de65c4dfb7944c213f49a066c69a1b5f0151"
-    },
     "it/word/legna/normal": {
       "file": "clips/it/word/legna/normal.mp3",
       "durationMs": 768,
@@ -20887,15 +20806,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "4eedeae0ea7010fa09a82b815a4f4236e4a0f3e8d6d0a38c83dc11f73de971df"
-    },
-    "it/word/lei/syl": {
-      "file": "clips/it/word/lei/syl.mp3",
-      "durationMs": 600,
-      "sha256": "82d203fdf9f4f7a88a9c44bfee197297c4c6af31063ccf844797707d14de3a38",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "2e895a39ca801240793e8026c6f8572097f2fe56109d3102b6cc99cbd4c02494"
     },
     "it/word/leone/normal": {
       "file": "clips/it/word/leone/normal.mp3",
@@ -21793,15 +21703,6 @@
       "review": "pending",
       "genHash": "76ccbf4148ffd423407bf6fe7df3f15a4a78c18e3a2584832d7305762094e853"
     },
-    "it/word/loro/syl": {
-      "file": "clips/it/word/loro/syl.mp3",
-      "durationMs": 1176,
-      "sha256": "c6568896e51cf6f65f29a16a7724dc5b05e933f3d6778ee2347604cb0310dd18",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "6e102807a82658769d106342b436a9521e86a6920e6f6d52a85851a8d33ce307"
-    },
     "it/word/luce/normal": {
       "file": "clips/it/word/luce/normal.mp3",
       "durationMs": 792,
@@ -21982,15 +21883,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "08a7a92b10f3731d6a1f349075ccbf5419dc2934337103793507127c6105df0e"
-    },
-    "it/word/lui/syl": {
-      "file": "clips/it/word/lui/syl.mp3",
-      "durationMs": 648,
-      "sha256": "dc766223c12f979674cf4054853bd936119244b02b61a9bd68ba98cbd429ecb6",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "67b6b92b138d1d9e2610debfacbf8375ea4bec10a3b3994ab261f9d798ba87e3"
     },
     "it/word/lumaca/normal": {
       "file": "clips/it/word/lumaca/normal.mp3",
@@ -23214,15 +23106,6 @@
       "review": "pending",
       "genHash": "ad086064b12edaeb685c9ec9ccf0e31fd454bd4f4ca39dbaa4f6e5e77667ddf2"
     },
-    "it/word/me/syl": {
-      "file": "clips/it/word/me/syl.mp3",
-      "durationMs": 528,
-      "sha256": "2a01faceb68cd8c1e88ebc14d11baf301aeb71b2fd8b2ca014a244f40d1e5bc6",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "fe99c8d45a74ec7241f034b3b242c07da3657b797919b1fff801777bc8887c63"
-    },
     "it/word/medaglia/normal": {
       "file": "clips/it/word/medaglia/normal.mp3",
       "durationMs": 888,
@@ -23623,15 +23506,6 @@
       "review": "pending",
       "genHash": "12127661d8c8dd4a388093bc1bbf04cd4071df58c534105ede1cda002d201eff"
     },
-    "it/word/meno/syl": {
-      "file": "clips/it/word/meno/syl.mp3",
-      "durationMs": 1224,
-      "sha256": "1a491098331573cc4b94f6b96d538650ca68a8b1868f52227ba06af2ed928c46",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "c3fd015dea559139255cec76dbbfd1f3a21fd85674bdafec9f2e018ff4182873"
-    },
     "it/word/mensa/normal": {
       "file": "clips/it/word/mensa/normal.mp3",
       "durationMs": 744,
@@ -23862,15 +23736,6 @@
       "review": "pending",
       "genHash": "17b26336b1ac520965daa411192646db5df864fc8a0acd9f4480c95b90d6449b"
     },
-    "it/word/mia/syl": {
-      "file": "clips/it/word/mia/syl.mp3",
-      "durationMs": 1320,
-      "sha256": "b604237c9f5cf877f66afdaca78a1de4fdf1a6e61b8de382ab5ba490bd9beab8",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "9a9b26a5ce1add397cccf30c84db8d90baca36a1fd2b9c49d14b396bb749fdf8"
-    },
     "it/word/mici/normal": {
       "file": "clips/it/word/mici/normal.mp3",
       "durationMs": 504,
@@ -24005,15 +23870,6 @@
       "review": "pending",
       "genHash": "4791b87e4cc871a78642461c87c5af26ae4de095c510afdbabe20a1dba06c4c6"
     },
-    "it/word/mie/syl": {
-      "file": "clips/it/word/mie/syl.mp3",
-      "durationMs": 1320,
-      "sha256": "6dd02f8b809476d7a89425695defb47a3a937e68e563188d7677794e057d15e3",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "9ae7824008cf7dee920e558b98a8c2d097d3cef0ff93002df64933dd2a164e67"
-    },
     "it/word/miei/normal": {
       "file": "clips/it/word/miei/normal.mp3",
       "durationMs": 720,
@@ -24042,15 +23898,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "5a8a68987abd3b3932ddf050a60365a1742f849104096b71d28958536b8bde4c"
-    },
-    "it/word/miei/syl": {
-      "file": "clips/it/word/miei/syl.mp3",
-      "durationMs": 696,
-      "sha256": "95f4b2f2fd522463b6a63d2aa496c6a21b682357b4c8343fe254652013079eed",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "676381bf40809a03cf196347ed6b3fa1f0413c4ccd29b9db9dcd31c3567b5774"
     },
     "it/word/miele/normal": {
       "file": "clips/it/word/miele/normal.mp3",
@@ -24281,15 +24128,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "e382c3b32efc11357ab5a1b234723698a396789a4cb4cced541b390175aba047"
-    },
-    "it/word/mio/syl": {
-      "file": "clips/it/word/mio/syl.mp3",
-      "durationMs": 1152,
-      "sha256": "da679a11f80b55c57af13af4fb7fee9ceb398f3e691d57987a177c5174de34d8",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "05b0f12e637515c9cf0b7d5805e74c69fdf3de80ce287ff3e5c8203e72c31151"
     },
     "it/word/mirtillo/normal": {
       "file": "clips/it/word/mirtillo/normal.mp3",
@@ -25924,15 +25762,6 @@
       "review": "pending",
       "genHash": "907c925e6e457608882c4c4a92a7ad08dd4f8dba5e48546bc92ec52abbfb2680"
     },
-    "it/word/no/syl": {
-      "file": "clips/it/word/no/syl.mp3",
-      "durationMs": 504,
-      "sha256": "1c6878b18bb8d9f954f420795f4eee100c7b67ef7c0c1a8287b4f36dd78a4bbf",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "554d40a2f7e7981e32727677dec92462290f1daaff7055e0942042d1650ca05b"
-    },
     "it/word/noce/normal": {
       "file": "clips/it/word/noce/normal.mp3",
       "durationMs": 768,
@@ -26114,15 +25943,6 @@
       "review": "pending",
       "genHash": "f31f5a444828ff6196be7d2eb5e4160a06432e59049554735116eb90c0cf638a"
     },
-    "it/word/noi/syl": {
-      "file": "clips/it/word/noi/syl.mp3",
-      "durationMs": 504,
-      "sha256": "414f37eaa0f00abc14826fb4c1423c194570e01af7d4890ef3ecd037b8943436",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "5d69263e53e15b78cacf0f17cdc42d19692e0af765aa75d8ae5a790708ed869e"
-    },
     "it/word/nome/normal": {
       "file": "clips/it/word/nome/normal.mp3",
       "durationMs": 696,
@@ -26227,15 +26047,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "b29d1139e69dcdb6ed3a5e985279f1814ecad3b28f3cec26d11fd75afab15e59"
-    },
-    "it/word/non/syl": {
-      "file": "clips/it/word/non/syl.mp3",
-      "durationMs": 624,
-      "sha256": "9e0289a2c1ee597cb96df11fb1c64d31fbee2bdb408f892e84816e211d190295",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "3683f11583806db9b83f09b44b19c439e058b9771a200753f507f37efc8e29ed"
     },
     "it/word/nonna/normal": {
       "file": "clips/it/word/nonna/normal.mp3",
@@ -29703,15 +29514,6 @@
       "review": "pending",
       "genHash": "5fb9c7e37cfa7f27625496552329fd3f45f807c840e3b9059abc70aa9eb047c8"
     },
-    "it/word/poca/syl": {
-      "file": "clips/it/word/poca/syl.mp3",
-      "durationMs": 1080,
-      "sha256": "8d9ac6e959746cfb225629100dac2282f3319438a647332d5bf25ba3a5028051",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "7d5a9195b878b4854ac82c596be63c57823f49597ec52c0c9908d756d317a498"
-    },
     "it/word/poche/normal": {
       "file": "clips/it/word/poche/normal.mp3",
       "durationMs": 696,
@@ -29740,15 +29542,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "1d74671b8b5573509eb93ac56b9324255ae1ba871708bc0ac75588c3912de70a"
-    },
-    "it/word/poche/syl": {
-      "file": "clips/it/word/poche/syl.mp3",
-      "durationMs": 1104,
-      "sha256": "7b925c0ecd991c7d1433af40c34d1db469cd784ccfc2912e2485c9ebae499a9a",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "c79620d6038168d1faab765ec41711def08688099b9044b9f0825ec4d9d486c7"
     },
     "it/word/pochi/normal": {
       "file": "clips/it/word/pochi/normal.mp3",
@@ -29779,15 +29572,6 @@
       "review": "pending",
       "genHash": "cfaa5e7865c5255479ecf9ff5a0a46c77a73d155a6821546e8d56a39c603004f"
     },
-    "it/word/pochi/syl": {
-      "file": "clips/it/word/pochi/syl.mp3",
-      "durationMs": 1128,
-      "sha256": "04bcbc714f40d76aa1636eb710d2aba7c5a7c35cf65ffc4c82bcf86200d6b21e",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "3e27f5d60f1ca895a02139dfc6c7a67b044d4775ce54a9be5c45b8cd386cbb8f"
-    },
     "it/word/poco/normal": {
       "file": "clips/it/word/poco/normal.mp3",
       "durationMs": 696,
@@ -29816,15 +29600,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "9a8a9357b6e062c6a4569a10cf0bc84373a86675ad069de8f0372a0fac1c72ea"
-    },
-    "it/word/poco/syl": {
-      "file": "clips/it/word/poco/syl.mp3",
-      "durationMs": 1080,
-      "sha256": "6bd5c20e8a95b616a1d23ee9bd271b247b6a608caf378928b54fe60bf97c072d",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "7576e2fd01a3e73882956b9f51c1c64767caea05f97eeb0f794d5015aa76e27f"
     },
     "it/word/poi/normal": {
       "file": "clips/it/word/poi/normal.mp3",
@@ -30723,15 +30498,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "706ccd8a4d62565892b2d85ed27696827e50351437177218da0a57d1c7bc3365"
-    },
-    "it/word/qua/syl": {
-      "file": "clips/it/word/qua/syl.mp3",
-      "durationMs": 504,
-      "sha256": "ac02a45e9def911f58a26587de0bc997b7feebde2a313a60a7f8b6190ea3a7fb",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "7e9a3c8464bfc94c32f60085a9d2752ea07c243fefe69e4613c6fc7fb2b7546e"
     },
     "it/word/quadro/normal": {
       "file": "clips/it/word/quadro/normal.mp3",
@@ -33463,15 +33229,6 @@
       "review": "pending",
       "genHash": "0e2fe1b9f65cc3d485de49fef663ba8de9b274bebe74c4ffa2fc752f0da96f45"
     },
-    "it/word/se/syl": {
-      "file": "clips/it/word/se/syl.mp3",
-      "durationMs": 576,
-      "sha256": "83694df010b2448555e8ac0ae4136debffb83ea34b70ad0673de7d72a2f8afe6",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "39a68c226a38ba274139d9377beb123be39abfca4c37c6e6459471703e80ef9b"
-    },
     "it/word/sedia/normal": {
       "file": "clips/it/word/sedia/normal.mp3",
       "durationMs": 840,
@@ -34495,15 +34252,6 @@
       "review": "pending",
       "genHash": "43d508d438082151e8e60a502e0bef2b5cc169798c3c6fb76ecaec305d51a79c"
     },
-    "it/word/solo/syl": {
-      "file": "clips/it/word/solo/syl.mp3",
-      "durationMs": 1224,
-      "sha256": "32476f77a6c642934d2e1995e3e69aa5d9fa92789ffe26e05b41f474b205d2d1",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "1d947230cc266b126df13c95209c613d6465759b747b13c55c02f099fbbf7cf4"
-    },
     "it/word/sono/normal": {
       "file": "clips/it/word/sono/normal.mp3",
       "durationMs": 696,
@@ -34877,15 +34625,6 @@
       "review": "pending",
       "genHash": "5a38ec6afe3e9b7ca6aca397e31fbf22b0961a0a2f28a49cf09fd5252a8c3a63"
     },
-    "it/word/sua/syl": {
-      "file": "clips/it/word/sua/syl.mp3",
-      "durationMs": 1272,
-      "sha256": "811c9d4e119f43b53056b77ea45a3c1fd7a628361de89574549eb5258c8475f8",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "8d602c3dda5fa520b09cb99edd019b8c9f56d9f11060e05d19cd52094e438699"
-    },
     "it/word/sue/normal": {
       "file": "clips/it/word/sue/normal.mp3",
       "durationMs": 624,
@@ -34914,15 +34653,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "62a61d4f6e525ad56ac019f69514199315f0ef8f46339a5fc31f1350a530b5de"
-    },
-    "it/word/sue/syl": {
-      "file": "clips/it/word/sue/syl.mp3",
-      "durationMs": 1296,
-      "sha256": "58b9177939a834ad5241cb29742271a0f0870aa36a8c43ef59bbb996289312a7",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "0f347f6cf049430b334c07adac1d5c510c1a3a26d691f46132ca1f69b0b4ea47"
     },
     "it/word/sugo/normal": {
       "file": "clips/it/word/sugo/normal.mp3",
@@ -34982,15 +34712,6 @@
       "review": "pending",
       "genHash": "f0f83c268a6c4921082e5e9a6f356481253e3f30dfd59ddc5742ce142f3e1bf2"
     },
-    "it/word/suo/syl": {
-      "file": "clips/it/word/suo/syl.mp3",
-      "durationMs": 1128,
-      "sha256": "e96e07089e9fbc079cb286b5eb531a7a52a327eadfd10db94afa4b1c41e0d0ee",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "3b7397b5528ff2d284cede7322f6acafb950ba6f374f96000c961a63cdf64d60"
-    },
     "it/word/suoi/normal": {
       "file": "clips/it/word/suoi/normal.mp3",
       "durationMs": 720,
@@ -35019,15 +34740,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "75b7466901ece7b3881febe1ae6f74f2b48c6f5566371dd7a09a24817eee1a42"
-    },
-    "it/word/suoi/syl": {
-      "file": "clips/it/word/suoi/syl.mp3",
-      "durationMs": 552,
-      "sha256": "09ce4cf1ad6ce436605f78d0296381825e86a146a6803beb0a467c089b2b0ee8",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "d93f2a36a18e79ea62867fe83ff6a361603d5e54bf441ebedca0cb5b179d69ab"
     },
     "it/word/suola/normal": {
       "file": "clips/it/word/suola/normal.mp3",
@@ -35630,15 +35342,6 @@
       "review": "pending",
       "genHash": "59763e1d9d806e5338f2bf4a7bb8079a384704406ca7f6429efb159ae6be8e0e"
     },
-    "it/word/te/syl": {
-      "file": "clips/it/word/te/syl.mp3",
-      "durationMs": 456,
-      "sha256": "1319c1d6b56c54745b1225477046039068650de044e1b001029fa82a6fad1da0",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "b23554ec930c7c4f914eb3f9d349085b03a3f8ce7b53f9e2ba62e69e52334f29"
-    },
     "it/word/tela/normal": {
       "file": "clips/it/word/tela/normal.mp3",
       "durationMs": 624,
@@ -35848,15 +35551,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "0ed2d4f01299423e13ac2c12563dd52bc62bcbc956d05581e2389223edb22462"
-    },
-    "it/word/ti/syl": {
-      "file": "clips/it/word/ti/syl.mp3",
-      "durationMs": 576,
-      "sha256": "0d4258a4a8013d75b3f27799021363f8befc42ec79abb1968933ba217ab09b07",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "6c5cf897b39e2b60b01051f064ec802ffb64dc55a548d4ade699158675e09106"
     },
     "it/word/tigre/normal": {
       "file": "clips/it/word/tigre/normal.mp3",
@@ -36546,15 +36240,6 @@
       "review": "pending",
       "genHash": "27b896454876c0d49104b1adfa896d868e883016e2dde06e69e085a1b027b5d6"
     },
-    "it/word/tu/syl": {
-      "file": "clips/it/word/tu/syl.mp3",
-      "durationMs": 456,
-      "sha256": "23ffb76674ced0613bc1f148f70e86a8a55b0a8a2a134337d613c0fdb88fa2a7",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "3b484e211c34277d0ebe7ebc376f69e75d591ad2a1fbef44c9a324f8e05ddfb9"
-    },
     "it/word/tua/normal": {
       "file": "clips/it/word/tua/normal.mp3",
       "durationMs": 576,
@@ -36583,15 +36268,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "d84b68489df1911cdcfc9fc5351d58d682d54f908a3baa136636037880503880"
-    },
-    "it/word/tua/syl": {
-      "file": "clips/it/word/tua/syl.mp3",
-      "durationMs": 1344,
-      "sha256": "2fd210c53b0f2569843c75cfb781d1e7e6fb8abe0b25d100c70fad2bdc41e4de",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "a278e3408528c7939e4302da984587bd92157af9ea3fb136c5539402d1dda700"
     },
     "it/word/tubi/normal": {
       "file": "clips/it/word/tubi/normal.mp3",
@@ -36680,15 +36356,6 @@
       "review": "pending",
       "genHash": "ade6a1db94a393f1450a86101a2d41aaa83fe1b22bfb91dc1025d5f17fb2b603"
     },
-    "it/word/tue/syl": {
-      "file": "clips/it/word/tue/syl.mp3",
-      "durationMs": 1344,
-      "sha256": "af3067dba8a45ca61da72f5f0def72fc2a7d228ca2704fefb0086289f7099369",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "5bc0c2adeb2bd0c068d1bf906ca07f9425ec74499724f99b096c7ab6b3f0f767"
-    },
     "it/word/tulipano/normal": {
       "file": "clips/it/word/tulipano/normal.mp3",
       "durationMs": 864,
@@ -36756,15 +36423,6 @@
       "review": "pending",
       "genHash": "ead834356c4c9ed5db82d98060c88d9845a3fd92d55bb1667c46e0c1314ebb81"
     },
-    "it/word/tuo/syl": {
-      "file": "clips/it/word/tuo/syl.mp3",
-      "durationMs": 1176,
-      "sha256": "dd3b1fb426c9eb3579be7aaa4301b51ea39321ed9dd135b9e8066dc5cc5045d9",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "a5f5e9d218fcda45d738e0e9a1debf58081943faa83132cb596c883afe332fca"
-    },
     "it/word/tuoi/normal": {
       "file": "clips/it/word/tuoi/normal.mp3",
       "durationMs": 576,
@@ -36793,15 +36451,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "151fb264fa42a3f45888535ce377cb72cae3daecb4365a1843da4af640ceb468"
-    },
-    "it/word/tuoi/syl": {
-      "file": "clips/it/word/tuoi/syl.mp3",
-      "durationMs": 480,
-      "sha256": "58679b1409ce2b538b80d61bedd148d065d48ebb35c18a3e0024de121078f53d",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "0d07f5f164dd156d8dbc2110cb17742c96641a6109f566d21fc4ba70e79a74f5"
     },
     "it/word/tuta/normal": {
       "file": "clips/it/word/tuta/normal.mp3",
@@ -37033,15 +36682,6 @@
       "review": "pending",
       "genHash": "104852254f8de0fd65ebff3e42f76d824d2ffca9c5daf24b9e754704718bb6ae"
     },
-    "it/word/un/syl": {
-      "file": "clips/it/word/un/syl.mp3",
-      "durationMs": 552,
-      "sha256": "c2a63560f2b70735345664675ca94b3bc0af6c1a2954b89a0ee5177787e2f201",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "27ded1f7142820bff18397ff706a2e39c7127ef13b297725831198578a043f23"
-    },
     "it/word/una/normal": {
       "file": "clips/it/word/una/normal.mp3",
       "durationMs": 600,
@@ -37070,15 +36710,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "ff1aaa15c7fc53d4a8d7218036bcb8d2da42485114c796626cbf65ff1dc5c34a"
-    },
-    "it/word/una/syl": {
-      "file": "clips/it/word/una/syl.mp3",
-      "durationMs": 1152,
-      "sha256": "a4ba14f52f08f482f34f87472decaf8d470484b41dd21f61918b5f82bc0f8b0b",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "ff9faddcaa5d9bef36a85a2c291e68887a85cfa0bbf77a13b56925456b8ec671"
     },
     "it/word/unghia/normal": {
       "file": "clips/it/word/unghia/normal.mp3",
@@ -38302,15 +37933,6 @@
       "review": "pending",
       "genHash": "c60a9fa5a039182c829b1445b8eeaf6626d32c5f7af9c2566ab30075fa9476c8"
     },
-    "it/word/vi/syl": {
-      "file": "clips/it/word/vi/syl.mp3",
-      "durationMs": 576,
-      "sha256": "35c18a19f90115e2b2684a4f959bccf1cb4d2d788cd1c8a20b5a89b15c80e814",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "a2376da0b309f4ea16bf198ac4c2b6e21bc9007bb0465b0a13dec53044cce07e"
-    },
     "it/word/via/normal": {
       "file": "clips/it/word/via/normal.mp3",
       "durationMs": 744,
@@ -38835,15 +38457,6 @@
       "voice": "it-IT-PalmiraNeural",
       "review": "pending",
       "genHash": "eb08a0b7dbcd842241000a2df910648910d047c10e353bc1436dfeb9de72c2aa"
-    },
-    "it/word/voi/syl": {
-      "file": "clips/it/word/voi/syl.mp3",
-      "durationMs": 456,
-      "sha256": "5af22ac31d0ec4e37ab1a677fa92aed09f702a9471d5c76c3346511e1968562f",
-      "source": "tts",
-      "voice": "it-IT-PalmiraNeural",
-      "review": "pending",
-      "genHash": "a3cad0e59e95bd625cc69c2b78750c7248f32c8be3d6468df49b7f20a2f50107"
     },
     "it/word/vola/normal": {
       "file": "clips/it/word/vola/normal.mp3",

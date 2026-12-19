@@ -8,16 +8,31 @@ import type { Sticker } from './stickers';
 
 export interface AlbumViewProps {
   stickers: readonly Sticker[];
+  /** Stickers she picked from full star jars (S22e). */
+  prizes?: readonly string[];
   onPlay: (wordId: string) => void;
   onHome: () => void;
 }
 
-export function AlbumView({ stickers, onPlay, onHome }: AlbumViewProps) {
+export function AlbumView({ stickers, prizes = [], onPlay, onHome }: AlbumViewProps) {
   return (
     <main class="screen album">
       <header class="top">
         <h1>{t('album.title')}</h1>
       </header>
+      {prizes.length > 0 ? (
+        <section class="prizes" aria-labelledby="prizes-title">
+          <h2 id="prizes-title">{t('album.prizes')}</h2>
+          <ul class="prize-row">
+            {prizes.map((p, i) => (
+              // The same sticker can be picked twice, so the position is part of the key.
+              <li key={`${i}-${p}`} aria-label={t('prize.choice', { sticker: p })}>
+                <span aria-hidden="true">{p}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {stickers.length === 0 ? (
         <p>{t('album.empty')}</p>
       ) : (
