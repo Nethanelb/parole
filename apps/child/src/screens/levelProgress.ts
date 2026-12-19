@@ -1,41 +1,46 @@
 /**
- * How close each game is to its next level (S22d): every game has its own step and its own
- * ladder (core's `gameLadder`): good sessions fill the bar, secure items let the Sfida come,
- * weak sessions pause the game. Her home screen shows the bars, never moving backwards
+ * How close each game is to its next level (S22d, S22g): every game has its own ladder (core's
+ * `gameLadder`) at the step it plays: good sessions fill the bar, secure items let the Sfida
+ * come, weak sessions pause the game. A passed Sfida makes the game harder (its level, up to
+ * 3); her Verifica moves her letters. Her home screen shows the bars, never moving backwards
  * (`homeBars`); the parent area shows the numbers.
  */
 import type { LessonPack } from '@parole/content';
 import {
   type CurriculumPosition,
-  canMoveOn,
   gameLadder,
   type Ladder,
-  MAX_STEPS_AHEAD,
+  type Level,
+  MAX_GAME_LEVEL,
   nextStageId,
   type PlayedSession,
   type Progress,
   stepItems,
 } from '@parole/core';
-import { GAMES, stageReached, stepForGame } from '../games/registry';
+import type { GameKind } from '../data';
+import { GAMES, gameReady, stepForGame } from '../games/registry';
 import type { AnyGame } from '../games/types';
+import { checkKey } from '../session/checkKey';
 
 export interface GameLevel {
   game: AnyGame;
   /** The step this game plays at. */
   stageId: string;
+  /** The game's level (1–3): a passed Sfida moves it up. */
+  level: Level;
+  /** Step and level: a bar or a failed Sfida belongs to one of them. */
+  key: string;
   step: Ladder;
-  /** She tried this step's Sfida in this game and didn't pass: one normal session first. */
+  /** She tried this level's Sfida in this game and didn't pass: one normal session first. */
   waiting: boolean;
-  /** Ready by her play, but already a step past her class: it waits for the class. */
-  aheadOfClass: boolean;
 }
 
 export interface LevelInfo {
-  /** The furthest step any game has reached. */
+  /** Her own step. */
   stageId: string;
-  /** The next stage and the games that open there; undefined at the last stage. */
-  next?: { id: string; label: string; newGames: AnyGame[] };
-  /** Games she can play now that have a Sfida at their step. */
+  /** Her next step (what a passed Verifica opens); undefined at the last stage. */
+  next?: { id: string; label: string };
+  /** Games she can play now that have a Sfida at their level. */
   games: GameLevel[];
 }
 
@@ -43,17 +48,19 @@ export interface LevelInfo {
 export interface LevelSource {
   classPos: CurriculumPosition;
   play: CurriculumPosition;
-  game: (gameId: string) => CurriculumPosition;
-  since: (gameId: string) => number;
+  game: (game: GameKind) => CurriculumPosition;
+  since: (game: GameKind) => number;
+  level: (gameId: string) => Level;
 }
 
-/** Every game at one step (tests, and before anything is stored). */
+/** Every game at one step and level 1 (tests, and before anything is stored). */
 export function sameStep(position: CurriculumPosition): LevelSource {
   return {
     classPos: position,
     play: position,
     game: () => position,
     since: () => position.ts,
+    level: () => 1,
   };
 }
 
@@ -70,35 +77,26 @@ export function levelInfo(
   const nextStage = pack.curriculum.find((s) => s.id === nextId);
   const rows: GameLevel[] = [];
   for (const game of games) {
-    if (!stageReached(game.minStage, position, pack)) continue;
-    const pos = stepForGame(game, source.game(game.id), pack);
+    if (!gameReady(game, position, pack)) continue;
+    const level = source.level(game.id);
+    if (level >= MAX_GAME_LEVEL) continue;
+    const pos = stepForGame(game, source.game(game), pack);
     const items = stepItems(game.eligible(pack.words, pack), pos.stageId);
-    const ladder = gameLadder(sessions, game.id, source.since(game.id), items, progress);
+    const ladder = gameLadder(sessions, game.id, source.since(game), items, progress);
     if (!ladder) continue;
-    const next = nextStageId(pack, pos.stageId);
-    const canMove = canMoveOn(pack, source.classPos, next, true, MAX_STEPS_AHEAD);
+    const key = checkKey(pos.stageId, level);
     rows.push({
       game,
       stageId: pos.stageId,
-      step: canMove ? ladder : { ...ladder, ready: false },
-      waiting: checkWait[game.id] === pos.stageId,
-      aheadOfClass: ladder.ready && !canMove && next !== undefined,
+      level,
+      key,
+      step: ladder,
+      waiting: checkWait[game.id] === key,
     });
   }
   return {
     stageId: position.stageId,
-    next:
-      nextId && nextStage
-        ? {
-            id: nextId,
-            label: nextStage.label,
-            newGames: games.filter(
-              (g) =>
-                !stageReached(g.minStage, position, pack) &&
-                stageReached(g.minStage, { ...position, stageId: nextId }, pack),
-            ),
-          }
-        : undefined,
+    next: nextId && nextStage ? { id: nextId, label: nextStage.label } : undefined,
     games: rows,
   };
 }
@@ -108,7 +106,7 @@ export function barValue(step: Pick<Ladder, 'bar'>): number {
   return step.bar;
 }
 
-/** The best bar she has reached per game at a step (setting `homeBars`). */
+/** The best bar she has reached per game at a step and level (setting `homeBars`, `key`). */
 export type BarBest = Partial<Record<string, { stageId: string; value: number }>>;
 
 /**
@@ -122,14 +120,14 @@ export function homeBars(
 ): { bars: Record<string, { value: number; ready: boolean }>; best: BarBest } {
   const bars: Record<string, { value: number; ready: boolean }> = {};
   let next = best;
-  for (const { game, step, stageId } of info.games) {
+  for (const { game, step, key } of info.games) {
     const before = best[game.id];
-    const kept = before?.stageId === stageId ? before.value : 0;
+    const kept = before?.stageId === key ? before.value : 0;
     const value = Math.max(kept, barValue(step));
     bars[game.id] = { value, ready: step.ready };
     if (value > kept) {
       if (next === best) next = { ...best };
-      next[game.id] = { stageId, value };
+      next[game.id] = { stageId: key, value };
     }
   }
   return { bars, best: next };

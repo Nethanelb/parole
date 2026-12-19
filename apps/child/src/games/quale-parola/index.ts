@@ -9,6 +9,7 @@ export const qualeParolaGame: ChildGame<QualeParolaRound> = {
   skill: 'minimal-pairs',
   // Listening needs no letters, but the session needs words: the first stage that has some.
   minStage: 'm-p-l',
+  byEar: true,
   titleKey: 'games.quale-parola.title',
   subtitleKey: 'games.quale-parola.subtitle',
   icon: '👂',

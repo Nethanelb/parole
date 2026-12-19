@@ -9,6 +9,7 @@ import { costruisciParolaGame } from './costruisci-parola';
 import { dettatoGame } from './dettato';
 import { faiRimaGame } from './fai-rima';
 import { leggiTrovaGame } from './leggi-trova';
+import { primaVocaleGame } from './prima-vocale';
 import { qualeParolaGame } from './quale-parola';
 import { robotParlaGame } from './robot-parla';
 import { separaParoleGame } from './separa-parole';
@@ -24,6 +25,7 @@ export const TRACKS: readonly TrackId[] = ['ascolto', 'lettere', 'sillabe', 'par
 const WITH_DEMO = import.meta.env.DEV || import.meta.env.MODE === 'test';
 
 export const GAMES: readonly AnyGame[] = [
+  primaVocaleGame,
   qualeParolaGame,
   faiRimaGame,
   battiSillabeGame,
@@ -38,6 +40,27 @@ export const GAMES: readonly AnyGame[] = [
   leggiTrovaGame,
   separaParoleGame,
   ...(WITH_DEMO ? [demoGame] : []),
+];
+
+/**
+ * S22g: the order games open in, one at a time, easy to hard (agreed with the parents,
+ * 2026-12-19). Every game of `GAMES` but the demo is here (registry.test.ts checks it).
+ */
+export const OPENING_ORDER: readonly string[] = [
+  'suono-lettera',
+  'prima-vocale',
+  'batti-sillabe',
+  'robot-parla',
+  'fai-rima',
+  'quale-parola',
+  'treno-sillabe',
+  'costruisci-parola',
+  'dettato',
+  'che-lettera',
+  'bdpq',
+  'leggi-trova',
+  'separa-parole',
+  'una-o-due',
 ];
 
 export function findGame(id: string, games: readonly AnyGame[] = GAMES): AnyGame | undefined {
@@ -85,12 +108,27 @@ export function stepForGame(
   return first ? { ...ownStep, stageId: first, setBy: 'auto' } : ownStep;
 }
 
-/** The games of a track she can play now: games not open at her step are hidden. */
+/**
+ * S22g: whether a game has something she can do at her own step (`mine`): a listening game
+ * always does; a reading game once her step reaches its `minStage`.
+ */
+export function gameReady(
+  game: Pick<AnyGame, 'minStage' | 'byEar'>,
+  mine: CurriculumPosition,
+  pack: StagedPack,
+): boolean {
+  return !!game.byEar || stageReached(game.minStage, mine, pack);
+}
+
+/**
+ * The games of a track she has what she needs for at her own step (`gameReady`); which of
+ * them are open is the one-at-a-time order's job (`session/availability.ts`).
+ */
 export function gamesForTrack(
   track: TrackId,
   position: CurriculumPosition,
   pack: StagedPack,
   games: readonly AnyGame[] = GAMES,
 ): AnyGame[] {
-  return games.filter((g) => g.track === track && stageReached(g.minStage, position, pack));
+  return games.filter((g) => g.track === track && gameReady(g, position, pack));
 }

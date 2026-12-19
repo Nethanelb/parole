@@ -1,4 +1,37 @@
+import { readFileSync } from 'node:fs';
 import { type BrowserContext, expect, type Page } from '@playwright/test';
+
+/** The default curriculum (her class's order is the default one unless a spec ticks units). */
+const CURRICULUM = JSON.parse(
+  readFileSync(
+    new URL('../../../packages/content/data/it/curriculum.json', import.meta.url),
+    'utf8',
+  ),
+) as { id: string; order: number; units: string[] }[];
+
+/** Every game a spec may open (S22g opens them one at a time; most specs need them all). */
+export const ALL_GAMES = [
+  'suono-lettera',
+  'prima-vocale',
+  'batti-sillabe',
+  'robot-parla',
+  'fai-rima',
+  'quale-parola',
+  'treno-sillabe',
+  'costruisci-parola',
+  'dettato',
+  'che-lettera',
+  'bdpq',
+  'leggi-trova',
+  'separa-parole',
+  'una-o-due',
+];
+
+/** The units of every default stage up to `stageId`: her own step there (S22g's `myStep`). */
+export function unitsUpTo(stageId: string): string[] {
+  const at = CURRICULUM.find((s) => s.id === stageId)?.order ?? 0;
+  return CURRICULUM.filter((s) => s.order <= at).flatMap((s) => s.units);
+}
 
 /** Waits until the service worker controls the page and the first-run clip download is done. */
 export async function waitForOfflineReady(page: Page): Promise<void> {
@@ -74,9 +107,24 @@ async function withStore<T>(
  * no readable words, so word games are hidden there. `ts` is when the parents set it: keep it
  * within 2 weeks of the browser's clock, or the class drifts ahead (S22's `driftSchool`).
  */
-export async function setStage(page: Page, stageId: string, ts = Date.now()): Promise<void> {
+export async function setStage(
+  page: Page,
+  stageId: string,
+  ts = Date.now(),
+  { her = true, games = ALL_GAMES }: { her?: boolean; games?: readonly string[] | null } = {},
+): Promise<void> {
   await withStore(page, 'settings', 'readwrite', {
     put: { key: 'position', value: { stageId, setBy: 'parent', ts } },
+  });
+  // S22g: her own step (normally moved by a passed Verifica) and the open games (normally one
+  // at a time) follow the stage too, unless a spec tests those (`her: false`, `games: null`).
+  if (her)
+    await withStore(page, 'settings', 'readwrite', {
+      put: { key: 'myStep', value: { units: unitsUpTo(stageId), since: ts, setBy: 'parent' } },
+    });
+  // `null`: none stored, as on a phone that never had S22g (the app then picks the first ones).
+  await withStore(page, 'settings', 'readwrite', {
+    put: { key: 'openGames', value: games ?? undefined },
   });
 }
 

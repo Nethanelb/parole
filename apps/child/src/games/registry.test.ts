@@ -7,6 +7,7 @@ import {
   firstOpenStep,
   GAMES,
   gamesForTrack,
+  OPENING_ORDER,
   stageReached,
   type TRACKS,
 } from './registry';
@@ -24,29 +25,38 @@ describe('registry', () => {
     expect(GAMES.every((g) => curriculum.some((s) => s.id === g.minStage))).toBe(true);
   });
 
-  it('has 13 real games, shown by stage', () => {
+  it('has 14 real games: listening games at any step, reading games by her letters', () => {
     const real = GAMES.filter((g) => g.id !== 'demo');
-    expect(real).toHaveLength(13);
+    expect(real).toHaveLength(14);
     const ids = (track: (typeof TRACKS)[number], stage: string) =>
       gamesForTrack(track, at(stage), base, real).map((g) => g.id);
-    expect(ids('ascolto', 'm-p-l')).toEqual(['quale-parola', 'batti-sillabe', 'robot-parla']);
-    expect(ids('ascolto', 's-t-n')).toEqual([
-      'quale-parola',
-      'fai-rima',
-      'batti-sillabe',
-      'robot-parla',
+    // S22g: listening games never wait for her letters.
+    const listening = ['quale-parola', 'fai-rima', 'batti-sillabe', 'robot-parla'];
+    expect(ids('ascolto', 'vowels')).toEqual(listening);
+    expect(ids('ascolto', 's-t-n')).toEqual(listening);
+    // Level 1: Il suono della lettera and La prima vocale (and Batti le sillabe, above).
+    expect(ids('lettere', 'vowels')).toEqual(['prima-vocale', 'suono-lettera']);
+    expect(ids('lettere', 's-t-n')).toEqual(['prima-vocale', 'suono-lettera', 'che-lettera']);
+    expect(ids('lettere', 'r-d-f-v-b')).toEqual([
+      'prima-vocale',
+      'suono-lettera',
+      'che-lettera',
+      'bdpq',
     ]);
-    // Il suono della lettera covers the vowels: there is no separate vowel game.
-    expect(ids('lettere', 'vowels')).toEqual(['suono-lettera']);
-    expect(ids('lettere', 's-t-n')).toEqual(['suono-lettera', 'che-lettera']);
-    expect(ids('lettere', 'r-d-f-v-b')).toEqual(['suono-lettera', 'che-lettera', 'bdpq']);
+    expect(ids('sillabe', 'vowels')).toEqual([]);
     expect(ids('sillabe', 'm-p-l')).toEqual(['treno-sillabe', 'costruisci-parola']);
     // M/N needs N, which comes at s-t-n.
-    expect(ids('lettere', 'm-p-l')).toEqual(['suono-lettera']);
+    expect(ids('lettere', 'm-p-l')).toEqual(['prima-vocale', 'suono-lettera']);
     expect(ids('parole', 'm-p-l')).toEqual(['dettato']);
     expect(ids('parole', 'doubles')).toEqual(['dettato', 'una-o-due']);
     expect(ids('frasi', 'r-d-f-v-b')).toEqual([]);
     expect(ids('frasi', 'c-g-hard')).toEqual(['leggi-trova', 'separa-parole']);
+  });
+
+  it('the opening order holds every real game once, easy to hard (S22g)', () => {
+    const real = GAMES.filter((g) => g.id !== 'demo').map((g) => g.id);
+    expect([...OPENING_ORDER].sort()).toEqual([...real].sort());
+    expect(OPENING_ORDER.slice(0, 3)).toEqual(['suono-lettera', 'prima-vocale', 'batti-sillabe']);
   });
 
   it('every game has a session at its first stage', () => {

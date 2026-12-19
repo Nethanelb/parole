@@ -1,5 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/preact';
-import type { CurriculumPosition } from '@parole/core';
+import { type CurriculumPosition, verificaDue } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
 import { Album } from '../album/Album';
 import { player } from '../audio';
@@ -14,13 +14,15 @@ import {
   progressRepo,
   settingsRepo,
 } from '../data';
-import { findGame, GAMES, type StagedPack } from '../games/registry';
+import { findGame, GAMES, gameReady, type StagedPack } from '../games/registry';
 import { logEvent } from '../log';
 import { ParentLocal } from '../parent-local/ParentLocal';
 import { Home, type HomeLevel } from '../screens/Home';
 import { homeBars, levelInfo } from '../screens/levelProgress';
 import { loadAvailability } from '../session/availability';
 import { PlayScreen } from '../session/PlayScreen';
+import { VerificaScreen } from '../verifica/VerificaScreen';
+import { verificaHistory } from '../verifica/verifica';
 import { applyLetterCase } from './letterCase';
 import { navigate, useRoute } from './router';
 
@@ -37,6 +39,8 @@ interface HomeData {
   prize: Prizes;
   /** Games resting today or not open yet (S22f): not on her home screen. */
   closed: ReadonlySet<string>;
+  /** S22g: a week since her last Verifica (or none yet): home suggests one. */
+  verificaDue: boolean;
 }
 
 /**
@@ -54,14 +58,18 @@ async function loadHomeData(): Promise<HomeData> {
   ]);
   const position = positions.play;
   const { sessions } = await getLearningPlan(pack, progress, { remember: !testMode });
-  const avail = await loadAvailability(GAMES, sessions, { testMode });
+  const ready = (id: string) => {
+    const g = GAMES.find((x) => x.id === id);
+    return !!g && gameReady(g, positions.mine, pack);
+  };
+  const avail = await loadAvailability(GAMES, sessions, { testMode, ready });
+  const learnedAny = Object.values(progress.words).some((w) => w.ok + w.ko > 0);
+  const last = (await verificaHistory()).at(-1)?.ts;
   const closed = new Set([...avail.resting, ...avail.locked]);
   const info = levelInfo(pack, progress, positions, checkWait, sessions, GAMES);
   const { bars, best: updated } = homeBars(info, best);
   if (updated !== best && !testMode) await settingsRepo.set('homeBars', updated);
-  const next = info.next
-    ? { label: info.next.label, newGames: info.next.newGames.length }
-    : undefined;
+  const next = info.next ? { label: info.next.label } : undefined;
   return {
     prize: await getPrizes(progress.stars),
     stars: progress.stars,
@@ -70,6 +78,7 @@ async function loadHomeData(): Promise<HomeData> {
     testMode,
     level: { next, bars },
     closed: testMode ? new Set() : closed,
+    verificaDue: !testMode && learnedAny && verificaDue(last, Date.now()),
   };
 }
 
@@ -152,6 +161,7 @@ export function App() {
           level={home?.level}
           games={home ? GAMES.filter((g) => !home.closed.has(g.id)) : GAMES}
           prize={home && !home.testMode ? home.prize : undefined}
+          verificaDue={home?.verificaDue ?? false}
           playClip={(id) => player.play(id)}
           onPickPrize={(sticker) => {
             const stars = home?.stars ?? 0;
@@ -184,5 +194,7 @@ export function App() {
       return <Album />;
     case 'parent':
       return <ParentLocal onBack={goHome} />;
+    case 'verifica':
+      return <VerificaScreen />;
   }
 }

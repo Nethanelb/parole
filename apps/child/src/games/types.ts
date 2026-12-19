@@ -4,16 +4,7 @@
  * through `playClip`, and records what `onAnswer` reports.
  */
 import type { LessonPack, Word } from '@parole/content';
-import type {
-  GameDef,
-  Level,
-  OpensAfter,
-  PackWord,
-  Progress,
-  Rng,
-  SkillId,
-  TrackId,
-} from '@parole/core';
+import type { GameDef, Level, PackWord, Progress, Rng, SkillId, TrackId } from '@parole/core';
 import type { ComponentType } from 'preact';
 import type { MessageKey } from '../i18n';
 
@@ -79,6 +70,11 @@ export interface Round {
   autoPlay?: boolean;
   /** Revealed with `<ColoredWord>` after a correct answer, and shown when a clip is missing. */
   revealText: string;
+  /**
+   * S22g: show only the ⭐ after a win, no written word (Batti le sillabe: pictures only, its
+   * view shows the claps). `revealText` stays for screen readers.
+   */
+  hideReveal?: boolean;
   /** A plain line shown under the revealed text (e.g. how the letter is shaped). */
   revealNote?: string;
   /** The letter pair the round tests, e.g. "M/N" (core's `pairKey`). */
@@ -159,10 +155,16 @@ export interface ChildGame<R extends Round = Round, I = Word> extends GameDef {
   track: TrackId;
   skill: SkillId;
   /**
-   * Default curriculum stage from which the game appears on the home screen: once every unit of
-   * the earlier stages is reached and one of this stage's (core's `stageOpen`, S20).
+   * Default curriculum stage where the game first has what she needs (core's `stageOpen`, S20):
+   * a reading game is ready once her own step reaches it (S22g); a listening game (`byEar`)
+   * is always ready and takes its first words from here.
    */
   minStage: string;
+  /**
+   * A listening game (S22g): she never has to read, so it doesn't wait for her letters; it
+   * plays the class's words (or the first ones) whatever her own step.
+   */
+  byEar?: boolean;
   /** Items this game plays; `pack` is the pack being played (her class's steps). */
   eligible(items: readonly PackWord[], pack: LessonPack): PackWord[];
   titleKey: MessageKey;
@@ -185,8 +187,6 @@ export interface ChildGame<R extends Round = Round, I = Word> extends GameDef {
   demoTaps?(round: R): readonly string[];
   /** A demo of its own, shown in place of the hand demo (Batti le sillabe), nothing to read. */
   HowTo?: ComponentType<HowToProps>;
-  /** The game opens only once another game has had good sessions (S22f: Fai rima). */
-  opensAfter?: OpensAfter;
   View: ComponentType<GameViewProps<R>>;
 }
 

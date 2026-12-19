@@ -44,12 +44,16 @@ function info(log: Attempt[], checkWait: Partial<Record<string, string>> = {}) {
 }
 
 describe('levelInfo (S22d: each game its own ladder)', () => {
-  it('at the vowels: Il suono della lettera has a bar, and M P L opens new games', () => {
+  it('at the vowels: Il suono della lettera and the listening games have bars; next is M P L', () => {
     const all = levelInfo(pack, emptyProgress(), sameStep(at('vowels')), {});
-    expect(all.games.map((g) => g.game.id)).toEqual(['suono-lettera']);
-    expect(all.games[0]?.step).toMatchObject({ good: 0, needed: 5, total: 5, bar: 0 });
+    // S22g: listening games don't wait for her letters (their own step: the first words).
+    expect(all.games.map((g) => g.game.id)).toContain('suono-lettera');
+    expect(all.games.map((g) => g.game.id)).toContain('batti-sillabe');
+    expect(all.games.map((g) => g.game.id)).not.toContain('dettato');
+    const suono = all.games.find((g) => g.game.id === 'suono-lettera');
+    expect(suono?.step).toMatchObject({ good: 0, needed: 5, total: 5, bar: 0 });
+    expect(suono?.level).toBe(1);
     expect(all.next?.id).toBe('m-p-l');
-    expect(all.next?.newGames.map((g) => g.id)).not.toContain('suono-lettera');
   });
 
   it('the bar moves on her first day: one part per good session', () => {
@@ -68,19 +72,22 @@ describe('levelInfo (S22d: each game its own ladder)', () => {
     expect(paused).toMatchObject({ paused: true, ready: false });
   });
 
-  it('marks a game waiting after a missed Sfida', () => {
-    expect(info(sessions(4), { 'suono-lettera': 'vowels' }).games[0]?.waiting).toBe(true);
+  it('marks a game waiting after a missed Sfida at its level', () => {
+    expect(info(sessions(4), { 'suono-lettera': 'vowels@1' }).games[0]?.waiting).toBe(true);
+    expect(info(sessions(4), { 'suono-lettera': 'vowels@2' }).games[0]?.waiting).toBe(false);
   });
 
-  it('a game already a step past her class waits for the class', () => {
+  it('a Sfida moves the game a level up; at level 3 there is no more Sfida (S22g)', () => {
     const log = sessions(4);
-    const source = { ...sameStep(at('vowels')), game: () => at('m-p-l') };
-    const mpl = levelInfo(pack, computeProgress(log), source, {}, splitSessions(log), [
+    const at2 = { ...sameStep(at('vowels')), level: () => 2 as const };
+    const row = levelInfo(pack, computeProgress(log), at2, {}, splitSessions(log), [
       suonoLetteraGame,
     ]).games[0];
-    expect(mpl?.stageId).toBe('m-p-l');
-    // Its M P L letters aren't secure yet, so no Sfida there.
-    expect(mpl?.step.ready).toBe(false);
+    expect(row).toMatchObject({ level: 2, key: 'vowels@2' });
+    const at3 = { ...sameStep(at('vowels')), level: () => 3 as const };
+    expect(
+      levelInfo(pack, computeProgress(log), at3, {}, splitSessions(log), [suonoLetteraGame]).games,
+    ).toEqual([]);
   });
 
   it('has no next stage at the last one', () => {
@@ -103,7 +110,14 @@ describe('homeBars (her bar never moves backwards)', () => {
   const row = (bar: number, stageId = 'vowels'): { stageId: string; games: GameLevel[] } => ({
     stageId,
     games: [
-      { game: suonoLetteraGame, stageId, step: step(bar), waiting: false, aheadOfClass: false },
+      {
+        game: suonoLetteraGame,
+        stageId,
+        level: 1,
+        key: `${stageId}@1`,
+        step: step(bar),
+        waiting: false,
+      },
     ],
   });
 

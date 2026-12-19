@@ -12,15 +12,19 @@ Today each game opens at a fixed class stage (`minStage`): at the vowels only Il
 ## Rules (agreed with the user, 2026-12-19; numbers are starting values)
 | Rule | Value |
 |---|---|
-| Verifica | about 10 items she has learned + 2–3 from her next step; the app says a letter or word, she types it (Dettato tiles); no hints, no red, one try each, then "ok, avanti" |
-| Who starts it | a parent from the parent area (with her), or the app suggests it once a week on home |
+| Verifica | about 10 items she has learned (letters and words of her step first, then earlier ones; repeats when she has fewer) + 2 from her next step; the app says a letter or word, she types it (Dettato tiles); no hints, no red, one try each, then "ok, avanti" |
+| Who starts it | a parent from the parent area (with her), or the app suggests it on home when 7+ days have passed since the last one |
 | What she sees | an effort sticker; never a score |
 | What parents see | the score, the items missed, the date |
-| Pass | ≥ 8 of 10 on the learned items: her next letters / unit open (her own step moves, up to the class's) |
-| Class ticks | where school is: the parent card shows "school at X, she is at Y, about N weeks apart at this pace"; ticks still pick the current words and previews (notebook-driven), but no longer open games |
-| New games | one at a time, at her own step: the next game opens after 2 good sessions of the newest one, and starts with its demo |
-| Level 1 (vowels) | Il suono della lettera, Batti le sillabe (listening, pictures only), a new "La prima vocale" (she hears *ape*, taps A) |
-| Sfida | keeps moving each game's difficulty (S22d); the Verifica moves letters and units |
+| Pass | ≥ 8 of 10 on the learned items: her own step moves one step. **No cap at the class** (user, step 1: "if she can progress past the class, why not") |
+| Her own step | moves only by a passed Verifica (a parent can set it back). On her phone it starts where her games play today. The class ticks no longer move it |
+| Class ticks | where school is: the parent card shows "school at X, she is at Y, about N weeks apart at this pace"; ticks still pick the current words and previews (notebook-driven) but no longer open games |
+| N weeks | steps she moved by Verifica in the last 4 weeks → steps per week; until she has passed 2, "not enough Verifiche yet" |
+| Sfida | makes **one game harder** at her letters (its level 1 → 2 → 3: more choices, lower case, no picture); it no longer opens letters. At level 3 there is no more Sfida |
+| Game kinds | **listening games** (Batti le sillabe, Fai rima, Il robot parla, Quale parola, La prima vocale) never need her to read: they play any picture word (the class's words and notebook words first; at the vowels the first easy words). **Reading/writing games** use only the letters of her own step (`minStage` = the first step where the game has what she needs) |
+| Opening order | one order, easy to hard: Il suono della lettera → La prima vocale → Batti le sillabe → Il robot parla → Fai rima → Quale parola → Il treno → Costruisci → Dettato → Che lettera → b d p q → Leggi e trova → Separa → Una o due. The next game opens after 2 good sessions of the newest one, and starts with its demo; a game with nothing she can do yet is skipped and opens later |
+| Her phone now | games with at least 1 good session stay open; the others close and come back one at a time |
+| Level 1 (vowels) | Il suono della lettera, La prima vocale (she hears *ape*, taps A), Batti le sillabe (listening, pictures only) |
 
 ## Steps
 1. Rules table check with the user (the Sfida/Verifica split, the "N weeks" estimate).

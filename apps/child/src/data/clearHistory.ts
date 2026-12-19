@@ -16,8 +16,11 @@ const ALWAYS_RESET = [
   'wideGapSince',
   'jarMark',
 ] as const;
-/** Reset only when everything is cleared (a partial clear keeps her album and unlocked step). */
-const FULL_RESET = ['album', 'unlocked', 'gameSteps'] as const;
+/**
+ * Reset only when everything is cleared (a partial clear keeps her album, her own step, her
+ * games' levels and the games open).
+ */
+const FULL_RESET = ['album', 'unlocked', 'gameSteps', 'myStep', 'gameLevels', 'openGames'] as const;
 type ResetKey = (typeof ALWAYS_RESET)[number] | (typeof FULL_RESET)[number];
 
 const RESET_VALUES: { [K in ResetKey]: Settings[K] } = {
@@ -30,6 +33,10 @@ const RESET_VALUES: { [K in ResetKey]: Settings[K] } = {
   album: [],
   unlocked: undefined,
   gameSteps: {},
+  // S22g: she starts again at her class's step, with the first game open.
+  myStep: undefined,
+  gameLevels: {},
+  openGames: undefined,
 };
 
 /** Settings-table key of the backup (not a `Settings` key: only this module reads it). */

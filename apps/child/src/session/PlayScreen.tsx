@@ -9,14 +9,14 @@ import {
   applyAttempt,
   buildCheck,
   buildSession,
-  canMoveOn,
   checkPassed,
   createRng,
   gameLadder,
+  type Level,
   lastPlayed,
-  MAX_STEPS_AHEAD,
+  levelAfterSfida,
+  MAX_GAME_LEVEL,
   needsDemo,
-  nextStageId,
   type PlannedRound,
   type Progress,
   type Rng,
@@ -37,11 +37,12 @@ import {
   progressRepo,
   settingsRepo,
 } from '../data';
-import { GAMES, stageReached, stepForGame } from '../games/registry';
+import { GAMES, gameReady, stepForGame } from '../games/registry';
 import type { AnyGame, PlayClip, PlaySequence } from '../games/types';
 import { t } from '../i18n';
 import { logEvent } from '../log';
 import { loadAvailability, offerGame, restGame } from './availability';
+import { checkKey } from './checkKey';
 import { type AttemptDraft, SessionRunner } from './SessionRunner';
 
 export interface Loaded {
@@ -52,8 +53,13 @@ export interface Loaded {
   ids: { childId: string; deviceId: string };
   /** A parent is testing: attempts are folded in memory only, never stored. */
   testMode: boolean;
-  /** This session is a check ("Sfida") of her step; passing it unlocks `next`. */
-  check?: { stageId: string; next: string };
+  /**
+   * This session is a check ("Sfida") of the game at `level` (S22g): passing it moves the game
+   * up a level. `key` = step and level, for `checkWait`.
+   */
+  check?: { key: string; level: Level };
+  /** The game's level from passed Sfide: rounds play at least at it (core's `roundLevel`). */
+  floor?: Level;
   /** Her first session of this game: show its "how to play" demo first. */
   showHowTo?: boolean;
   /** Her pace is slow (S22) or this game is paused (S22d): rounds play one level easier. */
@@ -134,28 +140,33 @@ export async function loadSession(
     settingsRepo.get('testMode'),
     settingsRepo.get('checkWait'),
   ]);
-  // S22d: each game plays at its own step (test mode too: a game not open yet plays where it opens).
-  const position = stepForGame(game, positions.game(game.id), pack);
+  // S22g: reading games play at her own step, listening games at the class's (test mode too:
+  // a game not ready yet plays where it first has what it needs).
+  const position = stepForGame(game, positions.game(game), pack);
   if (!testMode) tryAttempts.length = 0;
   const progress = tryAttempts.reduce((p, a) => applyAttempt(p, a), stored);
   const rng = createRng(seed);
   // S22: the gap between the class and her, and her pace, shape the session.
   const herPlan = await getLearningPlan(pack, progress, { now, remember: !testMode });
   const learning = herPlan.plan;
-  // S22d: learn → play → Sfida → move on, per game: after enough good sessions of this game at
-  // its step, with most of its items secure, the session is a Sfida (unless she just tried one
-  // here and needs a play first). At most one step past the class.
+  // S22d/S22g: learn → play → Sfida → harder, per game: after enough good sessions of this game
+  // at its level, with most of its step's items secure, the session is a Sfida (unless she just
+  // tried one here and needs a play first). Passing it moves the game up a level, up to 3.
   const step = stepItems(game.eligible(pack.words, pack), position.stageId);
-  const next = nextStageId(pack, position.stageId);
-  const ladder = gameLadder(herPlan.sessions, game.id, positions.since(game.id), step, progress);
-  const moveOn = canMoveOn(pack, positions.classPos, next, true, MAX_STEPS_AHEAD);
-  if (next && moveOn && checkWait[game.id] !== position.stageId && ladder?.ready) {
+  const level = positions.level(game.id);
+  const key = checkKey(position.stageId, level);
+  const ladder = gameLadder(herPlan.sessions, game.id, positions.since(game), step, progress);
+  if (level < MAX_GAME_LEVEL && checkWait[game.id] !== key && ladder?.ready) {
     const plan = buildCheck(step, progress, rng, game.id);
-    return { pack, progress, plan, rng, ids, testMode, check: { stageId: position.stageId, next } };
+    return { pack, progress, plan, rng, ids, testMode, check: { key, level }, floor: level };
   }
   // S22d: 2 weak sessions in a row pause this game: nothing new, rounds one level easier.
   // S22f: so does the day after a rest for guessing, until a session that isn't weak.
-  const avail = await loadAvailability(GAMES, herPlan.sessions, { now, testMode });
+  const ready = (id: string) => {
+    const g = GAMES.find((x) => x.id === id);
+    return !!g && gameReady(g, positions.mine, pack);
+  };
+  const avail = await loadAvailability(GAMES, herPlan.sessions, { now, testMode, ready });
   const afterRest = restEasier(herPlan.sessions, game.id, avail.rested[game.id]);
   const paused = (ladder?.paused ?? false) || afterRest;
   const focus = paused ? { ...learning.session, newItems: 0, slow: true } : learning.session;
@@ -184,7 +195,7 @@ export async function loadSession(
     ...(paused ? { paused: true } : {}),
     ...(afterRest ? { afterRest: true } : {}),
   });
-  const open = GAMES.filter((g) => testMode || stageReached(g.minStage, positions.play, pack));
+  const open = GAMES.filter((g) => testMode || gameReady(g, positions.mine, pack));
   return {
     pack,
     progress,
@@ -194,14 +205,15 @@ export async function loadSession(
     testMode,
     showHowTo: await needsHowTo(game, testMode, lastPlayed(herPlan.sessions, game.id), now),
     easier: learning.easier || paused,
+    floor: level,
     behind: (id) => stepsBehind(pack, stageOf.get(id), position),
     nextGame: offerGame(game.id, open, avail, herPlan.sessions),
   };
 }
 
 /**
- * Saves what a finished session changes: whether it went badly, and for a check, the step she
- * unlocked (passed) or that this game waits for a normal session before the next check.
+ * Saves what a finished session changes: whether it went badly, and for a check, the game's
+ * new level (passed) or that this game waits for a normal session before the next check.
  */
 export async function saveSessionEnd(
   gameId: string,
@@ -212,14 +224,14 @@ export async function saveSessionEnd(
   await settingsRepo.set('lastSessionStruggled', sessionWentBadly(firstTries));
   const wait = { ...(await settingsRepo.get('checkWait')) };
   delete wait[gameId];
-  // S22d: a passed Sfida moves only this game; its next Sfida counts sessions from now.
+  // S22g: a passed Sfida makes only this game harder; its next Sfida counts sessions from now.
   if (check && checkPassed(firstTries)) {
-    const steps = await settingsRepo.get('gameSteps');
-    await settingsRepo.set('gameSteps', {
-      ...steps,
-      [gameId]: { stageId: check.next, since: now },
+    const levels = await settingsRepo.get('gameLevels');
+    await settingsRepo.set('gameLevels', {
+      ...levels,
+      [gameId]: { level: levelAfterSfida(check.level), since: now },
     });
-  } else if (check) wait[gameId] = check.stageId;
+  } else if (check) wait[gameId] = check.key;
   await settingsRepo.set('checkWait', wait);
 }
 
@@ -296,6 +308,7 @@ export function PlayScreen({ game }: { game: AnyGame }) {
       stopAudio={player.stop}
       check={!!loaded.check}
       easier={loaded.easier}
+      floor={loaded.floor}
       behind={loaded.behind}
       showHowTo={loaded.showHowTo}
       nextGame={loaded.nextGame}

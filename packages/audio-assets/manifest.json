@@ -1,5 +1,5 @@
 {
-  "version": 204,
+  "version": 205,
   "clips": {
     "it/letter/a/sound": {
       "file": "clips/it/letter/a/sound.mp3",
@@ -4196,6 +4196,15 @@
       "review": "pending",
       "genHash": "cdcada7152ff968830c36937081b21c12215ba20c0b5f9102db8d3e1dacb03b6"
     },
+    "it/ui/ok-avanti": {
+      "file": "clips/it/ui/ok-avanti.mp3",
+      "durationMs": 1488,
+      "sha256": "8fcc5cdbb58fe3eca42ae4af5869a95ee1f0416020cc206e37e0fc796b6b50f4",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "7ac46ea16e5a68c41a07ad1a51cf471da334d866775322063ba8666b25c5036a"
+    },
     "it/ui/ora-batti-sillabe": {
       "file": "clips/it/ui/ora-batti-sillabe.mp3",
       "durationMs": 2160,
@@ -4259,6 +4268,15 @@
       "review": "pending",
       "genHash": "67b345f07127d1926f8560f21c1d6e627be9abb963cb220512573468c144ce33"
     },
+    "it/ui/ora-prima-vocale": {
+      "file": "clips/it/ui/ora-prima-vocale.mp3",
+      "durationMs": 2088,
+      "sha256": "ab3b6a0ab540f9bd60a4f639262170d15fff8e5f658b9048b52a564d3656ce9a",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "97da9f334f902c1ada719c395a943258f69b7fe0d2f3576cebc478995b2874bd"
+    },
     "it/ui/ora-quale-parola": {
       "file": "clips/it/ui/ora-quale-parola.mp3",
       "durationMs": 2088,
@@ -4313,6 +4331,15 @@
       "review": "pending",
       "genHash": "04eceee2bd1ebb9506e90ac0dd8778b42fd507bf6dbe0228465bb3bb395ef34f"
     },
+    "it/ui/quale-vocale": {
+      "file": "clips/it/ui/quale-vocale.mp3",
+      "durationMs": 1680,
+      "sha256": "e7be7992f906906d696c9b53314331aceddf3441eb2c5ca419319d31b257d3f6",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "7373ba62d32d8fa3eb5fa8807335ca8403cb54e78be8347fb33021d5bebf519e"
+    },
     "it/ui/respiriamo": {
       "file": "clips/it/ui/respiriamo.mp3",
       "durationMs": 1392,
@@ -4339,6 +4366,24 @@
       "voice": "it-IT-Isabella:DragonHDLatestNeural",
       "review": "pending",
       "genHash": "b00b48a5657ca2542339b9485a0649d0d2a943b6e311aa503c54dec487e9051d"
+    },
+    "it/ui/verifica-adesivo": {
+      "file": "clips/it/ui/verifica-adesivo.mp3",
+      "durationMs": 3552,
+      "sha256": "82575b4bb1fd673c9c63ddd03454bbbdb1d1bd5360eb276084ea859e2198761d",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "4f5280ab0b0af84bde7357465236c4e3ebd3ade9acef0190983d3fad5d02df2b"
+    },
+    "it/ui/verifica-via": {
+      "file": "clips/it/ui/verifica-via.mp3",
+      "durationMs": 2376,
+      "sha256": "f5bf922ee370c15d0d8c36b51c5e90e30735a12d040ecf0bd06207ada3200821",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "2fcc5ea0d3650762c5a1a6f1845300ebf71c0052cf1f99a5e42f943835da9f00"
     },
     "it/word/abete/normal": {
       "file": "clips/it/word/abete/normal.mp3",

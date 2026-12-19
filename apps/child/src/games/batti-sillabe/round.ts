@@ -39,10 +39,12 @@ export function buildRound(item: Word, { noPicture = false }: RoundContext): Bat
     clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
     hintKey: 'games.batti-sillabe.hint',
     hintParams: { syllables: split },
-    hintShow: { text: split },
+    // S22g: pictures only, nothing written (she may not read yet: it opens at the vowels).
+    hintShow: { emoji: noPicture ? NO_PICTURE : pictureOf(item) },
     hintClipIds: [clip.word(item.id, 'syl')],
     winClipIds: [clip.word(item.id, 'syl')],
     revealText: split,
+    hideReveal: true,
     emoji: noPicture ? NO_PICTURE : pictureOf(item),
     picture: !noPicture,
     text: item.text,

@@ -3,9 +3,10 @@
  * this device and the calm tips. Everything is read from and saved to this phone only.
  */
 import { type LessonPack, unitDefs } from '@parole/content';
-import { type Attempt, nextUnits, type Progress } from '@parole/core';
+import { type Attempt, nextUnits, type Progress, verificaResults } from '@parole/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { applyLetterCase } from '../app/letterCase';
+import { navigate } from '../app/router';
 import { APP_VERSION } from '../app/version';
 import { audioReadiness, player, type Readiness } from '../audio';
 import {
@@ -32,13 +33,15 @@ import {
   reportsRepo,
   type SchoolRecord,
   settingsRepo,
+  unitsSetBack,
 } from '../data';
-import { findGame, GAMES } from '../games/registry';
+import { findGame, GAMES, gameReady } from '../games/registry';
 import { t, tp } from '../i18n';
 import { answerFor } from '../report/build';
 import { copyReport, saveProblem, saveWeek, sendReport } from '../report/collect';
 import { levelInfo } from '../screens/levelProgress';
 import { type Availability, loadAvailability } from '../session/availability';
+import { verificaItems } from '../verifica/verifica';
 import { DeviceCard } from './DeviceCard';
 import { FrontierCard } from './FrontierCard';
 import { LearningCard } from './LearningCard';
@@ -46,9 +49,10 @@ import { LettersCard } from './LettersCard';
 import { focusNext, letterRows, weeklyHistory } from './learning';
 import { MixCard } from './MixCard';
 import { type MixPercent, toMix, toPercent } from './mix';
-import { lockedRows, NextLevelCard, restRows } from './NextLevelCard';
+import { NextLevelCard, openingRow, restRows } from './NextLevelCard';
 import { NotebookCard } from './NotebookCard';
 import { ProgressCard } from './ProgressCard';
+import { paceLine } from './pace';
 import { ReportCard, type RoundChoice } from './ReportCard';
 import {
   confusedPairs,
@@ -62,6 +66,7 @@ import {
 import { type ClearScope, TestingCard } from './TestingCard';
 import { TipsCard } from './TipsCard';
 import { UnitsCard } from './UnitsCard';
+import { VerificaCard } from './VerificaCard';
 
 interface ParentData {
   pack: LessonPack;
@@ -192,7 +197,11 @@ async function loadParentData(now: number): Promise<ParentData> {
   const from = weekStart(now);
   const herPlan = await getLearningPlan(pack, progress, { now, remember: !testMode });
   const positions = await getPositions(pack, now);
-  const availability = await loadAvailability(GAMES, herPlan.sessions, { now, testMode });
+  const ready = (id: string) => {
+    const g = GAMES.find((x) => x.id === id);
+    return !!g && gameReady(g, positions.mine, pack);
+  };
+  const availability = await loadAvailability(GAMES, herPlan.sessions, { now, testMode, ready });
   return {
     availability,
     positions,
@@ -220,12 +229,20 @@ async function loadParentData(now: number): Promise<ParentData> {
   };
 }
 
+/** A Verifica item's label: the letter, or the word. */
+function verificaLabel(pack: LessonPack, id: string): string {
+  const item = verificaItems(pack).get(id);
+  if (!item) return id;
+  return item.kind === 'letter' ? item.letter.letter.toUpperCase() : item.word.text;
+}
+
 const warn = (what: string) => (error: unknown) =>
   console.warn(`[parole] could not ${what}`, error);
 
 export function ParentView({ onBack }: { onBack: () => void }) {
   const [data, setData] = useState<ParentData | undefined>();
   const [stageSaved, setStageSaved] = useState(false);
+  const [stepSaved, setStepSaved] = useState(false);
   /** Counts class-unit changes, so a slow restage never overwrites a newer one. */
   const schoolSeq = useRef(0);
   const [caseSaved, setCaseSaved] = useState(false);
@@ -256,7 +273,7 @@ export function ParentView({ onBack }: { onBack: () => void }) {
 
   const { pack, progress } = data;
   const classPos = classPosition(pack, data.classSchool);
-  const play = data.positions.play;
+  const verifiche = verificaResults(data.log);
   const { herPlan } = data;
   const stepLabel = (id: string) => pack.curriculum.find((s) => s.id === id)?.label ?? id;
   const unitLabel = (id: string) => pack.units.find((u) => u.id === id)?.label ?? id;
@@ -297,20 +314,7 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         saved={stageSaved}
         classLabel={stepLabel(classPos.stageId)}
         nextLabels={nextUnits(unitDefs(pack), data.school.taught, 3).map(unitLabel)}
-        aheadLabel={play.stageId !== classPos.stageId ? stepLabel(play.stageId) : undefined}
-        onSetBack={() => {
-          Promise.all([
-            settingsRepo.set('unlocked', undefined),
-            settingsRepo.set('gameSteps', {}),
-            settingsRepo.set('checkWait', {}),
-          ])
-            .then(() => getPositions(pack))
-            .then((positions) => {
-              setData((d) => d && { ...d, unlocked: undefined, checkWait: {}, positions });
-              setStageSaved(true);
-            })
-            .catch(warn('set her step back'));
-        }}
+        pace={paceLine(pack.curriculum, classPos, data.positions.mine, verifiche, now)}
         onChange={(units) => {
           const school: SchoolRecord = { ...units, setBy: 'parent', ts: Date.now() };
           const seq = ++schoolSeq.current;
@@ -339,6 +343,31 @@ export function ParentView({ onBack }: { onBack: () => void }) {
             .catch(warn('save her class units'));
         }}
       />
+      <VerificaCard
+        results={verifiche}
+        herLabel={stepLabel(data.positions.mine.stageId)}
+        classLabel={stepLabel(classPos.stageId)}
+        pace={paceLine(pack.curriculum, classPos, data.positions.mine, verifiche, now)}
+        itemLabel={(id) => verificaLabel(pack, id)}
+        saved={stepSaved}
+        onStart={() => navigate({ name: 'verifica' })}
+        onSetBack={
+          data.positions.mine.stageId ===
+          pack.curriculum.slice().sort((a, b) => a.order - b.order)[0]?.id
+            ? undefined
+            : () => {
+                const units = unitsSetBack(pack, data.positions.myStep.units);
+                settingsRepo
+                  .set('myStep', { units, since: Date.now(), setBy: 'parent' })
+                  .then(() => getPositions(pack))
+                  .then((positions) => {
+                    setData((d) => d && { ...d, positions });
+                    setStepSaved(true);
+                  })
+                  .catch(warn('set her step back'));
+              }
+        }
+      />
       <FrontierCard
         plan={herPlan.plan}
         taught={herPlan.frontiers.taught}
@@ -354,7 +383,9 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         info={levelInfo(pack, progress, data.positions, data.checkWait, herPlan.sessions)}
         stepLabel={stepLabel}
         rests={restRows(GAMES, data.availability, herPlan.sessions)}
-        locked={lockedRows(GAMES, data.availability, herPlan.sessions)}
+        opening={openingRow(GAMES, data.availability, herPlan.sessions, (g) =>
+          gameReady(g, data.positions.mine, pack),
+        )}
       />
       <ProgressCard
         skills={skillRows(progress)}

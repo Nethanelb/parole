@@ -1,8 +1,8 @@
 /** A full jar (S22e): she picks one of 3 stickers for "I miei premi". Spoken, nothing to read. */
-import { clip } from '@parole/core';
+import { clip, type UiClipKey } from '@parole/core';
 import { TapButton } from '@parole/ui';
 import { useEffect, useMemo } from 'preact/hooks';
-import { t } from '../i18n';
+import { type MessageKey, t } from '../i18n';
 import { prizeChoices } from './prizes';
 
 export interface PrizePickProps {
@@ -12,18 +12,32 @@ export interface PrizePickProps {
   /** Plays the spoken "pick a sticker"; a missing clip is fine (the stickers say it all). */
   playClip?: (id: string) => unknown;
   rng?: () => number;
+  /** S22g: what is said and shown (a Verifica's sticker isn't a full jar). */
+  clipKey?: UiClipKey;
+  titleKey?: MessageKey;
+  /** The "later" link (a Verifica's sticker is picked there and then). */
+  later?: boolean;
 }
 
-export function PrizePick({ owned, onPick, onClose, playClip, rng = Math.random }: PrizePickProps) {
+export function PrizePick({
+  owned,
+  onPick,
+  onClose,
+  playClip,
+  rng = Math.random,
+  clipKey = 'scegli-adesivo',
+  titleKey = 'prize.title',
+  later = true,
+}: PrizePickProps) {
   const choices = useMemo(() => prizeChoices(owned, rng), []);
   useEffect(() => {
-    playClip?.(clip.ui('scegli-adesivo'));
+    playClip?.(clip.ui(clipKey));
   }, []);
   return (
     <div class="prize-pick" role="dialog" aria-modal="true" aria-labelledby="prize-title">
       <p id="prize-title" class="prize-title">
-        <span aria-hidden="true">🫙✨ </span>
-        {t('prize.title')}
+        <span aria-hidden="true">{titleKey === 'prize.title' ? '🫙✨ ' : '🌟 '}</span>
+        {t(titleKey)}
       </p>
       <div class="prize-choices">
         {choices.map((s) => (
@@ -37,9 +51,11 @@ export function PrizePick({ owned, onPick, onClose, playClip, rng = Math.random 
           </TapButton>
         ))}
       </div>
-      <button type="button" class="link" onClick={onClose}>
-        {t('prize.later')}
-      </button>
+      {later ? (
+        <button type="button" class="link" onClick={onClose}>
+          {t('prize.later')}
+        </button>
+      ) : null}
     </div>
   );
 }

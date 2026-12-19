@@ -121,6 +121,8 @@ export interface SessionRunnerProps {
   easier?: boolean;
   /** Steps an item is behind the game's step: review rounds of earlier steps play harder (S22d). */
   behind?: (itemId: string) => number;
+  /** The game's level from passed Sfide (S22g): rounds play at least at it. */
+  floor?: Level;
 }
 
 type Phase = 'playing' | 'won' | 'end';
@@ -213,11 +215,13 @@ export function SessionRunner(props: SessionRunnerProps) {
         role: planned.role,
         behind: props.behind?.(planned.itemId) ?? 0,
         easier: props.easier,
+        floor: props.floor,
       })
     : 1;
   const lowerCase = !isMeet && level >= LOWER_CASE_LEVEL;
-  // A check round at level ≥ 2 hides the picture: only reading gets it right (S18c).
-  const noPicture = hidePicture(planned?.role, level);
+  // A check round at level ≥ 2 hides the picture: only reading gets it right (S18c). Never in a
+  // listening game (S22g): it must not need reading.
+  const noPicture = !game.byEar && hidePicture(planned?.role, level);
   // Built once per round; `buildRound` is pure, so the rng is only consumed here.
   const round: Round | undefined = useMemo(
     () =>
@@ -668,9 +672,13 @@ export function SessionRunner(props: SessionRunnerProps) {
                 <span class="reveal-star pop" role="img" aria-label={t('session.star')}>
                   ⭐
                 </span>
-                <span class="reveal-word pop">
-                  <ColoredWord text={round.revealText} lang="it" isVowel={italianVowel} />
-                </span>
+                {round.hideReveal ? (
+                  <span class="p-sr">{round.revealText}</span>
+                ) : (
+                  <span class="reveal-word pop">
+                    <ColoredWord text={round.revealText} lang="it" isVowel={italianVowel} />
+                  </span>
+                )}
                 {round.revealNote ? <span class="reveal-note">{round.revealNote}</span> : null}
               </div>
             ) : hint ? (

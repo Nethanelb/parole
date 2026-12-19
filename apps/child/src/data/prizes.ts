@@ -35,3 +35,9 @@ export async function pickPrize(
   await settings.set('prizes', [...owned, sticker]);
   await settings.set('jarMark', fullJars(stars));
 }
+
+/** S22g: a sticker for finishing her Verifica (effort, never the score): no jar counted. */
+export async function addPrize(sticker: string, settings: SettingsRepo = settingsRepo) {
+  const owned = await settings.get('prizes');
+  await settings.set('prizes', [...owned, sticker]);
+}

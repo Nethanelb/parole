@@ -1,7 +1,8 @@
 /**
  * "What has her class done?" (S20): the units her class has done, ticked in any order and
  * grouped by block, with ⭐ on this week's. New words come from ⭐ units; the next units in the
- * usual order are previewed. Her own step (from passing checks) can be set back.
+ * usual order are previewed. S22g: the ticks say where school is; a line says where she is
+ * and how far apart at her pace (her own step moves only by a passed Verifica).
  */
 import type { Unit } from '@parole/content';
 import type { SchoolUnits } from '@parole/core';
@@ -18,9 +19,8 @@ export interface UnitsCardProps {
   classLabel: string;
   /** Labels of the next units in the usual order (what is previewed). */
   nextLabels: readonly string[];
-  /** Her own step's label, when checks moved her past the class's step. */
-  aheadLabel?: string;
-  onSetBack?: () => void;
+  /** "School at X, she is at Y, about N weeks apart" (see `paceLine`). */
+  pace?: string;
 }
 
 const BLOCKS: readonly Unit['block'][] = ['vowels', 'consonants', 'hard-sounds', 'groups', 'last'];
@@ -32,8 +32,7 @@ export function UnitsCard({
   saved,
   classLabel,
   nextLabels,
-  aheadLabel,
-  onSetBack,
+  pace,
 }: UnitsCardProps) {
   const [last, setLast] = useState<TickResult | undefined>();
   const taught = new Set(school.taught);
@@ -98,21 +97,12 @@ export function UnitsCard({
           {nextLabels.length > 0 ? nextLabels.join(' · ') : tp('units.nextNone')}
         </span>
       </p>
-      {aheadLabel ? (
-        <div class="ahead">
-          <p>
-            <b>{tp('stage.ahead')}</b> <span lang="it">{aheadLabel}</span>
-          </p>
-          <p class="note">{tp('stage.aheadHelp')}</p>
-          {onSetBack ? (
-            <button type="button" class="chip" onClick={onSetBack}>
-              {tp('stage.setBack')}
-            </button>
-          ) : null}
-        </div>
-      ) : (
-        <p class="note">{tp('stage.checkHelp')}</p>
-      )}
+      {pace ? (
+        <p class="pace" data-testid="units-pace">
+          {pace}
+        </p>
+      ) : null}
+      <p class="note">{tp('units.ticksHelp')}</p>
       <p class="note" aria-live="polite">
         {saved ? tp('parent.saved') : ''}
       </p>

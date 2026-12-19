@@ -1,8 +1,8 @@
 /**
  * Home: one section per track with a button per game she can play at her stage (empty tracks
  * are hidden; in test mode every game shows), her star jar (and a sticker to pick when it is
- * full, S22e), her word album, the next stage with its
- * new games, a bar per game towards its Sfida, the breathing corner and a link for the parents.
+ * full, S22e), her word album, her next step, the weekly Verifica (S22g), a bar per game
+ * towards its Sfida, the breathing corner and a link for the parents.
  */
 import type { CurriculumPosition } from '@parole/core';
 import { useState } from 'preact/hooks';
@@ -30,12 +30,15 @@ export interface HomeProps {
   level?: HomeLevel;
   /** Her star jar: a full one waits for a sticker pick (S22e). */
   prize?: { owed: boolean; owned: readonly string[] };
+  /** S22g: a week since her last Verifica: a button for her and a parent. */
+  verificaDue?: boolean;
   onPickPrize?: (sticker: string) => void;
   playClip?: (id: string) => unknown;
 }
 
 export interface HomeLevel {
-  next?: { label: string; newGames: number };
+  /** Her next step: what a passed Verifica opens. */
+  next?: { label: string };
   bars: Record<string, { value: number; ready: boolean }>;
 }
 
@@ -75,6 +78,7 @@ export function Home({
   prize,
   onPickPrize,
   playClip,
+  verificaDue = false,
 }: HomeProps) {
   const [picking, setPicking] = useState(false);
   const sections = TRACKS.map((track) => ({
@@ -119,20 +123,22 @@ export function Home({
         </p>
       ) : null}
       <PreloadBar />
-      {next ? (
-        <p class="next-stage">
-          {t('home.next', { label: next.label })}
-          {next.newGames > 0 ? (
-            <>
-              {' '}
-              <b>
-                {next.newGames === 1
-                  ? t('home.nextGame')
-                  : t('home.nextGames', { n: next.newGames })}
-              </b>
-            </>
-          ) : null}
-        </p>
+      {next ? <p class="next-stage">{t('home.next', { label: next.label })}</p> : null}
+      {verificaDue ? (
+        <button
+          type="button"
+          class="big verifica-btn"
+          data-verifica
+          onClick={() => navigate({ name: 'verifica' })}
+        >
+          <span class="ic" aria-hidden="true">
+            🎯
+          </span>
+          <span>
+            {t('home.verifica')}
+            <small>{t('home.verificaSub')}</small>
+          </span>
+        </button>
       ) : null}
       <button type="button" class="big album-btn" onClick={() => navigate({ name: 'album' })}>
         <span class="ic" aria-hidden="true">

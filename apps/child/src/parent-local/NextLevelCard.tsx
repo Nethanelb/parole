@@ -1,15 +1,10 @@
 /**
- * Next level (S22d): per game, its own step, its good sessions and secure items against what its
- * Sfida needs, whether it is paused, and which games the next stage opens. The real numbers, for
+ * Next level (S22d, S22g): per game, its level, its good sessions and secure items against what
+ * its Sfida needs, whether it is paused, and which game opens next (one at a time). The real numbers, for
  * the parents (her home screen shows the same bars without numbers, never moving backwards).
  */
-import {
-  GOOD_ACCURACY,
-  gameSessions,
-  type PlayedSession,
-  restEasier,
-  sessionAccuracy,
-} from '@parole/core';
+import { goodSessions, OPEN_AFTER_GOOD, type PlayedSession, restEasier } from '@parole/core';
+import { OPENING_ORDER } from '../games/registry';
 import type { AnyGame } from '../games/types';
 import { t, tp } from '../i18n';
 import type { GameLevel, LevelInfo } from '../screens/levelProgress';
@@ -23,12 +18,15 @@ export interface RestRow {
   today: boolean;
 }
 
-/** A game that opens after another's good sessions (S22f), and how many it has had. */
-export interface LockedRow {
-  game: AnyGame;
-  after: AnyGame | undefined;
-  needed: number;
+/** S22g: the next game to open (one at a time) and the games waiting for her letters. */
+export interface OpeningRow {
+  next?: AnyGame;
+  /** The newest open game, and its good sessions so far (the next opens at `needed`). */
+  newest?: AnyGame;
   good: number;
+  needed: number;
+  /** Reading games not ready at her step (a Verifica opens their letters). */
+  waiting: AnyGame[];
 }
 
 export function restRows(
@@ -44,19 +42,24 @@ export function restRows(
   });
 }
 
-export function lockedRows(
+export function openingRow(
   games: readonly AnyGame[],
-  avail: Availability,
+  avail: Pick<Availability, 'opened'>,
   sessions: readonly PlayedSession[],
-): LockedRow[] {
-  return games.flatMap((game) => {
-    const rule = game.opensAfter;
-    if (!rule || !avail.locked.has(game.id)) return [];
-    const good = gameSessions(sessions, rule.gameId).filter(
-      (s) => (sessionAccuracy(s) ?? 0) >= GOOD_ACCURACY,
-    ).length;
-    return [{ game, after: games.find((g) => g.id === rule.gameId), needed: rule.good, good }];
-  });
+  ready: (game: AnyGame) => boolean,
+): OpeningRow {
+  const find = (id: string | undefined) => games.find((g) => g.id === id);
+  const closed = OPENING_ORDER.map(find).filter(
+    (g): g is AnyGame => g !== undefined && !avail.opened.includes(g.id),
+  );
+  const newest = find(avail.opened.at(-1));
+  return {
+    next: closed.find(ready),
+    newest,
+    good: newest ? goodSessions(sessions, newest.id) : 0,
+    needed: OPEN_AFTER_GOOD,
+    waiting: closed.filter((g) => !ready(g)),
+  };
 }
 
 const day = (ts: number) =>
@@ -67,18 +70,17 @@ export interface NextLevelCardProps {
   /** A step's label (`info.stageId` is the furthest step any game has reached). */
   stepLabel: (stageId: string) => string;
   rests?: readonly RestRow[];
-  locked?: readonly LockedRow[];
+  opening?: OpeningRow;
 }
 
-function status({ step, waiting, aheadOfClass }: GameLevel): string {
+function status({ step, waiting }: GameLevel): string {
   if (step.paused) return tp('next.paused');
   if (step.ready) return waiting ? tp('next.waiting') : tp('next.ready');
-  if (aheadOfClass) return tp('next.held');
   if (!step.sessionsOk) return tp('next.toGo', { n: step.needed - step.good });
   return tp('next.secureToGo', { n: Math.max(0, step.secureNeeded - step.secure) });
 }
 
-export function NextLevelCard({ info, stepLabel, rests = [], locked = [] }: NextLevelCardProps) {
+export function NextLevelCard({ info, stepLabel, rests = [], opening }: NextLevelCardProps) {
   const { next } = info;
   return (
     <section class="card" aria-labelledby="p-next">
@@ -88,10 +90,25 @@ export function NextLevelCard({ info, stepLabel, rests = [], locked = [] }: Next
         <br />
         <b>{tp('next.next')}</b> {next ? <span lang="it">{next.label}</span> : tp('next.last')}
       </p>
-      {next && next.newGames.length > 0 ? (
-        <p data-testid="next-games">
-          {tp('next.newGames', { n: next.newGames.length })}{' '}
-          <span lang="it">{next.newGames.map((g) => t(g.titleKey)).join(', ')}</span>
+      {opening ? (
+        <p data-testid="next-opening">
+          {opening.next
+            ? opening.newest && opening.good < opening.needed
+              ? tp('next.opening', {
+                  game: t(opening.next.titleKey),
+                  n: opening.needed - opening.good,
+                  newest: t(opening.newest.titleKey),
+                })
+              : tp('next.openingNow', { game: t(opening.next.titleKey) })
+            : tp('next.openingDone')}
+          {opening.waiting.length > 0 ? (
+            <>
+              {' '}
+              {tp('next.waitingLetters', {
+                games: opening.waiting.map((g) => t(g.titleKey)).join(', '),
+              })}
+            </>
+          ) : null}
         </p>
       ) : null}
       {info.games.length > 0 ? (
@@ -101,7 +118,8 @@ export function NextLevelCard({ info, stepLabel, rests = [], locked = [] }: Next
             return (
               <li key={game.id}>
                 <span lang="it">
-                  {t(game.titleKey)} · {stepLabel(row.stageId)}
+                  {t(game.titleKey)} · {stepLabel(row.stageId)} ·{' '}
+                  {tp('next.level', { level: row.level })}
                 </span>
                 <span
                   class="bar"
@@ -140,16 +158,6 @@ export function NextLevelCard({ info, stepLabel, rests = [], locked = [] }: Next
           ))}
         </ul>
       ) : null}
-      {locked.map((l) => (
-        <p key={l.game.id} class="note" data-testid="next-locked">
-          {tp('next.locked', {
-            game: t(l.game.titleKey),
-            after: l.after ? t(l.after.titleKey) : '',
-            n: l.needed,
-            good: l.good,
-          })}
-        </p>
-      ))}
       <p class="note">{tp('next.help')}</p>
     </section>
   );

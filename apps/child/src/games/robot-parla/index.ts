@@ -9,6 +9,7 @@ export const robotParlaGame: ChildGame<RobotParlaRound> = {
   skill: 'blending',
   // Blending needs letter sounds and words: the first stage that has words.
   minStage: 'm-p-l',
+  byEar: true,
   titleKey: 'games.robot-parla.title',
   subtitleKey: 'games.robot-parla.subtitle',
   icon: '🤖',

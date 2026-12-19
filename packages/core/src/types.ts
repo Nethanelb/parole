@@ -19,6 +19,10 @@ export type GameId =
   | 'robot-parla'
   | 'treno-sillabe'
   | 'separa-parole'
+  /** S22g: she hears a word and taps its first vowel. */
+  | 'prima-vocale'
+  /** S22g: her Verifica (a dictation with a parent), not a game on her home screen. */
+  | 'verifica'
   /** The framework's demo game (dev and test builds only). */
   | 'demo';
 
@@ -38,14 +42,24 @@ export type SkillId =
   | 'blending'
   | 'syllable-reading'
   | 'word-boundaries'
+  /** S22g: the first sound of a word (La prima vocale). */
+  | 'first-sound'
   /** The demo game's skill (dev and test builds only). */
   | 'demo';
 
 /**
- * Why the session builder put the item in the session. `check`: a round of a step's check
- * ("Sfida"), which unlocks the next step when she passes it.
+ * Why the session builder put the item in the session. `check`: a round of a game's check
+ * ("Sfida"), which makes that game harder when she passes it (S22g).
  */
-export type AttemptRole = 'surewin' | 'current' | 'review' | 'preview' | 'meet' | 'check';
+export type AttemptRole =
+  | 'surewin'
+  | 'current'
+  | 'review'
+  | 'preview'
+  | 'meet'
+  | 'check'
+  /** S22g: a learned item in her Verifica (its next-step items are `preview`). */
+  | 'verifica';
 
 /**
  * One answer to one item: a row of the attempts log, the source of truth for progress.
