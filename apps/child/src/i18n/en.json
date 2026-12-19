@@ -220,7 +220,7 @@
   "verifica.title": "🎯 Verifica",
   "verifica.help": "A short dictation to do with her, about once a week: the app says about 10 letters or words she has learned (and 2 from her next step), she types each with the letter tiles. One try each, no hints, nothing red; she gets a sticker for finishing and never sees a score. 8 of 10 right moves her own step on (it can go past her class). Home suggests one when a week has passed.",
   "verifica.her": "Her own step:",
-  "verifica.class": "Her class is on:",
+  "verifica.class": "Her class is at:",
   "verifica.start": "Start a Verifica with her",
   "verifica.passed": "{right} of {total}: passed, her next letters opened.",
   "verifica.notPassed": "{right} of {total}: not yet (8 needed).",

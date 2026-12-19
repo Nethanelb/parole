@@ -6,7 +6,8 @@ test('home shows the next stage and a bar towards the Sfida; the parent card has
   context,
 }) => {
   await startOffline(page, context, 'vowels');
-  await expect(page.getByText(/Prossima tappa: M, P, L/)).toContainText('giochi nuovi');
+  // S22g: her next step, with no "new games" count (games open one at a time).
+  await expect(page.getByText(/Prossima tappa: M, P, L/)).toBeVisible();
   const button = page.getByRole('button', { name: /Il suono della lettera/ });
   await expect(button.getByRole('progressbar', { name: 'Verso la sfida' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Una o due/ })).toHaveCount(0);
@@ -16,7 +17,8 @@ test('home shows the next stage and a bar towards the Sfida; the parent card has
   await expect(
     page.getByText('0 of 5 good sessions, 0 of 5 secure (needs 4). 5 more good sessions to go.'),
   ).toBeVisible();
-  await expect(page.getByTestId('next-games')).toContainText('Il robot parla');
+  // Every game is open in e2e (`setStage` opens them all).
+  await expect(page.getByTestId('next-opening')).toContainText('Every game she can play');
 });
 
 test('test mode shows every game, and a later game plays at its own stage offline', async ({

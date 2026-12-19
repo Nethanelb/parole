@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openParent, planSessions, startOffline } from './helpers';
+import { openParent, planSessions, setSetting, startOffline } from './helpers';
 
 test.beforeEach(async ({ page, context }) => {
   await startOffline(page, context, 'vowels');
@@ -23,6 +23,17 @@ test("her class's own order (N L P R, no M): the letter games follow it, offline
     'false',
   );
   await expect(page.getByText('Her class is on:').locator('..')).toHaveText(/on:\s*R$/);
+
+  // S22g: the ticks alone don't give her those letters: her own step is still the vowels.
+  const before = (await planSessions(page, 'suono-lettera')).flat();
+  const consonants = before.filter((r) => r.role !== 'preview' && r.role !== 'meet');
+  expect(consonants.filter((r) => consonant(r.itemId) !== '')).toEqual([]);
+  // Her Verifiche have opened N L P R: the letter games now follow her class's order.
+  await setSetting(page, 'myStep', {
+    units: ['vowels', 'n', 'l', 'p', 'r'],
+    since: Date.now(),
+    setBy: 'verifica',
+  });
 
   for (const game of ['suono-lettera', 'treno-sillabe']) {
     const rounds = (await planSessions(page, game)).flat();

@@ -37,6 +37,12 @@ test('a class 3 units ahead of her: no preview rounds, she practises the oldest 
     setBy: 'parent',
     ts: Date.now(),
   });
+  // S22g: her own step (her Verifiche) has the class's letters too, but M isn't solid yet.
+  await setSetting(page, 'myStep', {
+    units: ['vowels', 'm', 'p', 'l', 's'],
+    since: Date.now(),
+    setBy: 'verifica',
+  });
   await page.reload();
 
   // Word games: no preview, and the rounds aimed at her are M words (the oldest unmastered unit;
