@@ -5,6 +5,8 @@
  * (`adjustAfterMiss`), 3 offer the calm corner. Every attempt is written before moving on: once
  * the round is won (with her number of tries), or when she leaves it half-way (`left`: no star).
  * ⏸ (or the screen turning off) pauses the session: audio stops, the round's clock stops (S22e).
+ * S22f: every game starts with a demo the first time (and after 7+ days); ❓ replays it. Signs of
+ * guessing (core's `guessStep`) replay it once, then end the game on an easy win and offer another.
  */
 import type { LessonPack, Word } from '@parole/content';
 import {
@@ -13,18 +15,27 @@ import {
   checkPassed,
   clip,
   fullJars,
+  type GuessStep,
+  guessStep,
   hidePicture,
+  knownEasyWords,
   type Level,
   LOWER_CASE_LEVEL,
   type PlannedRound,
   type Progress,
   type Rng,
+  type RoundTries,
   roundLevel,
+  UI_CLIP_KEYS,
+  type UiClipKey,
 } from '@parole/core';
 import { ColoredWord, TapButton } from '@parole/ui';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Jar } from '../album/Jar';
 import { Calm } from '../calm/Calm';
+import { GameDemo } from '../games/demo/Demo';
+import { demoItem } from '../games/demo/item';
+import { playRef, sequenceOf } from '../games/demo/play';
 import type {
   AnswerOutcome,
   AnyGame,
@@ -93,10 +104,17 @@ export interface SessionRunnerProps {
   stopAudio?: () => void;
   /** Pause after a correct answer before the next round. */
   pauseMs?: number;
-  /** Show the game's `HowTo` before the first round (her first session of this game). */
+  /** Show the game's demo before the first round (core's `needsDemo`). */
   showHowTo?: boolean;
-  /** She has seen the `HowTo`. */
+  /** She has seen the demo. */
   onHowToDone?: () => void;
+  /** She kept guessing (S22f): the game rests for the day. Called once, when it is decided. */
+  onRest?: () => void;
+  /** The game offered at the end after a rest (core's `nextGame`), and how to start it. */
+  nextGame?: Pick<AnyGame, 'id' | 'icon' | 'titleKey'>;
+  onNextGame?: (gameId: string) => void;
+  /** Tests: the demo hand's pace. */
+  demoStepMs?: number;
   /** The session is a check ("Sfida"): a badge while playing, and the result at the end. */
   check?: boolean;
   /** Her pace is slow (S22) or the game is paused (S22d): every round plays one level easier. */
@@ -106,25 +124,6 @@ export interface SessionRunnerProps {
 }
 
 type Phase = 'playing' | 'won' | 'end';
-
-/** `playSequence` built from `playClip`, for callers (tests) without a player. */
-function sequenceOf(playClip: PlayClip): PlaySequence {
-  return async (ids, gapMs, opts) => {
-    const results: ClipResult[] = [];
-    for (const [i, id] of ids.entries()) {
-      if (i > 0 && gapMs > 0) await new Promise((r) => setTimeout(r, gapMs));
-      const r = await playClip(id, opts);
-      results.push(r);
-      if (r === 'stopped' || r === 'blocked') break;
-    }
-    return results;
-  };
-}
-
-/** One result for a whole sequence: missing if any clip was, else the last one's. */
-function sequenceResult(results: readonly ClipResult[]): ClipResult {
-  return results.includes('missing') ? 'missing' : (results.at(-1) ?? 'played');
-}
 
 /** Test builds expose the right answer so e2e tests can answer wrong, then right, on purpose. */
 const SHOW_ANSWER = import.meta.env.MODE === 'test';
@@ -137,6 +136,7 @@ export function SessionRunner(props: SessionRunnerProps) {
     () => props.playSequence ?? sequenceOf(playClip),
     [props.playSequence, playClip],
   );
+  const restedRef = useRef(false);
 
   const [plan, setPlan] = useState<PlannedRound[]>(() => props.plan.slice());
   const [index, setIndex] = useState(0);
@@ -145,11 +145,15 @@ export function SessionRunner(props: SessionRunnerProps) {
     { key: MessageKey; params?: Record<string, string>; show?: Round['hintShow'] } | undefined
   >();
   const [offerCalm, setOfferCalm] = useState(false);
-  const [howTo, setHowTo] = useState(() => !!props.showHowTo && !!game.HowTo);
+  const [howTo, setHowTo] = useState(() => !!props.showHowTo);
   const [calmOpen, setCalmOpen] = useState(false);
   /** ⏸ pressed or the app hidden (S22e): nothing moves until she taps ▶️. */
   const [paused, setPaused] = useState(false);
   const [heard, setHeard] = useState<ClipResult | undefined>();
+  /** The clip of a `follow` prompt being said: its picture lights up (S22f). */
+  const [saying, setSaying] = useState<number | undefined>();
+  /** She kept guessing: the session ends on a win and another game is offered (S22f). */
+  const [rested, setRested] = useState(false);
   const [stars, setStars] = useState(props.progress.stars);
   const [checkResult, setCheckResult] = useState<'passed' | 'notYet' | undefined>();
   const startStars = useRef(props.progress.stars).current;
@@ -170,6 +174,19 @@ export function SessionRunner(props: SessionRunnerProps) {
   const heldAdvance = useRef<(() => void) | undefined>(undefined);
   /** False once the runner has unmounted: a late win sound must not move a gone session on. */
   const live = useRef(true);
+  /** Counts plays: a `follow` sequence stops when another clip starts (or on pause). */
+  const playTurn = useRef(0);
+  /** The round's prompt is still playing: a wrong tap now is a sign of guessing (S22f). */
+  const promptOn = useRef(false);
+  /** Wrong taps before the prompt ended, this round. */
+  const early = useRef(0);
+  /** The round whose state (tries, clock) was set up: a demo mid-round must not reset it. */
+  const startedFor = useRef<number | undefined>(undefined);
+  /** Finished rounds since the last demo, and demos replayed for guessing (core's `guessStep`). */
+  const sinceDemo = useRef<RoundTries[]>([]);
+  const demos = useRef(0);
+  /** A demo to show before the next round. */
+  const demoNext = useRef(false);
 
   const words = useMemo(() => new Map(pack.words.map((w) => [w.id, w])), [pack]);
   // The easy item brought in after 2 misses must be one this game can play.
@@ -177,6 +194,8 @@ export function SessionRunner(props: SessionRunnerProps) {
     () => new Set(game.eligible(pack.words, pack).map((w) => w.id)),
     [game, pack],
   );
+  // The demo plays an item that isn't in her session (it mustn't give an answer away).
+  const demo = useMemo(() => demoItem(game, pack, props.progress, props.plan), [game, pack]);
   const planned = plan[index];
   const word: Word | undefined = planned ? words.get(planned.itemId) : undefined;
   const isMeet = planned?.role === 'meet';
@@ -228,17 +247,34 @@ export function SessionRunner(props: SessionRunnerProps) {
     });
   }, [index, planned?.itemId]);
 
-  /** Plays one clip or a sequence, and remembers how it went (a missing clip shows the text). */
+  /**
+   * Plays one clip or a sequence, and remembers how it went (a missing clip shows 🔇). While the
+   * round's prompt plays, `promptOn` is set (wrong taps then are early, S22f).
+   */
   const play = useCallback(
     async (ref: ClipRef, opts: PlayOptions = {}): Promise<ClipResult> => {
-      const r =
-        typeof ref === 'string'
-          ? await playClip(ref, opts)
-          : sequenceResult(await playSequence(ref.ids, ref.gapMs, opts));
-      setHeard(r);
+      const turn = ++playTurn.current;
+      const mine = () => playTurn.current === turn;
+      promptOn.current = !!round && ref === round.clipIds.prompt;
+      const r = await playRef(
+        ref,
+        {
+          playClip,
+          playSequence,
+          onSaying: (i) => {
+            if (mine() && live.current) setSaying(i);
+          },
+          cancelled: () => !mine(),
+        },
+        opts,
+      );
+      if (mine()) {
+        promptOn.current = false;
+        if (live.current) setHeard(r);
+      }
       return r;
     },
-    [playClip, playSequence],
+    [playClip, playSequence, round],
   );
 
   /** Plays clips one after the other; stops at the first one that can't play. */
@@ -251,12 +287,17 @@ export function SessionRunner(props: SessionRunnerProps) {
 
   // A new round: reset its state and say the prompt. A layout effect, so it runs before she can
   // tap the new round (a plain effect waits for the next frame).
+  // After a demo in the middle of a round (❓), the round goes on: same tries, same clock.
   useLayoutEffect(() => {
     if (phase === 'end' || howTo) return;
-    tries.current = 0;
-    startTs.current = now();
-    setHint(undefined);
-    setHeard(undefined);
+    if (startedFor.current !== index) {
+      startedFor.current = index;
+      tries.current = 0;
+      early.current = 0;
+      startTs.current = now();
+      setHint(undefined);
+      setHeard(undefined);
+    }
     if (round && round.autoPlay !== false) void play(round.clipIds.prompt);
   }, [index, round, howTo]);
 
@@ -264,7 +305,13 @@ export function SessionRunner(props: SessionRunnerProps) {
     setPhase('end');
     if (props.check) setCheckResult(checkPassed(firstTries.current) ? 'passed' : 'notYet');
     onFinish(firstTries.current.slice());
-    void play(clip.ui('bravissima'));
+    const next = restedRef.current ? props.nextGame : undefined;
+    const offer = next ? (`ora-${next.id}` as UiClipKey) : undefined;
+    void playInOrder(
+      offer && UI_CLIP_KEYS.includes(offer)
+        ? [clip.ui('bravissima'), clip.ui(offer)]
+        : [clip.ui('bravissima')],
+    );
   };
 
   /** Waits for the attempt to be stored, then moves to the next round. */
@@ -275,6 +322,11 @@ export function SessionRunner(props: SessionRunnerProps) {
       const go = () => {
         if (from + 1 >= length) finish();
         else {
+          // A sign of guessing: the demo again before the next round (S22f).
+          if (demoNext.current) {
+            demoNext.current = false;
+            setHowTo(true);
+          }
           setIndex(from + 1);
           setPhase('playing');
         }
@@ -300,6 +352,9 @@ export function SessionRunner(props: SessionRunnerProps) {
     pausedRef.current = true;
     setPaused(true);
     startBreak();
+    playTurn.current += 1;
+    promptOn.current = false;
+    setSaying(undefined);
     props.stopAudio?.();
     logEvent('pause', { why, round: index + 1 });
   };
@@ -352,10 +407,48 @@ export function SessionRunner(props: SessionRunnerProps) {
     [],
   );
 
+  /**
+   * A round is won (S22f): signs of guessing since the last demo replay the demo once; then the
+   * game ends on an easy win (`plan` cut after one easy known item) and rests. Returns the plan.
+   */
+  const afterWin = (current: PlannedRound[]): PlannedRound[] => {
+    if (planned?.role === 'meet') return current;
+    sinceDemo.current.push({ tries: tries.current, early: early.current });
+    const step: GuessStep = restedRef.current
+      ? 'none'
+      : guessStep(sinceDemo.current, demos.current);
+    if (step === 'none') return current;
+    logEvent('guessing', { step, round: index + 1, game: game.id });
+    if (step === 'demo') {
+      demos.current += 1;
+      sinceDemo.current = [];
+      if (index + 1 < current.length) demoNext.current = true;
+      return current;
+    }
+    restedRef.current = true;
+    setRested(true);
+    props.onRest?.();
+    const inPlan = new Set(current.map((r) => r.itemId));
+    const easy = knownEasyWords(progress.current).find(
+      (id) => !inPlan.has(id) && candidates.has(id),
+    );
+    const kept = current.slice(0, index + 1);
+    if (easy)
+      kept.push({
+        itemId: easy,
+        role: 'surewin',
+        ...(planned?.gameId ? { gameId: planned.gameId } : {}),
+      });
+    setPlan(kept);
+    return kept;
+  };
+
   const onAnswer = (choiceId: string): AnswerOutcome => {
     if (phase !== 'playing' || !round || !planned) return 'retry';
     const correct = choiceId === round.correctId;
     tries.current += 1;
+    // A wrong tap before the prompt has ended: she didn't listen (a right one may be knowing).
+    if (!correct && promptOn.current) early.current += 1;
     if (!correct) logEvent('miss', { item: round.itemId, picked: choiceId, try: tries.current });
     let current = plan;
     if (tries.current === 1) {
@@ -385,6 +478,7 @@ export function SessionRunner(props: SessionRunnerProps) {
     }
     if (correct) {
       flush();
+      current = afterWin(current);
       setPhase('won');
       setHint(undefined);
       const said = round.winClipIds?.length
@@ -473,6 +567,25 @@ export function SessionRunner(props: SessionRunnerProps) {
             <span aria-hidden="true">⏸️</span>
           </TapButton>
         )}
+        {phase === 'end' || howTo ? null : (
+          <TapButton
+            class="icon-btn"
+            aria-label={t('howto.replay')}
+            data-howto-replay
+            onClick={() => {
+              // How to play, any time (S22f): the round's clock stops, the round goes on after.
+              playTurn.current += 1;
+              promptOn.current = false;
+              setSaying(undefined);
+              props.stopAudio?.();
+              startBreak();
+              logEvent('howto', { why: 'button', round: index + 1 });
+              setHowTo(true);
+            }}
+          >
+            <span aria-hidden="true">❓</span>
+          </TapButton>
+        )}
         <TapButton class="icon-btn" aria-label={t('session.calm')} onClick={() => openCalm()}>
           <span aria-hidden="true">🌬️</span>
         </TapButton>
@@ -493,13 +606,20 @@ export function SessionRunner(props: SessionRunnerProps) {
           jarFull={fullJars(stars) > fullJars(startStars)}
           onAgain={onAgain}
           onMenu={onMenu}
+          next={rested ? props.nextGame : undefined}
+          onNext={props.onNextGame}
         />
-      ) : howTo && game.HowTo ? (
-        <game.HowTo
+      ) : howTo ? (
+        <GameDemo
+          game={game}
           pack={pack}
+          item={demo}
           playClip={playClip}
+          playSequence={playSequence}
+          stepMs={props.demoStepMs}
           onDone={() => {
             setHowTo(false);
+            if (!pausedRef.current && !calmOpen) endBreak();
             props.onHowToDone?.();
           }}
         />
@@ -534,7 +654,13 @@ export function SessionRunner(props: SessionRunnerProps) {
             disabled={phase !== 'playing'}
             data-answer={SHOW_ANSWER ? round.correctId : undefined}
           >
-            <View key={index} round={round} onAnswer={onAnswer} playClip={playClip} />
+            <View
+              key={index}
+              round={round}
+              onAnswer={onAnswer}
+              playClip={playClip}
+              saying={saying}
+            />
           </fieldset>
           <div class="feedback" aria-live="polite">
             {phase === 'won' ? (
@@ -611,7 +737,11 @@ function EndScreen(props: {
   jarFull?: boolean;
   onAgain: () => void;
   onMenu: () => void;
+  /** She kept guessing: this game rests, another one is offered (S22f). */
+  next?: Pick<AnyGame, 'id' | 'icon' | 'titleKey'>;
+  onNext?: (gameId: string) => void;
 }) {
+  const next = props.next;
   return (
     <div class="fin">
       <div class="pic pop" aria-hidden="true">
@@ -638,8 +768,21 @@ function EndScreen(props: {
           ) : null}
         </>
       )}
+      {next && props.onNext ? (
+        <button
+          type="button"
+          class="big next-game pop"
+          data-next-game={next.id}
+          onClick={() => props.onNext?.(next.id)}
+        >
+          <span class="ic" aria-hidden="true">
+            {next.icon}
+          </span>
+          <span>{t('rest.offer', { game: t(next.titleKey) })}</span>
+        </button>
+      ) : null}
       <div class="row">
-        {props.empty ? null : (
+        {props.empty || props.next ? null : (
           <TapButton variant="primary" onClick={props.onAgain}>
             {t('end.again')}
           </TapButton>

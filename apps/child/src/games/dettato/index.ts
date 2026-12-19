@@ -1,3 +1,4 @@
+import { tileLabeled } from '../demo/taps';
 import type { ChildGame } from '../types';
 import { buildRound, type DettatoRound, eligible } from './round';
 import { DettatoView } from './View';
@@ -14,5 +15,11 @@ export const dettatoGame: ChildGame<DettatoRound> = {
   allowsPreview: false,
   eligible,
   buildRound,
+  // The word's letters in order (`a0`, `a1`…; distractors are `d…`).
+  demoTaps: (round) =>
+    round.tiles
+      .filter((tile) => tile.id.startsWith('a'))
+      .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)))
+      .map((tile) => tileLabeled(tile.letter)),
   View: DettatoView,
 };

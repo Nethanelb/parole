@@ -19,6 +19,7 @@ import { logEvent } from '../log';
 import { ParentLocal } from '../parent-local/ParentLocal';
 import { Home, type HomeLevel } from '../screens/Home';
 import { homeBars, levelInfo } from '../screens/levelProgress';
+import { loadAvailability } from '../session/availability';
 import { PlayScreen } from '../session/PlayScreen';
 import { applyLetterCase } from './letterCase';
 import { navigate, useRoute } from './router';
@@ -34,6 +35,8 @@ interface HomeData {
   testMode: boolean;
   level: HomeLevel;
   prize: Prizes;
+  /** Games resting today or not open yet (S22f): not on her home screen. */
+  closed: ReadonlySet<string>;
 }
 
 /**
@@ -51,6 +54,8 @@ async function loadHomeData(): Promise<HomeData> {
   ]);
   const position = positions.play;
   const { sessions } = await getLearningPlan(pack, progress, { remember: !testMode });
+  const avail = await loadAvailability(GAMES, sessions, { testMode });
+  const closed = new Set([...avail.resting, ...avail.locked]);
   const info = levelInfo(pack, progress, positions, checkWait, sessions, GAMES);
   const { bars, best: updated } = homeBars(info, best);
   if (updated !== best && !testMode) await settingsRepo.set('homeBars', updated);
@@ -64,6 +69,7 @@ async function loadHomeData(): Promise<HomeData> {
     steps: { curriculum: pack.curriculum, units: pack.units },
     testMode,
     level: { next, bars },
+    closed: testMode ? new Set() : closed,
   };
 }
 
@@ -144,6 +150,7 @@ export function App() {
           position={home?.position ?? { stageId: '', setBy: 'auto', ts: 0 }}
           pack={home?.steps ?? NO_STEPS}
           level={home?.level}
+          games={home ? GAMES.filter((g) => !home.closed.has(g.id)) : GAMES}
           prize={home && !home.testMode ? home.prize : undefined}
           playClip={(id) => player.play(id)}
           onPickPrize={(sticker) => {
@@ -170,7 +177,8 @@ export function App() {
       );
     case 'play': {
       const game = findGame(route.gameId);
-      return game ? <PlayScreen game={game} /> : <GoHome />;
+      // Keyed: "Ora giochiamo a …" (S22f) goes from one game to another without a stale plan.
+      return game ? <PlayScreen key={game.id} game={game} /> : <GoHome />;
     }
     case 'album':
       return <Album />;

@@ -1,3 +1,4 @@
+import { optionLabeled } from '../demo/taps';
 import type { ChildGame } from '../types';
 import { buildRound, eligible, type UnaODueRound } from './round';
 import { UnaODueView } from './View';
@@ -14,5 +15,6 @@ export const unaODueGame: ChildGame<UnaODueRound> = {
   allowsPreview: false,
   eligible: (words, pack) => eligible(words, pack),
   buildRound,
+  demoTaps: (round) => [optionLabeled(round.correctId)],
   View: UnaODueView,
 };

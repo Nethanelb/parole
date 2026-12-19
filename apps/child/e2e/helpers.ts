@@ -157,8 +157,9 @@ export async function playSession(
     const meet = page.getByRole('button', { name: /Ho capito/ });
     const howTo = page.locator('.howto');
     if (await howTo.isVisible()) {
-      // Her first session of a game starts with its demo: tap the glowing answer (S19b).
-      await page.locator('.howto-go .p-option').click();
+      // Her first session of a game starts with its demo (S19b, S22f): once the hand has
+      // played, tap the glowing ▶️ (or Batti le sillabe's glowing answer).
+      await page.locator('[data-howto-go]').click({ timeout: 20_000 });
       await expect(howTo).toBeHidden();
       continue;
     }

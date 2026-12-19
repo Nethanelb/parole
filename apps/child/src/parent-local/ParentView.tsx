@@ -38,6 +38,7 @@ import { t, tp } from '../i18n';
 import { answerFor } from '../report/build';
 import { copyReport, saveProblem, saveWeek, sendReport } from '../report/collect';
 import { levelInfo } from '../screens/levelProgress';
+import { type Availability, loadAvailability } from '../session/availability';
 import { DeviceCard } from './DeviceCard';
 import { FrontierCard } from './FrontierCard';
 import { LearningCard } from './LearningCard';
@@ -45,7 +46,7 @@ import { LettersCard } from './LettersCard';
 import { focusNext, letterRows, weeklyHistory } from './learning';
 import { MixCard } from './MixCard';
 import { type MixPercent, toMix, toPercent } from './mix';
-import { NextLevelCard } from './NextLevelCard';
+import { lockedRows, NextLevelCard, restRows } from './NextLevelCard';
 import { NotebookCard } from './NotebookCard';
 import { ProgressCard } from './ProgressCard';
 import { ReportCard, type RoundChoice } from './ReportCard';
@@ -90,6 +91,8 @@ interface ParentData {
   positions: Positions;
   /** Games whose Sfida she tried at a step and must play once before it comes back. */
   checkWait: Partial<Record<string, string>>;
+  /** Games resting after guessing, and games waiting to open (S22f). */
+  availability: Availability;
   /** The clear of practice history that can be undone, if any. */
   lastClear: LastClear | undefined;
   /** Reports saved on this phone, newest first (S19c). */
@@ -189,7 +192,9 @@ async function loadParentData(now: number): Promise<ParentData> {
   const from = weekStart(now);
   const herPlan = await getLearningPlan(pack, progress, { now, remember: !testMode });
   const positions = await getPositions(pack, now);
+  const availability = await loadAvailability(GAMES, herPlan.sessions, { now, testMode });
   return {
+    availability,
     positions,
     pack,
     progress,
@@ -348,6 +353,8 @@ export function ParentView({ onBack }: { onBack: () => void }) {
       <NextLevelCard
         info={levelInfo(pack, progress, data.positions, data.checkWait, herPlan.sessions)}
         stepLabel={stepLabel}
+        rests={restRows(GAMES, data.availability, herPlan.sessions)}
+        locked={lockedRows(GAMES, data.availability, herPlan.sessions)}
       />
       <ProgressCard
         skills={skillRows(progress)}

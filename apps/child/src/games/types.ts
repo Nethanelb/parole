@@ -4,7 +4,16 @@
  * through `playClip`, and records what `onAnswer` reports.
  */
 import type { LessonPack, Word } from '@parole/content';
-import type { GameDef, Level, PackWord, Progress, Rng, SkillId, TrackId } from '@parole/core';
+import type {
+  GameDef,
+  Level,
+  OpensAfter,
+  PackWord,
+  Progress,
+  Rng,
+  SkillId,
+  TrackId,
+} from '@parole/core';
 import type { ComponentType } from 'preact';
 import type { MessageKey } from '../i18n';
 
@@ -28,6 +37,11 @@ export type PlaySequence = (
 export interface ClipSequence {
   ids: readonly string[];
   gapMs: number;
+  /**
+   * Played clip by clip, telling the view which one is playing (`GameViewProps.saying`), so a
+   * picture lights up while its word is said (S22f, Fai rima: she sees what she hears).
+   */
+  follow?: boolean;
 }
 /** One clip id, or a sequence of clips. */
 export type ClipRef = string | ClipSequence;
@@ -98,6 +112,8 @@ export interface GameViewProps<R extends Round> {
   /** Report a choice; the runner answers whether it was right. Ignored once the round is won. */
   onAnswer: (choiceId: string) => AnswerOutcome;
   playClip: PlayClip;
+  /** The clip of a `follow` sequence playing now (its index), else undefined. */
+  saying?: number;
 }
 
 /**
@@ -162,8 +178,15 @@ export interface ChildGame<R extends Round = Round, I = Word> extends GameDef {
    * the word's own card). `variant` = how many times she has met it: rotate examples with it.
    */
   meetCard?(item: I, pack: LessonPack, variant?: number): MeetCard;
-  /** Shown once before her first session of the game: how it is played, nothing to read. */
+  /**
+   * How to play (S22f): what the demo's hand taps in `View`, in order (CSS selectors, see
+   * `demo/taps.ts`) to play `round` right. Every game has this or its own `HowTo`.
+   */
+  demoTaps?(round: R): readonly string[];
+  /** A demo of its own, shown in place of the hand demo (Batti le sillabe), nothing to read. */
   HowTo?: ComponentType<HowToProps>;
+  /** The game opens only once another game has had good sessions (S22f: Fai rima). */
+  opensAfter?: OpensAfter;
   View: ComponentType<GameViewProps<R>>;
 }
 

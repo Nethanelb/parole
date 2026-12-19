@@ -468,6 +468,8 @@ describe('SessionRunner: levels and checks (S18b)', () => {
   async function answerAll(wrong: Set<number>) {
     for (let i = 0; i < checkPlan.length; i++) {
       await waitFor(() => expect(item()).toBe(checkPlan[i]?.itemId));
+      // After the prompt has played: a wrong tap during it is a sign of guessing (S22f).
+      await new Promise((r) => setTimeout(r, 0));
       if (wrong.has(i)) fireEvent.click(screen.getByText('wrong'));
       fireEvent.click(screen.getByText('right'));
     }
@@ -613,5 +615,83 @@ describe('SessionRunner: pause (S22e)', () => {
     fireEvent.click(screen.getByText('right'));
     await waitFor(() => expect(item()).toBe('luna'));
     expect(drafts[0]?.responseMs).toBe(1500);
+  });
+});
+
+describe('SessionRunner: guessing (S22f)', () => {
+  const ids = ['mano', 'luna', 'pane', 'mela', 'lama', 'nave', 'pala', 'mare'];
+  const plan = ids.map((id) => round(id));
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  const howTo = () => document.querySelector('.howto');
+
+  /** Plays round `id`: a wrong tap after the prompt has ended, then the right one. */
+  async function retry(id: string) {
+    await waitFor(() => {
+      expect(howTo()).toBeNull();
+      expect(item()).toBe(id);
+    });
+    await tick();
+    fireEvent.click(screen.getByText('wrong'));
+    fireEvent.click(screen.getByText('right'));
+  }
+
+  async function startGame() {
+    const go = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[data-howto-go]');
+      expect(el).not.toBeNull();
+      return el as HTMLElement;
+    });
+    fireEvent.click(go);
+  }
+
+  it('3 of 4 rounds with 2 tries replay the demo; if it goes on, the game rests', async () => {
+    const onRest = vi.fn();
+    const onNextGame = vi.fn();
+    const { drafts } = setup(plan, [], fakeGame, false, {
+      onRest,
+      onNextGame,
+      demoStepMs: 1,
+      nextGame: { id: 'quale-parola', icon: '👂', titleKey: 'games.quale-parola.title' },
+    });
+    for (const id of ids.slice(0, 3)) await retry(id);
+    // The demo shows before round 4, then the session goes on.
+    await waitFor(() => expect(howTo()).not.toBeNull());
+    await startGame();
+    for (const id of ids.slice(3, 6)) await retry(id);
+    // Still guessing: the game ends on that win (no easy known word yet) and rests.
+    expect(await screen.findByText(/Ora giochiamo a Quale parola/)).toBeTruthy();
+    expect(onRest).toHaveBeenCalledOnce();
+    expect(drafts).toHaveLength(6);
+    expect(screen.queryByText('Ancora!')).toBeNull();
+    fireEvent.click(screen.getByText(/Ora giochiamo a/));
+    expect(onNextGame).toHaveBeenCalledWith('quale-parola');
+  });
+
+  it('2 wrong taps while the prompt is still playing replay the demo', async () => {
+    setup(plan, [], fakeGame, false, {
+      demoStepMs: 1,
+      // A prompt lasts 50 ms: a tap as soon as the round shows is early.
+      playClip: (id) =>
+        new Promise((r) => setTimeout(() => r('played'), id.startsWith('p/') ? 50 : 0)),
+    });
+    for (const id of ids.slice(0, 2)) {
+      await waitFor(() => expect(item()).toBe(id));
+      fireEvent.click(screen.getByText('wrong'));
+      fireEvent.click(screen.getByText('right'));
+    }
+    await waitFor(() => expect(howTo()).not.toBeNull());
+  });
+
+  it('❓ shows how to play mid-round; the round goes on with its tries', async () => {
+    const { drafts } = setup(plan, [], fakeGame, false, { demoStepMs: 1 });
+    await waitFor(() => expect(item()).toBe('mano'));
+    await tick();
+    fireEvent.click(screen.getByText('wrong'));
+    fireEvent.click(screen.getByRole('button', { name: 'Come si gioca' }));
+    await startGame();
+    await waitFor(() => expect(item()).toBe('mano'));
+    fireEvent.click(screen.getByText('right'));
+    await waitFor(() => expect(drafts).toHaveLength(1));
+    expect(drafts[0]).toMatchObject({ itemId: 'mano', correctFirstTry: false, tries: 2 });
   });
 });

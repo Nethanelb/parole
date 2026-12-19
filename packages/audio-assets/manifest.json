@@ -1,5 +1,5 @@
 {
-  "version": 203,
+  "version": 204,
   "clips": {
     "it/letter/a/sound": {
       "file": "clips/it/letter/a/sound.mp3",
@@ -4195,6 +4195,123 @@
       "voice": "it-IT-Isabella:DragonHDLatestNeural",
       "review": "pending",
       "genHash": "cdcada7152ff968830c36937081b21c12215ba20c0b5f9102db8d3e1dacb03b6"
+    },
+    "it/ui/ora-batti-sillabe": {
+      "file": "clips/it/ui/ora-batti-sillabe.mp3",
+      "durationMs": 2160,
+      "sha256": "297c662fded891310788e53f47848980aeef910209d3fd5ceb4fdef430482a3b",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "8f3ab213629c0676f69845f865424db74c53b84bbd742c604807f6ccad38e070"
+    },
+    "it/ui/ora-bdpq": {
+      "file": "clips/it/ui/ora-bdpq.mp3",
+      "durationMs": 2448,
+      "sha256": "226402f2de58ff48ece797440a59fddc9e6de44b34627098f9b007209b595821",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "e9359d15b330aa3d84034ef5284a3279acbe33593ed241ec828f664cfcc8dd24"
+    },
+    "it/ui/ora-che-lettera": {
+      "file": "clips/it/ui/ora-che-lettera.mp3",
+      "durationMs": 1848,
+      "sha256": "dd040b8777ea9dfd3c6fa42110408d6ede362c0e7ee1a6d30e06971113e90c43",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "77709d3ba314a136d982e96d149fd18887be8b7bc9e953546e218cb0c12b058d"
+    },
+    "it/ui/ora-costruisci-parola": {
+      "file": "clips/it/ui/ora-costruisci-parola.mp3",
+      "durationMs": 1704,
+      "sha256": "eda09f64eb6d627f1bec549a8cdb64283cccf3a01f5d0695447797e35c8100db",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "9ae2f1f4fb17a3bf1ba587f4f6de15c07b003aae08df5edf62d843d48e1237ac"
+    },
+    "it/ui/ora-dettato": {
+      "file": "clips/it/ui/ora-dettato.mp3",
+      "durationMs": 2448,
+      "sha256": "a8cb121e238e89bc7fa785c65a03f88a9d57bfeac0e65a370fa7adae5294534d",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "93a31ab44a51d32216c201be20e25bdc40c254a08bea399941e331785d708fe4"
+    },
+    "it/ui/ora-fai-rima": {
+      "file": "clips/it/ui/ora-fai-rima.mp3",
+      "durationMs": 1968,
+      "sha256": "81cd12b7b234fc43ce662a16b158164835af8d05daad338ae4235421cc60ae76",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "a709b861e24a77cf8225a0086f117a4f6428ae8f90d58a1ab0f67e9688d4e222"
+    },
+    "it/ui/ora-leggi-trova": {
+      "file": "clips/it/ui/ora-leggi-trova.mp3",
+      "durationMs": 2496,
+      "sha256": "d5fe0aae97e5458b896945856066c48a5c386419dfb81161fb93615c5cdf1a3b",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "67b345f07127d1926f8560f21c1d6e627be9abb963cb220512573468c144ce33"
+    },
+    "it/ui/ora-quale-parola": {
+      "file": "clips/it/ui/ora-quale-parola.mp3",
+      "durationMs": 2088,
+      "sha256": "288291f9608301a94c41202002e2c8540ce066f37ccc080e38260e5510143683",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "619b761bc190d9b38793f591638c19f7f951b8c829d155e222033971eb16948d"
+    },
+    "it/ui/ora-robot-parla": {
+      "file": "clips/it/ui/ora-robot-parla.mp3",
+      "durationMs": 2424,
+      "sha256": "61b387aa9a4c6a014e1d12478f8a7817af18c1f9c46203ba957b76696610352a",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "dfd4ed9cbabd301718957e5625e773013fccd55d0d2074d384c3c8213aa89ee5"
+    },
+    "it/ui/ora-separa-parole": {
+      "file": "clips/it/ui/ora-separa-parole.mp3",
+      "durationMs": 2016,
+      "sha256": "0214a45e8b478b4494bf600854e0ee4b4e0510aebe2331debf01a356f5ee0af2",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "282341d477cd82c04a55ee7d6f41a84bc20ed906ca05f649a36ce9c202dffb18"
+    },
+    "it/ui/ora-suono-lettera": {
+      "file": "clips/it/ui/ora-suono-lettera.mp3",
+      "durationMs": 2808,
+      "sha256": "8bd95b17bc2fe6bee6d94558e847565e1c39182fd5d9dc4ad4036fae24e82106",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "6cedebf2c0de1302894e024fdf402272106ec270c6dcf7e63d8998eab697ebdb"
+    },
+    "it/ui/ora-treno-sillabe": {
+      "file": "clips/it/ui/ora-treno-sillabe.mp3",
+      "durationMs": 2784,
+      "sha256": "e0ff9bbb3f065dbf2462012a2fe8557828ea7c2c3c3c43df51cde8ce57c37265",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "682b11064ab40aa35ff48b908cbac92f1ade867507fb98e0ae858e29ff3024b6"
+    },
+    "it/ui/ora-una-o-due": {
+      "file": "clips/it/ui/ora-una-o-due.mp3",
+      "durationMs": 1920,
+      "sha256": "0b345711eb258ce7bc491147893e8ab9a789fe5c9fad023baf47fe674d613936",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "04eceee2bd1ebb9506e90ac0dd8778b42fd507bf6dbe0228465bb3bb395ef34f"
     },
     "it/ui/respiriamo": {
       "file": "clips/it/ui/respiriamo.mp3",

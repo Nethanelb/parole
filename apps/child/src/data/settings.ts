@@ -72,6 +72,13 @@ export interface Settings {
   howToSeen: string[];
   /** When the gap between the class and her became wide (core's `trackWideGap`, S22). */
   wideGapSince: number | undefined;
+  /**
+   * When each game was last rested because she kept guessing (S22f, ms): closed that day, one
+   * level easier after it until a session that isn't weak (core's `resting`, `restEasier`).
+   */
+  rested: Partial<Record<string, number>>;
+  /** Games with `opensAfter` that have opened (S22f): they stay open. */
+  gamesOpened: string[];
 }
 
 export type LetterCase = 'upper' | 'lower';
@@ -110,6 +117,8 @@ const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Sett
   wideGapSince: () => undefined,
   prizes: () => [],
   jarMark: () => undefined,
+  rested: () => ({}),
+  gamesOpened: () => [],
 };
 
 function isIdKey(key: SettingKey): key is 'childId' | 'deviceId' {

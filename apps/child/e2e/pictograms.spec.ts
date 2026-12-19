@@ -85,7 +85,7 @@ test('pictograms are cached on the first run and show in a picture game offline'
       const howTo = page.locator('.howto');
       const meet = page.getByRole('button', { name: /Ho capito/ });
       if (await howTo.isVisible()) {
-        await page.locator('.howto-go .p-option').click();
+        await page.locator('[data-howto-go]').click({ timeout: 20_000 });
         await expect(howTo).toBeHidden();
         continue;
       }
