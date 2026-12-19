@@ -7,6 +7,7 @@ import { clip, type PackWord, shuffle } from '@parole/core';
 import { Option } from '@parole/ui';
 import { useState } from 'preact/hooks';
 import { t } from '../../i18n';
+import { correctLabeled } from '../demo/taps';
 import type { ChildGame, GameViewProps, Round, RoundContext } from '../types';
 
 export interface DemoChoice {
@@ -71,5 +72,6 @@ export const demoGame: ChildGame<DemoRound> = {
   eligible: (items: readonly PackWord[]) =>
     items.filter((w) => !('emoji' in w) || hasPicture(w as Word)),
   buildRound: buildDemoRound,
+  demoTaps: correctLabeled,
   View: DemoView,
 };

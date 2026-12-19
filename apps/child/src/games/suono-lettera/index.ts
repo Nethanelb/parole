@@ -1,4 +1,5 @@
 import { t } from '../../i18n';
+import { optionLabeled } from '../demo/taps';
 import type { ChildGame } from '../types';
 import {
   buildRound,
@@ -33,5 +34,6 @@ export const suonoLetteraGame: ChildGame<SuonoLetteraRound, SuonoLetteraItem> = 
         key === 'letter' ? t('meet.letter', { letter: value }) : t('meet.word', { word: value }),
       variant,
     ),
+  demoTaps: (round) => [optionLabeled(round.correctId)],
   View: SuonoLetteraView,
 };

@@ -49,7 +49,7 @@ describe('against memorising answers (S18c)', () => {
     'quale-parola',
     'che-lettera',
     'costruisci-parola',
-    'fai-rima',
+    // Not Fai rima: played by ear, its pictures are how she answers (S22f).
     'batti-sillabe',
     'dettato',
     'una-o-due',
@@ -140,7 +140,8 @@ describe('pictograms play like emoji (S22c)', () => {
           noPicture: true,
           level: 2,
         });
-        expect(JSON.stringify(hidden)).not.toContain(pictureOf(w));
+        // Fai rima keeps its pictures: played by ear, they are how she answers (S22f).
+        if (game.id !== 'fai-rima') expect(JSON.stringify(hidden)).not.toContain(pictureOf(w));
       }
     },
   );

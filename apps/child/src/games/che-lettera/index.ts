@@ -1,3 +1,4 @@
+import { optionLabeled } from '../demo/taps';
 import type { ChildGame } from '../types';
 import { buildRound, type CheLetteraRound, eligible } from './round';
 import { CheLetteraView } from './View';
@@ -14,5 +15,8 @@ export const cheLetteraGame: ChildGame<CheLetteraRound> = {
   allowsPreview: false,
   eligible: (items, pack) => eligible(items, pack),
   buildRound,
+  demoTaps: (round) => [
+    optionLabeled(round.choices.find((c) => c.id === round.correctId)?.text ?? ''),
+  ],
   View: CheLetteraView,
 };

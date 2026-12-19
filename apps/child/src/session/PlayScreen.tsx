@@ -13,11 +13,14 @@ import {
   checkPassed,
   createRng,
   gameLadder,
+  lastPlayed,
   MAX_STEPS_AHEAD,
+  needsDemo,
   nextStageId,
   type PlannedRound,
   type Progress,
   type Rng,
+  restEasier,
   sessionWentBadly,
   stepItems,
   stepsBehind,
@@ -34,10 +37,11 @@ import {
   progressRepo,
   settingsRepo,
 } from '../data';
-import { stepForGame } from '../games/registry';
+import { GAMES, stageReached, stepForGame } from '../games/registry';
 import type { AnyGame, PlayClip, PlaySequence } from '../games/types';
 import { t } from '../i18n';
 import { logEvent } from '../log';
+import { loadAvailability, offerGame, restGame } from './availability';
 import { type AttemptDraft, SessionRunner } from './SessionRunner';
 
 export interface Loaded {
@@ -56,6 +60,8 @@ export interface Loaded {
   easier?: boolean;
   /** Steps an item is behind this game's step (core's `stepsBehind`): review plays harder. */
   behind?: (itemId: string) => number;
+  /** The game offered if this one has to rest (S22f). */
+  nextGame?: AnyGame;
 }
 
 /**
@@ -86,11 +92,19 @@ const tryAttempts: Attempt[] = [];
 /** Test mode: demos seen in this app run (nothing is stored in test mode). */
 const tryHowTo = new Set<string>();
 
-/** Whether her next session of `game` starts with its "how to play" demo. */
-async function needsHowTo(game: AnyGame, testMode: boolean): Promise<boolean> {
-  if (!game.HowTo) return false;
+/**
+ * Whether her next session of `game` starts with its "how to play" demo (core's `needsDemo`):
+ * never seen, or not played for 7+ days.
+ */
+async function needsHowTo(
+  game: AnyGame,
+  testMode: boolean,
+  last: number | undefined,
+  now: number,
+): Promise<boolean> {
   if (testMode) return !tryHowTo.has(game.id);
-  return !(await settingsRepo.get('howToSeen')).includes(game.id);
+  const seen = (await settingsRepo.get('howToSeen')).includes(game.id);
+  return needsDemo(seen, last, now);
 }
 
 /** Remembers that she has seen `game`'s demo. */
@@ -140,7 +154,10 @@ export async function loadSession(
     return { pack, progress, plan, rng, ids, testMode, check: { stageId: position.stageId, next } };
   }
   // S22d: 2 weak sessions in a row pause this game: nothing new, rounds one level easier.
-  const paused = ladder?.paused ?? false;
+  // S22f: so does the day after a rest for guessing, until a session that isn't weak.
+  const avail = await loadAvailability(GAMES, herPlan.sessions, { now, testMode });
+  const afterRest = restEasier(herPlan.sessions, game.id, avail.rested[game.id]);
+  const paused = (ladder?.paused ?? false) || afterRest;
   const focus = paused ? { ...learning.session, newItems: 0, slow: true } : learning.session;
   const stageOf = new Map(
     game.eligible(pack.words, pack).map((w) => [w.id, w.source === 'notebook' ? null : w.stage]),
@@ -165,7 +182,9 @@ export async function loadSession(
     ...(learning.focus ? { focus: learning.focus } : {}),
     pace: learning.pace,
     ...(paused ? { paused: true } : {}),
+    ...(afterRest ? { afterRest: true } : {}),
   });
+  const open = GAMES.filter((g) => testMode || stageReached(g.minStage, positions.play, pack));
   return {
     pack,
     progress,
@@ -173,9 +192,10 @@ export async function loadSession(
     rng,
     ids,
     testMode,
-    showHowTo: await needsHowTo(game, testMode),
+    showHowTo: await needsHowTo(game, testMode, lastPlayed(herPlan.sessions, game.id), now),
     easier: learning.easier || paused,
     behind: (id) => stepsBehind(pack, stageOf.get(id), position),
+    nextGame: offerGame(game.id, open, avail, herPlan.sessions),
   };
 }
 
@@ -278,6 +298,14 @@ export function PlayScreen({ game }: { game: AnyGame }) {
       easier={loaded.easier}
       behind={loaded.behind}
       showHowTo={loaded.showHowTo}
+      nextGame={loaded.nextGame}
+      onRest={() => {
+        logEvent('rest', { game: game.id, next: loaded.nextGame?.id });
+        void restGame(game.id, loaded.testMode).catch((error: unknown) =>
+          console.warn('[parole] could not save settings', error),
+        );
+      }}
+      onNextGame={(gameId) => navigate({ name: 'play', gameId })}
       onHowToDone={() =>
         void sawHowTo(game, loaded.testMode).catch((error: unknown) =>
           console.warn('[parole] could not save settings', error),

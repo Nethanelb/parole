@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { countAttempts, setStage, waitForOfflineReady } from './helpers';
+import { countAttempts, passDemo, setStage, waitForOfflineReady } from './helpers';
 
 test.beforeEach(async ({ page, context }) => {
   await page.goto('./');
@@ -12,10 +12,12 @@ test.beforeEach(async ({ page, context }) => {
 
 test('a whole demo session plays in airplane mode and stores every attempt', async ({ page }) => {
   await page.getByRole('button', { name: /Quale figura\?/ }).click();
+  await passDemo(page);
   const main = page.locator('main.session');
   await expect(main).toBeVisible();
 
   let rounds = 0;
+  let missed = false;
   for (let guard = 0; guard < 30; guard++) {
     if ((await main.getAttribute('data-phase')) === 'end') break;
     const round = (await main.getAttribute('data-round')) ?? '';
@@ -23,11 +25,19 @@ test('a whole demo session plays in airplane mode and stores every attempt', asy
     if (await meet.isVisible()) {
       await meet.click();
     } else {
-      // Two pictures: if the first is wrong, a gentle hint comes and the other one is right.
-      const options = page.locator('.game-stage .p-option');
-      await options.first().click();
-      await expect(page.locator('.reveal, .hint').first()).toBeVisible();
-      if (await page.locator('.hint').isVisible()) await options.nth(1).click();
+      // The right picture (tapping at random would now be guessing, S22f: see
+      // howto-guessing.spec.ts); the first round is answered wrong first for a gentle hint.
+      const correctId = (await page.locator('.game-stage').getAttribute('data-answer')) ?? '';
+      if (!missed) {
+        missed = true;
+        await page
+          .locator(`.game-stage .p-option:not([aria-label="${correctId}"])`)
+          .first()
+          .click();
+        await expect(page.locator('.hint')).toBeVisible();
+      }
+      await page.locator(`.game-stage .p-option[aria-label="${correctId}"]`).click();
+      await expect(page.locator('.reveal')).toBeVisible();
     }
     rounds += 1;
     await page.waitForFunction((r) => {

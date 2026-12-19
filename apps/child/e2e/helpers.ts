@@ -110,6 +110,22 @@ export async function startOffline(
   await page.reload();
 }
 
+/**
+ * A game's first session starts with its demo (S22f): waits for the session's first screen and,
+ * if it is the demo, lets the hand play and taps ▶️. Returns whether a demo was shown.
+ */
+export async function passDemo(page: Page): Promise<boolean> {
+  const howTo = page.locator('.howto');
+  const first = howTo
+    .or(page.getByRole('button', { name: /Ho capito/ }))
+    .or(page.locator('.game-stage'));
+  await expect(first.first()).toBeVisible();
+  if (!(await howTo.isVisible())) return false;
+  await page.locator('[data-howto-go]').click({ timeout: 20_000 });
+  await expect(howTo).toBeHidden();
+  return true;
+}
+
 /** No ✗ and nothing red on screen (vowel letters aside): mistakes only get a gentle hint. */
 export async function expectNoRed(page: Page): Promise<void> {
   const main = page.locator('main.session');
@@ -157,8 +173,9 @@ export async function playSession(
     const meet = page.getByRole('button', { name: /Ho capito/ });
     const howTo = page.locator('.howto');
     if (await howTo.isVisible()) {
-      // Her first session of a game starts with its demo: tap the glowing answer (S19b).
-      await page.locator('.howto-go .p-option').click();
+      // Her first session of a game starts with its demo (S19b, S22f): once the hand has
+      // played, tap the glowing ▶️ (or Batti le sillabe's glowing answer).
+      await page.locator('[data-howto-go]').click({ timeout: 20_000 });
       await expect(howTo).toBeHidden();
       continue;
     }

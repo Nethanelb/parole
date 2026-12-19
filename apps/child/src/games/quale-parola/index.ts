@@ -1,3 +1,4 @@
+import { correctLabeled } from '../demo/taps';
 import type { ChildGame } from '../types';
 import { buildRound, eligible, type QualeParolaRound } from './round';
 import { QualeParolaView } from './View';
@@ -14,5 +15,6 @@ export const qualeParolaGame: ChildGame<QualeParolaRound> = {
   allowsPreview: true,
   eligible: (items, pack) => eligible(items, pack),
   buildRound,
+  demoTaps: correctLabeled,
   View: QualeParolaView,
 };

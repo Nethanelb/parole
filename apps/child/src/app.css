@@ -1225,3 +1225,99 @@ table.learning td {
     animation: none;
   }
 }
+
+/* S22f: every game's demo. A hand plays one round of the game's own view; she can't tap it. */
+.howto-stage {
+  position: relative;
+}
+
+.howto-stage > :not(.howto-hand) {
+  pointer-events: none;
+}
+
+.howto-hand {
+  position: absolute;
+  z-index: 2;
+  font-size: 3rem;
+  line-height: 1;
+  pointer-events: none;
+  transform: translate(-30%, -15%);
+  transition:
+    left 0.9s ease-in-out,
+    top 0.9s ease-in-out,
+    transform 0.15s;
+}
+
+.howto-hand.tap {
+  transform: translate(-30%, -15%) scale(0.8);
+}
+
+.howto-row {
+  justify-content: center;
+}
+
+.howto-start {
+  min-width: 96px;
+  font-size: 2rem;
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+  animation: howto-glow 1.2s ease-in-out infinite;
+}
+
+/* Fai rima by ear: the picture whose word is being said lights up. */
+.game-fai-rima .target {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 20px;
+  transition: outline-offset 0.2s;
+}
+
+.game-fai-rima .saying .pic,
+.game-fai-rima .saying .p-option {
+  outline: 4px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 20px;
+}
+
+.rhyme-ear {
+  font-size: 2rem;
+}
+
+.rhyme-pair {
+  font-size: 2rem;
+  letter-spacing: 0.08em;
+}
+
+.rhyme-end {
+  border-bottom: 4px solid var(--focus);
+  padding: 0 2px;
+}
+
+/* After a rest: the game offered next (spoken "Ora giochiamo a …"). */
+.next-game {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .howto-hand {
+    transition: none;
+  }
+
+  .howto-start {
+    animation: none;
+  }
+}
+
+/* S22f: with ❓ the session's top bar no longer fits a phone's width: the dots get their own
+   row under the buttons, so the page never scrolls sideways. */
+.session .top {
+  flex-wrap: wrap;
+}
+
+.session .top .dots {
+  order: 1;
+  flex-basis: 100%;
+}

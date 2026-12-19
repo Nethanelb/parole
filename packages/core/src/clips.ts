@@ -30,6 +30,20 @@ export const UI_CLIP_KEYS = [
   'espira',
   'bravissima-calma',
   'scegli-adesivo',
+  // S22f: "Ora giochiamo a …", the game offered when one rests (`ora-<game id>`).
+  'ora-quale-parola',
+  'ora-fai-rima',
+  'ora-batti-sillabe',
+  'ora-treno-sillabe',
+  'ora-robot-parla',
+  'ora-suono-lettera',
+  'ora-che-lettera',
+  'ora-bdpq',
+  'ora-costruisci-parola',
+  'ora-dettato',
+  'ora-una-o-due',
+  'ora-leggi-trova',
+  'ora-separa-parole',
 ] as const;
 export type UiClipKey = (typeof UI_CLIP_KEYS)[number];
 

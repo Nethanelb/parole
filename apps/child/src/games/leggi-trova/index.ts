@@ -1,3 +1,4 @@
+import { correctLabeled } from '../demo/taps';
 import type { ChildGame } from '../types';
 import { buildRound, eligible, findItem, type LeggiTrovaRound, type SentenceItem } from './round';
 import { LeggiTrovaView } from './View';
@@ -16,5 +17,6 @@ export const leggiTrovaGame: ChildGame<LeggiTrovaRound, SentenceItem> = {
   eligible: (words, pack) => eligible(words, pack),
   findItem,
   buildRound,
+  demoTaps: correctLabeled,
   View: LeggiTrovaView,
 };

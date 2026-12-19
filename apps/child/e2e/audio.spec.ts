@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { setSetting, setStage, waitForOfflineReady } from './helpers';
+import { passDemo, setSetting, setStage, waitForOfflineReady } from './helpers';
 
 test('a clip plays in airplane mode after the first load', async ({ page, context }) => {
   await page.goto('./');
@@ -25,6 +25,7 @@ test('a clip plays in airplane mode after the first load', async ({ page, contex
 
   // The session's "Ascolta" button exposes the last play result as data-audio.
   await page.getByRole('button', { name: /Quale figura\?/ }).click();
+  await passDemo(page);
   const meet = page.getByRole('button', { name: /Ho capito/ });
   const listen = page.getByRole('button', { name: 'Ascolta', exact: true });
   await expect(meet.or(listen)).toBeVisible();
@@ -58,6 +59,7 @@ test('a phone marked "downloaded" before clip URLs had a hash downloads again (2
   await page.reload();
 
   await page.getByRole('button', { name: /Quale figura\?/ }).click();
+  await passDemo(page);
   const meet = page.getByRole('button', { name: /Ho capito/ });
   const listen = page.getByRole('button', { name: 'Ascolta', exact: true });
   await expect(meet.or(listen)).toBeVisible();
@@ -86,6 +88,7 @@ test('an app resumed from memory downloads what is missing before going offline 
   await context.setOffline(true);
 
   await page.getByRole('button', { name: /Quale figura\?/ }).click();
+  await passDemo(page);
   const meet = page.getByRole('button', { name: /Ho capito/ });
   const listen = page.getByRole('button', { name: 'Ascolta', exact: true });
   await expect(meet.or(listen)).toBeVisible();

@@ -1,4 +1,8 @@
-/** Fai rima (port of the prototype's `rhyme`): which picture rhymes with the word? */
+/**
+ * Fai rima: which picture rhymes with the word? Listening only (S22f, parents: she couldn't
+ * read "Chi fa rima con …?" and was guessing): pictures, no written words; the word and then
+ * each choice are said in turn while its picture lights up. 2 choices at level 1, 3 from level 2.
+ */
 import type { LessonPack, Word } from '@parole/content';
 import { clip, type PackWord, shuffle } from '@parole/core';
 import {
@@ -8,20 +12,33 @@ import {
   type PictureChoice,
   pictureChoice,
   pictureOf,
-  withoutPicture,
 } from '../shared';
 import type { Round, RoundContext } from '../types';
 
 export interface FaiRimaRound extends Round {
-  /** The word to rhyme with, shown with its picture. */
+  /** The word to rhyme with, shown as its picture (`label` is for screen readers only). */
   target: PictureChoice;
+  /** In the order they are said, after the target. */
   choices: PictureChoice[];
+  /** Shown after a win: both words with the ending they share (the demo shows it too). */
+  rhyme: { target: string; answer: string; ending: string };
 }
 
-/** How many wrong pictures a round offers. */
-export const DISTRACTORS = 2;
-/** Wrong pictures at level 3. */
-export const DISTRACTORS_HARD = 3;
+/** Wrong pictures at level 1: one rhyme, one not. */
+export const DISTRACTORS = 1;
+/** Wrong pictures from level 2. */
+export const DISTRACTORS_HARD = 2;
+/** The pause between the words of the prompt, so each picture has its moment. */
+export const SAY_GAP_MS = 600;
+
+/** The ending two words share (letters from the end), e.g. rana, lana → "ana". */
+export function sharedEnding(a: string, b: string): string {
+  const x = a.toLowerCase();
+  const y = b.toLowerCase();
+  let n = 0;
+  while (n < x.length && n < y.length && x[x.length - 1 - n] === y[y.length - 1 - n]) n += 1;
+  return x.slice(x.length - n);
+}
 
 /** Words that end the same way (last 3 letters) sound like a rhyme, even across groups. */
 export const rhymeEnding = (w: Word): string => w.text.toLowerCase().slice(-3);
@@ -90,29 +107,32 @@ function distractors(
 
 /**
  * The rng picks the rhyme among the word's mates. A word with no mate (the runner only brings
- * in eligible easy words, but this keeps rounds safe) is its own answer. Level 3: 3 wrong pictures.
+ * in eligible easy words, but this keeps rounds safe) is its own answer. Pictures always show,
+ * even in a Sfida (`noPicture`): in a listening game the picture is how she answers.
  */
-export function buildRound(
-  item: Word,
-  { pack, rng, level = 1, noPicture = false }: RoundContext,
-): FaiRimaRound {
+export function buildRound(item: Word, { pack, rng, level = 1 }: RoundContext): FaiRimaRound {
   const [answer = item] = shuffle(rng, matesOf(item.id, pack));
-  const n = level >= 3 ? DISTRACTORS_HARD : DISTRACTORS;
-  const options = [answer, ...distractors(item, answer, pack, rng, n)];
+  const n = level >= 2 ? DISTRACTORS_HARD : DISTRACTORS;
+  const options = shuffle(rng, [answer, ...distractors(item, answer, pack, rng, n)]);
+  const said = (variant: 'normal' | 'slow') => ({
+    ids: [clip.word(item.id, variant), ...options.map((w) => clip.word(w.id, variant))],
+    gapMs: SAY_GAP_MS,
+    follow: true,
+  });
   return {
     itemId: item.id,
     correctId: answer.id,
-    clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
+    clipIds: { prompt: said('normal'), slow: said('slow') },
     hintKey: 'games.fai-rima.hint',
     hintParams: { word: item.text },
-    hintShow: { text: item.text },
+    // A picture, never a word to read (S19b).
+    hintShow: { emoji: pictureOf(item) },
     // Only the word she picked (S19b: "lana rana" sounded like the wrong word was said).
     winClipIds: [clip.word(answer.id)],
     revealText: `${item.text} — ${answer.text}`,
-    target: noPicture ? withoutPicture(pictureChoice(item)) : pictureChoice(item),
-    choices: shuffle(rng, options)
-      .map(pictureChoice)
-      .map((c) => (noPicture ? withoutPicture(c) : c)),
-    picture: !noPicture,
+    target: pictureChoice(item),
+    choices: options.map(pictureChoice),
+    rhyme: { target: item.text, answer: answer.text, ending: sharedEnding(item.text, answer.text) },
+    picture: true,
   };
 }

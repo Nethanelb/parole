@@ -8,7 +8,7 @@
 | Field | Value |
 |---|---|
 | Current milestone | M1.5 (M1 works on her phone: checklist passed 2026-12-17; the `v0.1.0` tag waits for the parents' word review) |
-| Next session | **S22f** (a demo for every game, guessing moves her on, Fai rima by ear), then S22g, S23 (parents' feedback 2026-12-19); start with `pnpm reports`. When the parents finish the word review: tag `v0.1.0` (see Next prompt) |
+| Next session | **S22g** (her Verifica opens new letters, games one at a time, ticks set the pace), then S23; start with `pnpm reports`. When the parents finish the word review: tag `v0.1.0` (see Next prompt) |
 | Live app | https://nethanelb.github.io/parole/ (deploys on every merge to `main`) |
 | Repo | https://github.com/Nethanelb/parole |
 | Blockers | none (825 clips wait for a listen in `pnpm audio:review`: not blocking) |
@@ -49,8 +49,8 @@ Before you finish: update the tracker, open the PR, merge it when CI is green, a
 
 ```
 Continue the Parole build. Read docs/TRACKER.md and follow its session protocol.
-Do session S22f (Every game shows how to play, guessing moves her on, Fai rima by ear): docs/sessions/S22f-howto-guessing.md.
-Context from the last session: S22e added the pause (runner `startBreak`/`endBreak`, `heldAdvance`), stars per finished round with a jar and prize stickers, and no pictures for function words. The S22f rules table is already agreed (2026-12-19). Start with `pnpm reports`: if the parents' week summary has arrived, audit her log first and note what it says about the ladder and pace numbers. The v0.1.0 tag still waits for my wife's word review: don't tag.
+Do session S22g (Her Verifica opens new letters, games one at a time, ticks set the pace): docs/sessions/S22g-verifica-one-game.md.
+Context from the last session: S22f added a demo for every game (`games/demo/`, `demoTaps`), guessing detection (core `guessing.ts`: replay the demo, then rest the game and offer another) and Fai rima by ear; `ChildGame.opensAfter` + `lockedGames` (session/availability.ts) already hide a game until another has good sessions: build "games one at a time" on it. Start with step 1 (the rules table check with me). Run `pnpm reports` first: if the week summary has arrived, audit her log (ladder, pace, how often the demo replayed and which games rested). The v0.1.0 tag still waits for my wife's word review: don't tag.
 Before you finish: update the tracker, open the PR, merge it when CI is green, and give me the next prompt.
 ```
 
@@ -103,8 +103,8 @@ Based on [the grade 1 research report](research/italian-grade1-progression.md). 
 | S22c | [Pictograms for the word bank (ARASAAC)](sessions/S22c-pictograms.md) | DONE |
 | S22d | [Each game its own pace](sessions/S22d-game-pace.md) | DONE |
 | S22e | [Pause, no pictures for function words, stars for effort](sessions/S22e-pause-pictures-stars.md) | DONE |
-| S22f | [Every game shows how to play, guessing moves her on, Fai rima by ear](sessions/S22f-howto-guessing.md) | NEXT |
-| S22g | [Her Verifica opens new letters, games one at a time, ticks set the pace](sessions/S22g-verifica-one-game.md) | TODO |
+| S22f | [Every game shows how to play, guessing moves her on, Fai rima by ear](sessions/S22f-howto-guessing.md) | DONE |
+| S22g | [Her Verifica opens new letters, games one at a time, ticks set the pace](sessions/S22g-verifica-one-game.md) | NEXT |
 | S23 | [Voicing and mirror confusions](sessions/S23-confusions.md) | TODO |
 | S24 | [Fluency, daily dose, every game reads and spells](sessions/S24-fluency-dose.md) | TODO |
 | S25 | [Games: Scatole dei suoni, Vero o falso?](sessions/S25-games-scatole-vero.md) | TODO |
@@ -175,8 +175,10 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 | 2026-12-18 | S22c | No reports. Rules agreed first (≤ 4 ARASAAC candidates, a parent picks one or none; emoji and pictograms mix; 300 px PNG on a cream tile in both modes; credit in the parent area + README). ARASAAC terms checked (CC BY-NC-SA, non-commercial, credit Sergio Palao / Gobierno de Aragón). `pnpm words:pictures` (search cache, review page published privately with data-URL JSON files, `apply "<line>"`); the parents picked 478 words (382 pictures: related forms share one), 24 none, 6 open; content `Word.pictogram` from `pictograms.json`, `hasPicture`; rounds carry `pic:<id>`, `picture()` draws an `<img alt="">`; pairs/mates never share a picture; PNGs (4.9 MB) download with the clips, "Pictures ready offline"; 478 new `syl` clips (Palmira, no length outliers), 23.1 MB in 4,179 files; e2e `pictograms.spec.ts` | #45 |
 | 2026-12-18 | S22d | No reports (parents: "she plays well, 130 stars, the bars don't move"). Rules agreed first (all 4 recommended). Each game its own step (`gameSteps`), a Sfida after 5 good sessions (≥ 80%) or 4 great (≥ 95%) + 80% items secure, no gap gate; bar = good sessions (90% until secure); 2 sessions < 60% pause the game (nothing new, easier); earlier steps come back in review even if always right, one level harder per step behind (`roundLevel`). Core `ladder.ts`; parent card shows each game's step, good sessions, secure items | S22d |
 | 2026-12-19 | S22e | No reports ever sent (`--all` empty): asked the parents for the week summary. Parents' 9-point feedback → S22e/S22f/S22g planned with rules, agreed. ⏸ pause + auto pause on hide, pause and calm time out of `responseMs`, answers > 60 s out of pace; stars = finished rounds (`Attempt.left` = none), jar of 10 → pick 1 of 3 prize stickers ("I miei premi"), one welcome pick; `function-words.json`: 60 function words lost their pictogram (uno, sei kept), 44 `syl` clips removed; new clip `scegli-adesivo` | #48 |
+| 2026-12-19 | S22f | No reports (week summary not sent yet: no log audit). Rules agreed before the session. Core `guessing.ts` (`guessing`, `guessStep`, `needsDemo`, `resting`, `restEasier`, `nextGame`, `opensAfterMet`); a demo for every game (`games/demo/`: the game's own View, a 👆 clicking `demoTaps`, ▶️), ❓ in the top bar, demo after 7+ days; runner tracks tries + wrong taps before the prompt ended, replays the demo, then ends on a win, rests the game (setting `rested`) and offers another ("Ora giochiamo a …", 13 new `ui/ora-*` clips); Fai rima by ear (pictures only, `follow` prompt lights each picture, 2 choices then 3, shared ending shown), opens after 3 good Batti sessions (`opensAfter`, `gamesOpened`); parent card "not ready yet" + locked note; e2e `howto-guessing.spec.ts` | #49 |
 
 ## Handoff notes (latest first)
+- S22f: the demo is `games/demo/Demo.tsx` (the game's own View + a 👆 clicking `demoTaps` selectors); a new game needs `demoTaps` or a `HowTo` (`Demo.test.tsx` plays each to a win). Guessing counts only **wrong** taps before the prompt ended (a quick right tap may be knowing; also e2e taps at once): a reading of the agreed rule, confirm with the parents. Rules in core `guessing.ts`; rest/open state in settings `rested`, `gamesOpened` via `session/availability.ts`. For S22g's "games one at a time": `ChildGame.opensAfter` + `lockedGames` already hide a game until another has good sessions; generalise that rather than add a second mechanism. `PlayScreen` is keyed by game id in `App.tsx` (the offer navigates game to game). e2e: a spec that opens a game must pass its demo (`passDemo`, or `playSession` does it), and must not tap at random (that is guessing now); the session top bar puts the dots on their own row (with ❓ it overflowed a phone's width).
 - S22e: stars are now one per finished round (`!a.left`); `PROGRESS_SHAPE` 4 recounts old ones (she sees only the jar). Jar rules in core `rewards.ts`; picks via `data/prizes.ts` (`jarMark` = jars counted; a clear sets it to the jars left). Function words: `packages/content/data/it/function-words.json` wins over `pictograms.json` in `loadLanguage`. The runner's break clock (`startBreak`/`endBreak`) is where S22f's "taps before the prompt ended" timing should hook in; pause holds a pending `advance` (`heldAdvance`).
 - S22d: a game's step = `getPositions().game(id)` (+ registry `stepForGame`), never `positions.play` (that is only the furthest step: which games are open). A passed Sfida writes `gameSteps[id]`, not `unlocked` (legacy, still read). The Sfida no longer waits for gap 0; `LearningPlan.sfida` is now only shown to parents. Ladder numbers live in `core/src/ladder.ts`; tune them from her log. On her phone after the deploy, games she already played well may offer a Sfida at once (her old sessions count): expected.
 - S22c: pictograms are data, not word fields: `tools/wordbank/it/pictograms.txt` (`word id` / `word -`) → `pnpm words:pictures apply` writes `data/it/pictograms.json` + `packages/picture-assets/it/<id>.png`; `loadLanguage` merges them. `pnpm words:pictures` makes a review page for undecided words only (`.cache/review/`). A picked word needs its `syl` clip: `pnpm audio:generate` after applying.
@@ -265,6 +267,8 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - S00: prototype = claude.ai artifact slug `011308fe-8d30-45dc-9202-194debf6cbad` (read with the claude-artifacts `read_artifact` tool). S01 saves it to `prototype/index.html`.
 
 ## Follow-ups (found during work, not yet scheduled)
+- S22f: problem reports and the week summary don't list `guessing`/`rest`/`howto` events yet (they are in the event log); add them so an audit shows how often the demo replays and which games rest.
+- S22f: in a rest, the "easy win" uses `knownEasyWords`, which 2 misses in a row may already have used (`adjustAfterMiss`): then the session just ends on the round she won. Fine for now; watch it in her log.
 - S22d (parents asked): keep the early games appealing once they are easy for her. Recommended: (1) a game she has outgrown draws from her current letters too, so Il suono della lettera at M P L plays M P L, not just vowels (already true for letter games; check each game); (2) a gentle "ti aspetta" ✨ on a game she hasn't played for 3+ days, with an effort sticker for coming back (no streaks, nothing lost); (3) a weekly "giro di tutti i giochi" sticker for playing each open game once. Needs a rules table with the parents.
 - S22d: problem reports show `unlocked` only; add `gameSteps` and each game's ladder (good / secure / paused) so a report shows why a bar sits still.
 - S22c: 226 picture-less words had no exact ARASAAC hit (sera, ghiro…), 24 were marked none, 6 are undecided (rerun `pnpm words:pictures` for a page of just those). A wider search (synonyms, `search` not `bestsearch`) could find more; the 665 words waiting for the next bank batch will need the same pass.
@@ -289,6 +293,8 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - No Vitest coverage provider is installed (`@vitest/coverage-v8`); add one if we want coverage numbers in CI.
 
 ## Waiting on the parents (not code)
+- [ ] After the S22f deploy: tap "Aggiorna"; open a game she hasn't played for a week (the demo plays), tap ❓ in a game, and listen to the 13 new "Ora giochiamo a …" clips (`pnpm audio:review`, `it/ui/ora-*`). Fai rima is hidden until Batti le sillabe has had 3 good sessions (the parent "📈 Next level" card says how many so far)
+- [ ] Confirm: guessing counts **wrong** taps before the word has been said (a quick right tap doesn't count). Say if right taps should count too
 - [ ] **Send the week summary** (S22e, for the log audit): home → "Per mamma e papà" → hold 3 s → "📨 Make this week's summary" → Send (or Copy and paste it to Claude). No report has ever arrived
 - [ ] After the S22e deploy: tap "Aggiorna", then check the 🎁 welcome sticker, ⏸ in a game, and listen to the new "Il barattolo è pieno! Scegli un adesivo."
 - [ ] After the S22d deploy: tap "Aggiorna" on her phone; after a few sessions, check "📈 Next level" (good sessions and secure items per game) and send a problem report if a bar still sits still, so Claude can audit her log

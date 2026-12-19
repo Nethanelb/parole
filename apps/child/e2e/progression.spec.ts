@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { expectNoRed, planSessions, startOffline } from './helpers';
+import { expectNoRed, passDemo, planSessions, startOffline } from './helpers';
 
 interface SessionSeen {
   /** Options on screen per scored round. */
@@ -19,6 +19,11 @@ async function playAllRight(page: Page): Promise<SessionSeen> {
   for (let guard = 0; guard < 30; guard++) {
     if ((await main.getAttribute('data-phase')) === 'end') break;
     const round = (await main.getAttribute('data-round')) ?? '';
+    // The demo (first session, or again if she seems to guess: S22f).
+    if (await page.locator('.howto').isVisible()) {
+      await passDemo(page);
+      continue;
+    }
     const meet = page.getByRole('button', { name: /Ho capito/ });
     if (await meet.isVisible()) {
       seen.meets += 1;

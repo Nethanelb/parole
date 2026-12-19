@@ -15,5 +15,19 @@ export const UI_PHRASES: Record<string, Record<UiClipKey, string>> = {
     'bravissima-calma': 'Bravissima. Sbagliare è così che si impara.',
     // A full star jar (S22e, child i18n `jar.full` + `prize.title`).
     'scegli-adesivo': 'Il barattolo è pieno! Scegli un adesivo.',
+    // S22f: the game offered when one rests (child end screen, `rest.offer`).
+    'ora-quale-parola': 'Ora giochiamo a Quale parola.',
+    'ora-fai-rima': 'Ora giochiamo a Fai rima.',
+    'ora-batti-sillabe': 'Ora giochiamo a Batti le sillabe.',
+    'ora-treno-sillabe': 'Ora giochiamo con il treno delle sillabe.',
+    'ora-robot-parla': 'Ora giochiamo con il robot che parla.',
+    'ora-suono-lettera': 'Ora giochiamo con il suono delle lettere.',
+    'ora-che-lettera': 'Ora giochiamo a Che lettera.',
+    'ora-bdpq': 'Ora giochiamo con le lettere allo specchio.',
+    'ora-costruisci-parola': 'Ora costruiamo le parole.',
+    'ora-dettato': 'Ora giochiamo al dettato magico.',
+    'ora-una-o-due': 'Ora giochiamo a Una o due.',
+    'ora-leggi-trova': 'Ora giochiamo a Leggi e trova.',
+    'ora-separa-parole': 'Ora separiamo le parole.',
   },
 };

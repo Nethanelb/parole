@@ -77,7 +77,11 @@ export function BattiSillabeHowTo({ pack, playClip, onDone }: HowToProps) {
       </p>
       <div class="game-options">
         {Array.from({ length: MAX_SYLLABLES }, (_, i) => String(i + 1)).map((c) => (
-          <span key={c} class={`letter-option${ready && c === String(n) ? ' howto-go' : ''}`}>
+          <span
+            key={c}
+            class={`letter-option${ready && c === String(n) ? ' howto-go' : ''}`}
+            data-howto-go={ready && c === String(n) ? true : undefined}
+          >
             <Option
               word={c}
               label={c}

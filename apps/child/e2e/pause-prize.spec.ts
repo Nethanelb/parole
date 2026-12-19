@@ -1,6 +1,6 @@
 /** S22e: the pause and the star jar, in airplane mode. */
 import { expect, test } from '@playwright/test';
-import { addAttempts, countAttempts, startOffline } from './helpers';
+import { addAttempts, countAttempts, passDemo, startOffline } from './helpers';
 
 test('⏸ pauses a round offline; ▶️ goes on and the answer is still saved', async ({
   page,
@@ -8,6 +8,7 @@ test('⏸ pauses a round offline; ▶️ goes on and the answer is still saved',
 }) => {
   await startOffline(page, context, 's-t-n');
   await page.getByRole('button', { name: /Quale figura\?/ }).click();
+  await passDemo(page);
   const main = page.locator('main.session');
   await expect(main).toBeVisible();
   // A first session may start with a meet card: get to a real round first.

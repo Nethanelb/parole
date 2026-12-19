@@ -16,5 +16,7 @@ export const separaParoleGame: ChildGame<SeparaRound, SeparaItem> = {
   eligible: (words, pack) => eligible(words, pack),
   findItem,
   buildRound,
+  // A tap between the words, then ✅.
+  demoTaps: (round) => [...round.gaps.map((i) => `[data-gap="${i}"]`), '.separa-done'],
   View: SeparaParoleView,
 };

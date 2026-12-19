@@ -28,5 +28,13 @@ export const trenoSillabeGame: ChildGame<TrenoRound, TrenoItem> = {
   sameAs,
   buildRound,
   meetCard: (item, pack) => meetCard(item, pack, (syl) => t('meet.syllable', { syl })),
+  // Build: hook the right carriage. Read: listen to each sound, then pick the right one.
+  demoTaps: (round) =>
+    round.kind === 'build'
+      ? [`[data-choice="${round.correctId}"] .p-option`]
+      : [
+          ...round.choices.map((c) => `[data-choice="${c.id}"] .sound-play`),
+          `[data-choice="${round.correctId}"] .sound-pick`,
+        ],
   View: TrenoSillabeView,
 };
