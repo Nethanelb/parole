@@ -24,7 +24,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { computeUnits, loadLanguage } from '@parole/content';
+import { computeUnits, FUNCTION_WORDS, loadLanguage } from '@parole/content';
 import {
   type ArasaacHit,
   candidates,
@@ -39,7 +39,7 @@ import {
   reviewPage,
 } from './pictograms';
 
-const LANG = 'it';
+const LANG = 'it' as const;
 const API = `https://api.arasaac.org/v1/pictograms/${LANG}`;
 const root = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));
 const here = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
@@ -79,7 +79,10 @@ async function pool<T>(items: readonly T[], n: number, fn: (item: T) => Promise<
 async function searchStep(): Promise<void> {
   const pack = loadLanguage(LANG);
   const decided = parseDecisions(readText(DECISIONS));
-  const todo = pack.words.filter((w) => w.emoji === '' && !decided.has(w.id));
+  // Function words (mio, la, di…) are never offered: no picture can show them (S22e).
+  const todo = pack.words.filter(
+    (w) => w.emoji === '' && !decided.has(w.id) && !FUNCTION_WORDS[LANG].has(w.text),
+  );
   const cached = readJson<Record<string, ArasaacHit[]>>(SEARCH_CACHE, {});
   mkdirSync(PNG_CACHE, { recursive: true });
 
@@ -164,8 +167,18 @@ function applyStep(line: string | undefined): void {
     decisions = mergePicks(old, parsePickLine(line), offered);
     writeFileSync(DECISIONS, formatDecisions(decisions));
   }
-  const map = pictogramMap(decisions);
   const pack = loadLanguage(LANG);
+  // Function words never keep a picture (S22e): record them as "none".
+  const noPicture = pack.words.filter(
+    (w) => FUNCTION_WORDS[LANG].has(w.text) && decisions.get(w.id) !== null,
+  );
+  if (noPicture.length > 0) {
+    decisions = new Map(decisions);
+    for (const w of noPicture) decisions.set(w.id, null);
+    writeFileSync(DECISIONS, formatDecisions(decisions));
+    console.log(`[${LANG}] no picture for ${noPicture.length} function words.`);
+  }
+  const map = pictogramMap(decisions);
   const ids = new Set(pack.words.map((w) => w.id));
   for (const word of Object.keys(map))
     if (!ids.has(word)) throw new Error(`pictograms.txt: "${word}" is not a word of the pack`);

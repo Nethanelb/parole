@@ -43,13 +43,13 @@ describe('median', () => {
 });
 
 describe('remembered, not learned (rule)', () => {
-  it('a right answer within 30 min of a miss on the same item earns a star but no mastery', () => {
+  it('a right answer within 30 min of a miss on the same item earns its star but no mastery', () => {
     const miss = attempt({ itemId: 'nave', correctFirstTry: false, ts: T0 });
     const soon = attempt({ itemId: 'nave', correctFirstTry: true, ts: T0 + 60_000 });
     const p = computeProgress([miss, soon]);
     expect(p.words.nave).toMatchObject({ ok: 0, ko: 1, koRecent: 1, remembered: 1 });
     expect(p.skills['minimal-pairs']?.recent).toEqual([false]);
-    expect(p.stars).toBe(1);
+    expect(p.stars).toBe(2);
   });
 
   it('a right answer after the window (e.g. next day) counts as normal', () => {

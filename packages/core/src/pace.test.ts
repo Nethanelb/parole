@@ -105,6 +105,15 @@ describe('slow down', () => {
       ),
     ).toBe(false);
   });
+
+  it('not because of answers over a minute (she was called away, S22e)', () => {
+    const known = ['m1', 'm2', 'm3', 'm4', 'm5'];
+    const mastery = known.flatMap((id) => masteredLog(id, T0 - 20 * DAY));
+    const before = session(0, right(5), { responseMs: 1000 }, known);
+    const away = (day: number) => session(day, right(5), { responseMs: 90_000 }, known);
+    const log = [...mastery, ...before, ...away(1), ...away(2)];
+    expect(slowerOnKnown(sessions(log), fold(log))).toBe(false);
+  });
 });
 
 describe('speed up', () => {

@@ -19,6 +19,7 @@ export * from './plan';
 export * from './progress';
 export * from './progression';
 export * from './review';
+export * from './rewards';
 export * from './rng';
 export * from './session';
 export * from './speed';

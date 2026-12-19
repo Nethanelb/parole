@@ -1,10 +1,13 @@
 /**
  * Home: one section per track with a button per game she can play at her stage (empty tracks
- * are hidden; in test mode every game shows), her stars, her word album, the next stage with its
+ * are hidden; in test mode every game shows), her star jar (and a sticker to pick when it is
+ * full, S22e), her word album, the next stage with its
  * new games, a bar per game towards its Sfida, the breathing corner and a link for the parents.
  */
 import type { CurriculumPosition } from '@parole/core';
-import { Stars } from '@parole/ui';
+import { useState } from 'preact/hooks';
+import { Jar } from '../album/Jar';
+import { PrizePick } from '../album/PrizePick';
 import { href, navigate } from '../app/router';
 import { UpdateBanner } from '../app/UpdateBanner';
 import { PreloadBar } from '../audio';
@@ -25,6 +28,10 @@ export interface HomeProps {
   games?: readonly AnyGame[];
   /** The next stage and its new games, and her bar per game (see `levelProgress.ts`). */
   level?: HomeLevel;
+  /** Her star jar: a full one waits for a sticker pick (S22e). */
+  prize?: { owed: boolean; owned: readonly string[] };
+  onPickPrize?: (sticker: string) => void;
+  playClip?: (id: string) => unknown;
 }
 
 export interface HomeLevel {
@@ -65,7 +72,11 @@ export function Home({
   onUpdate,
   games = GAMES,
   level,
+  prize,
+  onPickPrize,
+  playClip,
 }: HomeProps) {
+  const [picking, setPicking] = useState(false);
   const sections = TRACKS.map((track) => ({
     track,
     // Test mode: parents can try every game, whatever her stage (PlayScreen plays it at its own
@@ -81,8 +92,27 @@ export function Home({
       {updateReady ? <UpdateBanner onUpdate={onUpdate} /> : null}
       <header class="top">
         <h1>{t('app.title')}</h1>
-        <Stars count={stars} label={t('stars.label', { n: stars })} />
+        <Jar stars={stars} />
       </header>
+      {prize?.owed && onPickPrize ? (
+        <button type="button" class="big prize-btn" onClick={() => setPicking(true)}>
+          <span class="ic pop" aria-hidden="true">
+            🎁
+          </span>
+          <span>{t('prize.open')}</span>
+        </button>
+      ) : null}
+      {picking && prize && onPickPrize ? (
+        <PrizePick
+          owned={prize.owned}
+          playClip={playClip}
+          onClose={() => setPicking(false)}
+          onPick={(s) => {
+            setPicking(false);
+            onPickPrize(s);
+          }}
+        />
+      ) : null}
       {testMode ? (
         <p class="test-badge" role="status">
           {t('home.testMode')}

@@ -1,7 +1,7 @@
 import { loadLanguage } from '@parole/content';
 import type { CurriculumPosition } from '@parole/core';
-import { cleanup, render, screen } from '@testing-library/preact';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { demoGame } from '../games/_demo';
 import type { AnyGame } from '../games/types';
 import { Home, type HomeProps } from './Home';
@@ -48,9 +48,9 @@ describe('Home', () => {
     expect(screen.queryByRole('heading', { name: 'Ascolto' })).toBeNull();
   });
 
-  it('always has the stars, the breathing corner and the parents link', () => {
-    show('vowels');
-    expect(screen.getByRole('img', { name: '7 stelle' })).toBeTruthy();
+  it('always has her star jar, the breathing corner and the parents link', () => {
+    show('vowels', { stars: 17 });
+    expect(screen.getByRole('img', { name: '7 stelle su 10 nel barattolo' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Respiriamo insieme/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Per mamma e papà' }).getAttribute('href')).toBe(
       '#/parent',
@@ -82,5 +82,21 @@ describe('Home', () => {
   it('shows a star when the Sfida is ready', () => {
     show('s-t-n', { level: { bars: { demo: { value: 1, ready: true } } } });
     expect(screen.getByText('⭐ Sfida!')).toBeTruthy();
+  });
+
+  it('a full jar shows 🎁: she picks one of 3 stickers (S22e)', () => {
+    const onPickPrize = vi.fn();
+    show('vowels', { prize: { owed: true, owned: [] }, onPickPrize });
+    fireEvent.click(screen.getByRole('button', { name: /Scegli un adesivo/ }));
+    const choices = screen.getAllByRole('button', { name: /^Adesivo / });
+    expect(choices).toHaveLength(3);
+    fireEvent.click(choices[0] as HTMLElement);
+    expect(onPickPrize).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('no 🎁 while the jar is filling', () => {
+    show('vowels', { prize: { owed: false, owned: ['🦄'] }, onPickPrize: vi.fn() });
+    expect(screen.queryByRole('button', { name: /Scegli un adesivo/ })).toBeNull();
   });
 });

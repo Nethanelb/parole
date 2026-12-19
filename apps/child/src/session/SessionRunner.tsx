@@ -3,7 +3,8 @@
  * The confidence rules are enforced here and in core: only the first try counts, a wrong
  * answer gets a gentle hint and a retry, 2 misses in a row bring an easy word
  * (`adjustAfterMiss`), 3 offer the calm corner. Every attempt is written before moving on: once
- * the round is won (with her number of tries), or when she leaves it half-way.
+ * the round is won (with her number of tries), or when she leaves it half-way (`left`: no star).
+ * ⏸ (or the screen turning off) pauses the session: audio stops, the round's clock stops (S22e).
  */
 import type { LessonPack, Word } from '@parole/content';
 import {
@@ -11,6 +12,7 @@ import {
   adjustAfterMiss,
   checkPassed,
   clip,
+  fullJars,
   hidePicture,
   type Level,
   LOWER_CASE_LEVEL,
@@ -19,8 +21,9 @@ import {
   type Rng,
   roundLevel,
 } from '@parole/core';
-import { ColoredWord, Stars, TapButton } from '@parole/ui';
+import { ColoredWord, TapButton } from '@parole/ui';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { Jar } from '../album/Jar';
 import { Calm } from '../calm/Calm';
 import type {
   AnswerOutcome,
@@ -62,6 +65,7 @@ export type AttemptDraft = Pick<
   | 'responseMs'
   | 'tries'
   | 'pictureShown'
+  | 'left'
 >;
 
 export interface SessionRunnerProps {
@@ -85,6 +89,8 @@ export interface SessionRunnerProps {
   onAgain: () => void;
   onMenu: () => void;
   now?: () => number;
+  /** Stops any clip playing (the pause, S22e). */
+  stopAudio?: () => void;
   /** Pause after a correct answer before the next round. */
   pauseMs?: number;
   /** Show the game's `HowTo` before the first round (her first session of this game). */
@@ -141,6 +147,8 @@ export function SessionRunner(props: SessionRunnerProps) {
   const [offerCalm, setOfferCalm] = useState(false);
   const [howTo, setHowTo] = useState(() => !!props.showHowTo && !!game.HowTo);
   const [calmOpen, setCalmOpen] = useState(false);
+  /** ⏸ pressed or the app hidden (S22e): nothing moves until she taps ▶️. */
+  const [paused, setPaused] = useState(false);
   const [heard, setHeard] = useState<ClipResult | undefined>();
   const [stars, setStars] = useState(props.progress.stars);
   const [checkResult, setCheckResult] = useState<'passed' | 'notYet' | undefined>();
@@ -155,6 +163,11 @@ export function SessionRunner(props: SessionRunnerProps) {
   /** The round's attempt after a wrong first try: saved once she gets it (or leaves). */
   const draft = useRef<AttemptDraft | undefined>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** When the current break (pause or calm corner) began; its length is left out of the answer time. */
+  const breakFrom = useRef<number | undefined>(undefined);
+  const pausedRef = useRef(false);
+  /** A move to the next round that came while paused: it runs on resume. */
+  const heldAdvance = useRef<(() => void) | undefined>(undefined);
   /** False once the runner has unmounted: a late win sound must not move a gone session on. */
   const live = useRef(true);
 
@@ -259,13 +272,58 @@ export function SessionRunner(props: SessionRunnerProps) {
     try {
       await pending.current;
     } finally {
-      if (from + 1 >= length) finish();
-      else {
-        setIndex(from + 1);
-        setPhase('playing');
-      }
+      const go = () => {
+        if (from + 1 >= length) finish();
+        else {
+          setIndex(from + 1);
+          setPhase('playing');
+        }
+      };
+      if (pausedRef.current) heldAdvance.current = go;
+      else go();
     }
   };
+
+  /** A break starts (pause or calm corner): the round's clock stops. */
+  const startBreak = () => {
+    breakFrom.current ??= now();
+  };
+  /** The break ends: the round's clock goes on as if no time had passed. */
+  const endBreak = () => {
+    if (breakFrom.current === undefined) return;
+    startTs.current += now() - breakFrom.current;
+    breakFrom.current = undefined;
+  };
+
+  const pause = (why: 'button' | 'hidden') => {
+    if (pausedRef.current || phase === 'end') return;
+    pausedRef.current = true;
+    setPaused(true);
+    startBreak();
+    props.stopAudio?.();
+    logEvent('pause', { why, round: index + 1 });
+  };
+  const resume = () => {
+    if (!pausedRef.current) return;
+    pausedRef.current = false;
+    setPaused(false);
+    if (!calmOpen) endBreak();
+    logEvent('resume', { round: index + 1 });
+    const go = heldAdvance.current;
+    heldAdvance.current = undefined;
+    if (go) go();
+    else if (phase === 'playing' && round && !howTo) void play(round.clipIds.prompt);
+  };
+  const pauseRef = useRef(pause);
+  pauseRef.current = pause;
+  // The screen turns off or she leaves the app: pause (S22e).
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') pauseRef.current('hidden');
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, []);
 
   const save = (attempt: AttemptDraft) => {
     pending.current = record(attempt)
@@ -277,10 +335,10 @@ export function SessionRunner(props: SessionRunnerProps) {
   };
 
   /** Saves the round's attempt if it is still waiting (she left before getting it right). */
-  const flush = () => {
+  const flush = (left = false) => {
     const d = draft.current;
     draft.current = undefined;
-    if (d) save({ ...d, tries: tries.current });
+    if (d) save(left ? { ...d, tries: tries.current, left: true } : { ...d, tries: tries.current });
   };
   const flushRef = useRef(flush);
   flushRef.current = flush;
@@ -289,7 +347,7 @@ export function SessionRunner(props: SessionRunnerProps) {
     () => () => {
       live.current = false;
       clearTimeout(timer.current);
-      flushRef.current();
+      flushRef.current(true);
     },
     [],
   );
@@ -370,6 +428,11 @@ export function SessionRunner(props: SessionRunnerProps) {
     void advance(index, plan.length);
   };
 
+  const openCalm = () => {
+    startBreak();
+    setCalmOpen(true);
+  };
+
   const View = game.View;
   return (
     <main
@@ -400,14 +463,20 @@ export function SessionRunner(props: SessionRunnerProps) {
             />
           ))}
         </span>
-        <TapButton
-          class="icon-btn"
-          aria-label={t('session.calm')}
-          onClick={() => setCalmOpen(true)}
-        >
+        {phase === 'end' ? null : (
+          <TapButton
+            class="icon-btn"
+            aria-label={t('hold.pause')}
+            data-pause
+            onClick={() => pause('button')}
+          >
+            <span aria-hidden="true">⏸️</span>
+          </TapButton>
+        )}
+        <TapButton class="icon-btn" aria-label={t('session.calm')} onClick={() => openCalm()}>
           <span aria-hidden="true">🌬️</span>
         </TapButton>
-        <Stars count={stars} label={t('stars.label', { n: stars })} />
+        <Jar stars={stars} />
       </header>
 
       {props.check && phase !== 'end' ? (
@@ -421,6 +490,7 @@ export function SessionRunner(props: SessionRunnerProps) {
           empty={plan.length === 0}
           check={checkResult}
           earned={stars - startStars}
+          jarFull={fullJars(stars) > fullJars(startStars)}
           onAgain={onAgain}
           onMenu={onMenu}
         />
@@ -498,7 +568,7 @@ export function SessionRunner(props: SessionRunnerProps) {
             {offerCalm && phase === 'playing' ? (
               <div class="offer">
                 <span>{t('session.pause')}</span>
-                <TapButton onClick={() => setCalmOpen(true)}>
+                <TapButton onClick={() => openCalm()}>
                   <span aria-hidden="true">🌬️</span> {t('session.pauseYes')}
                 </TapButton>
               </div>
@@ -513,8 +583,20 @@ export function SessionRunner(props: SessionRunnerProps) {
           onClose={() => {
             setCalmOpen(false);
             setOfferCalm(false);
+            if (!pausedRef.current) endBreak();
           }}
         />
+      ) : null}
+
+      {paused ? (
+        <div class="hold" role="dialog" aria-modal="true" aria-labelledby="hold-title">
+          <p id="hold-title" class="hold-title">
+            <span aria-hidden="true">⏸️</span> {t('hold.title')}
+          </p>
+          <TapButton variant="primary" class="hold-go" data-resume onClick={resume}>
+            <span aria-hidden="true">▶️</span> {t('hold.resume')}
+          </TapButton>
+        </div>
       ) : null}
     </main>
   );
@@ -525,6 +607,8 @@ function EndScreen(props: {
   /** The result of a check: passing unlocks new letters and words. */
   check?: 'passed' | 'notYet';
   earned: number;
+  /** A jar filled in this session: a sticker waits on the home screen (S22e). */
+  jarFull?: boolean;
   onAgain: () => void;
   onMenu: () => void;
 }) {
@@ -544,6 +628,14 @@ function EndScreen(props: {
             </p>
           ) : null}
           <p>{t('end.stars', { n: props.earned })}</p>
+          {props.jarFull ? (
+            <p class="jar-full">
+              <span class="pop" aria-hidden="true">
+                🫙🎁{' '}
+              </span>
+              {t('jar.full')}
+            </p>
+          ) : null}
         </>
       )}
       <div class="row">
@@ -552,7 +644,10 @@ function EndScreen(props: {
             {t('end.again')}
           </TapButton>
         )}
-        <TapButton onClick={props.onMenu}>{t('end.menu')}</TapButton>
+        <TapButton onClick={props.onMenu}>
+          {props.jarFull ? <span aria-hidden="true">🎁 </span> : null}
+          {t('end.menu')}
+        </TapButton>
       </div>
     </div>
   );

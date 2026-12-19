@@ -415,6 +415,100 @@
   background: var(--bg);
 }
 
+/* Her star jar (S22e): 10 places, a star in each finished round. */
+.jar {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.jar-slot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  background: var(--soft);
+}
+
+.jar-slot.on {
+  background: none;
+}
+
+.jar-full {
+  font-size: 1.3rem;
+}
+
+.prize-pick {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 24px;
+  background: var(--bg);
+}
+
+.prize-title {
+  font-size: 1.8rem;
+  margin: 0;
+}
+
+.prize-choices {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.prize-choice {
+  min-width: 96px;
+  min-height: 96px;
+  font-size: 3rem;
+}
+
+.prize-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0 0 16px;
+  list-style: none;
+  font-size: 2.4rem;
+}
+
+/* The pause (S22e): one big button, nothing else to tap. */
+.hold {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 24px;
+  background: var(--bg);
+}
+
+.hold-title {
+  font-size: 2rem;
+  margin: 0;
+}
+
+.hold-go {
+  min-width: 200px;
+  min-height: 88px;
+  font-size: 1.6rem;
+}
+
 .calm-circle {
   width: 140px;
   height: 140px;

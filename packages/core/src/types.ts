@@ -72,6 +72,11 @@ export interface Attempt {
   responseMs: number;
   /** Taps until right (1 = first try); fewer if she left the round before getting it. */
   tries?: number;
+  /**
+   * She left before finishing the round (S22e): saved so the miss counts, but no star.
+   * Absent on older attempts (they count as finished).
+   */
+  left?: boolean;
   /** The round showed the item's picture (a picture can be remembered rather than read). */
   pictureShown?: boolean;
   packVersion: number;

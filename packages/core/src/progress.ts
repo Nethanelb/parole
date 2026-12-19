@@ -21,16 +21,25 @@ export const PREVIEW_GRACE = 3;
 export const ERROR_AGING = 3;
 /**
  * A first-try right answer this soon after a miss on the same item is "remembered", not
- * learned (she may recall the picture or the answer she was just shown): it earns a star but
- * doesn't count for mastery, levels or error aging.
+ * learned (she may recall the picture or the answer she was just shown): it doesn't count for mastery, levels or error aging.
  */
 export const REMEMBER_WINDOW_MS = 30 * 60_000;
 /** How many recent tries and answer times are kept per item. */
 export const ITEM_RECENT = 5;
 /** How many recent answer times are kept per skill (her usual speed). */
 export const SKILL_RECENT_MS = 30;
-/** Bumped when `Progress` changes shape, so stored snapshots are rebuilt from the log. */
-export const PROGRESS_SHAPE = 3;
+/** Bumped when `Progress` changes shape or rules, so stored snapshots are rebuilt from the log. */
+export const PROGRESS_SHAPE = 4;
+/**
+ * Answers slower than this stay out of every time record and the pace rule (S22e): she was
+ * called away, or the app was paused before S22e. Paused time is already left out by the app.
+ */
+export const MAX_COUNTED_MS = 60_000;
+
+/** Rule (S22e): an answer time counts only up to `MAX_COUNTED_MS`. */
+export function timeCounts(a: Pick<Attempt, 'responseMs'>): boolean {
+  return a.responseMs <= MAX_COUNTED_MS;
+}
 
 export interface WordProgress {
   /** Every attempt on the word, meets included. */
@@ -104,6 +113,7 @@ export interface Progress {
   slow: Record<string, true>;
   /** Letter confusions, keyed like "M/N". */
   pairs: Record<string, PairProgress>;
+  /** One per round she finished (S22e: effort, not first-try accuracy); none for rounds she left. */
   stars: number;
   /** Words met for the first time, by ISO week ("2026-W51", UTC). */
   newWordsMet: Record<string, number>;
@@ -188,6 +198,8 @@ function foldInto(p: Progress, a: Attempt, opts: FoldOptions): void {
   p.attemptIds[a.id] = true;
   p.attempts += 1;
   p.lastTs = Math.max(p.lastTs, a.ts);
+  // Rule (S22e): a star for every finished round, whatever the tries.
+  if (!a.left) p.stars += 1;
 
   let word = p.words[a.itemId];
   const isNew = !word;
@@ -215,7 +227,6 @@ function foldInto(p: Progress, a: Attempt, opts: FoldOptions): void {
   word.seen += 1;
   word.lastTs = a.ts;
 
-  const firstPreview = a.role === 'preview' && word.previewAppearances === 0;
   if (isNew && (a.role === 'meet' || a.role === 'preview')) {
     const week = isoWeek(a.ts);
     p.newWordsMet[week] = (p.newWordsMet[week] ?? 0) + 1;
@@ -223,17 +234,18 @@ function foldInto(p: Progress, a: Attempt, opts: FoldOptions): void {
 
   if (a.role === 'meet') {
     word.meets += 1;
-    p.stars += 1;
     return;
   }
 
   const graced = a.role === 'preview' && word.previewAppearances < PREVIEW_GRACE;
   word.appearances += 1;
   if (a.role === 'preview') word.previewAppearances += 1;
-  if (firstPreview) p.stars += 1;
 
-  pushRecent(word.recentMs, a.responseMs, ITEM_RECENT);
-  foldSkillTime(word, a.skill, a.responseMs);
+  const timed = timeCounts(a);
+  if (timed) {
+    pushRecent(word.recentMs, a.responseMs, ITEM_RECENT);
+    foldSkillTime(word, a.skill, a.responseMs);
+  }
   if (a.tries !== undefined) pushRecent(word.recentTries, a.tries, ITEM_RECENT);
 
   let skill = p.skills[a.skill];
@@ -241,18 +253,16 @@ function foldInto(p: Progress, a: Attempt, opts: FoldOptions): void {
     skill = { ok: 0, ko: 0, recent: [], mastery: 0, recentMs: [] };
     p.skills[a.skill] = skill;
   }
-  pushRecent(skill.recentMs, a.responseMs, SKILL_RECENT_MS);
+  if (timed) pushRecent(skill.recentMs, a.responseMs, SKILL_RECENT_MS);
 
-  // Rule: right too soon after a miss on the same item = remembered: a star, nothing else.
+  // Rule: right too soon after a miss on the same item = remembered: counts for nothing.
   if (a.correctFirstTry && word.lastKoTs > 0 && a.ts - word.lastKoTs < REMEMBER_WINDOW_MS) {
     word.remembered += 1;
-    p.stars += 1;
     return;
   }
 
   if (a.correctFirstTry) {
     word.ok += 1;
-    p.stars += 1;
     const counts = word.okAfterRecentKo.map((n) => n + 1);
     word.okAfterRecentKo = counts.filter((n) => n < ERROR_AGING);
   } else {
