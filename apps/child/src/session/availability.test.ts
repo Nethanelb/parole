@@ -1,7 +1,7 @@
 import { type Attempt, splitSessions } from '@parole/core';
 import { describe, expect, it } from 'vitest';
 import { findGame, GAMES } from '../games/registry';
-import { lockedGames, offerGame } from './availability';
+import { lockedGames, offerGame, openNow } from './availability';
 
 const T0 = Date.UTC(2026, 11, 19, 9);
 let n = 0;
@@ -23,20 +23,39 @@ function session(day: number, right: number, game: Attempt['gameId']): Attempt[]
   }));
 }
 
-describe('availability (S22f)', () => {
-  it('Fai rima waits for 3 good sessions of Batti le sillabe, then stays open', () => {
+describe('availability (S22f, S22g)', () => {
+  const all = () => true;
+
+  it('the first time, games she does well stay open and the next one in order opens', () => {
+    const log = splitSessions([
+      ...session(0, 5, 'dettato'),
+      // Treno went badly: it closes and comes back in its turn.
+      ...session(1, 1, 'treno-sillabe'),
+    ]);
+    // Dettato has 1 good session: Il suono della lettera doesn't open yet.
+    expect(openNow(undefined, log, all)).toEqual(['dettato']);
+    const two = splitSessions([...session(0, 5, 'dettato'), ...session(1, 4, 'dettato')]);
+    expect(openNow(undefined, two, all)).toEqual(['dettato', 'suono-lettera']);
+  });
+
+  it('a fresh phone opens Il suono della lettera first, then one game at a time', () => {
+    expect(openNow(undefined, [], all)).toEqual(['suono-lettera']);
+    expect(openNow(['suono-lettera'], [], all)).toEqual(['suono-lettera']);
     const two = splitSessions([
-      ...session(0, 5, 'batti-sillabe'),
-      ...session(1, 4, 'batti-sillabe'),
+      ...session(0, 5, 'suono-lettera'),
+      ...session(1, 4, 'suono-lettera'),
     ]);
-    expect(lockedGames(GAMES, two, []).has('fai-rima')).toBe(true);
-    expect(lockedGames(GAMES, two, ['fai-rima']).has('fai-rima')).toBe(false);
-    const three = splitSessions([
-      ...session(0, 5, 'batti-sillabe'),
-      ...session(1, 4, 'batti-sillabe'),
-      ...session(2, 4, 'batti-sillabe'),
-    ]);
-    expect(lockedGames(GAMES, three, []).has('fai-rima')).toBe(false);
+    expect(openNow(['suono-lettera'], two, all)).toEqual(['suono-lettera', 'prima-vocale']);
+    // Reading games wait for her letters: skipped until ready.
+    const listening = (id: string) => findGame(id)?.byEar === true;
+    expect(openNow(['suono-lettera'], two, listening)).toEqual(['suono-lettera', 'prima-vocale']);
+  });
+
+  it('locks every game of the order that is not open, never the demo game', () => {
+    const locked = lockedGames(GAMES, ['suono-lettera']);
+    expect(locked.has('suono-lettera')).toBe(false);
+    expect(locked.has('dettato')).toBe(true);
+    expect(locked.has('demo')).toBe(false);
   });
 
   it('offers the open game she did best in, never a resting, locked or paused one', () => {

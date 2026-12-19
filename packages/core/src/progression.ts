@@ -205,18 +205,21 @@ export function stepsBehind(
  * Rule (S22d): a round's level. Her level for the item (`itemLevel`); a review or current round
  * of an item from an earlier step (custom games call those `current`), with no recent miss, plays
  * one level higher per step behind (up to 3), so earlier material gets harder as she moves on.
- * Sure wins, meets, previews and checks keep her own level. `easier` (slow pace or a paused game) takes
- * one level off. Never below 1.
+ * Sure wins, meets, previews and checks keep her own level. S22g: `floor` (the game's level from
+ * its passed Sfide) raises every round but meets and previews to at least that level. `easier`
+ * (slow pace or a paused game) takes one level off. Never below 1.
  */
 export function roundLevel(
   progress: Progress,
   itemId: string,
-  opts: { role?: AttemptRole; behind?: number; easier?: boolean } = {},
+  opts: { role?: AttemptRole; behind?: number; easier?: boolean; floor?: Level } = {},
 ): Level {
   let level: number = itemLevel(progress, itemId);
   const recentMiss = (progress.words[itemId]?.koRecent ?? 0) > 0;
   const again = opts.role === 'review' || opts.role === 'current';
   if (again && !recentMiss) level += opts.behind ?? 0;
+  const fresh = opts.role === 'meet' || opts.role === 'preview';
+  if (opts.floor && !fresh) level = Math.max(level, opts.floor);
   level = Math.min(3, level);
   if (opts.easier) level -= 1;
   return Math.max(1, level) as Level;

@@ -64,16 +64,15 @@ describe('Home', () => {
     expect(screen.getByRole('heading', { name: 'Parole', level: 2 })).toBeTruthy();
   });
 
-  it('shows the next stage with its new games, and a bar towards the Sfida without numbers', () => {
+  it('shows her next step, and a bar towards the Sfida without numbers', () => {
     show('s-t-n', {
       level: {
-        next: { label: 'R, D, F, V, B', newGames: 1 },
+        next: { label: 'R, D, F, V, B' },
         bars: { demo: { value: 0.5, ready: false } },
       },
     });
-    expect(screen.getByText(/Prossima tappa: R, D, F, V, B/).textContent).toContain(
-      '1 gioco nuovo',
-    );
+    // S22g: games open one at a time, so no "new games" count with her next step.
+    expect(screen.getByText(/Prossima tappa: R, D, F, V, B/).textContent).not.toContain('gioc');
     const bar = screen.getByRole('progressbar', { name: 'Verso la sfida' });
     expect(bar.getAttribute('aria-valuenow')).toBe('50');
     expect(screen.queryByText('⭐ Sfida!')).toBeNull();
@@ -93,6 +92,14 @@ describe('Home', () => {
     fireEvent.click(choices[0] as HTMLElement);
     expect(onPickPrize).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('suggests the Verifica when a week has passed (S22g)', () => {
+    show('vowels', { verificaDue: true });
+    expect(screen.getByRole('button', { name: /Verifica/ })).toBeTruthy();
+    cleanup();
+    show('vowels');
+    expect(screen.queryByRole('button', { name: /Verifica/ })).toBeNull();
   });
 
   it('no 🎁 while the jar is filling', () => {

@@ -8,8 +8,13 @@ import {
   getActivePack,
   getClassSchool,
   getHardWords,
+  getMyStep,
   getSchool,
   mergeWords,
+  stepOfUnits,
+  unitsAfterPass,
+  unitsSetBack,
+  unitsUpTo,
 } from './pack';
 
 const DAY = 86_400_000;
@@ -167,5 +172,41 @@ describe('her class units (S20)', () => {
     expect(later.school).toMatchObject({ taught: ['vowels', 'm', 'p'], newest: ['p'] });
     const pack = await getActivePack(source, settings, ts + 14 * DAY);
     expect(classPosition(pack, later.school).stageId).toBe('p');
+  });
+});
+
+describe('her own step (S22g)', () => {
+  const base = loadLanguage('it');
+  const mine = (units: string[]) => stepOfUnits(base, units);
+
+  it('is the furthest step whose units (and every earlier one) she has shown', () => {
+    expect(mine([])).toBe('vowels');
+    expect(mine(unitsUpTo(base, 'vowels'))).toBe('vowels');
+    expect(mine(unitsUpTo(base, 'm-p-l'))).toBe('m-p-l');
+    // A later unit alone doesn't skip a step she hasn't shown.
+    expect(mine([...unitsUpTo(base, 'vowels'), 's'])).toBe('vowels');
+  });
+
+  it('a pass adds the next step; a set back goes one step back; none past the last', () => {
+    const vowels = unitsUpTo(base, 'vowels');
+    const after = unitsAfterPass(base, vowels);
+    expect(after && mine(after)).toBe('m-p-l');
+    expect(mine(unitsSetBack(base, after ?? []))).toBe('vowels');
+    expect(mine(unitsSetBack(base, vowels))).toBe('vowels');
+    const last = base.curriculum.slice().sort((a, b) => b.order - a.order)[0]?.id ?? '';
+    expect(unitsAfterPass(base, unitsUpTo(base, last))).toBeUndefined();
+  });
+
+  it('starts where she played, then the class ticks no longer move it', async () => {
+    const source = dbOnce();
+    const settings = createSettingsRepo(source);
+    const pack = await getActivePack(source, settings);
+    const classPos = { stageId: 'm-p-l', setBy: 'parent' as const, ts: 1 };
+    const first = await getMyStep(pack, classPos, settings, 5);
+    expect(stepOfUnits(pack, first.units)).toBe('m-p-l');
+    expect(first).toMatchObject({ since: 5, setBy: 'start' });
+    // The class moves on: her own step stays.
+    const later = await getMyStep(pack, { ...classPos, stageId: 's-t-n' }, settings, 9);
+    expect(later).toEqual(first);
   });
 });

@@ -14,15 +14,23 @@ import {
   type CurriculumPosition,
   driftSchool,
   furthestPosition,
+  type GameSteps,
+  gameLevel,
   gamePosition,
+  type Level,
   MAX_STEPS_AHEAD,
   normaliseSchool,
   playPosition,
-  stepSince,
   taughtFromStage,
 } from '@parole/core';
 import { getDb, type NotebookWord, type ParoleDb } from './db';
-import { createSettingsRepo, type SchoolRecord, type SettingsRepo, settingsRepo } from './settings';
+import {
+  createSettingsRepo,
+  type MyStep,
+  type SchoolRecord,
+  type SettingsRepo,
+  settingsRepo,
+} from './settings';
 
 let base: LessonPack | undefined;
 
@@ -129,32 +137,139 @@ export async function getHardWords(source: () => ParoleDb = getDb): Promise<Set<
   return new Set(local.filter((w) => w.wrote.trim() !== '').map((w) => w.id));
 }
 
-/** Her class's step, each game's step and the furthest step any game has reached. */
-export interface Positions {
-  classPos: CurriculumPosition;
-  /** The furthest step of any game (S22d): which games are open, the home's step. */
-  play: CurriculumPosition;
-  /** One game's step (core's `gamePosition`), at most `MAX_STEPS_AHEAD` past the class. */
-  game: (gameId: string) => CurriculumPosition;
-  /** When one game's current step began (core's `stepSince`). */
-  since: (gameId: string) => number;
+/** What a position needs to know about a game: listening games follow the class (S22g). */
+export interface GameKind {
+  id: string;
+  byEar?: boolean;
 }
 
-/** Her class's step and the steps she plays at (at most `MAX_STEPS_AHEAD` past the class). */
+/** A pack's steps with their units (a class pack's curriculum). */
+type Steps = Pick<LessonPack, 'curriculum'>;
+
+const sortedSteps = (pack: Steps) => pack.curriculum.slice().sort((a, b) => a.order - b.order);
+
+/** The units of every step of `pack` up to `stageId`, included. */
+export function unitsUpTo(pack: Steps, stageId: string): string[] {
+  const steps = sortedSteps(pack);
+  const at = steps.findIndex((s) => s.id === stageId);
+  return steps.slice(0, at + 1).flatMap((s) => s.units);
+}
+
+/**
+ * Her step in `pack` (S22g): the furthest step whose units, and every earlier step's, she has
+ * shown; the first step when she has shown none. Kept as units, so it survives the parents
+ * ticking the class in another order (the class pack restages on every tick).
+ */
+export function stepOfUnits(pack: Steps, units: readonly string[]): string {
+  const shown = new Set(units);
+  const steps = sortedSteps(pack);
+  let at = 0;
+  for (let i = 0; i < steps.length; i++) {
+    if (!(steps[i]?.units ?? []).every((u) => shown.has(u))) break;
+    at = i;
+  }
+  return steps[at]?.id ?? '';
+}
+
+/** Her units after a passed Verifica: the next step's added; undefined at the last step. */
+export function unitsAfterPass(pack: Steps, units: readonly string[]): string[] | undefined {
+  const steps = sortedSteps(pack);
+  const at = steps.findIndex((s) => s.id === stepOfUnits(pack, units));
+  const next = steps[at + 1];
+  if (!next) return undefined;
+  return [...new Set([...unitsUpTo(pack, steps[at]?.id ?? ''), ...units, ...next.units])];
+}
+
+/** Her units one step back (a parent's "set back"): up to the step before hers. */
+export function unitsSetBack(pack: Steps, units: readonly string[]): string[] {
+  const steps = sortedSteps(pack);
+  const at = steps.findIndex((s) => s.id === stepOfUnits(pack, units));
+  return at <= 0 ? unitsUpTo(pack, steps[0]?.id ?? '') : unitsUpTo(pack, steps[at - 1]?.id ?? '');
+}
+
+/**
+ * Where she played before S22g: the later of her class's step, the shared step from old
+ * Sfide (`unlocked`) and each game's own step, at most `MAX_STEPS_AHEAD` past the class.
+ */
+function oldPlay(
+  pack: LessonPack,
+  classPos: CurriculumPosition,
+  unlocked: string | undefined,
+  steps: GameSteps,
+): CurriculumPosition {
+  const game = (id: string) => gamePosition(pack, classPos, unlocked, steps, id, MAX_STEPS_AHEAD);
+  const base = playPosition(pack, classPos, unlocked, MAX_STEPS_AHEAD);
+  return furthestPosition(pack, Object.keys(steps).map(game), base);
+}
+
+/**
+ * Her own step (S22g). The first read starts it where she played then (nothing she had goes
+ * away) and stores it; from then on only a passed Verifica moves it (or a parent sets it back).
+ */
+export async function getMyStep(
+  pack: LessonPack,
+  classPos: CurriculumPosition,
+  settings: SettingsRepo = settingsRepo,
+  now = Date.now(),
+): Promise<MyStep> {
+  const stored = await settings.get('myStep');
+  if (stored) return stored;
+  const [unlocked, steps] = await Promise.all([
+    settings.get('unlocked'),
+    settings.get('gameSteps'),
+  ]);
+  const start: MyStep = {
+    units: unitsUpTo(pack, oldPlay(pack, classPos, unlocked, steps).stageId),
+    since: now,
+    setBy: 'start',
+  };
+  await settings.set('myStep', start);
+  return start;
+}
+
+/** Her class's step, her own step, and the step and level each game plays at. */
+export interface Positions {
+  classPos: CurriculumPosition;
+  /** Her own step (S22g): moved by passed Verifiche; the letters reading games use. */
+  mine: CurriculumPosition;
+  /** The home's step: her own. */
+  play: CurriculumPosition;
+  /**
+   * The step one game plays at: her own for reading games; for listening games the later of
+   * hers and the class's (the class's words come first, S22g). Callers apply `stepForGame`.
+   */
+  game: (game: GameKind) => CurriculumPosition;
+  /** When the game's current level at its step began: only later sessions count. */
+  since: (game: GameKind) => number;
+  /** The game's level from passed Sfide (core's `gameLevel`). */
+  level: (gameId: string) => Level;
+  /** Her units as stored (for a Verifica's pass, or a parent's set back). */
+  myStep: MyStep;
+}
+
 export async function getPositions(pack: LessonPack, now = Date.now()): Promise<Positions> {
-  const [{ school }, unlocked, steps] = await Promise.all([
+  const [{ school }, levels, steps] = await Promise.all([
     getClassSchool(settingsRepo, now),
-    settingsRepo.get('unlocked'),
+    settingsRepo.get('gameLevels'),
     settingsRepo.get('gameSteps'),
   ]);
   const classPos = classPosition(pack, school);
-  const game = (id: string) => gamePosition(pack, classPos, unlocked, steps, id, MAX_STEPS_AHEAD);
-  const base = playPosition(pack, classPos, unlocked, MAX_STEPS_AHEAD);
-  const play = furthestPosition(pack, Object.keys(steps).map(game), base);
-  return { classPos, play, game, since: (id) => stepSince(steps, id, game(id)) };
-}
-
-/** The step she plays at in `pack`: the later of her class's step and the step she unlocked. */
-export async function getPlayPosition(pack: LessonPack): Promise<CurriculumPosition> {
-  return (await getPositions(pack)).play;
+  const myStep = await getMyStep(pack, classPos, settingsRepo, now);
+  const mine: CurriculumPosition = {
+    stageId: stepOfUnits(pack, myStep.units),
+    setBy: myStep.setBy === 'parent' ? 'parent' : 'auto',
+    ts: myStep.since,
+  };
+  const order = (p: CurriculumPosition) =>
+    pack.curriculum.find((s) => s.id === p.stageId)?.order ?? Number.NEGATIVE_INFINITY;
+  const game = (g: GameKind) => (g.byEar && order(classPos) > order(mine) ? classPos : mine);
+  return {
+    classPos,
+    mine,
+    play: mine,
+    game,
+    since: (g) => Math.max(levels[g.id]?.since ?? 0, game(g).ts),
+    level: (id) => gameLevel(levels, id, steps[id] !== undefined),
+    myStep,
+  };
 }

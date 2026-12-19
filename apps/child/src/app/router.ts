@@ -6,7 +6,9 @@ export type Route =
   | { name: 'play'; gameId: string }
   | { name: 'calm' }
   | { name: 'album' }
-  | { name: 'parent' };
+  | { name: 'parent' }
+  /** S22g: her Verifica, started by a parent or from home's weekly suggestion. */
+  | { name: 'verifica' };
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, '').replace(/\/+$/, '') || '/';
@@ -16,6 +18,7 @@ export function parseRoute(hash: string): Route {
   if (head === 'calm' && parts.length === 1) return { name: 'calm' };
   if (head === 'album' && parts.length === 1) return { name: 'album' };
   if (head === 'parent' && parts.length === 1) return { name: 'parent' };
+  if (head === 'verifica' && parts.length === 1) return { name: 'verifica' };
   if (head === 'play' && arg && parts.length === 2) {
     return { name: 'play', gameId: decodeURIComponent(arg) };
   }
@@ -34,6 +37,8 @@ export function href(route: Route): string {
       return '#/album';
     case 'parent':
       return '#/parent';
+    case 'verifica':
+      return '#/verifica';
   }
 }
 

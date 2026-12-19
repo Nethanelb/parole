@@ -9,21 +9,27 @@ export {
   basePack,
   type ClassSchool,
   classPosition,
+  type GameKind,
   getActivePack,
   getClassSchool,
   getHardWords,
-  getPlayPosition,
+  getMyStep,
   getPositions,
   getSchool,
   type Positions,
+  stepOfUnits,
+  unitsAfterPass,
+  unitsSetBack,
+  unitsUpTo,
 } from './pack';
 export { requestPersistence } from './persist';
 export { getLearningPlan, type HerPlan } from './plan';
-export { getPrizes, type Prizes, pickPrize } from './prizes';
+export { addPrize, getPrizes, type Prizes, pickPrize } from './prizes';
 export { type ProgressRepo, progressRepo } from './progress';
 export { type ReportsRepo, reportsRepo } from './reports';
 export {
   type LetterCase,
+  type MyStep,
   type SchoolRecord,
   type SettingKey,
   type Settings,

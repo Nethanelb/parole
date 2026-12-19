@@ -10,7 +10,7 @@ export const faiRimaGame: ChildGame<FaiRimaRound> = {
   // Rhyming pictures: m-p-l has only "mela". Played by ear (S22f), it opens once Batti le
   // sillabe has had good sessions: hearing syllables comes before hearing rhymes.
   minStage: 's-t-n',
-  opensAfter: { gameId: 'batti-sillabe', good: 3 },
+  byEar: true,
   titleKey: 'games.fai-rima.title',
   subtitleKey: 'games.fai-rima.subtitle',
   icon: '🎵',

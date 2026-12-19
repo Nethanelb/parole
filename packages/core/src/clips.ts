@@ -44,6 +44,12 @@ export const UI_CLIP_KEYS = [
   'ora-una-o-due',
   'ora-leggi-trova',
   'ora-separa-parole',
+  // S22g: La prima vocale, and her Verifica.
+  'ora-prima-vocale',
+  'quale-vocale',
+  'verifica-via',
+  'ok-avanti',
+  'verifica-adesivo',
 ] as const;
 export type UiClipKey = (typeof UI_CLIP_KEYS)[number];
 

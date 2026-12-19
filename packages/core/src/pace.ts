@@ -169,7 +169,8 @@ export function steadyAndSure(sessions: readonly PlayedSession[]): boolean {
 
 /** Her pace from her recent attempts (a few weeks are plenty) and her progress. */
 export function sessionPace(attempts: readonly Attempt[], progress: Progress): PaceResult {
-  const sessions = splitSessions(attempts);
+  // S22g: a Verifica has no hints and one try: it doesn't say how her practice is going.
+  const sessions = splitSessions(attempts.filter((a) => a.gameId !== 'verifica'));
   const reasons: PaceReason[] = [];
   if (lowAccuracy(sessions)) reasons.push('low-accuracy');
   if (newItemsMissed(sessions, progress)) reasons.push('new-items-missed');

@@ -3,6 +3,7 @@ import { loadLanguage } from '@parole/content';
 import {
   type CurriculumPosition,
   DEFAULT_MIX,
+  type GameLevels,
   type GameSteps,
   type SchoolUnits,
   type SessionMix,
@@ -77,8 +78,27 @@ export interface Settings {
    * level easier after it until a session that isn't weak (core's `resting`, `restEasier`).
    */
   rested: Partial<Record<string, number>>;
-  /** Games with `opensAfter` that have opened (S22f): they stay open. */
+  /** Games with `opensAfter` that opened (S22f; read once by S22g's `openGames` migration). */
   gamesOpened: string[];
+  /**
+   * Her own step (S22g): the units she has shown she knows. Only a passed Verifica adds to it
+   * (a parent can set it back); unset until first read, which starts it where she played then.
+   */
+  myStep: MyStep | undefined;
+  /** Each game's level from passed Sfide (S22g, core's `GameLevels`). */
+  gameLevels: GameLevels;
+  /**
+   * The games open on her home screen, in the order they opened (S22g, one at a time). Unset
+   * until first read, which keeps the games she already does well (core's `initialOpen`).
+   */
+  openGames: string[] | undefined;
+}
+
+/** Her own step (S22g): units shown in a Verifica, since when, and how it last moved. */
+export interface MyStep {
+  units: string[];
+  since: number;
+  setBy: 'start' | 'verifica' | 'parent';
 }
 
 export type LetterCase = 'upper' | 'lower';
@@ -119,6 +139,9 @@ const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Sett
   jarMark: () => undefined,
   rested: () => ({}),
   gamesOpened: () => [],
+  myStep: () => undefined,
+  gameLevels: () => ({}),
+  openGames: () => undefined,
 };
 
 function isIdKey(key: SettingKey): key is 'childId' | 'deviceId' {

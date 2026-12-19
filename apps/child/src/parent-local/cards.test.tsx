@@ -3,6 +3,7 @@ import { emptyProgress } from '@parole/core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { NotebookWord } from '../data';
+import { GAMES } from '../games/registry';
 import { levelInfo, sameStep } from '../screens/levelProgress';
 import { FrontierCard, type FrontierCardProps } from './FrontierCard';
 import { LearningCard } from './LearningCard';
@@ -202,7 +203,7 @@ describe('LearningCard (S18c)', () => {
     expect(screen.getByText(/after her first session/)).toBeTruthy();
   });
 
-  it('NextLevelCard shows the count towards the Sfida and the games the next stage opens', () => {
+  it('NextLevelCard shows the count towards the Sfida, the level and the next game to open', () => {
     const pack = loadLanguage('it');
     const info = levelInfo(
       pack,
@@ -210,14 +211,32 @@ describe('LearningCard (S18c)', () => {
       sameStep({ stageId: 'vowels', setBy: 'parent', ts: 0 }),
       {},
     );
-    render(<NextLevelCard info={info} stepLabel={() => 'Vocali: A E I O U'} />);
+    const suono = GAMES.find((g) => g.id === 'suono-lettera');
+    const prima = GAMES.find((g) => g.id === 'prima-vocale');
+    const dettato = GAMES.find((g) => g.id === 'dettato');
+    render(
+      <NextLevelCard
+        info={info}
+        stepLabel={() => 'Vocali: A E I O U'}
+        opening={{
+          next: prima,
+          newest: suono,
+          good: 1,
+          needed: 2,
+          waiting: dettato ? [dettato] : [],
+        }}
+      />,
+    );
     expect(
-      screen.getByText(
+      screen.getAllByText(
         /0 of 5 good sessions, 0 of 5 secure \(needs 4\)\. 5 more good sessions to go\./,
-      ),
-    ).toBeTruthy();
+      ).length,
+    ).toBeGreaterThan(0);
     expect(screen.getByText('M, P, L')).toBeTruthy();
-    expect(screen.getByTestId('next-games').textContent).toContain('Il robot parla');
+    expect(screen.getAllByText(/level 1/).length).toBeGreaterThan(0);
+    const opening = screen.getByTestId('next-opening').textContent;
+    expect(opening).toContain('La prima vocale, after 1 more good sessions of Il suono');
+    expect(opening).toContain('Waiting for her letters (a Verifica opens them): Dettato magico');
   });
 
   describe('FrontierCard (S22)', () => {

@@ -47,7 +47,7 @@ async function playAllRight(page: Page): Promise<SessionSeen> {
   return seen;
 }
 
-test('learn → play → check → move on: right answers make the next sessions harder, offline', async ({
+test('learn → play → Sfida → harder: right answers make the next sessions harder, offline', async ({
   page,
   context,
 }) => {
@@ -90,13 +90,12 @@ test('learn → play → check → move on: right answers make the next sessions
   expect(check?.meets).toBe(0);
   await expect(page.getByText(/Sfida superata/)).toBeVisible();
 
-  // Move on: the next step's letters (M P L) are now current, not just one preview.
+  // S22g: a Sfida makes the game harder; new letters come only from her Verifica, so M P L
+  // are still not current letters (at most one preview).
   const plans = await planSessions(page, 'suono-lettera', 10);
-  const current = plans
-    .flat()
-    .filter((r) => r.role === 'current' || r.role === 'meet' || r.role === 'surewin');
+  const current = plans.flat().filter((r) => r.role === 'current' || r.role === 'surewin');
   const mpl = ['sound:m', 'sound:p', 'sound:l'];
-  expect(current.some((r) => mpl.includes(r.itemId))).toBe(true);
+  expect(current.some((r) => mpl.includes(r.itemId))).toBe(false);
 
   // And it is harder than the first session: the vowels she knows well come with 4 letters to
   // choose from and in lower case.
