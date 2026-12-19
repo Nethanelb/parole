@@ -465,13 +465,9 @@ describe('SessionRunner: levels and checks (S18b)', () => {
 
   it('keeps letters she flips in capitals, even at level 3 (S23)', async () => {
     const history = [0, 1, 2, 3].flatMap((i) => [right('banana', i), right('mano', i)]);
-    setup(
-      [round('banana', 'surewin'), round('mano', 'surewin')],
-      history,
-      fakeGame,
-      false,
-      { capitals: new Set(['b', 'd']) },
-    );
+    setup([round('banana', 'surewin'), round('mano', 'surewin')], history, fakeGame, false, {
+      capitals: new Set(['b', 'd']),
+    });
     const main = document.querySelector<HTMLElement>('main.session');
     expect(main?.dataset.level).toBe('3');
     expect(main?.dataset.roundCase).toBe('upper');

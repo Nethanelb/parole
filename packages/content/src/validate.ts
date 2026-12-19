@@ -100,23 +100,16 @@ export function validatePack(pack: LessonPack): ContentError[] {
   pack.relations.contrasts.forEach((c, i) => {
     const at = `relations.contrasts[${i}] "${c.words.join(' / ')}"`;
     if (kinds[c.pair] !== 'voicing') err(at, `"${c.pair}" is not a voicing pair in confusionKinds`);
-    const [a, b] = c.words;
+    const unknown = c.words.filter((w) => !wordIds.has(w));
+    if (unknown.length > 0) err(at, `not pack words: ${unknown.join(', ')} (real words only)`);
+    const textOf = (w: string) => pack.words.find((x) => x.id === w)?.text.toLowerCase() ?? w;
+    const [a, b] = c.words.map(textOf) as [string, string];
     if (a.length !== b.length) err(at, 'the two spellings differ in length');
     else {
       const diff = Array.from(a).flatMap((ch, j) => (ch === b[j] ? [] : [[ch, b[j] as string]]));
       const [d] = diff;
       if (diff.length !== 1 || !d || pairKey(d[0] as string, d[1] as string) !== c.pair)
         err(at, `must differ by one letter of the pair ${c.pair}`);
-    }
-    for (const n of c.nonword) {
-      if (!c.words.includes(n)) err(at, `nonword "${n}" is not one of the two spellings`);
-      if (wordIds.has(n)) err(at, `nonword "${n}" is a pack word`);
-    }
-    if (!c.words.some((w) => wordIds.has(w) && !c.nonword.includes(w)))
-      err(at, 'neither side is a pack word (the answer must be a real word she learns)');
-    for (const w of c.words) {
-      const bad = Array.from(w).filter((ch) => !allowed.has(ch));
-      if (w !== w.toLowerCase() || bad.length > 0) err(at, `"${w}" must be lower-case letters`);
     }
     const key = [...c.words].sort().join('|');
     if (seenContrasts.has(key)) err(at, 'duplicate contrast pair');

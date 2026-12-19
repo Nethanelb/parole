@@ -3,12 +3,14 @@
  * throat vibrates or not) and a mirror swap (b/d, p/q: the same shape flipped) are different
  * profiles, so they are spotted and answered separately, and never counted together.
  *
- * Rules (agreed with the parents, 2026-12-18; the numbers are inferences, kept as constants):
+ * Rules (agreed with the parents, 2026-12-20; the numbers are inferences, kept as constants):
  * - a swap is a wrong first answer that picked the pair's other letter (or, in a spelling, wrote
  *   it in place of the right one); a pair is flagged once she swaps it on `FLAG_DAYS` different
  *   days, only when her class has taught both letters;
- * - the flag clears after `CLEAR_RIGHT` right answers on the pair since the last swap, over at
- *   least `CLEAR_DAYS` days;
+ * - the flag clears when, of the last `CLEAR_OF` rounds testing the pair since it was flagged
+ *   (contrast rounds, Che lettera, b d p q), at least `CLEAR_RIGHT` were right first try, on at
+ *   least `CLEAR_DAYS` days; after that the swap days count again from zero, so the flag comes
+ *   back only if the swap does, on 2 more days;
  * - a flagged voicing pair: each letter alone first (`boost`), then contrast rounds once both
  *   letters are secure, at most one per `CONTRAST_EVERY` scored rounds (1 contrast : ≥ 3 known);
  * - a flagged mirror pair: its letters stay in capitals (B and D aren't mirror images);
@@ -26,9 +28,11 @@ export type ConfusionKind = 'voicing' | 'mirror' | 'other';
 
 /** Swaps on this many different days flag a pair. */
 export const FLAG_DAYS = 2;
-/** Right answers on the pair since the last swap that clear its flag… */
-export const CLEAR_RIGHT = 6;
-/** …spread over at least this many days. */
+/** Of the last this many rounds testing a flagged pair… */
+export const CLEAR_OF = 6;
+/** …this many right first try clear its flag… */
+export const CLEAR_RIGHT = 5;
+/** …when the right ones fall on at least this many days. */
 export const CLEAR_DAYS = 2;
 
 /** The kind of a pair key ("B/P"), from the language's `confusionKinds`. */
@@ -95,32 +99,63 @@ export interface FlagOptions {
 }
 
 /**
- * Rule: the pairs she mixes up now: swaps on ≥ `FLAG_DAYS` days, both letters taught, not yet
- * cleared (`CLEAR_RIGHT` right answers on the pair since the last swap, over ≥ `CLEAR_DAYS`
- * days). Most days first, then the most recent.
+ * Rule: the pairs she mixes up now: swaps on ≥ `FLAG_DAYS` days, both letters taught, not
+ * cleared since (see the module rules). Computed in one pass over her log, oldest first: the
+ * log stays the source of truth. Most days first, then the most recent.
  */
 export function confusionFlags(attempts: readonly Attempt[], opts: FlagOptions): ConfusionFlag[] {
   const { cfg, taught, textOf, timeZone } = opts;
-  const swaps = new Map<string, Attempt[]>();
-  for (const a of attempts) {
-    const key = swapOf(a, cfg, textOf);
-    if (!key || !pairLetters(key).every((l) => taught.has(l))) continue;
-    swaps.set(key, [...(swaps.get(key) ?? []), a]);
+  const byTime = [...attempts].sort((a, b) => a.ts - b.ts);
+  const state = new Map<
+    string,
+    { days: Set<number>; swaps: number; lastTs: number; flagged: boolean; tests: Attempt[] }
+  >();
+  const of = (pair: string) => {
+    let s = state.get(pair);
+    if (!s) {
+      s = { days: new Set(), swaps: 0, lastTs: 0, flagged: false, tests: [] };
+      state.set(pair, s);
+    }
+    return s;
+  };
+  const isTaught = (pair: string) => pairLetters(pair).every((l) => taught.has(l));
+  for (const a of byTime) {
+    const swap = swapOf(a, cfg, textOf);
+    if (swap && isTaught(swap)) {
+      const s = of(swap);
+      s.swaps += 1;
+      s.lastTs = a.ts;
+      s.days.add(dayNumber(a.ts, timeZone));
+      if (!s.flagged && s.days.size >= FLAG_DAYS) {
+        s.flagged = true;
+        s.tests = [];
+        continue;
+      }
+    }
+    // A round testing a flagged pair counts towards clearing it (a swap counts as not right).
+    const tested = a.pair ? state.get(a.pair) : undefined;
+    if (!tested?.flagged) continue;
+    tested.tests = [...tested.tests, a].slice(-CLEAR_OF);
+    const right = tested.tests.filter((t) => t.correctFirstTry);
+    const rightDays = new Set(right.map((t) => dayNumber(t.ts, timeZone))).size;
+    if (tested.tests.length >= CLEAR_OF && right.length >= CLEAR_RIGHT && rightDays >= CLEAR_DAYS)
+      state.set(a.pair as string, {
+        days: new Set(),
+        swaps: 0,
+        lastTs: 0,
+        flagged: false,
+        tests: [],
+      });
   }
   const out: ConfusionFlag[] = [];
-  for (const [pair, list] of swaps) {
-    const days = new Set(list.map((a) => dayNumber(a.ts, timeZone))).size;
-    if (days < FLAG_DAYS) continue;
-    const lastTs = Math.max(...list.map((a) => a.ts));
-    const since = attempts.filter((a) => a.pair === pair && a.ts > lastTs && a.correctFirstTry);
-    const sinceDays = new Set(since.map((a) => dayNumber(a.ts, timeZone))).size;
-    if (since.length >= CLEAR_RIGHT && sinceDays >= CLEAR_DAYS) continue;
+  for (const [pair, s] of state) {
+    if (!s.flagged) continue;
     out.push({
       pair,
       kind: confusionKind(pair, cfg) as ConfusionKind,
-      days,
-      swaps: list.length,
-      lastTs,
+      days: s.days.size,
+      swaps: s.swaps,
+      lastTs: s.lastTs,
     });
   }
   return out.sort((a, b) => b.days - a.days || b.lastTs - a.lastTs);

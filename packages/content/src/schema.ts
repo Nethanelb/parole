@@ -36,18 +36,16 @@ export const relationsSchema = z.object({
   /** `wrong` is a misspelling shown next to the correct word, not a word id. */
   doubles: z.array(z.object({ correct: id, wrong: z.string().min(1), emoji: z.string() })),
   /**
-   * Contrast pairs for a voicing pair (S23): two spellings one letter apart (pera / bera), for
-   * Quale parola's contrast rounds. A side is a pack word id, or else a contrast form with its
-   * own clips (`it/form/<text>/…`). `nonword` sides are never a word to learn: never the
-   * answer, never in the album. At least one side is a pack word, which is the answer.
+   * Contrast pairs for a voicing pair (S23): two pack words one letter of the pair apart
+   * (topo / dopo), for Quale parola's contrast rounds. Real words only (parents, 2026-12-20):
+   * both sides are pack word ids, so both have clips and either can be the answer.
    */
   contrasts: z
     .array(
       z.object({
         /** core's `pairKey`, e.g. "B/P". */
         pair: z.string().regex(/^\p{Lu}\/\p{Lu}$/u),
-        words: z.tuple([z.string().min(1), z.string().min(1)]),
-        nonword: z.array(z.string().min(1)).default([]),
+        words: z.tuple([id, id]),
       }),
     )
     .default([]),

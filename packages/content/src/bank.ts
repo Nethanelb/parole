@@ -24,15 +24,12 @@ export function bankSample<W extends Pick<Word, 'tags'>>(
 }
 
 /**
- * An end-to-end pack (`bankSample` of the words): contrast pairs (S23) whose pack word was left
- * out are dropped too, or that word would be taken for a contrast form with no clip.
+ * An end-to-end pack: `bankSample` of the words, plus every word of a contrast pair (S23: they
+ * are bank words, and contrast rounds need both sides with their clips).
  */
 export function samplePack(full: LessonPack, every = E2E_BANK_EVERY): LessonPack {
-  const words = bankSample(full.words, every);
-  const all = new Set(full.words.map((w) => w.id));
-  const kept = new Set(words.map((w) => w.id));
-  const contrasts = full.relations.contrasts.filter((c) =>
-    c.words.every((w) => kept.has(w) || !all.has(w)),
-  );
-  return { ...full, words, relations: { ...full.relations, contrasts } };
+  const contrast = new Set(full.relations.contrasts.flatMap((c) => c.words));
+  const sampled = new Set(bankSample(full.words, every).map((w) => w.id));
+  const words = full.words.filter((w) => sampled.has(w.id) || contrast.has(w.id));
+  return { ...full, words };
 }

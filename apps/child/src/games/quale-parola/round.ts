@@ -52,14 +52,14 @@ export function eligible(items: readonly PackWord[], pack: LessonPack = italianP
  */
 /**
  * Contrast answers (S23): pack words that answer a contrast pair of one of `pairs` (flagged
- * voicing pairs), each with its pair. A nonword is never an answer.
+ * voicing pairs), each with its pair. Both sides are real words, so either can be the answer.
  */
 export function contrastAnswers(pack: LessonPack, pairs: readonly string[]): Map<string, string> {
   const words = new Set(pack.words.map((w) => w.id));
   const out = new Map<string, string>();
   for (const c of pack.relations.contrasts)
-    if (pairs.includes(c.pair))
-      for (const w of c.words) if (words.has(w) && !c.nonword.includes(w)) out.set(w, c.pair);
+    if (pairs.includes(c.pair) && c.words.every((w) => words.has(w)))
+      for (const w of c.words) out.set(w, c.pair);
   return out;
 }
 
@@ -67,8 +67,8 @@ export function contrastAnswers(pack: LessonPack, pairs: readonly string[]): Map
 export const THROAT_CUE = '🖐️';
 
 /**
- * A contrast round (S23): she hears the word and picks it from its contrast spelling (pera /
- * bera), both written, no pictures, so the letters are what she looks at. After a miss: both
+ * A contrast round (S23): she hears the word and picks it from its contrast word (topo /
+ * dopo), both written, no pictures, so the letters are what she looks at. After a miss: both
  * spellings slowly, then the throat cue. Undefined when the word has no contrast for `pair`.
  */
 export function buildContrastRound(
@@ -80,18 +80,11 @@ export function buildContrastRound(
     .filter((c) => c.pair === pair && c.words.includes(item.id))
     .map((c) => c.words.find((w) => w !== item.id) as string);
   const [otherId] = shuffle(rng, others);
-  if (!otherId) return undefined;
   const other = pack.words.find((w) => w.id === otherId);
-  const otherText = other?.text ?? otherId;
-  const slowOf = (id: string) =>
-    id === item.id
-      ? clip.word(id, 'slow')
-      : other
-        ? clip.word(other.id, 'slow')
-        : clip.form(id, 'slow');
+  if (!other) return undefined;
   const choices = shuffle(rng, [
     { id: item.id, emoji: '', label: item.text },
-    { id: otherId, emoji: '', label: otherText },
+    { id: other.id, emoji: '', label: other.text },
   ]);
   const [a, b] = choices as [PictureChoice, PictureChoice];
   return {
@@ -101,7 +94,7 @@ export function buildContrastRound(
     hintKey: 'games.quale-parola.contrastHint',
     hintParams: { a: a.label, b: b.label },
     hintShow: { emoji: THROAT_CUE, text: `${a.label} · ${b.label}` },
-    hintClipIds: [slowOf(a.id), slowOf(b.id), clip.ui('gola-vibra')],
+    hintClipIds: [clip.word(a.id, 'slow'), clip.word(b.id, 'slow'), clip.ui('gola-vibra')],
     revealText: item.text,
     choices,
     picture: false,

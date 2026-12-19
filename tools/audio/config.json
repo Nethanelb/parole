@@ -6,8 +6,7 @@
   "kindVoice": {
     "word": "it-IT-PalmiraNeural",
     "sentence": "it-IT-PalmiraNeural",
-    "syllable": "it-IT-PalmiraNeural",
-    "form": "it-IT-PalmiraNeural"
+    "syllable": "it-IT-PalmiraNeural"
   },
   "altVoices": ["it-IT-IsabellaNeural"],
   "altVoiceKinds": ["word", "sentence"],

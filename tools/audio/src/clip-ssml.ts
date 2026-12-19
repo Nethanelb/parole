@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { isBankWord, italianIpa, type LessonPack } from '@parole/content';
-import { contrastForms, requiredClips, UI_CLIP_KEYS, type UiClipKey } from '@parole/core';
+import { requiredClips, UI_CLIP_KEYS, type UiClipKey } from '@parole/core';
 import { z } from 'zod';
 import type { ClipKind } from './config';
 import { UI_PHRASES } from './phrases';
@@ -183,15 +183,6 @@ export function clipSource(
       ssml = word(text, 100, locale);
       label = `${text} (syllable)`;
       break;
-    case 'form': {
-      // A contrast spelling (S23): "bera", "vino". Said like a word; it is never a word to learn.
-      text = key ?? fail('no form');
-      if (!contrastForms(pack).includes(text)) return fail('no such contrast form');
-      rate = variant === 'slow' ? 70 : variant === 'normal' ? 100 : fail('unknown form variant');
-      ssml = word(text, rate, locale);
-      label = variant === 'slow' ? `${text} (contrast form, slow)` : `${text} (contrast form)`;
-      break;
-    }
     case 'sentence': {
       const s = pack.sentences.find((x) => x.id === key) ?? fail('no such sentence');
       text = s.text;

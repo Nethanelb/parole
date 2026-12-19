@@ -94,15 +94,6 @@ export function clipStageOrders(pack: LessonPack): Map<string, number> {
   for (const s of openSyllables(pack.letters, pack.language))
     need(c.syllable(s.text), stageOf(computeStage({ text: s.text }, pack.curriculum, pack.lang)));
   for (const s of pack.sentences) need(c.sentence(s.id), stageOf(s.stage));
-  // A contrast spelling (S23) is needed with its pair's real word.
-  const words = new Map(pack.words.map((w) => [w.id, w]));
-  for (const ct of pack.relations.contrasts) {
-    const o = Math.min(
-      ...ct.words.map((id) => (words.has(id) ? stageOf(words.get(id)?.stage) : last)),
-    );
-    for (const f of ct.words.filter((id) => !words.has(id)))
-      for (const v of ['normal', 'slow'] as const) need(c.form(f, v), o);
-  }
   for (const k of UI_CLIP_KEYS) need(c.ui(k), 0);
   return out;
 }

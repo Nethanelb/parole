@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addAttempts, expectNoRed, setSetting, startOffline } from '../helpers';
+import { addAttempts, expectNoRed, playSession, setSetting, startOffline } from '../helpers';
 
 const DAY = 86_400_000;
 
@@ -52,43 +52,22 @@ test('a P/B swap on 2 days brings a contrast round with the throat cue, in airpl
   await addAttempts(page, [swap(3), swap(2), ...secure]);
   await page.reload();
 
-  await page.getByRole('button', { name: /Quale parola\?/ }).click();
-  const main = page.locator('main.session');
-  await expect(main).toBeVisible();
   let contrasts = 0;
-  for (let guard = 0; guard < 30; guard++) {
-    if ((await main.getAttribute('data-phase')) === 'end') break;
-    const round = (await main.getAttribute('data-round')) ?? '';
-    const howTo = page.locator('.howto');
-    const meet = page.getByRole('button', { name: /Ho capito/ });
-    if (await howTo.isVisible()) {
-      await page.locator('.howto-go .p-option').click();
-      await expect(howTo).toBeHidden();
-      continue;
+  await playSession(page, /Quale parola\?/, async (correctId) => {
+    const contrast = page.locator('.game-quale-parola[data-contrast="B/P"]');
+    if (await contrast.isVisible()) {
+      contrasts += 1;
+      // Both real words are written (pere / bere); no pictures.
+      await expect(contrast.locator('.p-option')).toHaveCount(2);
+      await expect(contrast.locator('img')).toHaveCount(0);
+      await contrast.locator(`.p-option:not([aria-label="${correctId}"])`).click();
+      // The hint: the hand on the throat and the two words, no sentence to read.
+      await expect(page.locator('.hint')).toContainText('🖐️');
+      await expect(page.locator('.hint')).toContainText('·');
+      await expectNoRed(page);
     }
-    if (await meet.isVisible()) await meet.click();
-    else {
-      const correctId = (await page.locator('.game-stage').getAttribute('data-answer')) ?? '';
-      const contrast = page.locator('.game-quale-parola[data-contrast="B/P"]');
-      if (await contrast.isVisible()) {
-        contrasts += 1;
-        // Both spellings are written; no pictures.
-        await expect(contrast.locator('.p-option')).toHaveCount(2);
-        await contrast.locator(`.p-option:not([aria-label="${correctId}"])`).click();
-        // The hint: the hand on the throat and the two spellings, no sentence to read.
-        await expect(page.locator('.hint')).toContainText('🖐️');
-        await expect(page.locator('.hint')).toContainText('·');
-        await expectNoRed(page);
-      }
-      await page.locator(`.game-stage .p-option[aria-label="${correctId}"]`).click();
-      await expect(page.locator('.reveal')).toBeVisible();
-    }
-    await page.waitForFunction((r) => {
-      const m = document.querySelector<HTMLElement>('main.session');
-      return !!m && (m.dataset.round !== r || m.dataset.phase === 'end');
-    }, round);
-  }
-  await expect(page.getByRole('heading', { name: 'Bravissima!' })).toBeVisible();
+    await page.locator(`.game-stage .p-option[aria-label="${correctId}"]`).click();
+  });
   // 1 contrast round to at least 3 known ones.
   expect(contrasts).toBe(1);
 });

@@ -1,4 +1,4 @@
-import { bankSample, loadLanguage, type Word } from '@parole/content';
+import { loadLanguage, samplePack, type Word } from '@parole/content';
 import { buildSession, type CurriculumPosition, createRng, emptyProgress } from '@parole/core';
 import { describe, expect, it } from 'vitest';
 import type { NotebookWord } from './db';
@@ -39,7 +39,7 @@ function word(id: string, over: Partial<NotebookWord> = {}): NotebookWord {
 
 describe('getActivePack', () => {
   // Tests run in Vite's test mode: the base pack holds a sample of the word bank (S22b).
-  const baseWords = () => bankSample(loadLanguage('it').words);
+  const baseWords = () => samplePack(loadLanguage('it')).words;
 
   it('is the base pack when there are no notebook words', async () => {
     const pack = await getActivePack(dbOnce());

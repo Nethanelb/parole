@@ -35,23 +35,20 @@
     ["gallina", "regina"]
   ],
   "contrasts": [
-    { "pair": "B/P", "words": ["pera", "bera"], "nonword": ["bera"] },
     { "pair": "B/P", "words": ["palla", "balla"] },
-    { "pair": "B/P", "words": ["pipa", "bipa"], "nonword": ["bipa"] },
-    { "pair": "B/P", "words": ["banana", "panana"], "nonword": ["panana"] },
-    { "pair": "D/T", "words": ["topo", "dopo"] },
-    { "pair": "D/T", "words": ["tana", "dana"], "nonword": ["dana"] },
-    { "pair": "D/T", "words": ["dado", "tado"], "nonword": ["tado"] },
-    { "pair": "D/T", "words": ["dito", "tito"], "nonword": ["tito"] },
-    { "pair": "F/V", "words": ["fino", "vino"] },
-    { "pair": "F/V", "words": ["fata", "vata"], "nonword": ["vata"] },
-    { "pair": "F/V", "words": ["vela", "fela"], "nonword": ["fela"] },
-    { "pair": "F/V", "words": ["vaso", "faso"], "nonword": ["faso"] },
+    { "pair": "B/P", "words": ["pere", "bere"] },
+    { "pair": "B/P", "words": ["puoi", "buoi"] },
     { "pair": "C/G", "words": ["cara", "gara"] },
-    { "pair": "C/G", "words": ["casa", "gasa"], "nonword": ["gasa"] },
-    { "pair": "C/G", "words": ["gufo", "cufo"], "nonword": ["cufo"] },
-    { "pair": "C/G", "words": ["gola", "cola"] },
-    { "pair": "C/G", "words": ["gatto", "catto"], "nonword": ["catto"] }
+    { "pair": "C/G", "words": ["care", "gare"] },
+    { "pair": "D/T", "words": ["topo", "dopo"] },
+    { "pair": "D/T", "words": ["moto", "modo"] },
+    { "pair": "D/T", "words": ["tono", "dono"] },
+    { "pair": "D/T", "words": ["tue", "due"] },
+    { "pair": "D/T", "words": ["ti", "di"] },
+    { "pair": "F/V", "words": ["foto", "voto"] },
+    { "pair": "F/V", "words": ["fai", "vai"] },
+    { "pair": "F/V", "words": ["fa", "va"] },
+    { "pair": "F/V", "words": ["foglio", "voglio"] }
   ],
   "doubles": [
     {

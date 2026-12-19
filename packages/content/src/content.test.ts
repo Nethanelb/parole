@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { samplePack } from './bank';
 import { loadLanguage } from './load';
 import { type LessonPack, languageCodeSchema, lessonPackSchema } from './schema';
 import { validatePack } from './validate';
@@ -125,26 +126,24 @@ describe('validatePack catches broken content', () => {
     const pack = loadLanguage('it');
     expect(pack.language.confusionKinds['B/P']).toBe('voicing');
     expect(pack.language.confusionKinds['B/D']).toBe('mirror');
-    // Every voicing pair has contrast pairs, and the answer side is a real pack word.
+    // Every voicing pair has real-word contrast pairs (C/G has only 2 in the bank).
     for (const pair of ['B/P', 'D/T', 'F/V', 'C/G'])
-      expect(pack.relations.contrasts.filter((c) => c.pair === pair).length).toBeGreaterThan(2);
+      expect(pack.relations.contrasts.filter((c) => c.pair === pair).length).toBeGreaterThan(1);
   });
 
   it('bad contrast pairs and pair kinds', () => {
     const p = fixture();
     p.language.confusionKinds = { 'B/P': 'voicing', 'N/M': 'other', 'M/N': 'other' };
     p.relations.contrasts.push(
-      { pair: 'B/P', words: ['mano', 'bano'], nonword: ['bano'] },
-      { pair: 'M/N', words: ['mano', 'nano'], nonword: [] },
-      { pair: 'B/P', words: ['pipo', 'bipo'], nonword: [] },
-      { pair: 'B/P', words: ['mano', 'mana'], nonword: ['mano'] },
+      { pair: 'B/P', words: ['mano', 'luna'] },
+      { pair: 'M/N', words: ['mano', 'mano'] },
+      { pair: 'B/P', words: ['pipo', 'bipo'] },
     );
     const all = messages(p).join('\n');
     expect(all).toMatch(/confusionKinds "N\/M": write it "M\/N"/);
-    expect(all).toMatch(/"mano \/ bano": must differ by one letter of the pair B\/P/);
-    expect(all).toMatch(/"mano \/ nano": "M\/N" is not a voicing pair/);
-    expect(all).toMatch(/"pipo \/ bipo": neither side is a pack word/);
-    expect(all).toMatch(/"mano \/ mana": nonword "mano" is a pack word/);
+    expect(all).toMatch(/"mano \/ luna": must differ by one letter of the pair B\/P/);
+    expect(all).toMatch(/"mano \/ mano": "M\/N" is not a voicing pair/);
+    expect(all).toMatch(/"pipo \/ bipo": not pack words: pipo, bipo \(real words only\)/);
   });
 
   it('unresolved sentence word ids', () => {
@@ -230,5 +229,16 @@ describe('validatePack catches broken content', () => {
     const raw = structuredClone(loadLanguage('it')) as unknown as { words: { source: string }[] };
     if (raw.words[0]) raw.words[0].source = 'internet';
     expect(lessonPackSchema.safeParse(raw).success).toBe(false);
+  });
+});
+
+describe('samplePack (e2e builds)', () => {
+  it('keeps every contrast word (S23), so contrast rounds have both sides', () => {
+    const full = loadLanguage('it');
+    const sample = samplePack(full);
+    const ids = new Set(sample.words.map((w) => w.id));
+    expect(sample.words.length).toBeLessThan(full.words.length / 2);
+    for (const c of full.relations.contrasts)
+      for (const w of c.words) expect(ids.has(w)).toBe(true);
   });
 });

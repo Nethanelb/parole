@@ -67,29 +67,34 @@ describe('levels (S18b)', () => {
 });
 
 describe('quale-parola contrast rounds (S23)', () => {
-  it('only real pack words are answers; nonwords never', () => {
+  it('both words of a flagged pair are answers, only for that pair', () => {
     const answers = contrastAnswers(pack, ['B/P']);
-    expect(answers.get('pera')).toBe('B/P');
     expect(answers.get('palla')).toBe('B/P');
     expect(answers.get('balla')).toBe('B/P');
-    expect(answers.has('bera')).toBe(false);
-    expect(contrastAnswers(pack, ['D/T']).has('pera')).toBe(false);
+    expect(answers.has('topo')).toBe(false);
+    expect(contrastAnswers(pack, ['D/T']).get('topo')).toBe('D/T');
   });
 
-  it('both spellings written, no pictures, the pair recorded, the throat cue after a miss', () => {
-    const round = buildRound(word('pera'), { pack, rng: createRng(1), contrast: 'B/P' });
-    expect(round.choices.map((c) => c.label).sort()).toEqual(['bera', 'pera']);
+  it('every contrast word is a real pack word with clips (no nonwords)', () => {
+    const ids = new Set(pack.words.map((w) => w.id));
+    for (const c of pack.relations.contrasts)
+      for (const w of c.words) expect(ids.has(w)).toBe(true);
+  });
+
+  it('both words written, no pictures, the pair recorded, the throat cue after a miss', () => {
+    const round = buildRound(word('palla'), { pack, rng: createRng(1), contrast: 'B/P' });
+    expect(round.choices.map((c) => c.label).sort()).toEqual(['balla', 'palla']);
     expect(round.choices.every((c) => c.emoji === '')).toBe(true);
     expect(round.picture).toBe(false);
     expect(round.pair).toBe('B/P');
-    expect(round.correctId).toBe('pera');
+    expect(round.correctId).toBe('palla');
     expect(round.hintShow?.emoji).toBe(THROAT_CUE);
-    expect(round.hintClipIds).toContain('it/form/bera/slow');
-    expect(round.hintClipIds).toContain('it/word/pera/slow');
+    expect(round.hintClipIds).toContain('it/word/balla/slow');
+    expect(round.hintClipIds).toContain('it/word/palla/slow');
     expect(round.hintClipIds?.at(-1)).toBe('it/ui/gola-vibra');
   });
 
-  it('two real words: the other is a pack word with its own clips', () => {
+  it('the other word plays its own clips', () => {
     const round = buildRound(word('topo'), { pack, rng: createRng(2), contrast: 'D/T' });
     expect(round.choices.map((c) => c.id).sort()).toEqual(['dopo', 'topo']);
     expect(round.hintClipIds).toContain('it/word/dopo/slow');

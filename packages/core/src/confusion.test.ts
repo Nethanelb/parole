@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CLEAR_OF,
   CLEAR_RIGHT,
   type ConfusionFlag,
   confusionFlags,
@@ -103,14 +104,36 @@ describe('rule: a pair is flagged after swaps on 2 different days', () => {
     expect(out.map((f) => [f.pair, f.kind])).toEqual([['B/D', 'mirror']]);
   });
 
-  it(`clears after ${CLEAR_RIGHT} right answers since the last swap, over 2 days`, () => {
+  it(`clears at ${CLEAR_RIGHT} of the last ${CLEAR_OF} right first try, on 2 days`, () => {
     const swaps = [pbSwap(0), pbSwap(1)];
-    const sameDay = Array.from({ length: CLEAR_RIGHT }, (_, i) => pbRight(2, i));
+    const sameDay = Array.from({ length: CLEAR_OF }, (_, i) => pbRight(2, i));
     expect(flags([...swaps, ...sameDay])).toHaveLength(1);
-    const twoDays = Array.from({ length: CLEAR_RIGHT }, (_, i) => pbRight(2 + (i % 2), i));
+    const twoDays = Array.from({ length: CLEAR_OF }, (_, i) => pbRight(2 + (i % 2), i));
     expect(flags([...swaps, ...twoDays])).toEqual([]);
-    // A new swap after that starts the count again.
-    expect(flags([...swaps, ...twoDays, pbSwap(5)])).toHaveLength(1);
+    // One slip in the 6 still clears; two don't.
+    const oneSlip = [...twoDays.slice(0, 5), pbSwap(3, 9)];
+    expect(flags([...swaps, ...oneSlip])).toEqual([]);
+    const twoSlips = [...twoDays.slice(0, 4), pbSwap(3, 8), pbSwap(3, 9)];
+    expect(flags([...swaps, ...twoSlips])).toHaveLength(1);
+  });
+
+  it('after clearing, it comes back only with swaps on 2 more days', () => {
+    const cleared = [
+      pbSwap(0),
+      pbSwap(1),
+      ...Array.from({ length: CLEAR_OF }, (_, i) => pbRight(2 + (i % 2), i)),
+    ];
+    expect(flags([...cleared, pbSwap(5)])).toEqual([]);
+    expect(flags([...cleared, pbSwap(5), pbSwap(6)])).toMatchObject([{ pair: 'B/P', days: 2 }]);
+  });
+
+  it('reads the log in time order, whatever order it comes in', () => {
+    const log = [
+      pbSwap(0),
+      pbSwap(1),
+      ...Array.from({ length: 6 }, (_, i) => pbRight(2 + (i % 2), i)),
+    ];
+    expect(flags([...log].reverse())).toEqual([]);
   });
 });
 
