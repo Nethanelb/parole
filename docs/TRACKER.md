@@ -301,7 +301,8 @@ Outlined in [sessions/LATER.md](sessions/LATER.md) (S35–S39). Split into detai
 - No Vitest coverage provider is installed (`@vitest/coverage-v8`); add one if we want coverage numbers in CI.
 
 ## Waiting on the parents (not code)
-- [ ] After the S23 deploy: tap "Aggiorna". Nothing changes until she swaps a pair on 2 days; then check "How she is learning" → "Sounds she mixes up" / "Letters she flips". Listen to the throat cue on https://claude.ai/artifact/Ldt4NzmBNdRtmqx8fiVyns (private) and paste the result to Claude
+- [ ] After the S23 deploy: tap "Aggiorna". Nothing changes until she swaps a pair on 2 days; then check "How she is learning" → "Sounds she mixes up" / "Letters she flips"
+- [x] Listen to the throat cue `it/ui/gola-vibra` (2026-12-20: ok, marked `ok` in the manifest)
 - [ ] After the S22g deploy: tap "Aggiorna". Games she hasn't done well yet close and come back one at a time (each with its demo); her own step starts where she plays now. Do a **🎯 Verifica** with her (home, or "Per mamma e papà" → 🎯 Verifica → Start), then check the score in the card. Try **La prima vocale**. Listen to the 5 new clips (`pnpm audio:review`: `it/ui/ok-avanti`, `quale-vocale`, `verifica-via`, `verifica-adesivo`, `ora-prima-vocale`)
 - [ ] Confirm: in the Verifica, consonant letters are said by their syllables ("ma me mi mo mu" for M), as in Il suono della lettera; say if a parent should say the letter instead
 - [ ] After the S22f deploy: tap "Aggiorna"; open a game she hasn't played for a week (the demo plays), tap ❓ in a game, and listen to the 13 new "Ora giochiamo a …" clips (`pnpm audio:review`, `it/ui/ora-*`). (since S22g Fai rima opens in its turn, one game at a time)
