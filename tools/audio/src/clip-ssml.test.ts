@@ -92,6 +92,8 @@ describe('clipSource', () => {
   it('says syllables, sentences and UI phrases', () => {
     expect(clipSource(clip.syllable('ma'), pack).ssml).toBe('<speak xml:lang="it-IT">ma</speak>');
     expect(clipSource(clip.sentence('s001'), pack).ssml).toContain('<s>La rana salta</s>');
+    // S25: the false variant of Vero o falso?
+    expect(clipSource(clip.sentence('s001', 'falso'), pack).ssml).toContain('<s>La foca salta</s>');
     expect(clipSource(clip.ui('riprova'), pack)).toMatchObject({ kind: 'ui', label: 'Riprova.' });
   });
 

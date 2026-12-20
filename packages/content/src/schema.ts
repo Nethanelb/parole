@@ -60,6 +60,11 @@ export const sentenceSchema = z.object({
   wordIds: z.array(id),
   /** Stage where every word of the sentence is readable; `pnpm content:stages` computes it. */
   stage: z.string().nullable(),
+  /**
+   * S25 (Vero o falso?): the same sentence with the pictured word changed ("Il lupo è sul
+   * pino" for 🐭), readable no later than the sentence. Its clip is `sentence/<id>/falso`.
+   */
+  false: z.object({ text: z.string().min(1), wordIds: z.array(id) }).optional(),
 });
 export type Sentence = z.infer<typeof sentenceSchema>;
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { samplePack } from './bank';
 import { loadLanguage } from './load';
 import { type LessonPack, languageCodeSchema, lessonPackSchema } from './schema';
+import { falseSwap } from './true-false';
 import { validatePack } from './validate';
 
 /** A fresh deep copy of the Italian base pack, safe to break. */
@@ -49,7 +50,7 @@ describe('base pack (it)', () => {
     expect(pack.relations.minimalPairs).toHaveLength(16);
     expect(pack.relations.rhymeGroups).toHaveLength(15);
     expect(pack.relations.doubles).toHaveLength(16);
-    expect(pack.sentences).toHaveLength(23);
+    expect(pack.sentences).toHaveLength(31);
     expect(pack.curriculum.map((s) => s.id)).toEqual([
       'vowels',
       'm-p-l',
@@ -214,6 +215,32 @@ describe('validatePack catches broken content', () => {
     const all = messages(p).join('\n');
     expect(all).toMatch(/word "gatto" \(stage "doubles"\) comes after the sentence's stage/);
     expect(all).toMatch(/should be "doubles"/);
+  });
+
+  it('S25: every sentence has a false variant that changes the pictured word', () => {
+    for (const s of loadLanguage('it').sentences) expect(falseSwap(s), s.id).toBeDefined();
+  });
+
+  it('S25: a false variant must change exactly one word, the pictured one', () => {
+    const p = fixture();
+    const s = p.sentences.find((x) => x.id === 's013'); // 🐭 Il topo vede la luna
+    if (!s?.false) throw new Error('no s013');
+    s.false = { text: 'Il lupo vede la lana', wordIds: ['lupo', 'lana'] };
+    expect(messages(p).join('\n')).toMatch(/s013"\.false: must differ .* exactly one word/);
+    s.false = { text: 'Il topo vede la lana', wordIds: ['topo', 'lana'] };
+    expect(messages(p).join('\n')).toMatch(/changes "luna", which is not the word the picture/);
+    s.false = { text: 'Il lupo vede la luna', wordIds: ['luna'] };
+    expect(messages(p).join('\n')).toMatch(/"lupo" must be a bank word listed in its wordIds/);
+  });
+
+  it('S25: a false variant readable only later than its sentence', () => {
+    const p = fixture();
+    const s = p.sentences.find((x) => x.id === 's013');
+    if (!s?.false) throw new Error('no s013');
+    s.false = { text: 'Il gatto vede la luna', wordIds: ['gatto', 'luna'] };
+    const all = messages(p).join('\n');
+    expect(all).toMatch(/s013"\.false: is readable only at "doubles"/);
+    expect(all).toMatch(/s013"\.false: word "gatto" \(stage "doubles"\) comes after/);
   });
 
   it('a stage with too few words or sentences', () => {

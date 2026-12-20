@@ -9,6 +9,7 @@ export const PARENT_SKILLS = [
   'rhyme',
   'syllable-count',
   'blending',
+  'segmenting',
   'letter-confusion',
   'mirror-letters',
   'syllable-reading',
@@ -16,6 +17,7 @@ export const PARENT_SKILLS = [
   'dictation',
   'double-letters',
   'reading',
+  'sentence-reading',
   'word-boundaries',
 ] as const satisfies readonly SkillId[];
 

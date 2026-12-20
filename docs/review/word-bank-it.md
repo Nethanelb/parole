@@ -34,6 +34,13 @@ Teaches: M, P, L
 | maiale | ma-ia-le | 🐷 | no |
 | piuma | piu-ma | 🪶 | no |
 
+Sentences:
+
+- 🍎 Papà ama la mela (false: Papà ama la piuma)
+- 🐷 Il maiale ama il miele (false: Il lupo ama il miele)
+- 🦙 Il lama ama la mela (false: Il lupo ama la mela)
+- 🐺 Il lupo è lì (false: Il maiale è lì)
+
 ## 3. S, T, N (`s-t-n`)
 
 Units: S · T · N
@@ -60,6 +67,13 @@ Teaches: S, T, N
 | limone | li-mo-ne | 🍋 | no |
 | matita | ma-ti-ta | ✏️ | no |
 | panino | pa-ni-no | 🥪 | no |
+
+Sentences:
+
+- 🐭 Il topo è sul pino (false: Il lupo è sul pino)
+- 🌙 Io amo la luna (false: Io amo la lana)
+- 🍞 Il topo ama il pane (false: Il topo ama il pino)
+- 🍈 Nina ama il melone (false: Nina ama il limone)
 
 ## 4. R, D, F, V, B (`r-d-f-v-b`)
 
@@ -97,8 +111,8 @@ Teaches: R, D, F, V, B
 
 Sentences:
 
-- 🌸 Io vedo un fiore
-- 🐭 Il topo vede la luna
+- 🌸 Io vedo un fiore (false: Io vedo un topo)
+- 🐭 Il topo vede la luna (false: Il lupo vede la luna)
 
 ## 5. C e G dure: CA CO CU, GA GO GU (`c-g-hard`)
 
@@ -125,8 +139,8 @@ Teaches: C, G, ca, co, cu, ga, go, gu
 
 Sentences:
 
-- 🦉 Il gufo è sul ramo
-- 🦭 La foca nuota
+- 🦉 Il gufo è sul ramo (false: Il topo è sul ramo)
+- 🦭 La foca nuota (false: La pecora nuota)
 
 ## 6. C e G dolci: CE CI, GE GI (`c-g-soft`)
 
@@ -150,8 +164,8 @@ Teaches: ce, ci, ge, gi, cia, cio, ciu, cie, gia, gio, giu, gie
 
 Sentences:
 
-- 🍦 Il gelato è buono
-- 🍒 La regina ama le ciliegie
+- 🍦 Il gelato è buono (false: Il sapone è buono)
+- 🍒 La regina ama le ciliegie (false: La regina ama le mele)
 
 ## 7. CHE CHI, GHE GHI (`ch-gh`)
 
@@ -175,8 +189,8 @@ Teaches: H, che, chi, ghe, ghi
 
 Sentences:
 
-- 🔑 La chiave è sul tavolo
-- 🌲 Il ghiro è sul pino
+- 🔑 La chiave è sul tavolo (false: La mela è sul tavolo)
+- 🌲 Il ghiro è sul pino (false: Il ghiro è sul vaso)
 
 ## 8. Z e QU (`z-q`)
 
@@ -199,8 +213,8 @@ Teaches: Z, Q, qu
 
 Sentences:
 
-- 🦅 L’aquila vola sul lago
-- 🧪 Lo zio ha una pozione
+- 🦅 L’aquila vola sul lago (false: L’ape vola sul lago)
+- 🧪 Lo zio ha una pozione (false: Lo zio ha una mela)
 
 ## 9. Doppie: palla, gatto (`doubles`)
 
@@ -229,11 +243,11 @@ Teaches: double
 
 Sentences:
 
-- ☀️ Il sole è giallo
-- 🍎 Mamma ha una mela
-- 🐶 Il cane corre
-- 👒 Papà ha un cappello
-- 🌹 Ho una rosa rossa
+- ☀️ Il sole è giallo (false: Il topo è giallo)
+- 🍎 Mamma ha una mela (false: Mamma ha una pera)
+- 🐶 Il cane corre (false: Il gatto corre)
+- 👒 Papà ha un cappello (false: Papà ha un limone)
+- 🌹 Ho una rosa rossa (false: Ho una mela rossa)
 
 ## 10. GN, GLI, SCE SCI (`gn-gl-sc`)
 
@@ -257,8 +271,8 @@ Teaches: gn, gli, sce, sci
 
 Sentences:
 
-- 🕷️ Il ragno è nel bagno
-- 🐟 Il pesce è nel lago
+- 🕷️ Il ragno è nel bagno (false: Il gatto è nel bagno)
+- 🐟 Il pesce è nel lago (false: Il cane è nel lago)
 
 ## 11. Gruppi di consonanti: BR, TR, ST, NT… (`clusters`)
 
@@ -294,12 +308,12 @@ Teaches: inverse, cluster
 
 Sentences:
 
-- 🐸 La rana salta
-- 🐱 Il gatto dorme
-- 🌙 La luna è bianca
-- 🛶 La barca va sul mare
-- 🐭 Il topo mangia il pane
-- 🏠 La casa è grande
+- 🐸 La rana salta (false: La foca salta)
+- 🐱 Il gatto dorme (false: Il cane dorme)
+- 🌙 La luna è bianca (false: La rana è bianca)
+- 🛶 La barca va sul mare (false: La moto va sul mare)
+- 🐭 Il topo mangia il pane (false: Il gatto mangia il pane)
+- 🏠 La casa è grande (false: La mela è grande)
 
 ## 12. Frasi brevi (`sentences`)
 

@@ -93,7 +93,11 @@ export function clipStageOrders(pack: LessonPack): Map<string, number> {
   }
   for (const s of openSyllables(pack.letters, pack.language))
     need(c.syllable(s.text), stageOf(computeStage({ text: s.text }, pack.curriculum, pack.lang)));
-  for (const s of pack.sentences) need(c.sentence(s.id), stageOf(s.stage));
+  for (const s of pack.sentences) {
+    need(c.sentence(s.id), stageOf(s.stage));
+    // S25: the false variant (Vero o falso?) is readable at the sentence's stage.
+    if (s.false) need(c.sentence(s.id, 'falso'), stageOf(s.stage));
+  }
   for (const k of UI_CLIP_KEYS) need(c.ui(k), 0);
   return out;
 }

@@ -25,9 +25,9 @@ describe('registry', () => {
     expect(GAMES.every((g) => curriculum.some((s) => s.id === g.minStage))).toBe(true);
   });
 
-  it('has 14 real games: listening games at any step, reading games by her letters', () => {
+  it('has 16 real games: listening games at any step, reading games by her letters', () => {
     const real = GAMES.filter((g) => g.id !== 'demo');
-    expect(real).toHaveLength(14);
+    expect(real).toHaveLength(16);
     const ids = (track: (typeof TRACKS)[number], stage: string) =>
       gamesForTrack(track, at(stage), base, real).map((g) => g.id);
     // S22g: listening games never wait for her letters.
@@ -47,10 +47,13 @@ describe('registry', () => {
     expect(ids('sillabe', 'm-p-l')).toEqual(['treno-sillabe', 'costruisci-parola']);
     // M/N needs N, which comes at s-t-n.
     expect(ids('lettere', 'm-p-l')).toEqual(['prima-vocale', 'suono-lettera']);
-    expect(ids('parole', 'm-p-l')).toEqual(['dettato']);
-    expect(ids('parole', 'doubles')).toEqual(['dettato', 'una-o-due']);
-    expect(ids('frasi', 'r-d-f-v-b')).toEqual([]);
-    expect(ids('frasi', 'c-g-hard')).toEqual(['leggi-trova', 'separa-parole']);
+    expect(ids('parole', 'm-p-l')).toEqual(['dettato', 'scatole-suoni']);
+    expect(ids('parole', 'doubles')).toEqual(['dettato', 'scatole-suoni', 'una-o-due']);
+    // S25: Vero o falso? has 4 sentence pairs at M P L.
+    expect(ids('frasi', 'vowels')).toEqual([]);
+    expect(ids('frasi', 'm-p-l')).toEqual(['vero-falso']);
+    expect(ids('frasi', 'r-d-f-v-b')).toEqual(['vero-falso']);
+    expect(ids('frasi', 'c-g-hard')).toEqual(['leggi-trova', 'vero-falso', 'separa-parole']);
   });
 
   it('the opening order holds every real game once, easy to hard (S22g)', () => {

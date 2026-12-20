@@ -12,11 +12,13 @@ import { leggiTrovaGame } from './leggi-trova';
 import { primaVocaleGame } from './prima-vocale';
 import { qualeParolaGame } from './quale-parola';
 import { robotParlaGame } from './robot-parla';
+import { scatoleSuoniGame } from './scatole-suoni';
 import { separaParoleGame } from './separa-parole';
 import { suonoLetteraGame } from './suono-lettera';
 import { trenoSillabeGame } from './treno-sillabe';
 import type { AnyGame } from './types';
 import { unaODueGame } from './una-o-due';
+import { veroFalsoGame } from './vero-falso';
 
 /** Home screen order. */
 export const TRACKS: readonly TrackId[] = ['ascolto', 'lettere', 'sillabe', 'parole', 'frasi'];
@@ -36,8 +38,10 @@ export const GAMES: readonly AnyGame[] = [
   bdpqGame,
   costruisciParolaGame,
   dettatoGame,
+  scatoleSuoniGame,
   unaODueGame,
   leggiTrovaGame,
+  veroFalsoGame,
   separaParoleGame,
   ...(WITH_DEMO ? [demoGame] : []),
 ];
@@ -56,9 +60,12 @@ export const OPENING_ORDER: readonly string[] = [
   'treno-sillabe',
   'costruisci-parola',
   'dettato',
+  // S25: after the dictation and the first sentences (agreed with the parents, 2026-12-20).
+  'scatole-suoni',
   'che-lettera',
   'bdpq',
   'leggi-trova',
+  'vero-falso',
   'separa-parole',
   'una-o-due',
 ];
