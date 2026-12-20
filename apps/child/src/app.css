@@ -236,8 +236,18 @@
 
 /* One clap after another; the reduced-motion reset (ui motion.css) makes them appear at once. */
 .clap {
-  display: inline-block;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 12px;
   animation: clap 0.45s both;
+}
+
+/* S24: the syllable above its clap. */
+.clap-syllable {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 @keyframes clap {
@@ -322,6 +332,13 @@
 
 .fin h2 {
   margin: 0;
+}
+
+/* S24: praise for effort, as it is said. */
+.fin .praise {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
 }
 
 .shake {
@@ -1093,6 +1110,17 @@ main.session[data-round-case="upper"] :is(button, input, select, textarea) {
 .chip:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+/* Daily practice (S24): this week's days in a wrapping row. */
+.dose-week {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
 }
 
 /* How she is learning (S18c): small tables, scroll sideways on narrow phones. */

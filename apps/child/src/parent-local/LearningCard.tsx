@@ -5,6 +5,7 @@
  */
 import { type ConfusionFlag, pairLetters } from '@parole/core';
 import { type ParentKey, tp } from '../i18n';
+import type { FluencyRow } from './fluency';
 import type { LetterRow, WeekRow } from './learning';
 
 export interface LearningCardProps {
@@ -16,6 +17,8 @@ export interface LearningCardProps {
   topPair?: string;
   /** The pairs she mixes up now (S23 flags): sounds (voicing) and flips (mirror) apart. */
   mixups?: readonly ConfusionFlag[];
+  /** S24: letters and syllables she gets right, this week against before. */
+  fluency?: readonly FluencyRow[];
 }
 
 /** "P and B (on 3 days)": capitals for sounds, lower case for shapes (b/d are about the shape). */
@@ -27,7 +30,18 @@ function mixupText(f: ConfusionFlag): string {
 
 const seconds = (ms: number) => (Math.round(ms / 100) / 10).toFixed(1);
 
-export function LearningCard({ letters, weeks, focus, topPair, mixups = [] }: LearningCardProps) {
+export function LearningCard({
+  letters,
+  weeks,
+  focus,
+  topPair,
+  mixups = [],
+  fluency = [],
+}: LearningCardProps) {
+  const speed = (pick: (r: FluencyRow) => boolean) => {
+    const labels = fluency.filter(pick).map((r) => r.label);
+    return labels.length > 0 ? labels.join(', ') : '—';
+  };
   const sounds = mixups.filter((f) => f.kind === 'voicing').map(mixupText);
   const flips = mixups.filter((f) => f.kind === 'mirror').map(mixupText);
   const needs = letters.filter((l) => l.status === 'needs').map((l) => l.letter.toUpperCase());
@@ -100,6 +114,31 @@ export function LearningCard({ letters, weeks, focus, topPair, mixups = [] }: Le
       ) : (
         <p class="note">{tp('learning.lettersNone')}</p>
       )}
+      <h3>{tp('fluency.title')}</h3>
+      {fluency.some((r) => r.trend !== undefined || r.slow) ? (
+        <p data-testid="fluency">
+          <b>{tp('fluency.quicker')}</b> {speed((r) => r.trend === 'quicker')}
+          <br />
+          <b>{tp('fluency.steady')}</b> {speed((r) => r.trend === 'steady')}
+          {fluency.some((r) => r.trend === 'slower') ? (
+            <>
+              <br />
+              <b>{tp('fluency.slower')}</b> {speed((r) => r.trend === 'slower')}
+            </>
+          ) : null}
+          {fluency.some((r) => r.slow) ? (
+            <>
+              <br />
+              <b>{tp('fluency.slow')}</b> {speed((r) => r.slow)}
+            </>
+          ) : null}
+        </p>
+      ) : (
+        <p class="note" data-testid="fluency">
+          {tp('fluency.none')}
+        </p>
+      )}
+      <p class="note">{tp('fluency.help')}</p>
       <h3>{tp('learning.history')}</h3>
       {weeks.length > 0 ? (
         <div class="table-wrap">

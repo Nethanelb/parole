@@ -37,5 +37,12 @@ export const UI_PHRASES: Record<string, Record<UiClipKey, string>> = {
     'verifica-adesivo': 'Hai finito! Bravissima. Scegli un adesivo.',
     // The voicing cue after a miss in a contrast round (S23).
     'gola-vibra': 'Metti la mano sulla gola: vibra?',
+    // S24: praise for effort on the end screen (child i18n `praise.*`, said and shown the same).
+    'lode-riprovato': 'Hai riprovato senza arrenderti.',
+    'lode-ascoltato': 'Hai ascoltato ogni suono.',
+    'lode-guardato': 'Hai guardato bene ogni lettera.',
+    'lode-letto': 'Hai letto con calma.',
+    'lode-scritto': 'Hai scritto lettera per lettera.',
+    'lode-costruito': 'Hai costruito ogni parola.',
   },
 };

@@ -1,4 +1,7 @@
-/** Progress: first-try accuracy per skill, level per game, trickiest words, mix-ups, this week. */
+/**
+ * Progress: first-try accuracy per skill, level per game, trickiest words, mix-ups and new words
+ * this week (time played is in `DoseCard`).
+ */
 import { type MessageKey, t, tp } from '../i18n';
 import type { LevelRow, PairRow, SkillRow, TrickyWord } from './stats';
 
@@ -7,7 +10,6 @@ export interface ProgressCardProps {
   tricky: readonly TrickyWord[];
   pairs: readonly PairRow[];
   newThisWeek: number;
-  minutesThisWeek: number;
   /** Level per game she has played (S18b). */
   levels?: readonly LevelRow[];
 }
@@ -17,7 +19,6 @@ export function ProgressCard({
   tricky,
   pairs,
   newThisWeek,
-  minutesThisWeek,
   levels = [],
 }: ProgressCardProps) {
   return (
@@ -25,8 +26,6 @@ export function ProgressCard({
       <h2 id="p-progress">{tp('progress.title')}</h2>
       <p>
         <b>{tp('progress.newWords', { n: newThisWeek })}</b>
-        <br />
-        {tp('progress.time', { n: minutesThisWeek })}
       </p>
       <div class="stats">
         {skills.map((s) => (

@@ -52,6 +52,13 @@ export const UI_CLIP_KEYS = [
   'verifica-adesivo',
   // The voicing cue of contrast rounds (S23): "Metti la mano sulla gola: vibra?"
   'gola-vibra',
+  // S24: praise for effort on the end screen (child `praise.ts`), one per kind of effort.
+  'lode-riprovato',
+  'lode-ascoltato',
+  'lode-guardato',
+  'lode-letto',
+  'lode-scritto',
+  'lode-costruito',
 ] as const;
 export type UiClipKey = (typeof UI_CLIP_KEYS)[number];
 

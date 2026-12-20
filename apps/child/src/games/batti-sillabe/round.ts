@@ -39,7 +39,8 @@ export function buildRound(item: Word, { noPicture = false }: RoundContext): Bat
     clipIds: { prompt: clip.word(item.id), slow: clip.word(item.id, 'slow') },
     hintKey: 'games.batti-sillabe.hint',
     hintParams: { syllables: split },
-    // S22g: pictures only, nothing written (she may not read yet: it opens at the vowels).
+    // S22g: pictures only in the round (she may not read yet); S24: the View writes the
+    // syllables after the win, each over its clap, so the runner hides its own reveal.
     hintShow: { emoji: noPicture ? NO_PICTURE : pictureOf(item) },
     hintClipIds: [clip.word(item.id, 'syl')],
     winClipIds: [clip.word(item.id, 'syl')],
