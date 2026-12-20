@@ -1,5 +1,5 @@
 {
-  "version": 206,
+  "version": 207,
   "clips": {
     "it/letter/a/sound": {
       "file": "clips/it/letter/a/sound.mp3",
@@ -4204,6 +4204,60 @@
       "voice": "it-IT-Isabella:DragonHDLatestNeural",
       "review": "pending",
       "genHash": "cdcada7152ff968830c36937081b21c12215ba20c0b5f9102db8d3e1dacb03b6"
+    },
+    "it/ui/lode-ascoltato": {
+      "file": "clips/it/ui/lode-ascoltato.mp3",
+      "durationMs": 1848,
+      "sha256": "58ff1e42fb3979b0dbadf654ba1b07e2849dccc7ef7f8d2adcd78de994d96c42",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "0d0670a90a1096854638afd4f4a56461d2838d56ca963dcfe3d2bc9dd0e799cd"
+    },
+    "it/ui/lode-costruito": {
+      "file": "clips/it/ui/lode-costruito.mp3",
+      "durationMs": 2040,
+      "sha256": "c23dc49f3428a97f488a480b2c9ae5de36e835bc1686782047503ba9ae98a856",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "c7a22bc0d9fc688530e1e1c4b856a19225ee6101bd07a9d40b50fec86a6cb82f"
+    },
+    "it/ui/lode-guardato": {
+      "file": "clips/it/ui/lode-guardato.mp3",
+      "durationMs": 2016,
+      "sha256": "c90ef1e883558d110533ff06da82aae535f28b1ac1b4250e5c91efb259011846",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "2f10f51429e60e4f805629bf16357c6c59010f6d0b659d67e41b1273444186a3"
+    },
+    "it/ui/lode-letto": {
+      "file": "clips/it/ui/lode-letto.mp3",
+      "durationMs": 1440,
+      "sha256": "de8e40e7c8f13aa86d631278453a7c1f752cd03c59f08155f28f2aad67422a9c",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "de9e7c720fe07ce2b6a3d76d7ec199a842b38cbbad3116ec96ae619d35415d47"
+    },
+    "it/ui/lode-riprovato": {
+      "file": "clips/it/ui/lode-riprovato.mp3",
+      "durationMs": 2016,
+      "sha256": "34c8ff9df4c07a7ac6e1777021e2629e16c13f508d8d8d9495489a1b614aa436",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "3df53b1cef57790b6bc92b4c785a99687011474a788d7cb2685fc4289483ad36"
+    },
+    "it/ui/lode-scritto": {
+      "file": "clips/it/ui/lode-scritto.mp3",
+      "durationMs": 1968,
+      "sha256": "71317f0410214e4af50391703d33c97f15b7c420f2e0b784f26d2e2c6e748707",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "67e2a27408dd8491b4b27ff60a16d75511d5d5f57a7417f84aa93c0459d7ca17"
     },
     "it/ui/ok-avanti": {
       "file": "clips/it/ui/ok-avanti.mp3",

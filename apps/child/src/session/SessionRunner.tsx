@@ -65,6 +65,7 @@ import { HoldBug } from '../report/HoldBug';
 import { PlayReport } from '../report/PlayReport';
 import { italianVowel } from './lang';
 import { MeetRound, wordMeetCard } from './MeetRound';
+import { type PraiseKey, praiseFor } from './praise';
 
 /** What the runner knows about an attempt; the caller adds ids, time and pack version. */
 export type AttemptDraft = Pick<
@@ -175,6 +176,8 @@ export function SessionRunner(props: SessionRunnerProps) {
   const [rested, setRested] = useState(false);
   const [stars, setStars] = useState(props.progress.stars);
   const [checkResult, setCheckResult] = useState<'passed' | 'notYet' | undefined>();
+  /** The praise for effort on the end screen (S24), said after "Bravissima!". */
+  const [praise, setPraise] = useState<PraiseKey | undefined>();
   const startStars = useRef(props.progress.stars).current;
 
   const progress = useRef(props.progress);
@@ -349,11 +352,13 @@ export function SessionRunner(props: SessionRunnerProps) {
     onFinish(firstTries.current.slice());
     const next = restedRef.current ? props.nextGame : undefined;
     const offer = next ? (`ora-${next.id}` as UiClipKey) : undefined;
-    void playInOrder(
-      offer && UI_CLIP_KEYS.includes(offer)
-        ? [clip.ui('bravissima'), clip.ui(offer)]
-        : [clip.ui('bravissima')],
-    );
+    const lode = praiseFor(game.id, firstTries.current, { rested: restedRef.current });
+    setPraise(lode);
+    void playInOrder([
+      clip.ui('bravissima'),
+      ...(lode ? [clip.ui(lode)] : []),
+      ...(offer && UI_CLIP_KEYS.includes(offer) ? [clip.ui(offer)] : []),
+    ]);
   };
 
   /** Waits for the attempt to be stored, then moves to the next round. */
@@ -661,6 +666,7 @@ export function SessionRunner(props: SessionRunnerProps) {
           empty={plan.length === 0}
           check={checkResult}
           earned={stars - startStars}
+          praise={praise}
           jarFull={fullJars(stars) > fullJars(startStars)}
           onAgain={onAgain}
           onMenu={onMenu}
@@ -804,6 +810,8 @@ function EndScreen(props: {
   /** The result of a check: passing unlocks new letters and words. */
   check?: 'passed' | 'notYet';
   earned: number;
+  /** Praise for effort (S24): written as it is said. */
+  praise?: PraiseKey;
   /** A jar filled in this session: a sticker waits on the home screen (S22e). */
   jarFull?: boolean;
   onAgain: () => void;
@@ -823,6 +831,7 @@ function EndScreen(props: {
       ) : (
         <>
           <h2>{t('end.title')}</h2>
+          {props.praise ? <p class="praise">{t(`praise.${props.praise}`)}</p> : null}
           {props.check ? (
             <p class="check-result">
               {t(props.check === 'passed' ? 'check.passed' : 'check.notYet')}

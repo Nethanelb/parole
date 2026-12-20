@@ -51,7 +51,10 @@ import { levelInfo } from '../screens/levelProgress';
 import { type Availability, loadAvailability } from '../session/availability';
 import { verificaItems } from '../verifica/verifica';
 import { DeviceCard } from './DeviceCard';
+import { DoseCard } from './DoseCard';
+import { doseOf } from './dose';
 import { FrontierCard } from './FrontierCard';
+import { fluencyRows } from './fluency';
 import { LearningCard } from './LearningCard';
 import { LettersCard } from './LettersCard';
 import { focusNext, letterRows, weeklyHistory } from './learning';
@@ -62,15 +65,7 @@ import { NotebookCard } from './NotebookCard';
 import { ProgressCard } from './ProgressCard';
 import { paceLine } from './pace';
 import { ReportCard, type RoundChoice } from './ReportCard';
-import {
-  confusedPairs,
-  levelRows,
-  newWordsThisWeek,
-  skillRows,
-  timePlayedMs,
-  trickiestWords,
-  weekStart,
-} from './stats';
+import { confusedPairs, levelRows, newWordsThisWeek, skillRows, trickiestWords } from './stats';
 import { type ClearScope, TestingCard } from './TestingCard';
 import { TipsCard } from './TipsCard';
 import { UnitsCard } from './UnitsCard';
@@ -89,7 +84,6 @@ interface ParentData {
   school: SchoolRecord;
   mix: MixPercent;
   words: NotebookWord[];
-  weekTimestamps: number[];
   attempts: number;
   /** The whole attempts log: the statistics and history are computed from it. */
   log: Attempt[];
@@ -204,7 +198,6 @@ async function loadParentData(now: number): Promise<ParentData> {
     reportsRepo.all(),
     eventsRepo.latest(600),
   ]);
-  const from = weekStart(now);
   const herPlan = await getLearningPlan(pack, progress, { now, remember: !testMode });
   const positions = await getPositions(pack, now);
   const ready = (id: string) => {
@@ -224,7 +217,6 @@ async function loadParentData(now: number): Promise<ParentData> {
     school: school.record,
     mix: toPercent(mix),
     words,
-    weekTimestamps: log.filter((a) => a.ts >= from).map((a) => a.ts),
     attempts,
     log,
     hard,
@@ -403,17 +395,23 @@ export function ParentView({ onBack }: { onBack: () => void }) {
           gameReady(g, data.positions.mine, pack),
         )}
       />
+      <DoseCard
+        dose={doseOf(
+          data.log.map((a) => a.ts),
+          now,
+        )}
+      />
       <ProgressCard
         skills={skillRows(progress)}
         tricky={trickiestWords(progress, pack.words)}
         pairs={confusedPairs(progress)}
         newThisWeek={newWordsThisWeek(progress, now)}
-        minutesThisWeek={Math.round(timePlayedMs(data.weekTimestamps) / 60_000)}
         levels={levelRows(progress, pack.words, GAMES, pack)}
       />
       <LearningCard
         letters={letterRows(data.log, progress, now)}
         weeks={weeklyHistory(data.log)}
+        fluency={fluencyRows(data.log, progress, now)}
         focus={focusNext(progress, pack.words, now, data.hard)}
         topPair={confusedPairs(progress)[0]?.pair}
         mixups={data.mixups}

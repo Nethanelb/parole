@@ -109,6 +109,9 @@ test('test mode stores nothing, and clearing the history resets her answers', as
 
   await openParent(page);
   await expect(page.getByText(`Answers stored: ${rounds}`)).toBeVisible();
+  // S24: the daily dose counts today, and the wording says the diagnosis note.
+  await expect(page.getByTestId('dose')).toContainText('1 of 5 days this week');
+  await expect(page.getByText(/end of classe seconda/)).toBeVisible();
   await page.getByRole('button', { name: 'Test mode: off' }).click();
   await expect(page.getByRole('button', { name: /Test mode: on/ })).toHaveAttribute(
     'aria-pressed',

@@ -256,7 +256,7 @@ Rules agreed with the parents on 2026-12-17 (research report rules 5, 6, 7, 9). 
 | Units | `masteredUnits(progress, unitItems)`: ≥ 80% of a unit's **sample** strictly mastered (S22b: letters + her 12 most-practised words, see "Word bank"), ≥ 3 items. Content `unitItems(pack, words, order?)` gives each unit its letters' `sound:` items and the words whose newest unit it is (pass her class's order to follow it). |
 | Boxes | `BOX_DAYS` = 0 (again this session), 1, 3, 7, 14, 30 days. A right answer on or after the due day moves up one box; right before it is due changes nothing; a miss drops one box (min 0) and restarts the gap that day. Fields `box`, `boxDay` on `WordProgress`. |
 | Review share | `buildSession` fills the review share with **due** earlier items first (`dueItems`: most overdue relative to the box's gap, then lower box), then by need from `reviewWords`. `SessionInput.now`/`timeZone`. Custom-item games have no review share: their items keep following need (staleness). |
-| Slow but right | `slowItems`: the last 3 answers right, but the item's median time in a skill (last 5 per skill) > **1.5×** the median of her strictly mastered items (any game) of the same length (letters after any `kind:` prefix) in that skill, with ≥ 3 such peers. Stored as `Progress.slow`; such items are never solid, stay in `reviewWords`, and the parent card lists them as "Right, still slow". `PROGRESS_SHAPE` = 3. |
+| Slow but right | `slowItems`: the last 3 answers right, but the item's median time in a skill (last 5 per skill) > **1.5×** the median of her strictly mastered items (any game) of the same length (letters after any `kind:` prefix) in that skill, with ≥ 3 such peers. Stored as `Progress.slow`; such items are never solid, stay in `reviewWords`, and the parent card lists them as "Right, still taking time" (S24 wording). `PROGRESS_SHAPE` = 3. |
 
 Simulated learners (`core/src/simulate.test.ts`, 30 days, Dettato + Quale parola daily): a steady learner (60% → 97%) masters her first unit in a median of 10 days (6–18 over 20 seeds), never before day 3; one perfect day is never mastery; a stalled learner (50%) never masters it and her old words come back every 1–3 days after the class moves on; one who mixes up M and N gets more rounds on those words and they are never called mastered.
 
@@ -354,3 +354,38 @@ Rules first drafted on 2026-12-18 and agreed with the parents on 2026-12-20 (rea
 | Mirror | b d p q always says one anchor word per letter (`shapeAnchors`: b banana, d dado, p pera, q quadro), records its mirror pair, and never plays mirror letters back to back (`GameDef.apart`, core `customRounds`). A flagged mirror pair's letters stay in capitals in every other game (`capitals` → `data-round-case="upper"`, even at level 3 or with the lower-case setting). |
 | New letters | `heldItems`: while both letters of any pair with a kind are new (no met item teaches them; `itemLettersOf` = the item's units' letters it spells), the one later in her class's order is held back (`SessionFocus.held`): its unmet items get no meet and no preview; custom games (whose items are the letters themselves) leave them out, word games can still play them (most words hold several letters: keeping them out emptied Fai rima at S-T-N). Chains are intended: with nothing met, T/D holds D, B/D holds B. |
 | Parents | "How she is learning": "Sounds she mixes up: B and P (on 3 days)" and "Letters she flips: b and d", with a plain explanation. |
+
+## Fluency, daily dose, every game reads and spells (S24)
+
+Research rules 1, 3, 9 and 19. The parents see how often she practises and whether she is getting quicker; she sees only her stars. Agreed with the parents on 2026-12-20 (Batti le sillabe writes the syllables after the win; praise clips for effort on the end screen).
+
+### Game audit: sounds and letters, both ways
+
+| Game | Letters on screen | Sound → letters (reads) | Builds or spells | Kind (S21) |
+|---|---|---|---|---|
+| Il suono della lettera | 3 letters | hears a sound, picks the letter | – | recognition |
+| La prima vocale | vowels | hears a word, picks its first vowel | – | recognition |
+| Che lettera? | 2 letters; the word after the win | first letter of a said word | – | recognition |
+| b d p q | 4 letters; the word after the win | first letter | – | recognition |
+| Il treno delle sillabe | syllables | read rounds: a written syllable, she picks its sound | build rounds: hears a syllable, hooks the carriage | build = production, read = recognition |
+| Costruisci la parola | syllable tiles | – | builds the word she hears | production |
+| Dettato magico | letter tiles | – | spells the word she hears | production |
+| Una o due? | 2 spellings | picks the right spelling | – | recognition |
+| Quale parola? | written words with pictures (contrast rounds: words only) | hears a word, picks it | – | recognition |
+| Il robot parla | pictures in the round; the word after the win (Sfida rounds at level ≥ 2: words) | after the win | – | recognition |
+| Fai rima | pictures in the round; both words after the win, the shared ending boxed | after the win | – | recognition |
+| Batti le sillabe | picture and numbers in the round; **since S24** each syllable written over its 👏 after the win | after the win | – | recognition |
+| Leggi e trova | a sentence | reads it, finds the picture | – | recognition |
+| Separa le parole | a sentence with no spaces | reads it | puts the spaces back | recognition |
+
+No game is oral only any more. Nothing is written *during* Batti le sillabe, Fai rima or Il robot parla rounds: the written word would give the answer (the count, the rhyme, the blend) away. Production stays Dettato, Costruisci and Il treno's build rounds until Scatole / Scrivi col dito (S25/S26).
+
+### Dose and fluency (parents only)
+
+| Rule | What it means in code |
+|---|---|
+| Days | `parent-local/dose.ts` `doseOf(ts, now)`: days with an answer this week (Monday to today, the device's calendar days via core `dayNumber`) and last week. Aim `DOSE_DAYS_AIM` = 5, `DOSE_MINUTES_MIN`–`MAX` = 10–15. |
+| Minutes | Per day, `timePlayedMs` over that day's answers (gaps ≤ 5 min, + 20 s a stretch, as S16), at least 1 min on a day she played; the average is over days she played. |
+| Card | "📅 Daily practice": "4 of 5 days this week" (above the aim: "6 days this week", never "6 of 5"), minutes a day, last week, each day's minutes, and "A day off is fine". No streaks, nothing for her. |
+| Fluency | `parent-local/fluency.ts` `fluencyRows`: letters (`sound:`, b d p q's `word:`/`hear:`) and Il treno syllables (`build:`/`read:`) she gets right (last 3 answers right), right first-try answers only, no meets. Last `FLUENCY_WINDOW_DAYS` (7) days against everything earlier, ≥ `FLUENCY_MIN_ANSWERS` (2) each side, compared **per item** (a game against itself), the median of a label's item ratios: < 0.85 "Getting quicker", > 1.15 "A bit slower this week", else "Steady". S21's `isSlowButRight` adds "Right, still taking time". |
+| Wording (rule 19) | Observations over time, never a label: "dyslexia" appears nowhere in the parent area; "Right, still slow" became "Right, still taking time", "she was guessing" became "she seemed to be guessing"; next to "practice aid, not a diagnosis" the parent area and README say a reading or spelling difficulty can only be diagnosed from the end of classe seconda. |

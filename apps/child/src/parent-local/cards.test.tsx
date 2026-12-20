@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { NotebookWord } from '../data';
 import { GAMES } from '../games/registry';
 import { levelInfo, sameStep } from '../screens/levelProgress';
+import { DoseCard } from './DoseCard';
 import { FrontierCard, type FrontierCardProps } from './FrontierCard';
 import { LearningCard } from './LearningCard';
 import { LettersCard } from './LettersCard';
@@ -215,11 +216,33 @@ describe('LearningCard (S18c)', () => {
     expect(screen.getByText(/not a diagnosis/)).toBeTruthy();
   });
 
+  it('fluency: getting quicker, steady and still taking time, in plain words (S24)', () => {
+    const row = { recentMs: 1500, earlierMs: 3000, slow: false } as const;
+    render(
+      <LearningCard
+        letters={[]}
+        weeks={[]}
+        focus={[]}
+        fluency={[
+          { ...row, label: 'M', kind: 'letter', trend: 'quicker' },
+          { ...row, label: 'L', kind: 'letter', trend: 'steady' },
+          { ...row, label: 'ma', kind: 'syllable', trend: 'quicker', slow: true },
+        ]}
+      />,
+    );
+    const text = screen.getByTestId('fluency').textContent ?? '';
+    expect(text).toContain('Getting quicker: M, ma');
+    expect(text).toContain('Steady: L');
+    expect(text).toContain('Right, still taking time: ma');
+    expect(text).not.toContain('A bit slower');
+  });
+
   it('says what will show before there is data', () => {
     render(<LearningCard letters={[]} weeks={[]} focus={[]} />);
     expect(screen.getByTestId('mixups').textContent).toContain('none so far');
     expect(screen.getByText(/once she has played the letter games/)).toBeTruthy();
     expect(screen.getByText(/after her first session/)).toBeTruthy();
+    expect(screen.getByTestId('fluency').textContent).toContain('in two different weeks');
   });
 
   it('NextLevelCard shows the count towards the Sfida, the level and the next game to open', () => {
@@ -311,5 +334,40 @@ describe('LearningCard (S18c)', () => {
       expect(screen.getByTestId('frontier-wide').textContent).toContain('ask her teacher');
       expect(screen.getByText(/Assumed done in class/).parentElement?.textContent).toContain('L');
     });
+  });
+});
+
+describe('DoseCard (S24)', () => {
+  const day = (d: number, minutes: number) => ({ day: 20_825 + d, minutes });
+
+  it('says how many days of the aim she played, minutes a day, and last week', () => {
+    render(
+      <DoseCard
+        dose={{
+          daysThisWeek: 4,
+          daysLastWeek: 3,
+          minutesPerDay: 12,
+          week: [day(0, 10), day(1, 0), day(2, 14), day(3, 12), day(4, 12)],
+        }}
+      />,
+    );
+    const text = screen.getByTestId('dose').textContent ?? '';
+    expect(text).toContain('4 of 5 days this week');
+    expect(text).toContain('About 12 min on the days she played');
+    expect(text).toContain('Last week: 3 days');
+    const days = screen.getByRole('list', { name: 'Minutes played each day this week' });
+    expect(days.querySelectorAll('li')).toHaveLength(5);
+    expect(days.textContent).toContain('—');
+    expect(screen.getByText(/A day off is fine/)).toBeTruthy();
+  });
+
+  it('a gentle line with no practice yet, and no "6 of 5"', () => {
+    const { unmount } = render(
+      <DoseCard dose={{ daysThisWeek: 0, daysLastWeek: 5, minutesPerDay: undefined, week: [] }} />,
+    );
+    expect(screen.getByTestId('dose').textContent).toContain('No practice yet this week.');
+    unmount();
+    render(<DoseCard dose={{ daysThisWeek: 6, daysLastWeek: 5, minutesPerDay: 9, week: [] }} />);
+    expect(screen.getByTestId('dose').textContent).toContain('6 days this week');
   });
 });

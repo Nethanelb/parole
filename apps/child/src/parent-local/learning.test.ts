@@ -73,7 +73,7 @@ describe('how she is learning (parent stats)', () => {
     expect(letterRows(log, computeProgress(log), T0 + DAY)[0]?.status).toBe('getting');
   });
 
-  it('right but much slower than her mastered letters: "right, still slow"', () => {
+  it('right but much slower than her mastered letters: "right, still taking time"', () => {
     const known = ['e', 'i', 'o', 'u'].flatMap((l) =>
       [-6, -5, -3].flatMap((d) => letter(l, [hit], T0 + d * DAY)),
     );

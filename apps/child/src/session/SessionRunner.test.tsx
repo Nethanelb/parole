@@ -123,6 +123,13 @@ describe('SessionRunner', () => {
     expect(onFinish).toHaveBeenCalledWith([true, true, true]);
     expect(played).toContain('p/mano');
     expect(played).toContain('it/ui/bravissima');
+    // Praise for effort (S24): said after "Bravissima!" and written as it is said.
+    await waitFor(() =>
+      expect(played.indexOf('it/ui/lode-ascoltato')).toBeGreaterThan(
+        played.indexOf('it/ui/bravissima'),
+      ),
+    );
+    expect(screen.getByText('Hai ascoltato ogni suono.')).toBeTruthy();
     // One star per finished round (S22e): mano, the meet, pane and luna.
     expect(screen.getByText('Hai finito! Stelle di oggi: 4')).toBeTruthy();
   });
