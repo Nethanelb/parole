@@ -10,9 +10,10 @@
  *   3. both edge functions, bundled by esbuild, deployed with the Supabase CLI (`npx supabase`).
  * Works on Windows too. Needs SUPABASE_ACCESS_TOKEN (supabase.com → Account → Access Tokens). Secrets never print.
  */
-import { execFileSync, execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import {
   appendFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -21,7 +22,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateKeys } from '@parole/sealed';
 import { bundleAll, FUNCTIONS } from './build';
@@ -82,8 +83,9 @@ async function main(): Promise<void> {
   }
 
   // The CLI is pinned: 3.x targets a project with --remote (no --project-ref) and wants --yes.
-  // Windows has npx.cmd, which Node runs only through a shell: one quoted command line there
-  // (no argument holds a secret: secrets go through a temporary env file).
+  // On Windows, npx.cmd started from pnpm looks for npm inside the repo and fails, so npm's own
+  // npx-cli.js (next to node.exe) runs with Node directly: no shell, no .cmd.
+  const npxCli = join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npx-cli.js');
   const supabase = (...cli: string[]) => {
     const argv = ['--yes', 'supabase@3.7.0', ...cli, `--remote=${ref}`, '--yes'];
     const options = {
@@ -91,10 +93,10 @@ async function main(): Promise<void> {
       stdio: 'inherit' as const,
       env: { ...process.env, SUPABASE_ACCESS_TOKEN: token },
     };
-    if (process.platform === 'win32') {
-      execSync(['npx', ...argv].map((a) => `"${a}"`).join(' '), options);
+    if (process.platform === 'win32' && existsSync(npxCli)) {
+      execFileSync(process.execPath, [npxCli, ...argv], options);
     } else {
-      execFileSync('npx', argv, options);
+      execFileSync('npx', argv, { ...options, shell: process.platform === 'win32' });
     }
   };
 
