@@ -4193,7 +4193,7 @@
       "sha256": "c9302b5f081144973e02247318e8849b591b92db5faaa74d5eced14b4263a3a3",
       "source": "tts",
       "voice": "it-IT-Isabella:DragonHDLatestNeural",
-      "review": "pending",
+      "review": "ok",
       "genHash": "78efe0c30db60c99a9dfa97564e6e44e11a93b8c310d55dd4d5bd2cafcd57c98"
     },
     "it/ui/inspira": {
