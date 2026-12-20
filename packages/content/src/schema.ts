@@ -35,6 +35,20 @@ export const relationsSchema = z.object({
   rhymeGroups: z.array(z.array(id).min(2)),
   /** `wrong` is a misspelling shown next to the correct word, not a word id. */
   doubles: z.array(z.object({ correct: id, wrong: z.string().min(1), emoji: z.string() })),
+  /**
+   * Contrast pairs for a voicing pair (S23): two pack words one letter of the pair apart
+   * (topo / dopo), for Quale parola's contrast rounds. Real words only (parents, 2026-12-20):
+   * both sides are pack word ids, so both have clips and either can be the answer.
+   */
+  contrasts: z
+    .array(
+      z.object({
+        /** core's `pairKey`, e.g. "B/P". */
+        pair: z.string().regex(/^\p{Lu}\/\p{Lu}$/u),
+        words: z.tuple([id, id]),
+      }),
+    )
+    .default([]),
 });
 export type Relations = z.infer<typeof relationsSchema>;
 
@@ -102,12 +116,25 @@ export const languageConfigSchema = z.object({
   notLetterSoundStarts: z
     .array(z.string().refine((src) => isRegExp(src), 'not a valid regular expression'))
     .optional(),
-  /** Letters whose sounds are easy to mix up, e.g. m/n. */
+  /** Letters that are easy to mix up, e.g. m/n: Che lettera and Dettato use them as look-alikes. */
   confusablePairs: z.array(z.tuple([z.string(), z.string()])),
+  /**
+   * What kind of mix-up each pair is (S23), keyed by core's `pairKey` ("B/P"): `voicing` (the
+   * same mouth, the throat vibrates or not: P/B), `mirror` (the same shape flipped: b/d) or
+   * `other` (M/N). Voicing and mirror swaps are answered differently and never counted together.
+   */
+  confusionKinds: z
+    .record(z.string().regex(/^\p{Lu}\/\p{Lu}$/u), z.enum(['voicing', 'mirror', 'other']))
+    .default({}),
   /** How to make the sound of a letter (mouth position), keyed by letter. */
   letterHints: z.record(z.string(), z.string()),
   /** How to tell mirror letters apart (b d p q), keyed by letter. */
   shapeHints: z.record(z.string(), z.string()),
+  /**
+   * One fixed picture word per mirror letter (S23: b banana, d dado): b d p q always says that
+   * word, so each shape has its own anchor and the two letters never share pictures.
+   */
+  shapeAnchors: z.record(z.string(), z.string()).default({}),
 });
 export type LanguageConfig = z.infer<typeof languageConfigSchema>;
 

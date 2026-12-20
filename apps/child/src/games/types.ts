@@ -99,6 +99,11 @@ export interface RoundContext {
   noPicture?: boolean;
   /** Her letter mix-ups (`progress.pairs`): letter games pick the most confused look-alike. */
   pairs?: Progress['pairs'];
+  /**
+   * A contrast round (S23, core's `PlannedRound.contrast`) of this voicing pair ("B/P"): only
+   * for games with `playsContrast`.
+   */
+  contrast?: string;
 }
 
 export type AnswerOutcome = 'correct' | 'retry';
@@ -165,6 +170,8 @@ export interface ChildGame<R extends Round = Round, I = Word> extends GameDef {
    * plays the class's words (or the first ones) whatever her own step.
    */
   byEar?: boolean;
+  /** Plays contrast rounds of flagged voicing pairs (S23: Quale parola). */
+  playsContrast?: boolean;
   /** Items this game plays; `pack` is the pack being played (her class's steps). */
   eligible(items: readonly PackWord[], pack: LessonPack): PackWord[];
   titleKey: MessageKey;

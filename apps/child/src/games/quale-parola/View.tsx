@@ -12,7 +12,7 @@ export function QualeParolaView({ round, onAnswer }: GameViewProps<QualeParolaRo
     if (onAnswer(id) === 'retry') shake(id);
   };
   return (
-    <div class="game-quale-parola">
+    <div class="game-quale-parola" data-contrast={round.pair}>
       <p class="game-question">{t('games.quale-parola.question')}</p>
       <div class="game-options">
         {round.choices.map((c) => (

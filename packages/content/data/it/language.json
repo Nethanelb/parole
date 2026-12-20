@@ -29,7 +29,25 @@
   "complexSpellings": ["c[eièéì]", "g[eièéì]", "h", "gn", "gl", "sc", "qu", "z", "(.)\\1"],
   "noOpenSyllables": ["q"],
   "notLetterSoundStarts": ["^[iu][aeiouàèéìòóù]", "^[cg][eièéì]", "^gn", "^gli", "^sc[eièéì]"],
-  "confusablePairs": [["m", "n"], ["s", "z"], ["f", "v"], ["d", "b"]],
+  "confusablePairs": [
+    ["m", "n"],
+    ["s", "z"],
+    ["f", "v"],
+    ["d", "b"],
+    ["p", "b"],
+    ["t", "d"],
+    ["c", "g"]
+  ],
+  "confusionKinds": {
+    "B/P": "voicing",
+    "D/T": "voicing",
+    "F/V": "voicing",
+    "C/G": "voicing",
+    "B/D": "mirror",
+    "P/Q": "mirror",
+    "M/N": "other",
+    "S/Z": "other"
+  },
   "letterHints": {
     "m": "M: le labbra si chiudono 👄",
     "n": "N: la lingua tocca dietro i denti",
@@ -38,12 +56,17 @@
     "f": "F: i denti toccano il labbro e soffi",
     "v": "V: come la F ma la gola vibra",
     "d": "D: la lingua tocca i denti",
-    "b": "B: le labbra scoppiano, b!"
+    "b": "B: le labbra scoppiano, b!",
+    "p": "P: le labbra scoppiano, senza voce",
+    "t": "T: la lingua tocca i denti, senza voce",
+    "c": "C: la lingua in fondo, senza voce",
+    "g": "G: come la C ma la gola vibra"
   },
   "shapeHints": {
     "b": "b: asta a sinistra, pancia a destra",
     "d": "d: pancia a sinistra, asta a destra",
     "p": "p: asta in basso, pancia a destra",
     "q": "q: asta in basso, pancia a sinistra"
-  }
+  },
+  "shapeAnchors": { "b": "banana", "d": "dado", "p": "pera", "q": "quadro" }
 }

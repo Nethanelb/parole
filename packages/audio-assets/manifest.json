@@ -1,5 +1,5 @@
 {
-  "version": 205,
+  "version": 206,
   "clips": {
     "it/letter/a/sound": {
       "file": "clips/it/letter/a/sound.mp3",
@@ -4186,6 +4186,15 @@
       "voice": "it-IT-Isabella:DragonHDLatestNeural",
       "review": "pending",
       "genHash": "16e1ac427964c772ba6eedc00680035225d4ca6229ab11c0fc835285bc5a474c"
+    },
+    "it/ui/gola-vibra": {
+      "file": "clips/it/ui/gola-vibra.mp3",
+      "durationMs": 2400,
+      "sha256": "c9302b5f081144973e02247318e8849b591b92db5faaa74d5eced14b4263a3a3",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "78efe0c30db60c99a9dfa97564e6e44e11a93b8c310d55dd4d5bd2cafcd57c98"
     },
     "it/ui/inspira": {
       "file": "clips/it/ui/inspira.mp3",

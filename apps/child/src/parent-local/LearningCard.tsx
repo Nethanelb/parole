@@ -3,6 +3,7 @@
  * typical answer time with its trend; what the app focuses on next; and the week-by-week history.
  * Plain sentences and a short table, for the parents only.
  */
+import { type ConfusionFlag, pairLetters } from '@parole/core';
 import { type ParentKey, tp } from '../i18n';
 import type { LetterRow, WeekRow } from './learning';
 
@@ -13,11 +14,22 @@ export interface LearningCardProps {
   focus: readonly string[];
   /** The letter pair she mixes up most, e.g. "M/N". */
   topPair?: string;
+  /** The pairs she mixes up now (S23 flags): sounds (voicing) and flips (mirror) apart. */
+  mixups?: readonly ConfusionFlag[];
+}
+
+/** "P and B (on 3 days)": capitals for sounds, lower case for shapes (b/d are about the shape). */
+function mixupText(f: ConfusionFlag): string {
+  const [a, b] = pairLetters(f.pair);
+  const show = (l: string) => (f.kind === 'mirror' ? l : l.toUpperCase());
+  return tp('learning.mixup', { a: show(a), b: show(b), days: String(f.days) });
 }
 
 const seconds = (ms: number) => (Math.round(ms / 100) / 10).toFixed(1);
 
-export function LearningCard({ letters, weeks, focus, topPair }: LearningCardProps) {
+export function LearningCard({ letters, weeks, focus, topPair, mixups = [] }: LearningCardProps) {
+  const sounds = mixups.filter((f) => f.kind === 'voicing').map(mixupText);
+  const flips = mixups.filter((f) => f.kind === 'mirror').map(mixupText);
   const needs = letters.filter((l) => l.status === 'needs').map((l) => l.letter.toUpperCase());
   const solid = letters.filter((l) => l.status === 'solid').map((l) => l.letter.toUpperCase());
   const slow = letters.filter((l) => l.status === 'slow').map((l) => l.letter.toUpperCase());
@@ -29,6 +41,13 @@ export function LearningCard({ letters, weeks, focus, topPair }: LearningCardPro
         <b>{tp('learning.focus')}</b>{' '}
         {focusList.length > 0 ? focusList.join(', ') : tp('learning.focusNone')}
       </p>
+      <p data-testid="mixups">
+        <b>{tp('learning.sounds')}</b>{' '}
+        {sounds.length > 0 ? sounds.join(', ') : tp('learning.noneYet')}
+        <br />
+        <b>{tp('learning.flips')}</b> {flips.length > 0 ? flips.join(', ') : tp('learning.noneYet')}
+      </p>
+      {sounds.length + flips.length > 0 ? <p class="note">{tp('learning.mixupsHelp')}</p> : null}
       {letters.length > 0 ? (
         <>
           <p>

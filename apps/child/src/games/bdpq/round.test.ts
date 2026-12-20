@@ -2,7 +2,7 @@ import { loadLanguage } from '@parole/content';
 import { buildSession, createRng, emptyProgress } from '@parole/core';
 import { describe, expect, it } from 'vitest';
 import { bdpqGame } from '.';
-import { buildRound, eligible, findItem, itemsFor } from './round';
+import { buildRound, eligible, findItem, itemsFor, mirrored } from './round';
 
 const pack = loadLanguage('it');
 const item = (id: string) => {
@@ -74,5 +74,37 @@ describe('bdpq', () => {
     expect(plan).toHaveLength(8);
     const kinds = plan.map((r) => item(r.itemId).kind);
     for (let i = 1; i < kinds.length; i++) expect(kinds[i]).not.toBe(kinds[i - 1]);
+  });
+});
+
+describe('bdpq mirror letters (S23)', () => {
+  it('each letter keeps one anchor word (b banana, d dado, p pera, q quadro)', () => {
+    for (const [letter, anchor] of Object.entries(pack.language.shapeAnchors))
+      for (let seed = 1; seed <= 10; seed++) {
+        const round = buildRound(item(`word:${letter}`), { pack, rng: createRng(seed) });
+        expect(round.clipIds.prompt).toBe(`it/word/${anchor}/normal`);
+      }
+  });
+
+  it('records the mirror pair it tests', () => {
+    expect(buildRound(item('word:b'), { pack, rng: createRng(1) }).pair).toBe('B/D');
+    expect(buildRound(item('hear:q'), { pack, rng: createRng(1) }).pair).toBe('P/Q');
+  });
+
+  it('never puts b and d (or p and q) in back-to-back rounds', () => {
+    expect(mirrored('word:b', 'hear:d')).toBe(true);
+    expect(mirrored('word:b', 'word:p')).toBe(false);
+    for (let seed = 1; seed <= 50; seed++) {
+      const plan = buildSession({
+        pack,
+        progress: emptyProgress(),
+        position: { stageId: 'r-d-f-v-b', setBy: 'parent', ts: 0 },
+        rng: createRng(seed),
+        lastSessionStruggled: false,
+        game: bdpqGame,
+      });
+      for (let i = 1; i < plan.length; i++)
+        expect(mirrored(plan[i - 1]?.itemId ?? '', plan[i]?.itemId ?? '')).toBe(false);
+    }
   });
 });

@@ -7,7 +7,7 @@
  * match how the app teaches letters (parents' phone check).
  */
 import type { LessonPack, Word } from '@parole/content';
-import { type CustomItem, clip, type PackWord, shuffle } from '@parole/core';
+import { type CustomItem, clip, type PackWord, pairKey, pairLetters, shuffle } from '@parole/core';
 import { italianPack, pictureOf } from '../shared';
 import { exampleClips, findItem as findLetter, soundExamples } from '../suono-lettera/round';
 import type { Round, RoundContext } from '../types';
@@ -53,13 +53,35 @@ export function findItem(id: string, pack: LessonPack): BdpqItem | undefined {
   return itemsFor(pack).find((i) => i.id === id);
 }
 
+/** The letter's mirror partner (b ↔ d, p ↔ q), from the language's `mirror` pairs. */
+export function mirrorOf(letter: string, pack: LessonPack): string | undefined {
+  for (const [key, kind] of Object.entries(pack.language.confusionKinds)) {
+    if (kind !== 'mirror') continue;
+    const [a, b] = pairLetters(key);
+    if (a === letter) return b;
+    if (b === letter) return a;
+  }
+  return undefined;
+}
+
+/** Rule (S23): two items of mirror letters (b and d) never come back to back. */
+export function mirrored(a: string, b: string, pack: LessonPack = italianPack): boolean {
+  const la = a.slice(a.indexOf(':') + 1);
+  const lb = b.slice(b.indexOf(':') + 1);
+  return mirrorOf(la, pack) === lb;
+}
+
 /**
  * What a round of `letter` can say: a syllable of it with a picture word that starts with it
- * (Il suono della lettera's pairs, so the sounds match that game).
+ * (Il suono della lettera's pairs, so the sounds match that game). With an anchor word
+ * (`shapeAnchors`, S23), only that word: each mirror letter keeps its own picture.
  */
-function examplesFor(letter: string, pack: LessonPack) {
+export function examplesFor(letter: string, pack: LessonPack) {
   const sound = findLetter(`sound:${letter}`, pack);
-  return sound ? soundExamples(sound, pack).map((ex) => ({ sound, ex })) : [];
+  const all = sound ? soundExamples(sound, pack).map((ex) => ({ sound, ex })) : [];
+  const anchor = pack.language.shapeAnchors[letter];
+  const fixed = all.filter((x) => x.ex.word.id === anchor);
+  return fixed.length > 0 ? fixed : all;
 }
 
 export function buildRound(item: BdpqItem, { pack, rng }: RoundContext): BdpqRound {
@@ -90,5 +112,8 @@ export function buildRound(item: BdpqItem, { pack, rng }: RoundContext): BdpqRou
     round.emoji = pictureOf(word);
     round.picture = true;
   }
+  // The mirror pair it tests: a swap with the partner counts as a flip (S23).
+  const partner = mirrorOf(item.letter, pack);
+  if (partner) round.pair = pairKey(item.letter, partner);
   return round;
 }

@@ -16,7 +16,7 @@ import curriculumFile from '../data/it/curriculum.json' with { type: 'json' };
 import unitsFile from '../data/it/units.json' with { type: 'json' };
 import { loadLanguage } from './load';
 import { curriculumFileStageSchema, type LessonPack, unitSchema } from './schema';
-import { classPack, computeUnits, itemUnitsOf, unitDefs, unitItems } from './units';
+import { classPack, computeUnits, itemLettersOf, itemUnitsOf, unitDefs, unitItems } from './units';
 import { thinUnits, validateCurriculumFiles, validatePack } from './validate';
 
 const base = loadLanguage('it');
@@ -212,5 +212,18 @@ describe('itemUnitsOf (for the plan’s preview limit, S22)', () => {
     const s = pack.sentences[0];
     expect(unitsOf(s?.id as string).length).toBeGreaterThan(0);
     expect(unitsOf('nope')).toEqual([]);
+  });
+});
+
+describe('itemLettersOf (S23)', () => {
+  it('the letters of its units that the item spells', () => {
+    const lettersOf = itemLettersOf(loadLanguage('it'));
+    const of = (id: string) => lettersOf(id).sort();
+    // C and G hard are one unit: "cane" teaches C, not G (and its vowels).
+    expect(of('cane')).toEqual(['a', 'c', 'e', 'n']);
+    expect(of('gatto')).toEqual(['a', 'g', 'o', 't']);
+    expect(of('sound:b')).toEqual(['b']);
+    expect(of('build:ma')).toEqual(['a', 'm']);
+    expect(of('word:d')).toEqual(['d']);
   });
 });

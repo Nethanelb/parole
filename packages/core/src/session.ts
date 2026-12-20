@@ -53,6 +53,11 @@ export interface GameDef {
    * "pa"). Meeting or answering one counts for all of them (`hasMet`).
    */
   sameAs?: SameAs;
+  /**
+   * Two items that must not come in back-to-back rounds (b d p q: mirror letters are kept
+   * apart in time, S23). Custom games only.
+   */
+  apart?: (a: string, b: string) => boolean;
 }
 
 /** Item ids that teach the same thing as `id` (not including it). */
@@ -86,7 +91,12 @@ export interface PlannedRound {
    * was given: the runner picks one, and must pick an easy one (`allowsPreview`) for `preview`.
    */
   gameId?: GameId;
+  /** A contrast round (S23) of this voicing pair ("B/P"): the game plays its contrast pair. */
+  contrast?: string;
 }
+
+/** At most one contrast round per this many scored rounds (1 contrast : ≥ 3 known, S23). */
+export const CONTRAST_EVERY = 4;
 
 /**
  * What the learning plan (S22, `plan.ts`) changes in a session. Without it a session follows
@@ -104,6 +114,19 @@ export interface SessionFocus {
   newItems: number;
   /** Slowed pace: the preview share is halved, as after a session that went badly. */
   slow: boolean;
+  /**
+   * Unmet items that teach a letter held back this session (S23 `heldItems`): never met or
+   * previewed (custom games, whose items are the letters themselves, leave them out), so no
+   * session meets both letters of a pair as new.
+   */
+  held?: ReadonlySet<string>;
+  /** Custom games draw these `FOCUS_BOOST` times as often (a flagged voicing pair's letters). */
+  boost?: ReadonlySet<string>;
+  /**
+   * Contrast answers (S23): pack word id → its flagged voicing pair. Word games put up to
+   * `floor(length / CONTRAST_EVERY)` of them in the middle rounds, marked `contrast`.
+   */
+  contrast?: ReadonlyMap<string, string>;
 }
 
 /** Custom games draw the consolidated unit's items this many times as often. */
@@ -395,8 +418,13 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   if (game?.itemsFrom === 'custom') {
     // Custom items with a stage (sentences, letters) wait until she reaches it; games that
     // allow preview can show one item of the next stages, after a meet round.
-    const items = game.eligible(pack.words, pack);
+    const held = focus?.held;
+    const items = game.eligible(pack.words, pack).filter((w) => !held?.has(w.id));
     const step = items.filter((w) => w.stage === position.stageId);
+    const boost =
+      focus?.boost?.size || focus?.focus
+        ? new Set([...(focus?.focus ?? []), ...(focus?.boost ?? [])])
+        : undefined;
     const plan = buildCustomSession(reachedItems(items, pack, position), {
       length: game.sessionLength ?? length,
       progress,
@@ -413,7 +441,8 @@ export function buildSession(input: SessionInput): PlannedRound[] {
       stageOrder: (id) => pack.curriculum.find((s) => s.id === id)?.order ?? 0,
       need: { skill: game.skill, now: input.now },
       sameAs: game.sameAs,
-      focus: focus?.focus,
+      focus: boost,
+      apart: game.apart,
     });
     // Only games that preview have meet cards for their items.
     if (!(input.meetNew && game.allowsPreview)) return plan;
@@ -435,6 +464,10 @@ export function buildSession(input: SessionInput): PlannedRound[] {
     (game ? game.eligible(pack.words, pack) : pack.words).map((w) => w.id),
   );
   const ok = (w: PackWord) => eligibleIds.has(w.id);
+  // Rule (S23): an item that would meet a held-back letter is never met or previewed. Word games
+  // can still play it (most words hold several letters: keeping them out emptied sessions).
+  const held = focus?.held;
+  const notHeld = (w: PackWord) => !held?.has(w.id);
   // Rule (S22): consolidating, the current share is the oldest unmastered unit (plus notebook
   // words); a game with none of its items plays the usual current words.
   const focusWords = focus?.focus
@@ -451,6 +484,7 @@ export function buildSession(input: SessionInput): PlannedRound[] {
       : previewWords(pack, position)
           .filter(ok)
           .filter(notCurrent)
+          .filter(notHeld)
           .filter((w) => previewOk(w.id));
   const previewIds = new Set(preview.map((w) => w.id));
   const review = reviewWords(pack, position, progress, hard)
@@ -522,17 +556,56 @@ export function buildSession(input: SessionInput): PlannedRound[] {
     ...[...pickedReview, ...topUp].map((w) => withGame({ itemId: w.id, role: 'review' }, gameId)),
   ];
   // Every pack word has a meet card; notebook words are hers already.
-  const rounds = arrangeRounds(sureWins, others, plan.rounds, rng);
+  const arranged = arrangeRounds(sureWins, others, plan.rounds, rng);
+  const rounds = focus?.contrast?.size
+    ? addContrast(arranged, focus.contrast, length, rng, weight)
+    : arranged;
   if (!input.meetNew) return rounds;
   const base = new Set(pack.words.filter((w) => w.source !== 'notebook').map((w) => w.id));
   const previewMeets = rounds.filter((r) => r.role === 'meet').length;
   return meetNewCurrent(
     rounds,
     progress,
-    (id) => base.has(id),
+    (id) => base.has(id) && !held?.has(id),
     undefined,
     Math.min(MAX_NEW_MEETS, newItems - previewMeets),
   );
+}
+
+/**
+ * Rule (S23): contrast rounds for flagged voicing pairs. Up to `floor(length / CONTRAST_EVERY)`
+ * contrast answers (by need, never one already in the session) replace middle `current` or
+ * `review` rounds, never a sure win, a meet or a preview, and never two side by side.
+ */
+export function addContrast(
+  rounds: readonly PlannedRound[],
+  contrast: ReadonlyMap<string, string>,
+  length: number,
+  rng: Rng,
+  weight: (w: PackWord) => number,
+): PlannedRound[] {
+  const out = rounds.slice();
+  const inSession = new Set(out.map((r) => r.itemId));
+  let pool: PackWord[] = [...contrast.keys()]
+    .filter((id) => !inSession.has(id))
+    .map((id) => ({ id, stage: null, source: 'base' as const }));
+  for (let n = Math.floor(length / CONTRAST_EVERY); n > 0 && pool.length > 0; n--) {
+    const slots = out.flatMap((r, i) =>
+      (r.role === 'current' || r.role === 'review') &&
+      !r.contrast &&
+      !out[i - 1]?.contrast &&
+      !out[i + 1]?.contrast
+        ? [i]
+        : [],
+    );
+    if (slots.length === 0) break;
+    const pick = weightedPick(rng, pool, weight);
+    pool = pool.filter((w) => w.id !== pick.id);
+    const at = slots[randomInt(rng, slots.length)] as number;
+    const was = out[at] as PlannedRound;
+    out[at] = { ...was, itemId: pick.id, role: 'current', contrast: contrast.get(pick.id) };
+  }
+  return out;
 }
 
 export interface CustomSessionInput {
@@ -552,6 +625,8 @@ export interface CustomSessionInput {
   sameAs?: SameAs;
   /** Consolidating (S22): these items are drawn `FOCUS_BOOST` times as often. */
   focus?: ReadonlySet<string>;
+  /** Items never in back-to-back rounds (`GameDef.apart`). */
+  apart?: (a: string, b: string) => boolean;
 }
 
 const kindOf = (item: PackWord): string => (item as CustomItem).kind ?? '';
@@ -571,7 +646,16 @@ export function buildCustomSession(
   input: CustomSessionInput,
 ): PlannedRound[] {
   const { length, progress, rng, gameId } = input;
-  const plan = customRounds(items, length, progress, rng, gameId, input.need, input.focus);
+  const plan = customRounds(
+    items,
+    length,
+    progress,
+    rng,
+    gameId,
+    input.need,
+    input.focus,
+    input.apart,
+  );
   return input.preview?.length ? addCustomPreview(plan, items, input.preview, input) : plan;
 }
 
@@ -583,6 +667,7 @@ function customRounds(
   gameId: GameId,
   need: NeedOptions = {},
   focus?: ReadonlySet<string>,
+  apart?: (a: string, b: string) => boolean,
 ): PlannedRound[] {
   if (items.length === 0 || length <= 0) return [];
   const kinds = [...new Set(items.map(kindOf))].sort();
@@ -598,6 +683,15 @@ function customRounds(
     let free = pool.filter((w) => !used.has(w.id));
     if (free.length === 0) free = pool.filter((w) => w.id !== previous);
     if (free.length === 0) free = pool;
+    // Rule (S23): mirror letters never back to back: an unused item kept apart, else a used one
+    // kept apart, before any other.
+    if (previous && apart) {
+      const away = (ws: readonly PackWord[]) => ws.filter((w) => !apart(previous, w.id));
+      const unusedAway = away(free);
+      const anyAway = away(pool.filter((w) => w.id !== previous));
+      if (unusedAway.length > 0) free = unusedAway;
+      else if (anyAway.length > 0) free = anyAway;
+    }
     const sure = i === 0 || i === length - 1;
     const id = sure
       ? pickSureWins(

@@ -123,6 +123,11 @@ export interface SessionRunnerProps {
   behind?: (itemId: string) => number;
   /** The game's level from passed Sfide (S22g): rounds play at least at it. */
   floor?: Level;
+  /**
+   * Letters (lower case) she flips (a flagged mirror pair, S23): a round with one of them stays
+   * in capitals, where B and D aren't mirror images.
+   */
+  capitals?: ReadonlySet<string>;
 }
 
 type Phase = 'playing' | 'won' | 'end';
@@ -218,7 +223,12 @@ export function SessionRunner(props: SessionRunnerProps) {
         floor: props.floor,
       })
     : 1;
-  const lowerCase = !isMeet && level >= LOWER_CASE_LEVEL;
+  // Rule (S23): not for letters she flips; b d p q is about the lower-case shapes, so it keeps them.
+  const flips = (text: string) =>
+    Array.from(text.toLowerCase()).some((c) => props.capitals?.has(c));
+  const keepCapitals =
+    game.id !== 'bdpq' && !!planned && flips(word?.text ?? planned.itemId.replace(/^.*:/, ''));
+  const lowerCase = !isMeet && level >= LOWER_CASE_LEVEL && !keepCapitals;
   // A check round at level ≥ 2 hides the picture: only reading gets it right (S18c). Never in a
   // listening game (S22g): it must not need reading.
   const noPicture = !game.byEar && hidePicture(planned?.role, level);
@@ -226,7 +236,14 @@ export function SessionRunner(props: SessionRunnerProps) {
   const round: Round | undefined = useMemo(
     () =>
       item && !isMeet
-        ? game.buildRound(item, { pack, rng, level, noPicture, pairs: props.progress.pairs })
+        ? game.buildRound(item, {
+            pack,
+            rng,
+            level,
+            noPicture,
+            pairs: props.progress.pairs,
+            ...(planned?.contrast && game.playsContrast ? { contrast: planned.contrast } : {}),
+          })
         : undefined,
     [index, planned?.itemId, isMeet],
   );
@@ -538,7 +555,15 @@ export function SessionRunner(props: SessionRunnerProps) {
       data-phase={phase}
       data-round={index}
       data-level={round ? level : undefined}
-      data-round-case={lowerCase && phase !== 'end' ? 'lower' : undefined}
+      data-round-case={
+        phase === 'end'
+          ? undefined
+          : lowerCase
+            ? 'lower'
+            : keepCapitals && !isMeet
+              ? 'upper'
+              : undefined
+      }
       data-check={props.check ? (checkResult ?? 'playing') : undefined}
     >
       <header class="top">

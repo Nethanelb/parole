@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bankSample, loadLanguage } from '@parole/content';
+import { bankSample, loadLanguage, samplePack } from '@parole/content';
 import { requiredClips } from '@parole/core';
 import preact from '@preact/preset-vite';
 import { defineConfig, type Plugin } from 'vite';
@@ -85,7 +85,7 @@ function testAudio(): { manifest: string; files: string[] } {
     clips: Record<string, ClipFile>;
   };
   const full = loadLanguage('it');
-  const keep = new Set(requiredClips({ ...full, words: bankSample(full.words) }));
+  const keep = new Set(requiredClips(samplePack(full)));
   const clips = Object.fromEntries(Object.entries(raw.clips).filter(([id]) => keep.has(id)));
   const files = Object.values(clips).flatMap((c) => [
     c.file,

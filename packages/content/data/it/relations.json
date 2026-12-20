@@ -34,6 +34,22 @@
     ["lezione", "pozione", "colazione"],
     ["gallina", "regina"]
   ],
+  "contrasts": [
+    { "pair": "B/P", "words": ["palla", "balla"] },
+    { "pair": "B/P", "words": ["pere", "bere"] },
+    { "pair": "B/P", "words": ["puoi", "buoi"] },
+    { "pair": "C/G", "words": ["cara", "gara"] },
+    { "pair": "C/G", "words": ["care", "gare"] },
+    { "pair": "D/T", "words": ["topo", "dopo"] },
+    { "pair": "D/T", "words": ["moto", "modo"] },
+    { "pair": "D/T", "words": ["tono", "dono"] },
+    { "pair": "D/T", "words": ["tue", "due"] },
+    { "pair": "D/T", "words": ["ti", "di"] },
+    { "pair": "F/V", "words": ["foto", "voto"] },
+    { "pair": "F/V", "words": ["fai", "vai"] },
+    { "pair": "F/V", "words": ["fa", "va"] },
+    { "pair": "F/V", "words": ["foglio", "voglio"] }
+  ],
   "doubles": [
     {
       "correct": "palla",
