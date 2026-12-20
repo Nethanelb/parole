@@ -59,7 +59,9 @@ Also in the parent area: the practice mix, capitals or lower case, how she is le
 
 In the parent area → **🐞 Report a problem** (the first card): pick the round it was about ("10:42 · Che lettera? · pane ✗"; the list shows her latest rounds, test mode included) or "Not about one round", and say what went wrong. To speak instead of typing, tap the 🎤 on the phone's keyboard (Gboard, or Wispr Flow's keyboard). The app adds what was on screen and what happened before it, so a few words are enough. **📨 Make this week's summary** saves a summary of her week (days, games, wrong picks, calm corner, sound problems).
 
-Reports wait on the phone, even offline. When online, tap **Send**: GitHub opens a new issue with the report **locked** (sign in to GitHub once on this phone, then tap "Submit new issue"). Anyone could see that an issue exists, but only the private key on our PC can read it. **Copy** puts the same locked text on the clipboard, to paste anywhere (a message to yourself) instead. Never write her full name in a note.
+**During play:** hold the faint **🐞** in the game's top bar for 3 seconds (a tap does nothing, so she can't open it by accident). The game pauses and a short form opens about the round on screen; save it and tap "Back to the game", then ▶️.
+
+Reports are **locked on the phone** and go to our private inbox (Supabase, EU) **by themselves** as soon as the phone is online; offline they wait. Each one in the list says "sent … ✓" or "waiting to send"; **Send now** retries at once. **Copy** puts the same locked text on the clipboard, to paste anywhere instead. Never write her full name in a note.
 
 ## For developers: where things are
 
@@ -88,9 +90,12 @@ pnpm audio:review       # review page at http://127.0.0.1:4310/: play, approve o
 pnpm audio:check        # every clip needed up to the "doubles" stage is real audio (part of pnpm check)
 pnpm audio:checklist    # optional: docs/review/recording-checklist-it.md for human recordings
 pnpm audio:import <dir> # optional: phone recordings → packages/audio-assets/human/ (needs ffmpeg)
-pnpm reports            # the parents' problem reports (open parole-report issues), unlocked; needs tools/report-reader/.env
-pnpm reports --paste    # unlock a report pasted on stdin (sent with "Copy")
+pnpm reports            # unread reports from the inbox, opened by the server (needs PAROLE_READER_TOKEN)
+pnpm reports --all      # read ones too; --done 3,4 marks reports read
+pnpm reports --paste    # unlock a report pasted on stdin (sent with "Copy"; needs PAROLE_REPORT_KEY)
+pnpm reports --github   # the old way: open parole-report GitHub issues
 pnpm reports:keys       # once: make the report key pair (refuses to replace an existing key)
+pnpm reports:deploy     # the inbox on Supabase: table + 2 edge functions (needs SUPABASE_ACCESS_TOKEN)
 ```
 
 ## Local development

@@ -2,6 +2,13 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    projects: ['packages/*', 'apps/*', 'tools/audio', 'tools/report-reader', 'tools/wordbank'],
+    projects: [
+      'packages/*',
+      'apps/*',
+      'tools/audio',
+      'tools/report-reader',
+      'tools/report-server',
+      'tools/wordbank',
+    ],
   },
 });

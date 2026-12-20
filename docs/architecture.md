@@ -18,9 +18,10 @@ parole/
 ├─ tools/
 │  ├─ check-deps.mjs    dependency guard (pnpm deps)
 │  ├─ audio/            TTS adapters, audition, generate, review page (S17–S18)
-│  ├─ report-reader/    `pnpm reports`: unlocks the parents' sealed reports (S19c)
+│  ├─ report-reader/    `pnpm reports`: reads the parents' reports (S19c; inbox since S23b)
+│  ├─ report-server/    the report inbox's edge functions, bundled for Deno; `pnpm reports:deploy` (S23b)
 │  └─ wordbank/         `pnpm words:import`: candidates → filters → words-bank.json (S22b)
-├─ supabase/            migrations and edge functions (milestone 2)
+├─ supabase/            migrations (the report inbox since S23b; the rest in milestone 2)
 ├─ docs/                plan, tracker, session files, ADRs, this file
 └─ prototype/index.html the original one-file prototype: reference only, never built
 ```
@@ -128,7 +129,9 @@ During play, `adjustAfterMiss(plan, index, missStreak, progress)` (`core/src/adj
 - **Event log.** `src/log/` `logEvent(kind, data)` writes to the Dexie `events` store (v2) without waiting or throwing. Logged: `app-start` (version, online, installed), `screen`, `session-start` (planned rounds, check, test mode), `round` (game, n, item, role, level, answer), `miss` (item, picked, try), `session-end`, `calm`, `audio-fail` (clip, why), `error` (window errors, unhandled rejections), `warn` (every `console.warn('[parole] …')`), `online`/`offline`, `update-ready`/`update-applied`, `pause` (why: button / hidden) / `resume`, `prize` (S22e). Only the newest 3,000 are kept (`eventsRepo.prune`, which never touches attempts). Answers themselves stay in the attempts log: a report merges both into one timeline.
 - **Reports.** `src/report/build.ts` makes the texts (pure): a problem report (note, the round as shown and answered, device, the last two hours' timeline) and the week summary. `collect.ts` loads and stores them in the `reports` store; `send.ts` seals them.
 - **Sealing.** `@parole/sealed`: ECDH P-256 with a fresh key per report → AES-GCM 256 over the deflated text, `PAROLE1.` + base64url. The app holds only the public key (`src/report/publicKey.json`); the private key is in the git-ignored `tools/report-reader/.env` (keep a copy in a password manager: without it reports can't be read). The repo is public, so this is what keeps her data private.
-- **Sending.** Plain links, no SDK: Send opens `github.com/…/issues/new` with label `parole-report`, a title without data and the sealed body (kept under 6,000 characters by dropping timeline lines, `fitReport`). Copy puts the same body on the clipboard. `pnpm reports` lists the issues with `gh` and prints them unlocked (terminal only: never commit the output).
+- **Sending (S23b).** `src/report/upload.ts` posts each report the inbox hasn't confirmed (`uploadedTs` unset) to `report-submit`, sealed, with a `uid` saved before the first try (a retry is stored once). It runs at start-up, on `online`, after every save and on "Send now"; a failure leaves the row waiting. Plain `fetch`, no SDK; test builds post to `https://inbox.parole.test` (e2e answers it). Copy puts the sealed body on the clipboard. Before S23b, Send opened a GitHub issue and marked the row sent without knowing it was filed: none ever arrived, so those rows send again.
+- **Inbox (S23b).** Supabase (EU), table `reports` (`supabase/migrations/`, RLS on with no policies: only the functions, with the service role, touch it). `tools/report-server` holds the two functions as plain `Request → Response` code (`inbox.ts`, tested with Vitest) bundled by esbuild for Deno: `report-submit` (public; checks shape, `PAROLE1.` prefix, ≤150,000 characters, 30 reports an hour in all; CORS for the live app) and `reports-read` (header `x-parole-reader-key` = secret `PAROLE_READER_TOKEN`; unseals with secret `PAROLE_REPORT_KEY`; `POST {done: [ids]}` marks read). `pnpm reports` reads it (terminal only: never commit the output); in a cloud session the network proxy adds the reader token.
+- **During play (S23b).** The runner's top bar has a faint 🐞 (`report/HoldBug.tsx`): held 3 s it pauses the game (`pause` why `report`) and opens `PlayReport` (English) about the round on screen (the runner keeps the round's log event); `PlayScreen` saves it with `reportFromPlay`.
 
 ## Child data layer (S08)
 
@@ -144,7 +147,7 @@ Dexie database `parole`, version 2 (`SCHEMA_V1` + `SCHEMA_V2` in `db.ts`):
 | `localWords` | `&id` | notebook words typed by the parents: `NotebookWord` = content `Word` + `wrote` (her misspelling, `''` if none) (S16) |
 | `missingClips` | `&clipId, count, lastTs` | audio clips that were missing at play time; `missingClipsRepo.record(clipId)` (S09) |
 | `events` (v2) | `++id, ts` | the event log, newest 3,000 (`eventsRepo`, S19c) |
-| `reports` (v2) | `++id, ts` | the parents' saved reports: plain text, summary line, `sentTs` (`reportsRepo`, S19c) |
+| `reports` (v2) | `++id, ts` | the parents' saved reports: plain text, summary line, `sentTs` (Copy), `uid` and `uploadedTs` (the inbox, S23b) (`reportsRepo`, S19c) |
 
 Repositories (each also has a `createXRepo(() => db)` factory, used by tests):
 

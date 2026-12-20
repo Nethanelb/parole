@@ -31,3 +31,6 @@ Thumbs.db
 !.vscode/extensions.json
 .claude/settings.local.json
 tools/wordbank/.cache/
+
+# Edge function bundles, built by `pnpm reports:deploy` from tools/report-server
+supabase/functions/
