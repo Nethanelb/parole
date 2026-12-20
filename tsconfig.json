@@ -20,6 +20,9 @@
       "path": "tools/report-reader"
     },
     {
+      "path": "tools/report-server"
+    },
+    {
       "path": "tools/audio"
     },
     {

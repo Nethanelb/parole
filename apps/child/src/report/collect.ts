@@ -3,8 +3,10 @@
  * `build.ts`; this file only loads, fits and saves.
  */
 import type { Attempt } from '@parole/core';
+import { APP_VERSION } from '../app/version';
 import { audioReadiness } from '../audio';
 import {
+  attemptsRepo,
   classPosition,
   eventsRepo,
   getActivePack,
@@ -15,7 +17,8 @@ import {
   settingsRepo,
 } from '../data';
 import { buildProblemReport, buildWeekReport, type ReportContext } from './build';
-import { fitReport, issueBody, issueUrl, sealReport } from './send';
+import { fitReport, issueBody, sealReport } from './send';
+import { SERVER_URL, type UploadResult, uploadSoon } from './upload';
 
 /** How far back a problem report's timeline reaches. */
 export const PROBLEM_WINDOW_MS = 2 * 60 * 60_000;
@@ -83,13 +86,6 @@ export async function saveWeek(
   await reportsRepo.add({ ts: now, kind: 'week', text, summary });
 }
 
-/** Seals and opens the GitHub issue, then marks the report sent. */
-export async function sendReport(row: ReportRow, open = window.open.bind(window)): Promise<void> {
-  const sealed = await sealReport(row.text);
-  open(issueUrl(row.kind, row.ts, sealed), '_blank', 'noopener');
-  if (row.id !== undefined) await reportsRepo.markSent(row.id);
-}
-
 /** Copies the sealed issue body; false if the clipboard refused. */
 export async function copyReport(row: ReportRow): Promise<boolean> {
   try {
@@ -99,4 +95,20 @@ export async function copyReport(row: ReportRow): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/** Sends every report still waiting to the inbox (S23b); safe to call any time. */
+export function sendWaiting(): Promise<UploadResult> {
+  return uploadSoon({ repo: reportsRepo, url: SERVER_URL, version: APP_VERSION });
+}
+
+/**
+ * A report made during play (S23b: the 🐞 held on the game screen): about the round on
+ * screen, then sent at once if the phone is online.
+ */
+export async function reportFromPlay(note: string, round: LogEvent | undefined): Promise<void> {
+  await saveProblem(note, round, await attemptsRepo.all(), APP_VERSION);
+  void sendWaiting().catch((error: unknown) =>
+    console.warn('[parole] could not send reports', error),
+  );
 }

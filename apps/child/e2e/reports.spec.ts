@@ -22,7 +22,18 @@ function readStore<T>(page: Page, store: string): Promise<T[]> {
   );
 }
 
+/** Answers the test build's inbox like the real one, and keeps what was posted. */
+async function fakeInbox(page: Page): Promise<Record<string, unknown>[]> {
+  const posted: Record<string, unknown>[] = [];
+  await page.route('https://inbox.parole.test/functions/v1/report-submit', async (route) => {
+    posted.push(route.request().postDataJSON() as Record<string, unknown>);
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+  });
+  return posted;
+}
+
 test('a problem report is saved offline and sent sealed once online', async ({ page, context }) => {
+  const posted = await fakeInbox(page);
   await startOffline(page, context, 's-t-n');
   await playSession(page, /Quale parola\?/, async (correctId, wrongFirst) => {
     if (wrongFirst) {
@@ -46,37 +57,58 @@ test('a problem report is saved offline and sent sealed once online', async ({ p
   await round.selectOption(firstRound);
   await card.getByLabel('What went wrong?').fill('The word sounded wrong');
   await card.getByRole('button', { name: 'Save report' }).click();
-  await expect(card.getByText(/Saved\. Send it below/)).toBeVisible();
+  await expect(card.getByText(/Saved\. It goes to your inbox/)).toBeVisible();
   await expect(card.getByText('Reports on this phone (1)')).toBeVisible();
   await expect(card.getByText(/You are offline/)).toBeVisible();
-  await expect(card.getByRole('button', { name: 'Send' })).toBeDisabled();
+  await expect(card.getByText(/waiting to send/)).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Send now' })).toBeDisabled();
 
   const [saved] = await readStore<{ text: string }>(page, 'reports');
   expect(saved?.text).toContain('The word sounded wrong');
   expect(saved?.text).toContain('- Shown: ');
   expect(saved?.text).toContain('quale-parola');
 
-  // Back online: Send opens a GitHub issue whose body is sealed.
-  await page.evaluate(() => {
-    (window as unknown as { opened: string[] }).opened = [];
-    window.open = (url?: string | URL) => {
-      (window as unknown as { opened: string[] }).opened.push(String(url));
-      return null;
-    };
-  });
+  // Back online: it goes to the inbox by itself, sealed.
   await context.setOffline(false);
-  await expect(card.getByRole('button', { name: 'Send' })).toBeEnabled();
-  await card.getByRole('button', { name: 'Send' }).click();
-  await expect(card.getByText(/sent .* ✓/)).toBeVisible();
-  const opened = await page.evaluate(() => (window as unknown as { opened: string[] }).opened);
-  expect(opened).toHaveLength(1);
-  const url = new URL(opened[0] ?? '');
-  expect(url.pathname).toBe('/Nethanelb/parole/issues/new');
-  expect(url.searchParams.get('title')).toMatch(/^Parole report: problem, \d{4}-\d\d-\d\d$/);
-  const body = url.searchParams.get('body') ?? '';
-  expect(body).toMatch(/PAROLE1\.[A-Za-z0-9_-]+/);
-  expect(body).not.toContain('sounded wrong');
-  expect(body).not.toContain('quale-parola');
+  await expect.poll(() => posted.length).toBe(1);
+  const [sent] = posted;
+  expect(sent).toMatchObject({ kind: 'problem' });
+  expect(String(sent?.sealed)).toMatch(/^PAROLE1\.[A-Za-z0-9_-]+$/);
+  expect(JSON.stringify(sent)).not.toContain('sounded wrong');
+  expect(JSON.stringify(sent)).not.toContain('quale-parola');
+  await expect
+    .poll(async () => (await readStore<{ uploadedTs?: number }>(page, 'reports'))[0]?.uploadedTs)
+    .toBeGreaterThan(0);
+  const [stored] = await readStore<{ uid?: string }>(page, 'reports');
+  expect(stored?.uid).toBe(sent?.uid);
+});
+
+test('a parent reports from the game screen by holding the 🐞', async ({ page, context }) => {
+  const posted = await fakeInbox(page);
+  await startOffline(page, context, 's-t-n');
+  await context.setOffline(false);
+  await page.getByRole('button', { name: /Quale parola\?/ }).click();
+  await expect(page.locator('main.session')).toBeVisible();
+  const bug = page.getByRole('button', { name: /Report a problem/ });
+  // A tap does nothing.
+  await bug.click();
+  await expect(page.getByRole('dialog', { name: /What went wrong/ })).toHaveCount(0);
+  await bug.hover();
+  await page.mouse.down();
+  await page.waitForTimeout(3300);
+  await page.mouse.up();
+  const form = page.getByRole('dialog', { name: /What went wrong/ });
+  await expect(form).toBeVisible();
+  await form.getByRole('textbox').fill('The picture is wrong');
+  await form.getByRole('button', { name: 'Save and send' }).click();
+  await expect(form.getByText(/Thanks: saved/)).toBeVisible();
+  await expect.poll(() => posted.length).toBe(1);
+  const [saved] = await readStore<{ text: string }>(page, 'reports');
+  expect(saved?.text).toContain('The picture is wrong');
+  expect(saved?.text).toContain('quale-parola');
+  // Back to the game, still paused: she taps ▶️ to go on.
+  await form.getByRole('button', { name: 'Back to the game' }).click();
+  await expect(page.locator('[data-resume]')).toBeVisible();
 });
 
 test('the week summary is made offline', async ({ page, context }) => {

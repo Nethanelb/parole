@@ -57,9 +57,12 @@ const SLOW: PlayOptions = { slow: true };
 const slowOpts = (round: Round): PlayOptions =>
   round.slowRate ? { ...SLOW, rate: round.slowRate } : SLOW;
 
+import type { LogEvent } from '../data';
 import { picture } from '../games/picture';
 import { type MessageKey, t } from '../i18n';
 import { logEvent } from '../log';
+import { HoldBug } from '../report/HoldBug';
+import { PlayReport } from '../report/PlayReport';
 import { italianVowel } from './lang';
 import { MeetRound, wordMeetCard } from './MeetRound';
 
@@ -128,6 +131,11 @@ export interface SessionRunnerProps {
    * in capitals, where B and D aren't mirror images.
    */
   capitals?: ReadonlySet<string>;
+  /**
+   * A parent's report about the round on screen (S23b: the 🐞 held for 3 s). Without it the
+   * 🐞 isn't shown.
+   */
+  onReport?: (note: string, round: LogEvent | undefined) => Promise<void>;
 }
 
 type Phase = 'playing' | 'won' | 'end';
@@ -156,6 +164,10 @@ export function SessionRunner(props: SessionRunnerProps) {
   const [calmOpen, setCalmOpen] = useState(false);
   /** ⏸ pressed or the app hidden (S22e): nothing moves until she taps ▶️. */
   const [paused, setPaused] = useState(false);
+  /** A parent's report form is open over the paused game (S23b). */
+  const [reporting, setReporting] = useState(false);
+  /** The round on screen as the event log has it, for a report about it (S23b). */
+  const roundEvent = useRef<LogEvent | undefined>(undefined);
   const [heard, setHeard] = useState<ClipResult | undefined>();
   /** The clip of a `follow` prompt being said: its picture lights up (S22f). */
   const [saying, setSaying] = useState<number | undefined>();
@@ -258,14 +270,23 @@ export function SessionRunner(props: SessionRunnerProps) {
   // Event log (S19c): which round was on screen, so a report can point at it.
   useEffect(() => {
     if (!planned || phase === 'end') return;
-    logEvent('round', {
+    const data = {
       game: planned.gameId ?? game.id,
       n: index + 1,
       item: planned.itemId,
       role: planned.role,
       level,
       answer: round?.correctId,
-    });
+    };
+    const ts = Date.now();
+    logEvent('round', data, ts);
+    roundEvent.current = {
+      ts,
+      kind: 'round',
+      data: Object.fromEntries(
+        Object.entries(data).filter(([, v]) => v !== undefined),
+      ) as LogEvent['data'],
+    };
   }, [index, planned?.itemId]);
 
   /**
@@ -368,7 +389,7 @@ export function SessionRunner(props: SessionRunnerProps) {
     breakFrom.current = undefined;
   };
 
-  const pause = (why: 'button' | 'hidden') => {
+  const pause = (why: 'button' | 'hidden' | 'report') => {
     if (pausedRef.current || phase === 'end') return;
     pausedRef.current = true;
     setPaused(true);
@@ -618,6 +639,14 @@ export function SessionRunner(props: SessionRunnerProps) {
         <TapButton class="icon-btn" aria-label={t('session.calm')} onClick={() => openCalm()}>
           <span aria-hidden="true">🌬️</span>
         </TapButton>
+        {props.onReport && phase !== 'end' ? (
+          <HoldBug
+            onHeld={() => {
+              pause('report');
+              setReporting(true);
+            }}
+          />
+        ) : null}
         <Jar stars={stars} />
       </header>
 
@@ -747,7 +776,16 @@ export function SessionRunner(props: SessionRunnerProps) {
         />
       ) : null}
 
-      {paused ? (
+      {reporting && props.onReport ? (
+        <PlayReport
+          game={t(game.titleKey)}
+          item={planned?.itemId ?? ''}
+          onSave={(note) => props.onReport?.(note, roundEvent.current) ?? Promise.resolve()}
+          onClose={() => setReporting(false)}
+        />
+      ) : null}
+
+      {paused && !reporting ? (
         <div class="hold" role="dialog" aria-modal="true" aria-labelledby="hold-title">
           <p id="hold-title" class="hold-title">
             <span aria-hidden="true">⏸️</span> {t('hold.title')}

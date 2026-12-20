@@ -44,6 +44,7 @@ import { GAMES, gameReady, stepForGame } from '../games/registry';
 import type { AnyGame, PlayClip, PlaySequence } from '../games/types';
 import { t } from '../i18n';
 import { logEvent } from '../log';
+import { reportFromPlay } from '../report/collect';
 import { loadAvailability, offerGame, restGame } from './availability';
 import { checkKey } from './checkKey';
 import { type AttemptDraft, SessionRunner } from './SessionRunner';
@@ -360,6 +361,7 @@ export function PlayScreen({ game }: { game: AnyGame }) {
           console.warn('[parole] could not save settings', error),
         );
       }}
+      onReport={(note, round) => reportFromPlay(note, round)}
       onAgain={() => setSession((n) => n + 1)}
       onMenu={() => navigate({ name: 'home' })}
     />

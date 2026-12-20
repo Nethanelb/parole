@@ -4,8 +4,9 @@ import { render } from 'preact';
 import { App } from './app/App';
 import { APP_VERSION } from './app/version';
 import { startPreload } from './audio';
-import { requestPersistence, settingsRepo } from './data';
+import { reportsRepo, requestPersistence, settingsRepo } from './data';
 import { installLogging } from './log';
+import { installReportUpload, SERVER_URL } from './report/upload';
 
 if (import.meta.env.MODE === 'test') {
   void import('./session/testHooks').then((m) => m.installTestHooks());
@@ -13,6 +14,9 @@ if (import.meta.env.MODE === 'test') {
 
 // The event log for the parents' problem reports (S19c), before anything can go wrong.
 installLogging(APP_VERSION);
+
+// Saved problem reports go to the parents' inbox whenever the phone is online (S23b).
+installReportUpload({ repo: reportsRepo, url: SERVER_URL, version: APP_VERSION });
 
 const root = document.getElementById('app');
 if (root) render(<App />, root);

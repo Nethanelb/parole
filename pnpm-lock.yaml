@@ -157,6 +157,16 @@ importers:
         specifier: workspace:*
         version: link:../../packages/sealed
 
+  tools/report-server:
+    dependencies:
+      '@parole/sealed':
+        specifier: workspace:*
+        version: link:../../packages/sealed
+    devDependencies:
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+
   tools/wordbank:
     dependencies:
       '@parole/content':

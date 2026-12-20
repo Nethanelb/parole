@@ -1,0 +1,9 @@
+# Supabase CLI settings (S23b). The project itself is in apps/child/src/report/server.json.
+project_id = "parole"
+
+# Both report functions check their callers themselves (see tools/report-server/src/inbox.ts).
+[functions.report-submit]
+verify_jwt = false
+
+[functions.reports-read]
+verify_jwt = false

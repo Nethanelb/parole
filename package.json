@@ -29,7 +29,8 @@
     "words:freq": "tsx tools/wordbank/src/freq-cli.ts",
     "words:pictures": "tsx tools/wordbank/src/pictures-cli.ts",
     "reports": "tsx tools/report-reader/src/reports-cli.ts",
-    "reports:keys": "tsx tools/report-reader/src/keys-cli.ts"
+    "reports:keys": "tsx tools/report-reader/src/keys-cli.ts",
+    "reports:deploy": "tsx tools/report-server/src/deploy-cli.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",

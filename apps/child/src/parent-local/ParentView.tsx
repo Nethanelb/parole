@@ -45,7 +45,8 @@ import {
 import { findGame, GAMES, gameReady } from '../games/registry';
 import { t, tp } from '../i18n';
 import { answerFor } from '../report/build';
-import { copyReport, saveProblem, saveWeek, sendReport } from '../report/collect';
+import { copyReport, saveProblem, saveWeek, sendWaiting } from '../report/collect';
+import { SERVER_URL } from '../report/upload';
 import { levelInfo } from '../screens/levelProgress';
 import { type Availability, loadAvailability } from '../session/availability';
 import { verificaItems } from '../verifica/verifica';
@@ -296,18 +297,22 @@ export function ParentView({ onBack }: { onBack: () => void }) {
         rounds={roundChoices(data.rounds, data.log)}
         reports={data.reports}
         online={online}
+        serverReady={SERVER_URL !== null}
         onSave={async (note, roundId) => {
           const round = data.rounds.find((r) => String(r.id) === roundId);
           await saveProblem(note, round, data.log, APP_VERSION);
           await reload();
+          void sendWaiting().then(reload, () => {});
         }}
         onWeek={async () => {
           await saveWeek(data.log, APP_VERSION, tp('report.weekSummary'));
           await reload();
+          void sendWaiting().then(reload, () => {});
         }}
-        onSend={async (row) => {
-          await sendReport(row);
+        onSendNow={async () => {
+          const result = await sendWaiting();
           await reload();
+          return result;
         }}
         onCopy={async (row) => {
           const ok = await copyReport(row);

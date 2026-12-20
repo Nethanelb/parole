@@ -58,8 +58,12 @@ export interface ReportRow {
   text: string;
   /** One line for the list on the phone (the parent's note, or "Week summary"). */
   summary: string;
-  /** When a parent last tapped Send or Copy. */
+  /** When a parent last tapped Copy (or, before S23b, Send: which never proved it arrived). */
   sentTs?: number;
+  /** The report's id on the inbox (S23b): sending it again never stores it twice. */
+  uid?: string;
+  /** When the inbox confirmed it has the report (S23b). */
+  uploadedTs?: number;
 }
 
 /** Version 1 stores. A new version repeats every store it keeps (see Dexie's versioning docs). */
