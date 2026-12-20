@@ -377,8 +377,10 @@ Research rules 1, 3, 9 and 19. The parents see how often she practises and wheth
 | Batti le sillabe | picture and numbers in the round; **since S24** each syllable written over its 👏 after the win | after the win | – | recognition |
 | Leggi e trova | a sentence | reads it, finds the picture | – | recognition |
 | Separa le parole | a sentence with no spaces | reads it | puts the spaces back | recognition |
+| Scatole dei suoni (S25) | the word's letters, one box each, grouped by syllable | a full syllable is said as it lights up | spells the word she hears, letter by letter | level 1 recognition, level ≥ 2 production |
+| Vero o falso? (S25) | a sentence; after a miss the picture's word | reads it, judges it against the picture | – | recognition |
 
-No game is oral only any more. Nothing is written *during* Batti le sillabe, Fai rima or Il robot parla rounds: the written word would give the answer (the count, the rhyme, the blend) away. Production stays Dettato, Costruisci and Il treno's build rounds until Scatole / Scrivi col dito (S25/S26).
+No game is oral only any more. Nothing is written *during* Batti le sillabe, Fai rima or Il robot parla rounds: the written word would give the answer (the count, the rhyme, the blend) away. Production is Dettato, Costruisci, Il treno's build rounds and (S25) Scatole dei suoni from level 2; Scrivi col dito follows in S26.
 
 ### Dose and fluency (parents only)
 
@@ -389,3 +391,20 @@ No game is oral only any more. Nothing is written *during* Batti le sillabe, Fai
 | Card | "📅 Daily practice": "4 of 5 days this week" (above the aim: "6 days this week", never "6 of 5"), minutes a day, last week, each day's minutes, and "A day off is fine". No streaks, nothing for her. |
 | Fluency | `parent-local/fluency.ts` `fluencyRows`: letters (`sound:`, b d p q's `word:`/`hear:`) and Il treno syllables (`build:`/`read:`) she gets right (last 3 answers right), right first-try answers only, no meets. Last `FLUENCY_WINDOW_DAYS` (7) days against everything earlier, ≥ `FLUENCY_MIN_ANSWERS` (2) each side, compared **per item** (a game against itself), the median of a label's item ratios: < 0.85 "Getting quicker", > 1.15 "A bit slower this week", else "Steady". S21's `isSlowButRight` adds "Right, still taking time". |
 | Wording (rule 19) | Observations over time, never a label: "dyslexia" appears nowhere in the parent area; "Right, still slow" became "Right, still taking time", "she was guessing" became "she seemed to be guessing"; next to "practice aid, not a diagnosis" the parent area and README say a reading or spelling difficulty can only be diagnosed from the end of classe seconda. |
+
+## Games: Scatole dei suoni, Vero o falso? (S25)
+
+Rules agreed with the parents on 2026-12-20. Consonants are only ever said as syllables (2026-12-15), so no box says a lone sound.
+
+| Rule | What it means in code |
+|---|---|
+| Scatole: words | `scatole-suoni/round.ts` `isScatoleWord`: a picture, 2–6 letters, simply decodable (core `isSimplyDecodable`), syllables that spell it. `minStage` `m-p-l`, track `parole`, skill `segmenting`, no preview. |
+| Scatole: boxes | One box per letter, grouped by syllable (`Box.syllable`); she fills them in order from the current box's tiles. When a syllable's boxes are full it lights up (`.lit`) and its `syllable` clip plays (the last one: the runner plays the word). |
+| Scatole: tiles | `distractorsFor`: letters of the same kind (vowel/consonant colours would give it away) from `taughtLetters` (letters of pack words staged no later than the word). Level 1: 1 wrong tile, never a look-alike; level ≥ 2: 2, the look-alike first (`confusableOf`, m→n). |
+| Scatole: miss | The tile shakes and fades for that box; `onAnswer` gets the word with that letter in its box ("nano"), so confusions count as in Dettato. Hint: the word's `syl` clip (as Il robot parla). |
+| Production | `Round.production` → `Attempt.production`; core `isProduction` counts Scatole only when it is set (level ≥ 2). |
+| Vero o falso: items | `vero-falso/round.ts`: custom items `vf:<sentence id>` (stage = the sentence's) for sentences with a `false` variant. Each round picks true or false with the rng (no pattern). `minStage` `m-p-l` (4 pairs there), track `frasi`, skill `sentence-reading`. |
+| Vero o falso: content | `sentences.json` `false: { text, wordIds }`; content `falseSwap` finds the one changed word. The validator checks: exactly one word differs, it is the word the picture shows (its emoji, or a pictogram word), the new word is a bank word with another picture, both sentences readable at the sentence's stage. Clip `sentence/<id>/falso`. |
+| Vero o falso: play | No auto-play (🔊 on request, 🐢 slowed). A miss: "riprova" and the picture's word shown under 👂 (`hintShow`), never the sentence read out. A win on a false sentence: the true one takes its place, the changed word boxed (`.vf-changed`), and is said. |
+| Praise and order | `GAME_PRAISE`: Scatole `lode-ascoltato`, Vero o falso `lode-letto`. `OPENING_ORDER`: Scatole after Dettato, Vero o falso after Leggi e trova. `ora-scatole-suoni`, `ora-vero-falso` clips. |
+

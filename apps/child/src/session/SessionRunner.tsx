@@ -80,6 +80,7 @@ export type AttemptDraft = Pick<
   | 'responseMs'
   | 'tries'
   | 'pictureShown'
+  | 'production'
   | 'left'
 >;
 
@@ -511,6 +512,7 @@ export function SessionRunner(props: SessionRunnerProps) {
       };
       if (!correct) first.wrongChoice = choiceId;
       if (round.pair) first.pair = round.pair;
+      if (round.production) first.production = true;
       draft.current = first;
       if (correct) {
         streak.current = 0;

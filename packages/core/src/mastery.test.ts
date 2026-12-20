@@ -106,6 +106,9 @@ describe('strict mastery (rule: unprompted on 3 days, a 2-day gap, last 3 right,
     expect(isProduction({ gameId: 'treno-sillabe', itemId: 'build:ma' })).toBe(true);
     expect(isProduction({ gameId: 'treno-sillabe', itemId: 'read:ma' })).toBe(false);
     expect(isProduction({ gameId: 'quale-parola', itemId: 'mano' })).toBe(false);
+    // S25: Scatole dei suoni counts only when the round asked her to pick among look-alikes.
+    expect(isProduction({ gameId: 'scatole-suoni', itemId: 'mano', production: true })).toBe(true);
+    expect(isProduction({ gameId: 'scatole-suoni', itemId: 'mano' })).toBe(false);
   });
 
   it('words and built syllables need production; letters, read syllables, sentences don’t', () => {

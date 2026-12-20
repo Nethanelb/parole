@@ -13,6 +13,8 @@ export type WordVariant = 'normal' | 'slow' | 'syl';
 export type LetterVariant = 'sound' | 'sound-mid' | 'sound-fast' | 'name';
 export const SOUND_SPEED_VARIANTS = ['sound', 'sound-mid', 'sound-fast'] as const;
 
+export type SentenceVariant = 'normal' | 'falso';
+
 export const WORD_VARIANTS: readonly WordVariant[] = ['normal', 'slow', 'syl'];
 
 /**
@@ -46,6 +48,9 @@ export const UI_CLIP_KEYS = [
   'ora-separa-parole',
   // S22g: La prima vocale, and her Verifica.
   'ora-prima-vocale',
+  // S25: the two new games.
+  'ora-scatole-suoni',
+  'ora-vero-falso',
   'quale-vocale',
   'verifica-via',
   'ok-avanti',
@@ -69,7 +74,9 @@ export function clipsFor(lang: string) {
     letter: (letter: string, variant: LetterVariant) =>
       `${lang}/letter/${letter.toLowerCase()}/${variant}`,
     syllable: (syllable: string) => `${lang}/syllable/${syllable.toLowerCase()}`,
-    sentence: (id: string) => `${lang}/sentence/${id}/normal`,
+    /** `falso`: a sentence's false variant (S25, Vero o falso?). */
+    sentence: (id: string, variant: SentenceVariant = 'normal') =>
+      `${lang}/sentence/${id}/${variant}`,
     ui: (key: UiClipKey) => `${lang}/ui/${key}`,
   };
 }
@@ -92,7 +99,8 @@ export interface ClipPack {
   }[];
   /** `bySyllables`: the syllables said in place of the letter's sound; each gets a clip. */
   letters: readonly { letter: string; kind: 'sound' | 'name'; bySyllables?: readonly string[] }[];
-  sentences: readonly { id: string }[];
+  /** `false`: a false variant (S25), which gets its own `falso` clip. */
+  sentences: readonly { id: string; false?: unknown }[];
   /** With a language, every open syllable (consonant + vowel) of its letters gets a clip. */
   language?: LanguageRules;
 }
@@ -115,7 +123,10 @@ export function requiredClips(pack: ClipPack): string[] {
   }
   if (pack.language)
     for (const s of openSyllables(pack.letters, pack.language)) ids.add(c.syllable(s.text));
-  for (const s of pack.sentences) ids.add(c.sentence(s.id));
+  for (const s of pack.sentences) {
+    ids.add(c.sentence(s.id));
+    if (s.false) ids.add(c.sentence(s.id, 'falso'));
+  }
   for (const k of UI_CLIP_KEYS) ids.add(c.ui(k));
   return [...ids].sort();
 }

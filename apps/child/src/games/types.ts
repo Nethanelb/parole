@@ -81,6 +81,11 @@ export interface Round {
   pair?: string;
   /** The round shows the item's picture (recorded as `pictureShown`: a picture can be remembered). */
   picture?: boolean;
+  /**
+   * S25: she produces the answer in this round (recorded as `production`), for games that only
+   * sometimes ask for it (Scatole dei suoni from level 2).
+   */
+  production?: boolean;
 }
 
 export interface RoundContext {

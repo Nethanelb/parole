@@ -21,6 +21,10 @@ export type GameId =
   | 'separa-parole'
   /** S22g: she hears a word and taps its first vowel. */
   | 'prima-vocale'
+  /** S25: Elkonin boxes, a letter for each sound she hears. */
+  | 'scatole-suoni'
+  /** S25: a sentence and a picture, 👍 or 👎. */
+  | 'vero-falso'
   /** S22g: her Verifica (a dictation with a parent), not a game on her home screen. */
   | 'verifica'
   /** The framework's demo game (dev and test builds only). */
@@ -44,6 +48,10 @@ export type SkillId =
   | 'word-boundaries'
   /** S22g: the first sound of a word (La prima vocale). */
   | 'first-sound'
+  /** S25: a word split into its sounds, letter by letter (Scatole dei suoni). */
+  | 'segmenting'
+  /** S25: reading a sentence for its meaning (Vero o falso?). */
+  | 'sentence-reading'
   /** The demo game's skill (dev and test builds only). */
   | 'demo';
 
@@ -93,5 +101,10 @@ export interface Attempt {
   left?: boolean;
   /** The round showed the item's picture (a picture can be remembered rather than read). */
   pictureShown?: boolean;
+  /**
+   * S25: the round asked her to produce the answer where the game only sometimes does
+   * (Scatole dei suoni from level 2: she picks each letter among look-alikes).
+   */
+  production?: boolean;
   packVersion: number;
 }

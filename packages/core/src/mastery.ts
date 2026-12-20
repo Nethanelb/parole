@@ -49,11 +49,18 @@ export const PRODUCTION_GAMES: ReadonlySet<GameId> = new Set<GameId>([
   'dettato',
   'costruisci-parola',
   'treno-sillabe',
+  'scatole-suoni',
 ]);
 
-/** Rule: production = a production game; for Il treno only its build rounds (`build:` items). */
-export function isProduction(a: Pick<Attempt, 'gameId' | 'itemId'>): boolean {
+/**
+ * Rule: production = a production game; for Il treno only its build rounds (`build:` items),
+ * for Scatole dei suoni only rounds marked `production` (level 2 and up, S25).
+ */
+export function isProduction(
+  a: Pick<Attempt, 'gameId' | 'itemId'> & Pick<Partial<Attempt>, 'production'>,
+): boolean {
   if (!PRODUCTION_GAMES.has(a.gameId)) return false;
+  if (a.gameId === 'scatole-suoni') return a.production === true;
   return a.gameId !== 'treno-sillabe' || a.itemId.startsWith('build:');
 }
 
