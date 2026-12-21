@@ -10,6 +10,7 @@ import { dettatoGame } from './dettato';
 import { duraDolceGame } from './dura-dolce';
 import { faiRimaGame } from './fai-rima';
 import { leggiTrovaGame } from './leggi-trova';
+import { leggoCapiscoGame } from './leggo-capisco';
 import { primaVocaleGame } from './prima-vocale';
 import { qualeParolaGame } from './quale-parola';
 import { robotParlaGame } from './robot-parla';
@@ -20,7 +21,6 @@ import { suonoLetteraGame } from './suono-lettera';
 import { trenoSillabeGame } from './treno-sillabe';
 import type { AnyGame } from './types';
 import { unaODueGame } from './una-o-due';
-import { veroFalsoGame } from './vero-falso';
 
 /** Home screen order. */
 export const TRACKS: readonly TrackId[] = ['ascolto', 'lettere', 'sillabe', 'parole', 'frasi'];
@@ -45,7 +45,7 @@ export const GAMES: readonly AnyGame[] = [
   duraDolceGame,
   unaODueGame,
   leggiTrovaGame,
-  veroFalsoGame,
+  leggoCapiscoGame,
   separaParoleGame,
   ...(WITH_DEMO ? [demoGame] : []),
 ];
@@ -73,7 +73,7 @@ export const OPENING_ORDER: readonly string[] = [
   'che-lettera',
   'bdpq',
   'leggi-trova',
-  'vero-falso',
+  'leggo-capisco',
   'separa-parole',
   'una-o-due',
 ];

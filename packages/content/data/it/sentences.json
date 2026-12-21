@@ -5,10 +5,14 @@
     "emoji": "🐸",
     "wordIds": ["rana"],
     "stage": "clusters",
-    "false": {
-      "text": "La foca salta",
-      "wordIds": ["la", "foca"]
-    }
+    "questions": [
+      {
+        "q": "Chi salta?",
+        "answer": "La rana",
+        "wrong": ["La foca", "Il pesce"]
+      }
+    ],
+    "nonsense": "La casa salta"
   },
   {
     "id": "s002",
@@ -16,10 +20,19 @@
     "emoji": "☀️",
     "wordIds": ["sole"],
     "stage": "doubles",
-    "false": {
-      "text": "Il topo è giallo",
-      "wordIds": ["topo"]
-    }
+    "questions": [
+      {
+        "q": "Com’è il sole?",
+        "answer": "Giallo",
+        "wrong": ["Nero", "Rosa"]
+      },
+      {
+        "q": "Che cosa è giallo?",
+        "answer": "Il sole",
+        "wrong": ["Il cane", "La mucca"]
+      }
+    ],
+    "nonsense": "Il sole beve il latte"
   },
   {
     "id": "s003",
@@ -27,10 +40,19 @@
     "emoji": "🍎",
     "wordIds": ["mamma", "mela"],
     "stage": "doubles",
-    "false": {
-      "text": "Mamma ha una pera",
-      "wordIds": ["mamma", "ha", "una", "pera"]
-    }
+    "questions": [
+      {
+        "q": "Chi ha una mela?",
+        "answer": "Mamma",
+        "wrong": ["Papà", "Il gatto"]
+      },
+      {
+        "q": "Che cosa ha la mamma?",
+        "answer": "Una mela",
+        "wrong": ["Una pizza", "Una tazza"]
+      }
+    ],
+    "nonsense": "Una mela ha la mamma"
   },
   {
     "id": "s004",
@@ -38,10 +60,14 @@
     "emoji": "🐱",
     "wordIds": ["gatto"],
     "stage": "clusters",
-    "false": {
-      "text": "Il cane dorme",
-      "wordIds": ["cane"]
-    }
+    "questions": [
+      {
+        "q": "Chi dorme?",
+        "answer": "Il gatto",
+        "wrong": ["Il cane", "La mucca"]
+      }
+    ],
+    "nonsense": "La tazza dorme"
   },
   {
     "id": "s005",
@@ -49,10 +75,19 @@
     "emoji": "🌙",
     "wordIds": ["luna"],
     "stage": "clusters",
-    "false": {
-      "text": "La rana è bianca",
-      "wordIds": ["la", "rana"]
-    }
+    "questions": [
+      {
+        "q": "Com’è la luna?",
+        "answer": "Bianca",
+        "wrong": ["Rossa", "Verde"]
+      },
+      {
+        "q": "Che cosa è bianca?",
+        "answer": "La luna",
+        "wrong": ["La rana", "La casa"]
+      }
+    ],
+    "nonsense": "La luna mangia la rana"
   },
   {
     "id": "s006",
@@ -60,10 +95,14 @@
     "emoji": "🐶",
     "wordIds": ["cane"],
     "stage": "doubles",
-    "false": {
-      "text": "Il gatto corre",
-      "wordIds": ["gatto"]
-    }
+    "questions": [
+      {
+        "q": "Chi corre?",
+        "answer": "Il cane",
+        "wrong": ["Il gatto", "La gallina"]
+      }
+    ],
+    "nonsense": "La casa corre"
   },
   {
     "id": "s007",
@@ -71,10 +110,14 @@
     "emoji": "🌸",
     "wordIds": ["fiore"],
     "stage": "r-d-f-v-b",
-    "false": {
-      "text": "Io vedo un topo",
-      "wordIds": ["vedo", "un", "topo"]
-    }
+    "questions": [
+      {
+        "q": "Che cosa vedo?",
+        "answer": "Un fiore",
+        "wrong": ["Un dado", "Un vaso"]
+      }
+    ],
+    "nonsense": "Un fiore vede me"
   },
   {
     "id": "s008",
@@ -82,10 +125,19 @@
     "emoji": "🛶",
     "wordIds": ["barca"],
     "stage": "clusters",
-    "false": {
-      "text": "La moto va sul mare",
-      "wordIds": ["la", "moto", "va", "mare"]
-    }
+    "questions": [
+      {
+        "q": "Che cosa va sul mare?",
+        "answer": "La barca",
+        "wrong": ["La casa", "Il treno"]
+      },
+      {
+        "q": "Dove va la barca?",
+        "answer": "Sul mare",
+        "wrong": ["Sul treno", "Sul tavolo"]
+      }
+    ],
+    "nonsense": "Il mare va sulla barca"
   },
   {
     "id": "s009",
@@ -93,10 +145,19 @@
     "emoji": "🐭",
     "wordIds": ["topo", "pane"],
     "stage": "clusters",
-    "false": {
-      "text": "Il gatto mangia il pane",
-      "wordIds": ["gatto", "pane"]
-    }
+    "questions": [
+      {
+        "q": "Chi mangia il pane?",
+        "answer": "Il topo",
+        "wrong": ["Il gatto", "Il cane"]
+      },
+      {
+        "q": "Che cosa mangia il topo?",
+        "answer": "Il pane",
+        "wrong": ["La pizza", "La mela"]
+      }
+    ],
+    "nonsense": "Il pane mangia il topo"
   },
   {
     "id": "s010",
@@ -104,10 +165,19 @@
     "emoji": "👒",
     "wordIds": ["cappello"],
     "stage": "doubles",
-    "false": {
-      "text": "Papà ha un limone",
-      "wordIds": ["papà", "ha", "un", "limone"]
-    }
+    "questions": [
+      {
+        "q": "Chi ha un cappello?",
+        "answer": "Papà",
+        "wrong": ["Mamma", "Il nonno"]
+      },
+      {
+        "q": "Che cosa ha papà?",
+        "answer": "Un cappello",
+        "wrong": ["Un gatto", "Un limone"]
+      }
+    ],
+    "nonsense": "Il cappello ha papà"
   },
   {
     "id": "s011",
@@ -115,10 +185,19 @@
     "emoji": "🏠",
     "wordIds": ["casa"],
     "stage": "clusters",
-    "false": {
-      "text": "La mela è grande",
-      "wordIds": ["la", "mela"]
-    }
+    "questions": [
+      {
+        "q": "Com’è la casa?",
+        "answer": "Grande",
+        "wrong": ["Piccola", "Rossa"]
+      },
+      {
+        "q": "Che cosa è grande?",
+        "answer": "La casa",
+        "wrong": ["La mela", "Il topo"]
+      }
+    ],
+    "nonsense": "La casa è nel topo"
   },
   {
     "id": "s012",
@@ -126,10 +205,18 @@
     "emoji": "🌹",
     "wordIds": ["rosa"],
     "stage": "doubles",
-    "false": {
-      "text": "Ho una mela rossa",
-      "wordIds": ["ho", "una", "mela"]
-    }
+    "questions": [
+      {
+        "q": "Che cosa ho?",
+        "answer": "Una rosa",
+        "wrong": ["Una mela", "Una pizza"]
+      },
+      {
+        "q": "Com’è la rosa?",
+        "answer": "Rossa",
+        "wrong": ["Gialla", "Nera"]
+      }
+    ]
   },
   {
     "id": "s013",
@@ -137,10 +224,19 @@
     "emoji": "🐭",
     "wordIds": ["topo", "luna"],
     "stage": "r-d-f-v-b",
-    "false": {
-      "text": "Il lupo vede la luna",
-      "wordIds": ["lupo", "vede", "la", "luna"]
-    }
+    "questions": [
+      {
+        "q": "Chi vede la luna?",
+        "answer": "Il topo",
+        "wrong": ["Il lupo", "La rana"]
+      },
+      {
+        "q": "Che cosa vede il topo?",
+        "answer": "La luna",
+        "wrong": ["La rana", "Il sole"]
+      }
+    ],
+    "nonsense": "Il topo beve la luna"
   },
   {
     "id": "s014",
@@ -148,10 +244,19 @@
     "emoji": "🦉",
     "wordIds": ["gufo"],
     "stage": "c-g-hard",
-    "false": {
-      "text": "Il topo è sul ramo",
-      "wordIds": ["topo", "ramo"]
-    }
+    "questions": [
+      {
+        "q": "Chi è sul ramo?",
+        "answer": "Il gufo",
+        "wrong": ["Il cane", "La foca"]
+      },
+      {
+        "q": "Dov’è il gufo?",
+        "answer": "Sul ramo",
+        "wrong": ["Sul lago", "Sul tavolo"]
+      }
+    ],
+    "nonsense": "Il ramo è sul gufo"
   },
   {
     "id": "s015",
@@ -159,10 +264,14 @@
     "emoji": "🦭",
     "wordIds": ["foca"],
     "stage": "c-g-hard",
-    "false": {
-      "text": "La pecora nuota",
-      "wordIds": ["la", "pecora", "nuota"]
-    }
+    "questions": [
+      {
+        "q": "Chi nuota?",
+        "answer": "La foca",
+        "wrong": ["Il gufo", "Il mago"]
+      }
+    ],
+    "nonsense": "La casa nuota"
   },
   {
     "id": "s016",
@@ -170,10 +279,19 @@
     "emoji": "🍦",
     "wordIds": ["gelato"],
     "stage": "c-g-soft",
-    "false": {
-      "text": "Il sapone è buono",
-      "wordIds": ["sapone", "buono"]
-    }
+    "questions": [
+      {
+        "q": "Che cosa è buono?",
+        "answer": "Il gelato",
+        "wrong": ["Il sapone", "La valigia"]
+      },
+      {
+        "q": "Com’è il gelato?",
+        "answer": "Buono",
+        "wrong": ["Duro", "Salato"]
+      }
+    ],
+    "nonsense": "Il gelato vola"
   },
   {
     "id": "s017",
@@ -181,10 +299,18 @@
     "emoji": "🍒",
     "wordIds": ["regina"],
     "stage": "c-g-soft",
-    "false": {
-      "text": "La regina ama le mele",
-      "wordIds": ["la", "regina", "ama", "le", "mele"]
-    }
+    "questions": [
+      {
+        "q": "Chi ama le ciliegie?",
+        "answer": "La regina",
+        "wrong": ["Il mago", "La foca"]
+      },
+      {
+        "q": "Che cosa ama la regina?",
+        "answer": "Le ciliegie",
+        "wrong": ["Le mele", "Le carote"]
+      }
+    ]
   },
   {
     "id": "s018",
@@ -192,10 +318,19 @@
     "emoji": "🔑",
     "wordIds": ["chiave"],
     "stage": "ch-gh",
-    "false": {
-      "text": "La mela è sul tavolo",
-      "wordIds": ["la", "mela"]
-    }
+    "questions": [
+      {
+        "q": "Che cosa è sul tavolo?",
+        "answer": "La chiave",
+        "wrong": ["Il ghiro", "La regina"]
+      },
+      {
+        "q": "Dov’è la chiave?",
+        "answer": "Sul tavolo",
+        "wrong": ["Sul lago", "Sul ramo"]
+      }
+    ],
+    "nonsense": "Il tavolo beve la chiave"
   },
   {
     "id": "s019",
@@ -203,10 +338,19 @@
     "emoji": "🌲",
     "wordIds": ["ghiro", "pino"],
     "stage": "ch-gh",
-    "false": {
-      "text": "Il ghiro è sul vaso",
-      "wordIds": ["ghiro", "vaso"]
-    }
+    "questions": [
+      {
+        "q": "Chi è sul pino?",
+        "answer": "Il ghiro",
+        "wrong": ["La foca", "Il cane"]
+      },
+      {
+        "q": "Dov’è il ghiro?",
+        "answer": "Sul pino",
+        "wrong": ["Sul lago", "Sul tavolo"]
+      }
+    ],
+    "nonsense": "Il pino è sul ghiro"
   },
   {
     "id": "s020",
@@ -214,10 +358,19 @@
     "emoji": "🦅",
     "wordIds": ["aquila", "lago"],
     "stage": "z-q",
-    "false": {
-      "text": "L’ape vola sul lago",
-      "wordIds": ["ape", "vola", "lago"]
-    }
+    "questions": [
+      {
+        "q": "Chi vola sul lago?",
+        "answer": "L’aquila",
+        "wrong": ["La foca", "Il cane"]
+      },
+      {
+        "q": "Dove vola l’aquila?",
+        "answer": "Sul lago",
+        "wrong": ["Sul tavolo", "Sul pane"]
+      }
+    ],
+    "nonsense": "Il lago vola sul pino"
   },
   {
     "id": "s021",
@@ -225,10 +378,19 @@
     "emoji": "🧪",
     "wordIds": ["zio", "pozione"],
     "stage": "z-q",
-    "false": {
-      "text": "Lo zio ha una mela",
-      "wordIds": ["lo", "zio", "ha", "una", "mela"]
-    }
+    "questions": [
+      {
+        "q": "Chi ha una pozione?",
+        "answer": "Lo zio",
+        "wrong": ["La regina", "Il gufo"]
+      },
+      {
+        "q": "Che cosa ha lo zio?",
+        "answer": "Una pozione",
+        "wrong": ["Una chiave", "Una mela"]
+      }
+    ],
+    "nonsense": "La pozione ha lo zio"
   },
   {
     "id": "s022",
@@ -236,10 +398,19 @@
     "emoji": "🕷️",
     "wordIds": ["ragno", "bagno"],
     "stage": "gn-gl-sc",
-    "false": {
-      "text": "Il gatto è nel bagno",
-      "wordIds": ["gatto", "nel", "bagno"]
-    }
+    "questions": [
+      {
+        "q": "Chi è nel bagno?",
+        "answer": "Il ragno",
+        "wrong": ["Il cigno", "Il coniglio"]
+      },
+      {
+        "q": "Dov’è il ragno?",
+        "answer": "Nel bagno",
+        "wrong": ["Nel lago", "Nel cielo"]
+      }
+    ],
+    "nonsense": "Il bagno è nel ragno"
   },
   {
     "id": "s023",
@@ -247,10 +418,19 @@
     "emoji": "🐟",
     "wordIds": ["pesce", "lago"],
     "stage": "gn-gl-sc",
-    "false": {
-      "text": "Il cane è nel lago",
-      "wordIds": ["cane", "nel", "lago"]
-    }
+    "questions": [
+      {
+        "q": "Chi è nel lago?",
+        "answer": "Il pesce",
+        "wrong": ["Il ragno", "Il gatto"]
+      },
+      {
+        "q": "Dov’è il pesce?",
+        "answer": "Nel lago",
+        "wrong": ["Nel bagno", "Nel cielo"]
+      }
+    ],
+    "nonsense": "Il lago è nel pesce"
   },
   {
     "id": "s024",
@@ -258,10 +438,19 @@
     "emoji": "🍎",
     "wordIds": ["papà", "ama", "la", "mela"],
     "stage": "m-p-l",
-    "false": {
-      "text": "Papà ama la piuma",
-      "wordIds": ["papà", "ama", "la", "piuma"]
-    }
+    "questions": [
+      {
+        "q": "Chi ama la mela?",
+        "answer": "Papà",
+        "wrong": ["Il lupo", "Il maiale"]
+      },
+      {
+        "q": "Che cosa ama papà?",
+        "answer": "La mela",
+        "wrong": ["La piuma", "La pila"]
+      }
+    ],
+    "nonsense": "La mela ama papà"
   },
   {
     "id": "s025",
@@ -269,10 +458,19 @@
     "emoji": "🐷",
     "wordIds": ["maiale", "ama", "miele"],
     "stage": "m-p-l",
-    "false": {
-      "text": "Il lupo ama il miele",
-      "wordIds": ["lupo", "ama", "miele"]
-    }
+    "questions": [
+      {
+        "q": "Chi ama il miele?",
+        "answer": "Il maiale",
+        "wrong": ["Il lupo", "Papà"]
+      },
+      {
+        "q": "Che cosa ama il maiale?",
+        "answer": "Il miele",
+        "wrong": ["La pila", "La piuma"]
+      }
+    ],
+    "nonsense": "Il miele ama il maiale"
   },
   {
     "id": "s026",
@@ -280,10 +478,19 @@
     "emoji": "🦙",
     "wordIds": ["lama", "ama", "la", "mela"],
     "stage": "m-p-l",
-    "false": {
-      "text": "Il lupo ama la mela",
-      "wordIds": ["lupo", "ama", "la", "mela"]
-    }
+    "questions": [
+      {
+        "q": "Chi ama la mela?",
+        "answer": "Il lama",
+        "wrong": ["Il lupo", "Il maiale"]
+      },
+      {
+        "q": "Che cosa ama il lama?",
+        "answer": "La mela",
+        "wrong": ["Il miele", "La pila"]
+      }
+    ],
+    "nonsense": "La mela ama il lama"
   },
   {
     "id": "s027",
@@ -291,10 +498,13 @@
     "emoji": "🐺",
     "wordIds": ["lupo"],
     "stage": "m-p-l",
-    "false": {
-      "text": "Il maiale è lì",
-      "wordIds": ["maiale"]
-    }
+    "questions": [
+      {
+        "q": "Chi è lì?",
+        "answer": "Il lupo",
+        "wrong": ["Il maiale", "Papà"]
+      }
+    ]
   },
   {
     "id": "s028",
@@ -302,10 +512,19 @@
     "emoji": "🐭",
     "wordIds": ["topo", "pino"],
     "stage": "s-t-n",
-    "false": {
-      "text": "Il lupo è sul pino",
-      "wordIds": ["lupo", "pino"]
-    }
+    "questions": [
+      {
+        "q": "Chi è sul pino?",
+        "answer": "Il topo",
+        "wrong": ["Il lupo", "Il maiale"]
+      },
+      {
+        "q": "Dov’è il topo?",
+        "answer": "Sul pino",
+        "wrong": ["Sul pane", "Sul melone"]
+      }
+    ],
+    "nonsense": "Il pino è sul topo"
   },
   {
     "id": "s029",
@@ -313,10 +532,14 @@
     "emoji": "🌙",
     "wordIds": ["amo", "la", "luna"],
     "stage": "s-t-n",
-    "false": {
-      "text": "Io amo la lana",
-      "wordIds": ["amo", "la", "lana"]
-    }
+    "questions": [
+      {
+        "q": "Che cosa amo?",
+        "answer": "La luna",
+        "wrong": ["La lana", "Il sole"]
+      }
+    ],
+    "nonsense": "Io sono la luna"
   },
   {
     "id": "s030",
@@ -324,10 +547,19 @@
     "emoji": "🍞",
     "wordIds": ["topo", "ama", "pane"],
     "stage": "s-t-n",
-    "false": {
-      "text": "Il topo ama il pino",
-      "wordIds": ["topo", "ama", "pino"]
-    }
+    "questions": [
+      {
+        "q": "Chi ama il pane?",
+        "answer": "Il topo",
+        "wrong": ["Il lupo", "Il maiale"]
+      },
+      {
+        "q": "Che cosa ama il topo?",
+        "answer": "Il pane",
+        "wrong": ["Il pino", "La lana"]
+      }
+    ],
+    "nonsense": "Il pane ama il topo"
   },
   {
     "id": "s031",
@@ -335,9 +567,18 @@
     "emoji": "🍈",
     "wordIds": ["ama", "melone"],
     "stage": "s-t-n",
-    "false": {
-      "text": "Nina ama il limone",
-      "wordIds": ["ama", "limone"]
-    }
+    "questions": [
+      {
+        "q": "Chi ama il melone?",
+        "answer": "Nina",
+        "wrong": ["Papà", "Il topo"]
+      },
+      {
+        "q": "Che cosa ama Nina?",
+        "answer": "Il melone",
+        "wrong": ["Il limone", "Il pino"]
+      }
+    ],
+    "nonsense": "Il melone ama Nina"
   }
 ]

@@ -46,8 +46,11 @@ export function renderReview(pack: LessonPack): string {
     }
     if (sentences.length > 0) {
       lines.push('Sentences:', '');
-      for (const s of sentences)
-        lines.push(`- ${s.emoji} ${s.text}${s.false ? ` (false: ${s.false.text})` : ''}`);
+      for (const s of sentences) {
+        lines.push(`- ${s.text}${s.nonsense ? ` (nonsense: ${s.nonsense})` : ''}`);
+        for (const q of s.questions ?? [])
+          lines.push(`  - ${q.q} **${q.answer}** (not: ${q.wrong.join(', ')})`);
+      }
       lines.push('');
     }
     if (words.length === 0 && sentences.length === 0) lines.push('No words at this stage.', '');

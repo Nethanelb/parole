@@ -13,7 +13,6 @@ export {
 export * from './schema';
 export { CLUSTER, computeStage, DOUBLE, INVERSE, STAGE_KEYS, untaughtKeys } from './stage';
 export { type Syllabified, syllabify } from './syllables';
-export { type FalseSwap, falseSwap, sentenceWords, wordKey } from './true-false';
 export {
   buildCurriculum,
   classPack,

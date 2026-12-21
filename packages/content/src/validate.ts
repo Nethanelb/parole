@@ -5,7 +5,6 @@
 import { checkGraph, pairKey } from '@parole/core';
 import type { CurriculumFileStage, LessonPack, UnitFile } from './schema';
 import { computeStage, STAGE_KEYS, untaughtKeys } from './stage';
-import { falseSwap } from './true-false';
 import { unitDefs } from './units';
 
 export interface ContentError {
@@ -129,7 +128,7 @@ export function validatePack(pack: LessonPack): ContentError[] {
       ref(at, id);
       if (wordIds.has(id) && !tokens.has(id)) err(at, `word "${id}" is not in the text`);
     }
-    if (s.false) checkFalse(pack, s, at, ref, err);
+    checkQuestions(s, at, err);
   });
 
   // Letters
@@ -235,42 +234,33 @@ function lastUnits(text: string, pack: LessonPack, stageUnits: readonly string[]
     .map((u) => u.id);
 }
 
+/** Lower case, letters and spaces only, single spaces: for comparing answers with the text. */
+const plainWords = (text: string): string =>
+  ` ${text
+    .toLowerCase()
+    .replace(/[^\p{L}]+/gu, ' ')
+    .trim()} `;
+
 /**
- * S25: a false variant changes exactly one word, the word the picture shows, into a bank word
- * with another picture; its own words resolve and are in its text.
+ * Leggo e capisco: an answer is a part of the sentence and the wrong ones aren't (she answers
+ * from what she read); the three differ; the nonsense sentence differs from the sentence.
  */
-function checkFalse(
-  pack: LessonPack,
+function checkQuestions(
   s: LessonPack['sentences'][number],
   at: string,
-  ref: (path: string, id: string) => void,
   err: (path: string, message: string) => void,
 ): void {
-  const f = s.false;
-  if (!f) return;
-  const fat = `${at}.false`;
-  const tokens = new Set(f.text.toLowerCase().split(/[^\p{L}]+/u));
-  for (const id of f.wordIds) {
-    ref(fat, id);
-    if (!tokens.has(id)) err(fat, `word "${id}" is not in the text`);
-  }
-  const swap = falseSwap(s);
-  if (!swap) {
-    err(fat, 'must differ from the sentence in exactly one word');
-    return;
-  }
-  const word = (key: string) => pack.words.find((w) => w.id === key);
-  const shown = word(swap.trueKey);
-  // A bank word drawn with a pictogram (ciliegie) stands for the sentence's emoji.
-  if (!shown || (shown.emoji !== s.emoji && shown.pictogram === undefined)) {
-    err(fat, `changes "${swap.shown}", which is not the word the picture ${s.emoji} shows`);
-  }
-  const swapped = word(swap.falseKey);
-  if (!swapped || !f.wordIds.includes(swapped.id)) {
-    err(fat, `"${swap.swapped}" must be a bank word listed in its wordIds`);
-  } else if (swapped.emoji === s.emoji) {
-    err(fat, `"${swap.swapped}" has the same picture as the sentence`);
-  }
+  const text = plainWords(s.text);
+  (s.questions ?? []).forEach((q, j) => {
+    const qat = `${at}.questions[${j}]`;
+    if (!text.includes(plainWords(q.answer))) err(qat, `answer "${q.answer}" is not in the text`);
+    for (const w of q.wrong)
+      if (text.includes(plainWords(w))) err(qat, `wrong answer "${w}" is in the text`);
+    const all = [q.answer, ...q.wrong].map(plainWords);
+    if (new Set(all).size !== all.length) err(qat, 'the answers must all differ');
+  });
+  if (s.nonsense !== undefined && plainWords(s.nonsense) === text)
+    err(`${at}.nonsense`, 'is the sentence itself');
 }
 
 /** Stored stages equal computed ones, sentences only use earlier words, stages are full enough. */
@@ -305,20 +295,16 @@ function checkStages(
         err(at, `word "${id}" (stage "${ws}") comes after the sentence's stage "${s.stage}"`);
       }
     }
-    if (s.false) {
-      // S25: both sentences must be readable at the sentence's stage.
-      const fat = `${at}.false`;
-      const fs = computeStage({ text: s.false.text }, curriculum, lang);
-      if (fs === null || (stageOrder.get(fs) ?? 0) > own) {
-        err(fat, `is readable only at "${fs}", after the sentence's stage "${s.stage}"`);
-      }
-      for (const id of s.false.wordIds) {
-        const ws = wordStage.get(id);
-        if (ws && (stageOrder.get(ws) ?? 0) > own) {
-          err(fat, `word "${id}" (stage "${ws}") comes after the sentence's stage "${s.stage}"`);
-        }
-      }
-    }
+    // Leggo e capisco: what she reads (answers, the nonsense sentence) is readable at its stage.
+    const readable = (t: string, path: string) => {
+      const ts = computeStage({ text: t }, curriculum, lang);
+      if (ts === null || (stageOrder.get(ts) ?? 0) > own)
+        err(path, `"${t}" is readable only at "${ts}", after the sentence's stage "${s.stage}"`);
+    };
+    (s.questions ?? []).forEach((q, j) => {
+      for (const t of [q.answer, ...q.wrong]) readable(t, `${at}.questions[${j}]`);
+    });
+    if (s.nonsense !== undefined) readable(s.nonsense, `${at}.nonsense`);
   });
 
   for (const st of curriculum) {

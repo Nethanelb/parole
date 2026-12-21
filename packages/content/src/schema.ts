@@ -52,6 +52,9 @@ export const relationsSchema = z.object({
 });
 export type Relations = z.infer<typeof relationsSchema>;
 
+/** Questions per sentence: each gets a clip, `sentence/<id>/q1`… */
+export const MAX_QUESTIONS = 3;
+
 export const sentenceSchema = z.object({
   id,
   text: z.string().min(1),
@@ -61,10 +64,27 @@ export const sentenceSchema = z.object({
   /** Stage where every word of the sentence is readable; `pnpm content:stages` computes it. */
   stage: z.string().nullable(),
   /**
-   * S25 (Vero o falso?): the same sentence with the pictured word changed ("Il lupo è sul
-   * pino" for 🐭), readable no later than the sentence. Its clip is `sentence/<id>/falso`.
+   * Leggo e capisco (replaces S25's Vero o falso?, parents 2026-12-21): questions about the
+   * sentence, answered by tapping a written answer. `answer` is a part of the sentence ("La
+   * mela"); `wrong` are two answers the sentence doesn't give. Answers are readable at the
+   * sentence's stage; the question is spoken (`sentence/<id>/q<n>`), so it may use letters she
+   * hasn't met (CHI, DOVE). Spoken, never pictured: she understands from the text alone.
    */
-  false: z.object({ text: z.string().min(1), wordIds: z.array(id) }).optional(),
+  questions: z
+    .array(
+      z.object({
+        q: z.string().min(1),
+        answer: z.string().min(1),
+        wrong: z.tuple([z.string().min(1), z.string().min(1)]),
+      }),
+    )
+    .max(MAX_QUESTIONS)
+    .optional(),
+  /**
+   * Leggo e capisco, level 2: a sentence made of the same kind of words that makes no sense ("La
+   * mela ama papà"), readable at the sentence's stage. She picks the one that makes sense.
+   */
+  nonsense: z.string().min(1).optional(),
 });
 export type Sentence = z.infer<typeof sentenceSchema>;
 
