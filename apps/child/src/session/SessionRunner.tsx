@@ -133,6 +133,8 @@ export interface SessionRunnerProps {
    * in capitals, where B and D aren't mirror images.
    */
   capitals?: ReadonlySet<string>;
+  /** The parents' letter case (S18), for games that draw letters themselves (Scrivi col dito). */
+  letterCase?: 'upper' | 'lower';
   /**
    * A parent's report about the round on screen (S23b: the 🐞 held for 3 s). Without it the
    * 🐞 isn't shown.
@@ -258,6 +260,7 @@ export function SessionRunner(props: SessionRunnerProps) {
             level,
             noPicture,
             pairs: props.progress.pairs,
+            ...(props.letterCase ? { letterCase: props.letterCase } : {}),
             ...(planned?.contrast && game.playsContrast ? { contrast: planned.contrast } : {}),
           })
         : undefined,
@@ -557,6 +560,19 @@ export function SessionRunner(props: SessionRunnerProps) {
     return 'retry';
   };
 
+  /**
+   * The keyboard / screen-reader skip of a game that can't be played by tapping (S26: Scrivi col
+   * dito's "Fatto"): the round ends unscored. A miss already made still counts.
+   */
+  const onSkip = () => {
+    if (phase !== 'playing' || !round) return;
+    logEvent('skip', { item: round.itemId, round: index + 1, game: game.id });
+    flush();
+    setPhase('won');
+    setHint(undefined);
+    void advance(index, plan.length);
+  };
+
   const onMeetDone = () => {
     if (!planned || phase !== 'playing') return;
     setPhase('won');
@@ -724,6 +740,7 @@ export function SessionRunner(props: SessionRunnerProps) {
               key={index}
               round={round}
               onAnswer={onAnswer}
+              onSkip={onSkip}
               playClip={playClip}
               saying={saying}
             />

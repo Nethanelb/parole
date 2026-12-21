@@ -7,3 +7,17 @@ export { Slots, type SlotsProps } from './components/Slots';
 export { Stars, type StarsProps } from './components/Stars';
 export { TapButton, type TapButtonProps } from './components/TapButton';
 export { type Tile, Tiles, type TilesProps } from './components/Tiles';
+export { FADE_MS, Trace, type TraceGuide, type TraceProps } from './components/Trace';
+export { LOWER_STROKES, letterStrokes, UPPER_STROKES } from './trace/letters';
+export {
+  MIN_COVERAGE,
+  MIN_ON_PATH,
+  START_TOLERANCE,
+  sampleStroke,
+  scoreTrace,
+  strokeCounts,
+  TRACE_TOLERANCE,
+  type TracePoint,
+  type TraceScore,
+  type TraceStroke,
+} from './trace/math';

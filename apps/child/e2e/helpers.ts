@@ -27,6 +27,8 @@ export const ALL_GAMES = [
   'una-o-due',
   'scatole-suoni',
   'vero-falso',
+  'scrivi-dito',
+  'dura-dolce',
 ];
 
 /** The units of every default stage up to `stageId`: her own step there (S22g's `myStep`). */

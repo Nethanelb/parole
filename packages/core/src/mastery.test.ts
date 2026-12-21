@@ -109,12 +109,18 @@ describe('strict mastery (rule: unprompted on 3 days, a 2-day gap, last 3 right,
     // S25: Scatole dei suoni counts only when the round asked her to pick among look-alikes.
     expect(isProduction({ gameId: 'scatole-suoni', itemId: 'mano', production: true })).toBe(true);
     expect(isProduction({ gameId: 'scatole-suoni', itemId: 'mano' })).toBe(false);
+    // S26: Scrivi col dito counts from level 2 (no full guide to copy), marked on the round.
+    expect(isProduction({ gameId: 'scrivi-dito', itemId: 'trace:m', production: true })).toBe(true);
+    expect(isProduction({ gameId: 'scrivi-dito', itemId: 'trace:m' })).toBe(false);
+    expect(isProduction({ gameId: 'dura-dolce', itemId: 'leggi:cena' })).toBe(false);
   });
 
   it('words and built syllables need production; letters, read syllables, sentences don’t', () => {
     expect(needsProduction('mano')).toBe(true);
     expect(needsProduction('build:ma')).toBe(true);
     expect(needsProduction('sound:m')).toBe(false);
+    // S26: traced letters are their own items and need tracing at level 2; her letters don't.
+    expect(needsProduction('trace:m')).toBe(true);
     expect(needsProduction('read:ma')).toBe(false);
     expect(needsProduction('s001')).toBe(false);
   });
