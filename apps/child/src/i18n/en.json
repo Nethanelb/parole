@@ -259,6 +259,7 @@
   "report.noServer": "The inbox isn't set up yet: use Copy.",
   "report.privacyNoServer": "Reports are locked before they leave the phone. Copy one and paste it anywhere; `pnpm reports --paste` opens it. Never write her full name in a note.",
   "report.holdLabel": "Report a problem (parents: hold for 3 seconds)",
+  "report.tapLabel": "Report a problem",
   "report.playTitle": "🐞 What went wrong?",
   "report.playAbout": "About this round: {game}, {item}. The app adds what was on screen, so a few words are enough (tap the 🎤 on your keyboard to speak).",
   "report.playSave": "Save and send",
