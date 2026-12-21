@@ -44,6 +44,15 @@ describe('the 🐞 on the game screen', () => {
     expect(onHeld).toHaveBeenCalledTimes(1);
   });
 
+  it('in test mode it opens with one tap', () => {
+    const onHeld = vi.fn();
+    render(<HoldBug onHeld={onHeld} tap />);
+    const bug = screen.getByRole('button', { name: 'Report a problem' });
+    expect(bug.classList.contains('tap')).toBe(true);
+    fireEvent.click(bug);
+    expect(onHeld).toHaveBeenCalledTimes(1);
+  });
+
   it('the form saves a note about the round, then thanks', async () => {
     const onSave = vi.fn(async () => {});
     const onClose = vi.fn();
