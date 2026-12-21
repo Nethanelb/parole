@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
-import { openParent, setStage, waitForOfflineReady } from './helpers';
+import { finishHowTo, openParent, setStage, waitForOfflineReady } from './helpers';
 
 const data = (file: string) =>
   JSON.parse(
@@ -85,7 +85,7 @@ test('pictograms are cached on the first run and show in a picture game offline'
       const howTo = page.locator('.howto');
       const meet = page.getByRole('button', { name: /Ho capito/ });
       if (await howTo.isVisible()) {
-        await page.locator('[data-howto-go]').click({ timeout: 20_000 });
+        await finishHowTo(page);
         await expect(howTo).toBeHidden();
         continue;
       }

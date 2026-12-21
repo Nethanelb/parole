@@ -1538,3 +1538,114 @@ table.learning td {
   border-color: var(--focus);
   box-shadow: 0 0 0 4px var(--focus);
 }
+
+/* The Dura o dolce? lesson: each part of a card appears as it is said. */
+.dd-lesson {
+  gap: 16px;
+}
+
+.dd-lesson-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.dd-lesson-dots .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.dd-lesson-dots .dot.done {
+  background: var(--soft);
+  border: 2px solid var(--focus);
+}
+
+.dd-lesson-dots .dot.on {
+  background: var(--focus);
+}
+
+.dd-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dd-big {
+  font-size: 4.5rem;
+  line-height: 1.1;
+  margin: 0;
+  padding: 0 12px;
+  border: 4px solid transparent;
+  border-radius: var(--radius);
+}
+
+.dd-big.lit,
+.dd-badge.lit,
+.dd-chip.lit {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 4px var(--focus);
+}
+
+.dd-example {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.dd-badge {
+  font-size: 1.8rem;
+  margin: 0;
+  padding: 4px 16px;
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.dd-lesson .waiting {
+  visibility: hidden;
+}
+
+.dd-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  width: 100%;
+}
+
+.dd-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.dd-chip {
+  min-width: 56px;
+  min-height: 56px;
+  font-size: 2.2rem;
+  padding: 4px 14px;
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: inherit;
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+/* Before a later session of a lesson game: 📖 the lesson again, or ▶️ play. */
+.lesson-offer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.lesson-choice {
+  font-size: 1.6rem;
+  justify-content: flex-start;
+}

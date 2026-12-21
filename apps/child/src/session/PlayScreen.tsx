@@ -25,6 +25,7 @@ import {
   sessionWentBadly,
   stepItems,
   stepsBehind,
+  unitsReached,
 } from '@parole/core';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { navigate } from '../app/router';
@@ -67,6 +68,8 @@ export interface Loaded {
   floor?: Level;
   /** Her first session of this game: show its "how to play" demo first. */
   showHowTo?: boolean;
+  /** Units reached at the game's step (undefined in test mode: the whole lesson shows). */
+  taught?: ReadonlySet<string>;
   /** Her pace is slow (S22) or this game is paused (S22d): rounds play one level easier. */
   easier?: boolean;
   /** Steps an item is behind this game's step (core's `stepsBehind`): review plays harder. */
@@ -243,6 +246,7 @@ export async function loadSession(
     rng,
     ids,
     testMode,
+    ...(testMode ? {} : { taught: unitsReached(pack.curriculum, position.stageId) }),
     showHowTo: await needsHowTo(game, testMode, lastPlayed(herPlan.sessions, game.id), now),
     easier: learning.easier || paused,
     floor: level,
@@ -355,6 +359,7 @@ export function PlayScreen({ game }: { game: AnyGame }) {
       capitals={loaded.capitals}
       letterCase={loaded.letterCase}
       showHowTo={loaded.showHowTo}
+      taught={loaded.taught}
       nextGame={loaded.nextGame}
       onRest={() => {
         logEvent('rest', { game: game.id, next: loaded.nextGame?.id });

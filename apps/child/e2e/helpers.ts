@@ -163,6 +163,24 @@ export async function startOffline(
 }
 
 /**
+ * Ends the demo on screen: a lesson (Dura o dolce?) is stepped through card by card with ▶️,
+ * then the last ▶️ starts the session.
+ */
+export async function finishHowTo(page: Page): Promise<void> {
+  const go = page.locator('[data-howto-go]');
+  const next = page.locator('[data-lesson-next]');
+  for (let i = 0; i < 40; i++) {
+    await expect(go.or(next).first()).toBeVisible({ timeout: 20_000 });
+    if (await go.isVisible()) {
+      await go.click();
+      return;
+    }
+    await next.click();
+  }
+  throw new Error('the lesson never ended');
+}
+
+/**
  * A game's first session starts with its demo (S22f): waits for the session's first screen and,
  * if it is the demo, lets the hand play and taps ▶️. Returns whether a demo was shown.
  */
@@ -173,7 +191,7 @@ export async function passDemo(page: Page): Promise<boolean> {
     .or(page.locator('.game-stage'));
   await expect(first.first()).toBeVisible();
   if (!(await howTo.isVisible())) return false;
-  await page.locator('[data-howto-go]').click({ timeout: 20_000 });
+  await finishHowTo(page);
   await expect(howTo).toBeHidden();
   return true;
 }
@@ -227,8 +245,14 @@ export async function playSession(
     if (await howTo.isVisible()) {
       // Her first session of a game starts with its demo (S19b, S22f): once the hand has
       // played, tap the glowing ▶️ (or Batti le sillabe's glowing answer).
-      await page.locator('[data-howto-go]').click({ timeout: 20_000 });
+      await finishHowTo(page);
       await expect(howTo).toBeHidden();
+      continue;
+    }
+    // A lesson game's later sessions open with 📖 / ▶️: play.
+    const offer = page.locator('[data-lesson-play]');
+    if (await offer.isVisible()) {
+      await offer.click();
       continue;
     }
     if (await meet.isVisible()) {

@@ -206,6 +206,11 @@ export interface ChildGame<R extends Round = Round, I = Word> extends GameDef {
   demoTaps?(round: R): readonly string[];
   /** A demo of its own, shown in place of the hand demo (Batti le sillabe), nothing to read. */
   HowTo?: ComponentType<HowToProps>;
+  /**
+   * Its `HowTo` is a lesson (Dura o dolce?, parents 2026-12-21): when it isn't due, the session
+   * opens with a choice, 📖 the lesson again or ▶️ play.
+   */
+  lesson?: boolean;
   View: ComponentType<GameViewProps<R>>;
 }
 
@@ -214,6 +219,8 @@ export interface HowToProps {
   playClip: PlayClip;
   /** She has seen how it works: the first round starts. */
   onDone: () => void;
+  /** Units reached at the game's step (undefined: all, as in test mode). */
+  taught?: ReadonlySet<string>;
 }
 
 /** A game of any round type, as the registry and runner hold them. */

@@ -113,6 +113,8 @@ export interface SessionRunnerProps {
   showHowTo?: boolean;
   /** She has seen the demo. */
   onHowToDone?: () => void;
+  /** Units reached at the game's step, for a lesson that grows with them (Dura o dolce?). */
+  taught?: ReadonlySet<string>;
   /** She kept guessing (S22f): the game rests for the day. Called once, when it is decided. */
   onRest?: () => void;
   /** The game offered at the end after a rest (core's `nextGame`), and how to start it. */
@@ -165,6 +167,10 @@ export function SessionRunner(props: SessionRunnerProps) {
   >();
   const [offerCalm, setOfferCalm] = useState(false);
   const [howTo, setHowTo] = useState(() => !!props.showHowTo);
+  /** A game whose demo is a lesson, when the lesson isn't due: 📖 again or ▶️ play first. */
+  const [offer, setOffer] = useState(
+    () => !props.showHowTo && !!props.game.lesson && props.plan.length > 0,
+  );
   const [calmOpen, setCalmOpen] = useState(false);
   /** ⏸ pressed or the app hidden (S22e): nothing moves until she taps ▶️. */
   const [paused, setPaused] = useState(false);
@@ -338,7 +344,7 @@ export function SessionRunner(props: SessionRunnerProps) {
   // tap the new round (a plain effect waits for the next frame).
   // After a demo in the middle of a round (❓), the round goes on: same tries, same clock.
   useLayoutEffect(() => {
-    if (phase === 'end' || howTo) return;
+    if (phase === 'end' || howTo || offer) return;
     if (startedFor.current !== index) {
       startedFor.current = index;
       tries.current = 0;
@@ -348,7 +354,7 @@ export function SessionRunner(props: SessionRunnerProps) {
       setHeard(undefined);
     }
     if (round && round.autoPlay !== false) void play(round.clipIds.prompt);
-  }, [index, round, howTo]);
+  }, [index, round, howTo, offer]);
 
   const finish = () => {
     setPhase('end');
@@ -640,7 +646,7 @@ export function SessionRunner(props: SessionRunnerProps) {
             <span aria-hidden="true">⏸️</span>
           </TapButton>
         )}
-        {phase === 'end' || howTo ? null : (
+        {phase === 'end' || howTo || offer ? null : (
           <TapButton
             class="icon-btn"
             aria-label={t('howto.replay')}
@@ -698,12 +704,22 @@ export function SessionRunner(props: SessionRunnerProps) {
           item={demo}
           playClip={playClip}
           playSequence={playSequence}
+          taught={props.taught}
           stepMs={props.demoStepMs}
           onDone={() => {
             setHowTo(false);
             if (!pausedRef.current && !calmOpen) endBreak();
             props.onHowToDone?.();
           }}
+        />
+      ) : offer ? (
+        <LessonOffer
+          onReview={() => {
+            logEvent('howto', { why: 'review', round: index + 1 });
+            setOffer(false);
+            setHowTo(true);
+          }}
+          onPlay={() => setOffer(false)}
         />
       ) : meetCard ? (
         <MeetRound key={index} card={meetCard} playClip={playClip} onDone={onMeetDone} />
@@ -821,6 +837,20 @@ export function SessionRunner(props: SessionRunnerProps) {
         </div>
       ) : null}
     </main>
+  );
+}
+
+/** Before a session of a lesson game: the lesson again, or play (parents, 2026-12-21). */
+function LessonOffer(props: { onReview: () => void; onPlay: () => void }) {
+  return (
+    <div class="lesson-offer" data-lesson-offer>
+      <TapButton class="lesson-choice" data-lesson-review onClick={props.onReview}>
+        <span aria-hidden="true">📖</span> {t('lesson.review')}
+      </TapButton>
+      <TapButton variant="primary" class="lesson-choice" data-lesson-play onClick={props.onPlay}>
+        <span aria-hidden="true">▶️</span> {t('lesson.play')}
+      </TapButton>
+    </div>
   );
 }
 
