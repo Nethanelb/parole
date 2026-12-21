@@ -1,5 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/preact';
-import { type CurriculumPosition, verificaDue } from '@parole/core';
+import { type CurriculumPosition, gameTurn, memorisedGames, verificaDue } from '@parole/core';
 import { useEffect, useState } from 'preact/hooks';
 import { Album } from '../album/Album';
 import { player } from '../audio';
@@ -14,7 +14,14 @@ import {
   progressRepo,
   settingsRepo,
 } from '../data';
-import { findGame, GAMES, gameReady, type StagedPack } from '../games/registry';
+import {
+  findGame,
+  GAMES,
+  gameReady,
+  gamesForTrack,
+  type StagedPack,
+  TRACKS,
+} from '../games/registry';
 import { logEvent } from '../log';
 import { ParentLocal } from '../parent-local/ParentLocal';
 import { Home, type HomeLevel } from '../screens/Home';
@@ -39,8 +46,15 @@ interface HomeData {
   prize: Prizes;
   /** Games resting today or not open yet (S22f): not on her home screen. */
   closed: ReadonlySet<string>;
-  /** S22g: a week since her last Verifica (or none yet): home suggests one. */
+  /**
+   * S22g/S26d: 3 days since her last Verifica (1 while a game is being memorised), or none yet:
+   * home shows only the Verifica.
+   */
   verificaDue: boolean;
+  /** S26d: with home's rules on, a due Verifica is the only thing to play. */
+  verificaOnly: boolean;
+  /** S26d: her first session today is this game (the one she played least this week). */
+  turn?: string;
 }
 
 /**
@@ -49,12 +63,13 @@ interface HomeData {
  */
 async function loadHomeData(): Promise<HomeData> {
   const pack = await getActivePack();
-  const [progress, positions, testMode, checkWait, best] = await Promise.all([
+  const [progress, positions, testMode, checkWait, best, rules] = await Promise.all([
     progressRepo.get(),
     getPositions(pack),
     settingsRepo.get('testMode'),
     settingsRepo.get('checkWait'),
     settingsRepo.get('homeBars'),
+    settingsRepo.get('homeRules'),
   ]);
   const position = positions.play;
   const { sessions } = await getLearningPlan(pack, progress, { remember: !testMode });
@@ -66,6 +81,23 @@ async function loadHomeData(): Promise<HomeData> {
   const learnedAny = Object.values(progress.words).some((w) => w.ok + w.ko > 0);
   const last = (await verificaHistory()).at(-1)?.ts;
   const closed = new Set([...avail.resting, ...avail.locked]);
+  // S26d: the games on her home screen, in home order: one being memorised brings the Verifica
+  // forward; the one she played least this week is her first game of the day.
+  const now = Date.now();
+  const staged = { curriculum: pack.curriculum, units: pack.units };
+  const shown = TRACKS.flatMap((track) =>
+    gamesForTrack(
+      track,
+      position,
+      staged,
+      GAMES.filter((g) => !closed.has(g.id)),
+    ),
+  ).map((g) => g.id);
+  const memorised = memorisedGames(sessions, shown, now);
+  const seen = Object.values(progress.words).map((w) => w.firstSeenTs);
+  const first = seen.length > 0 ? Math.min(...seen) : undefined;
+  const due = !testMode && learnedAny && verificaDue(last, now, memorised.length > 0, first);
+  const turn = testMode || due || !rules ? undefined : gameTurn(sessions, shown, now);
   const info = levelInfo(pack, progress, positions, checkWait, sessions, GAMES);
   const { bars, best: updated } = homeBars(info, best);
   if (updated !== best && !testMode) await settingsRepo.set('homeBars', updated);
@@ -74,11 +106,13 @@ async function loadHomeData(): Promise<HomeData> {
     prize: await getPrizes(progress.stars),
     stars: progress.stars,
     position,
-    steps: { curriculum: pack.curriculum, units: pack.units },
+    steps: staged,
     testMode,
     level: { next, bars },
     closed: testMode ? new Set() : closed,
-    verificaDue: !testMode && learnedAny && verificaDue(last, Date.now()),
+    verificaDue: due,
+    verificaOnly: due && rules,
+    ...(turn ? { turn } : {}),
   };
 }
 
@@ -162,6 +196,8 @@ export function App() {
           games={home ? GAMES.filter((g) => !home.closed.has(g.id)) : GAMES}
           prize={home && !home.testMode ? home.prize : undefined}
           verificaDue={home?.verificaDue ?? false}
+          verificaOnly={home?.verificaOnly ?? false}
+          turn={home?.turn}
           playClip={(id) => player.play(id)}
           onPickPrize={(sticker) => {
             const stars = home?.stars ?? 0;

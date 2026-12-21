@@ -9,7 +9,14 @@
  * - **One try each**, no hints, nothing red: she types what she hears and moves on.
  * - **Pass**: ≥ `VERIFICA_PASS_SHARE` of the learned rounds right (8 of 10), with all of them
  *   answered. Next-step rounds never count against her (they are logged as `preview`).
- * - **Suggested** on home when `VERIFICA_EVERY_DAYS` have passed since the last one.
+ * - **Due** (S26d, parents 2026-12-21: "we need to know if she's learning or memorising"):
+ *   `VERIFICA_EVERY_DAYS` after the last one, or `VERIFICA_MEMO_DAYS` after it when a game is
+ *   being memorised (`memorising.ts`). When due, home shows only the Verifica: she does it
+ *   before any game.
+ * - **It steers her practice** (S26d): what she missed in her last Verifica is a hard word in
+ *   every game until the next one (`verificaHard`), and the next Verifica asks it again first
+ *   (up to `VERIFICA_RETEST`), then up to `VERIFICA_MEMO_ITEMS` items of the games she is
+ *   memorising (does she know them away from the game?), then the usual pool (`verificaOrder`).
  * - **Her pace**: passes in the last `VERIFICA_PACE_DAYS` → steps per week, once she has passed
  *   `VERIFICA_PACE_MIN` in all.
  * - Her own step moves one step per pass, with no cap at the class (parents, 2026-12-19).
@@ -23,7 +30,10 @@ import type { Attempt } from './types';
 export const VERIFICA_LEARNED = 10;
 export const VERIFICA_NEXT = 2;
 export const VERIFICA_PASS_SHARE = 0.8;
-export const VERIFICA_EVERY_DAYS = 7;
+export const VERIFICA_EVERY_DAYS = 3;
+export const VERIFICA_MEMO_DAYS = 1;
+export const VERIFICA_RETEST = 4;
+export const VERIFICA_MEMO_ITEMS = 4;
 export const VERIFICA_PACE_DAYS = 28;
 export const VERIFICA_PACE_MIN = 2;
 
@@ -141,9 +151,45 @@ export function verificaResults(attempts: readonly Attempt[]): VerificaResult[] 
   return splitSessions(attempts.filter(isVerifica)).map((s) => scoreVerifica(s.attempts));
 }
 
-/** Rule: a Verifica is suggested when she has never done one, or 7+ days after the last. */
-export function verificaDue(lastTs: number | undefined, now: number): boolean {
-  return lastTs === undefined || now - lastTs >= VERIFICA_EVERY_DAYS * DAY_MS;
+/**
+ * Rule: a Verifica is due `VERIFICA_EVERY_DAYS`+ days after the last, or `VERIFICA_MEMO_DAYS`+
+ * days after it while a game is being memorised. With none yet, it counts from `firstTs` (her
+ * first answer): her first days are for playing. With neither, it is due (S22g's suggestion).
+ */
+export function verificaDue(
+  lastTs: number | undefined,
+  now: number,
+  memorising = false,
+  firstTs?: number,
+): boolean {
+  const from = lastTs ?? firstTs;
+  if (from === undefined) return true;
+  const days = memorising ? VERIFICA_MEMO_DAYS : VERIFICA_EVERY_DAYS;
+  return now - from >= days * DAY_MS;
+}
+
+/** Rule: the items she missed in her last Verifica: hard words until the next one. */
+export function verificaHard(results: readonly VerificaResult[]): Set<string> {
+  return new Set(results.at(-1)?.missed ?? []);
+}
+
+/**
+ * Rule: the Verifica pool reordered: her last Verifica's misses first (up to
+ * `VERIFICA_RETEST`), then items of games she is memorising (up to `VERIFICA_MEMO_ITEMS`), then
+ * the rest in the given order. Only ids already in `pool` are used.
+ */
+export function verificaOrder(
+  pool: readonly string[],
+  retest: readonly string[],
+  memorised: readonly string[],
+): string[] {
+  const inPool = new Set(pool);
+  const first = [...new Set(retest)].filter((id) => inPool.has(id)).slice(0, VERIFICA_RETEST);
+  const memo = [...new Set(memorised)]
+    .filter((id) => inPool.has(id) && !first.includes(id))
+    .slice(0, VERIFICA_MEMO_ITEMS);
+  const taken = new Set([...first, ...memo]);
+  return [...first, ...memo, ...pool.filter((id) => !taken.has(id))];
 }
 
 /**

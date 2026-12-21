@@ -16,6 +16,7 @@ export * from './guessing';
 export * from './ladder';
 export * from './lang';
 export * from './mastery';
+export * from './memorising';
 export * from './opening';
 export * from './pace';
 export * from './plan';

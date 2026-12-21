@@ -659,3 +659,75 @@ describe('rule (S22d): earlier steps keep coming back', () => {
     expect(review).toBeGreaterThan(20);
   });
 });
+
+describe('variety: the last sessions come back less (S26d)', () => {
+  it('rule: items of the last sessions are drawn less often, and the session stays valid', () => {
+    const s3 = pack.words.filter((w) => w.stage === 's3').map((w) => w.id);
+    const recent = new Set(s3.slice(0, 4));
+    const count = (focus?: { recent: ReadonlySet<string> }) => {
+      let n = 0;
+      for (let seed = 1; seed <= 200; seed++) {
+        const plan = build(
+          focus ? { focus: { previewOk: () => true, newItems: 2, slow: false, ...focus } } : {},
+          seed,
+        );
+        if (focus) expectValid(plan);
+        n += plan.filter((r) => r.role === 'current' && recent.has(r.itemId)).length;
+      }
+      return n;
+    };
+    expect(count({ recent })).toBeLessThan(count() * 0.6);
+  });
+
+  it('rule: sure wins skip mastered items she just played when others are mastered', () => {
+    const recent = new Set(['s1w0', 's1w1', 's1w2', 's2w0']);
+    for (let seed = 1; seed <= 30; seed++) {
+      const plan = build(
+        { focus: { previewOk: () => true, newItems: 2, slow: false, recent } },
+        seed,
+      );
+      const sure = plan.filter((r) => r.role === 'surewin').map((r) => r.itemId);
+      expect(sure.every((id) => ['s2w1', 's3w7'].includes(id))).toBe(true);
+    }
+  });
+
+  it('rule: custom games draw recent items less, sure wins stay mastered', () => {
+    const items = ['see:b', 'see:d', 'see:p', 'see:q'].map((id) => ({
+      ...word(id),
+      kind: 'see',
+    }));
+    const progress = learner({ mastered: ['see:b', 'see:d'] });
+    let withRecent = 0;
+    let without = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const opts = { length: 4, progress, rng: createRng(seed), gameId: 'bdpq' as const };
+      const a = buildCustomSession(items, { ...opts, recent: new Set(['see:q', 'see:b']) });
+      const b = buildCustomSession(items, { ...opts, rng: createRng(seed) });
+      withRecent += a.slice(1, -1).filter((r) => r.itemId === 'see:q').length;
+      without += b.slice(1, -1).filter((r) => r.itemId === 'see:q').length;
+      expect(a[0]?.itemId).toBe('see:d');
+    }
+    expect(withRecent).toBeLessThan(without);
+  });
+});
+
+describe('variety leaves what she must repeat alone (S26d)', () => {
+  it('rule: hard words and the consolidated unit are not drawn less', () => {
+    const s3 = pack.words.filter((w) => w.stage === 's3').map((w) => w.id);
+    const target = s3[3] as string;
+    const recent = new Set([target]);
+    const count = (over: Partial<SessionInput>) => {
+      let k = 0;
+      for (let seed = 1; seed <= 200; seed++)
+        k += build(over, seed).filter((r) => r.itemId === target).length;
+      return k;
+    };
+    const focus = { previewOk: () => true, newItems: 2, slow: false };
+    const hard = new Set([target]);
+    expect(count({ hard, focus: { ...focus, recent } })).toBe(count({ hard, focus }));
+    const unit = new Set(s3);
+    expect(count({ focus: { ...focus, focus: unit, recent } })).toBe(
+      count({ focus: { ...focus, focus: unit } }),
+    );
+  });
+});
