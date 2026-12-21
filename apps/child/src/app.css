@@ -1371,7 +1371,8 @@ table.learning td {
   background-size: 0% 100%;
 }
 
-.bug-btn.holding {
+.bug-btn.holding,
+.bug-btn.tap {
   opacity: 1;
   background-size: 100% 100%;
   transition: background-size 3s linear;

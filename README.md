@@ -59,7 +59,7 @@ Also in the parent area: the practice mix, capitals or lower case, how she is le
 
 In the parent area → **🐞 Report a problem** (the first card): pick the round it was about ("10:42 · Che lettera? · pane ✗"; the list shows her latest rounds, test mode included) or "Not about one round", and say what went wrong. To speak instead of typing, tap the 🎤 on the phone's keyboard (Gboard, or Wispr Flow's keyboard). The app adds what was on screen and what happened before it, so a few words are enough. **📨 Make this week's summary** saves a summary of her week (days, games, wrong picks, calm corner, sound problems).
 
-**During play:** hold the faint **🐞** in the game's top bar for 3 seconds (a tap does nothing, so she can't open it by accident). The game pauses and a short form opens about the round on screen; save it and tap "Back to the game", then ▶️.
+**During play:** hold the faint **🐞** in the game's top bar for 3 seconds (a tap does nothing, so she can't open it by accident). In test mode a parent is the one playing, so the 🐞 is in full colour and one tap opens it. The game pauses and a short form opens about the round on screen; save it and tap "Back to the game", then ▶️.
 
 Reports are **locked on the phone** and go to our private inbox (Supabase, EU) **by themselves** as soon as the phone is online; offline they wait. Each one in the list says "sent … ✓" or "waiting to send"; **Send now** retries at once. **Copy** puts the same locked text on the clipboard, to paste anywhere instead. Never write her full name in a note.
 
