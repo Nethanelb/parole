@@ -313,6 +313,14 @@ Rules agreed with the user on 2026-12-19 ([session file](sessions/S22g-verifica-
 | La prima vocale | `games/prima-vocale/`: custom items `first:<word id>` (stage null: always open, and they don't count as reading the word), picture words starting with a plain vowel (not `notLetterSoundStarts`); 2 / 3 / 5 vowels by level; prompt = `quale-vocale` + the word, win = the vowel's sound + the word. No ladder (its items have no step), so no bar or Sfida. |
 | Batti at the vowels | `byEar`: no written word in a round (`hintShow` is the picture, `hideReveal`: only ⭐ after a win; the claps show the syllables). |
 
+## Learning or memorising? (S26d)
+She likes to memorise a few answers and stick with them, so a high score on a small repeated pool is not learning. Core `memorising.ts` spots it and the Verifica checks it; the rules table is in [S26d](sessions/S26d-learning-or-memorising.md).
+- **Memorised game** (`memorisedGame`): the game's last 4 counted sessions (14 days) ≥ 90% right first try with ≥ 2 answers per distinct item. It brings the Verifica forward (`verificaDue(last, now, memorising, firstTs)`: 3 days, 1 while memorising; the first one 3 days after her first answer).
+- **Home's rules** (setting `homeRules`, on by default; parents' switch in 🔍 Learning or memorising?): a due Verifica is the only thing to play (`HomeData.verificaOnly`); before her first session of the day only `gameTurn`'s game shows (least played in 7 days, ties longest ago). `App.loadHomeData` works out the shown games the way `Home` does (tracks × `gamesForTrack`, minus closed ones).
+- **The Verifica steers practice**: `verificaHard` (her last Verifica's misses) joins the notebook's hard words in `PlayScreen`; `verificaSteer` (app) + core `verificaOrder` put those misses first in the next Verifica, then the memorised games' items.
+- **Variety**: `PlayScreen` passes `recentItems` (this game's last 2 sessions) as `SessionFocus.recent`; `buildSession` and `buildCustomSession` multiply need by `varietyFactor` (0.2), except hard words and focus or boosted items, and pick mastered sure wins not just played first.
+- **Parents**: `MemoCard` (memorised games with answers/items/%, `rightInGamesMissedInTest`, `sessionsPerGame` for each open game, days to the next Verifica).
+
 ## Word bank (S22b)
 
 Rules agreed with the parents on 2026-12-17/18. The pack grows from 149 hand-made words to about 1,000: `data/it/words.json` (hand-made, untouched, ids stable) + `data/it/words-bank.json` (generated, every word tagged `bank`, `reviewed: false`), merged by `loadLanguage` in that order.

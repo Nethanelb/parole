@@ -21,6 +21,7 @@ import {
   reviewWords,
   type SessionPack,
 } from './curriculum';
+import { varietyFactor } from './memorising';
 import type { Progress } from './progress';
 import { type Rng, randomInt, shuffle, weightedPick } from './rng';
 import type { AttemptRole, GameId, SkillId } from './types';
@@ -127,6 +128,12 @@ export interface SessionFocus {
    * `floor(length / CONTRAST_EVERY)` of them in the middle rounds, marked `contrast`.
    */
   contrast?: ReadonlyMap<string, string>;
+  /**
+   * Variety (S26d, `memorising.ts`): items of this game's last sessions, drawn `VARIETY_FACTOR`
+   * times as often and kept out of the sure wins when others will do, so the pool rotates.
+   * Hard words and focus or boosted items are exempt: they are meant to come back.
+   */
+  recent?: ReadonlySet<string>;
 }
 
 /** Custom games draw the consolidated unit's items this many times as often. */
@@ -443,6 +450,7 @@ export function buildSession(input: SessionInput): PlannedRound[] {
       sameAs: game.sameAs,
       focus: boost,
       apart: game.apart,
+      recent: focus?.recent,
     });
     // Only games that preview have meet cards for their items.
     if (!(input.meetNew && game.allowsPreview)) return plan;
@@ -458,7 +466,13 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   const gameId = game?.id;
   // Rule (S18c): current and review items are drawn by need (errors, tries, speed, days unseen).
   const needOpts: NeedOptions = { skill: game?.skill, now: input.now };
-  const weight = (w: PackWord) => itemNeed({ id: w.id, hard: hard.has(w.id) }, progress, needOpts);
+  // Rule (S26d): items she just played come back less, except the ones she is meant to repeat
+  // (hard words, the Verifica's misses among them, and the unit being consolidated).
+  const recent = focus?.recent;
+  const repeatOk = (id: string) => hard.has(id) || !!focus?.focus?.has(id);
+  const weight = (w: PackWord) =>
+    itemNeed({ id: w.id, hard: hard.has(w.id) }, progress, needOpts) *
+    (repeatOk(w.id) ? 1 : varietyFactor(recent, w.id));
 
   const eligibleIds = new Set(
     (game ? game.eligible(pack.words, pack) : pack.words).map((w) => w.id),
@@ -511,9 +525,18 @@ export function buildSession(input: SessionInput): PlannedRound[] {
   // Sure wins: mastered words anywhere, else the easiest current or earlier word.
   const mastered = pack.words.filter((w) => ok(w) && isMastered(progress, w.id));
   const fallback = [...easiest(current, progress, hard), ...easiest(earlier, progress, hard)];
+  // Rule (S26d): mastered sure wins she didn't just play come first, then the other mastered.
+  const fresh = (w: PackWord) => !recent?.has(w.id);
+  const sureFallback = fallback.filter((w) => !previewIds.has(w.id));
   const sureIds = pickSureWins(
-    mastered,
-    fallback.filter((w) => !previewIds.has(w.id)),
+    mastered.filter(fresh),
+    [
+      ...shuffle(
+        rng,
+        mastered.filter((w) => !fresh(w)),
+      ),
+      ...sureFallback,
+    ],
     rng,
     Math.min(2, length),
   );
@@ -627,6 +650,8 @@ export interface CustomSessionInput {
   focus?: ReadonlySet<string>;
   /** Items never in back-to-back rounds (`GameDef.apart`). */
   apart?: (a: string, b: string) => boolean;
+  /** Items of the game's last sessions: drawn less, sure wins only if nothing else (S26d). */
+  recent?: ReadonlySet<string>;
 }
 
 const kindOf = (item: PackWord): string => (item as CustomItem).kind ?? '';
@@ -655,6 +680,7 @@ export function buildCustomSession(
     input.need,
     input.focus,
     input.apart,
+    input.recent,
   );
   return input.preview?.length ? addCustomPreview(plan, items, input.preview, input) : plan;
 }
@@ -668,12 +694,16 @@ function customRounds(
   need: NeedOptions = {},
   focus?: ReadonlySet<string>,
   apart?: (a: string, b: string) => boolean,
+  recent?: ReadonlySet<string>,
 ): PlannedRound[] {
   if (items.length === 0 || length <= 0) return [];
   const kinds = [...new Set(items.map(kindOf))].sort();
   const offset = randomInt(rng, kinds.length);
   const weight = (w: PackWord) =>
-    itemNeed({ id: w.id, hard: false }, progress, need) * (focus?.has(w.id) ? FOCUS_BOOST : 1);
+    itemNeed({ id: w.id, hard: false }, progress, need) *
+    // Rule (S26d): variety only while no unit is being consolidated: a letter game then
+    // concentrates on the unit (its letters can't repeat within a session anyway).
+    (focus ? (focus.has(w.id) ? FOCUS_BOOST : 1) : varietyFactor(recent, w.id));
   const used = new Set<string>();
   const out: PlannedRound[] = [];
   for (let i = 0; i < length; i++) {
@@ -693,10 +723,11 @@ function customRounds(
       else if (anyAway.length > 0) free = anyAway;
     }
     const sure = i === 0 || i === length - 1;
+    const known = free.filter((w) => isMastered(progress, w.id));
     const id = sure
       ? pickSureWins(
-          free.filter((w) => isMastered(progress, w.id)),
-          easiest(free, progress),
+          known.filter((w) => !recent?.has(w.id)),
+          [...shuffle(rng, known), ...easiest(free, progress)],
           rng,
           1,
         )[0]

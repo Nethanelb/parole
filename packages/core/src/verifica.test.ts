@@ -135,10 +135,21 @@ describe('Verifica score (S22g)', () => {
     expect(verificaResults(log).map((r) => r.passed)).toEqual([true, false]);
   });
 
-  it('rule: suggested when never done, or 7+ days after the last', () => {
+  it('rule: due when never done, or 3+ days after the last', () => {
     expect(verificaDue(undefined, T0)).toBe(true);
-    expect(verificaDue(T0, T0 + 6 * DAY)).toBe(false);
-    expect(verificaDue(T0, T0 + 7 * DAY)).toBe(true);
+    expect(verificaDue(T0, T0 + 2 * DAY)).toBe(false);
+    expect(verificaDue(T0, T0 + 3 * DAY)).toBe(true);
+  });
+
+  it('rule: due a day after the last while a game is being memorised (S26d)', () => {
+    expect(verificaDue(T0, T0 + DAY - 1, true)).toBe(false);
+    expect(verificaDue(T0, T0 + DAY, true)).toBe(true);
+  });
+
+  it('rule: the first one comes 3 days after her first answer (S26d)', () => {
+    expect(verificaDue(undefined, T0 + 2 * DAY, false, T0)).toBe(false);
+    expect(verificaDue(undefined, T0 + 3 * DAY, false, T0)).toBe(true);
+    expect(verificaDue(undefined, T0 + DAY, true, T0)).toBe(true);
   });
 
   it('rule: steps per week from passes in the last 4 weeks, after 2 passes', () => {

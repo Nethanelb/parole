@@ -21,11 +21,13 @@ import {
   type Progress,
   type Rng,
   reachedItems,
+  recentItems,
   restEasier,
   sessionWentBadly,
   stepItems,
   stepsBehind,
   unitsReached,
+  verificaHard,
 } from '@parole/core';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { navigate } from '../app/router';
@@ -47,6 +49,7 @@ import type { AnyGame, PlayClip, PlaySequence } from '../games/types';
 import { t } from '../i18n';
 import { logEvent } from '../log';
 import { reportFromPlay } from '../report/collect';
+import { verificaHistory } from '../verifica/verifica';
 import { loadAvailability, offerGame, restGame } from './availability';
 import { checkKey } from './checkKey';
 import { type AttemptDraft, SessionRunner } from './SessionRunner';
@@ -142,18 +145,31 @@ export async function loadSession(
 ): Promise<Loaded> {
   const pack = await getActivePack();
   const now = Date.now();
-  const [stored, positions, mix, struggled, ids, hard, testMode, checkWait, letterCase] =
-    await Promise.all([
-      progressRepo.get(),
-      getPositions(pack, now),
-      settingsRepo.get('mix'),
-      settingsRepo.get('lastSessionStruggled'),
-      settingsRepo.ids(),
-      getHardWords(),
-      settingsRepo.get('testMode'),
-      settingsRepo.get('checkWait'),
-      settingsRepo.get('letterCase'),
-    ]);
+  const [
+    stored,
+    positions,
+    mix,
+    struggled,
+    ids,
+    notebookHard,
+    testMode,
+    checkWait,
+    letterCase,
+    tests,
+  ] = await Promise.all([
+    progressRepo.get(),
+    getPositions(pack, now),
+    settingsRepo.get('mix'),
+    settingsRepo.get('lastSessionStruggled'),
+    settingsRepo.ids(),
+    getHardWords(),
+    settingsRepo.get('testMode'),
+    settingsRepo.get('checkWait'),
+    settingsRepo.get('letterCase'),
+    verificaHistory(),
+  ]);
+  // S26d: what she missed in her last Verifica is a hard word in every game until the next one.
+  const hard = new Set([...notebookHard, ...verificaHard(tests)]);
   // S22g: reading games play at her own step, listening games at the class's (test mode too:
   // a game not ready yet plays where it first has what it needs).
   const position = stepForGame(game, positions.game(game), pack);
@@ -224,6 +240,8 @@ export async function loadSession(
       ...focus,
       held: mixups.held,
       boost: mixups.plan.boost,
+      // S26d: what this game just played comes back less, so she can't learn the answers by heart.
+      recent: recentItems(herPlan.sessions, game.id),
       ...(contrast.size > 0 ? { contrast } : {}),
     },
   });

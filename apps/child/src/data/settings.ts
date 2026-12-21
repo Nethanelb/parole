@@ -44,6 +44,11 @@ export interface Settings {
   /** A parent is trying the games: sessions store no attempts (no stars, no progress). */
   testMode: boolean;
   /**
+   * S26d: home's rules: a due Verifica comes before any game, and her first game of the day is
+   * the one she played least. On by default; parents can switch them off.
+   */
+  homeRules: boolean;
+  /**
    * How words and letters are shown. Italian grade 1 starts with capitals (stampato
    * maiuscolo), so capitals by default; parents switch to lower case when school does.
    */
@@ -128,6 +133,7 @@ const DEFAULTS: { [K in Exclude<SettingKey, 'childId' | 'deviceId'>]: () => Sett
   audioPreloaded: () => undefined,
   lastSessionStruggled: () => false,
   testMode: () => false,
+  homeRules: () => true,
   letterCase: () => 'upper',
   unlocked: () => undefined,
   gameSteps: () => ({}),

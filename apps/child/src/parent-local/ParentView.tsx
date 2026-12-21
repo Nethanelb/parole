@@ -6,8 +6,13 @@ import { type LessonPack, unitDefs } from '@parole/content';
 import {
   type Attempt,
   type ConfusionFlag,
+  memorisedGames,
   nextUnits,
   type Progress,
+  rightInGamesMissedInTest,
+  sessionsPerGame,
+  VERIFICA_EVERY_DAYS,
+  VERIFICA_MEMO_DAYS,
   verificaResults,
 } from '@parole/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -58,6 +63,7 @@ import { fluencyRows } from './fluency';
 import { LearningCard } from './LearningCard';
 import { LettersCard } from './LettersCard';
 import { focusNext, letterRows, weeklyHistory } from './learning';
+import { MemoCard } from './MemoCard';
 import { MixCard } from './MixCard';
 import { type MixPercent, toMix, toPercent } from './mix';
 import { NextLevelCard, openingRow, restRows } from './NextLevelCard';
@@ -234,6 +240,45 @@ async function loadParentData(now: number): Promise<ParentData> {
 }
 
 /** A Verifica item's label: the letter, or the word. */
+const DAY_MS = 86_400_000;
+
+/** S26d: the "Learning or memorising?" card from the parent data. */
+function MemoSection({ data, now }: { data: ParentData; now: number }) {
+  const { pack, herPlan, availability } = data;
+  const [rules, setRules] = useState<boolean | undefined>();
+  useEffect(() => {
+    settingsRepo.get('homeRules').then(setRules).catch(warn('load the home rules'));
+  }, []);
+  const open = GAMES.filter(
+    (g) =>
+      g.id !== 'demo' && !availability.locked.has(g.id) && gameReady(g, data.positions.play, pack),
+  );
+  const ids = open.map((g) => g.id);
+  const memorised = memorisedGames(herPlan.sessions, ids, now);
+  const results = verificaResults(data.log);
+  const last = results.at(-1);
+  const counts = sessionsPerGame(herPlan.sessions, ids, now);
+  const wait = (memorised.length > 0 ? VERIFICA_MEMO_DAYS : VERIFICA_EVERY_DAYS) * DAY_MS;
+  const titleOf = (id: string) => {
+    const g = findGame(id);
+    return g ? t(g.titleKey) : id;
+  };
+  return (
+    <MemoCard
+      memorised={memorised}
+      gapWords={rightInGamesMissedInTest(data.log, last).map((id) => verificaLabel(pack, id))}
+      games={open.map((g) => ({ id: g.id, titleKey: g.titleKey, sessions: counts.get(g.id) ?? 0 }))}
+      verificaInDays={last ? Math.max(0, Math.ceil((last.ts + wait - now) / DAY_MS)) : undefined}
+      titleOf={titleOf}
+      rules={rules}
+      onRules={(on) => {
+        setRules(on);
+        settingsRepo.set('homeRules', on).catch(warn('save the home rules'));
+      }}
+    />
+  );
+}
+
 function verificaLabel(pack: LessonPack, id: string): string {
   const item = verificaItems(pack).get(id);
   if (!item) return id;
@@ -395,6 +440,7 @@ export function ParentView({ onBack }: { onBack: () => void }) {
           gameReady(g, data.positions.mine, pack),
         )}
       />
+      <MemoSection data={data} now={now} />
       <DoseCard
         dose={doseOf(
           data.log.map((a) => a.ts),

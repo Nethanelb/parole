@@ -115,8 +115,15 @@ export async function setStage(
   page: Page,
   stageId: string,
   ts = Date.now(),
-  { her = true, games = ALL_GAMES }: { her?: boolean; games?: readonly string[] | null } = {},
+  {
+    her = true,
+    games = ALL_GAMES,
+    rules = false,
+  }: { her?: boolean; games?: readonly string[] | null; rules?: boolean } = {},
 ): Promise<void> {
+  // S26d: home's rules (a due Verifica first, her turn's game first) hide the other games;
+  // specs that open games from home switch them off, `memorising.spec.ts` tests them.
+  await withStore(page, 'settings', 'readwrite', { put: { key: 'homeRules', value: rules } });
   await withStore(page, 'settings', 'readwrite', {
     put: { key: 'position', value: { stageId, setBy: 'parent', ts } },
   });

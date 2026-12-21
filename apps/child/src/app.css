@@ -1157,6 +1157,15 @@ table.learning td {
   border: 2px dashed var(--line);
 }
 
+/* S26d: before her first session of the day, only her turn's game shows, with this note. */
+.turn-note {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 2px solid var(--line);
+}
+
 .sfida-bar {
   display: flex;
   align-items: center;

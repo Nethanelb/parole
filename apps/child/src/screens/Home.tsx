@@ -3,6 +3,9 @@
  * are hidden; in test mode every game shows), her star jar (and a sticker to pick when it is
  * full, S22e), her word album, her next step, the weekly Verifica (S22g), a bar per game
  * towards its Sfida, the breathing corner and a link for the parents.
+ *
+ * S26d: when a Verifica is due, it is the only thing to play (album, calm corner and the
+ * parents' link stay); before her first session of the day, only her turn's game shows.
  */
 import type { CurriculumPosition } from '@parole/core';
 import { useState } from 'preact/hooks';
@@ -30,8 +33,12 @@ export interface HomeProps {
   level?: HomeLevel;
   /** Her star jar: a full one waits for a sticker pick (S22e). */
   prize?: { owed: boolean; owned: readonly string[] };
-  /** S22g: a week since her last Verifica: a button for her and a parent. */
+  /** S22g/S26d: a Verifica is due: a button for it. */
   verificaDue?: boolean;
+  /** S26d: …and it is the only thing to play until it is done (home's rules on). */
+  verificaOnly?: boolean;
+  /** S26d: her first game of the day (the one she played least): the only game shown. */
+  turn?: string;
   onPickPrize?: (sticker: string) => void;
   playClip?: (id: string) => unknown;
 }
@@ -79,6 +86,8 @@ export function Home({
   onPickPrize,
   playClip,
   verificaDue = false,
+  verificaOnly = false,
+  turn,
 }: HomeProps) {
   const [picking, setPicking] = useState(false);
   const sections = TRACKS.map((track) => ({
@@ -88,7 +97,16 @@ export function Home({
     games: testMode
       ? games.filter((g) => g.track === track)
       : gamesForTrack(track, position, pack, games),
-  })).filter((s) => s.games.length > 0);
+  }))
+    .map((s) =>
+      verificaOnly && !testMode
+        ? { ...s, games: [] }
+        : turn && !testMode && games.some((g) => g.id === turn)
+          ? { ...s, games: s.games.filter((g) => g.id === turn) }
+          : s,
+    )
+    .filter((s) => s.games.length > 0);
+  const turnShown = !verificaOnly && !testMode && sections.length > 0 && !!turn;
   const next = level?.next;
 
   return (
@@ -136,7 +154,7 @@ export function Home({
           </span>
           <span>
             {t('home.verifica')}
-            <small>{t('home.verificaSub')}</small>
+            {verificaOnly ? <small>{t('home.verificaFirst')}</small> : null}
           </span>
         </button>
       ) : null}
@@ -149,6 +167,7 @@ export function Home({
           <small>{t('home.albumSub')}</small>
         </span>
       </button>
+      {turnShown ? <p class="turn-note">{t('home.turn')}</p> : null}
       {sections.map(({ track, games: list }) => (
         <section key={track} class="track" aria-labelledby={`track-${track}`}>
           <h2 id={`track-${track}`} class="track-title">
