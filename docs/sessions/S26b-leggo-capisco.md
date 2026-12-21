@@ -13,4 +13,4 @@
 4. Unit tests, e2e offline.
 
 ## Done when
-Leggo e capisco plays offline at M P L and passes its e2e test; `pnpm audio:generate` (on the PC: the cloud session had no Azure key) records the 57 new clips, then `pnpm check` is green.
+Leggo e capisco plays offline at M P L and passes its e2e test; `pnpm audio:generate` (on the PC: the cloud session had no Azure key) records the 57 new clips, then `pnpm check` is green (done 2026-12-21, #59).
