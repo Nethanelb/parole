@@ -384,6 +384,7 @@ export function PlayScreen({ game }: { game: AnyGame }) {
         );
       }}
       onReport={(note, round) => reportFromPlay(note, round)}
+      testMode={loaded.testMode}
       onAgain={() => setSession((n) => n + 1)}
       onMenu={() => navigate({ name: 'home' })}
     />

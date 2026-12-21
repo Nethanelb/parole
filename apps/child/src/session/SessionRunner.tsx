@@ -142,6 +142,8 @@ export interface SessionRunnerProps {
    * 🐞 isn't shown.
    */
   onReport?: (note: string, round: LogEvent | undefined) => Promise<void>;
+  /** Test mode: a parent is playing, so the 🐞 is in full colour and opens with one tap. */
+  testMode?: boolean;
 }
 
 type Phase = 'playing' | 'won' | 'end';
@@ -670,6 +672,7 @@ export function SessionRunner(props: SessionRunnerProps) {
         </TapButton>
         {props.onReport && phase !== 'end' ? (
           <HoldBug
+            tap={props.testMode}
             onHeld={() => {
               pause('report');
               setReporting(true);
