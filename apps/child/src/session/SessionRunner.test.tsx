@@ -207,6 +207,55 @@ describe('SessionRunner', () => {
     await waitFor(() => expect(played).toEqual(['p/mano']));
   });
 
+  it('a lesson game offers 📖 the lesson again or ▶️ play when the lesson is not due', async () => {
+    const played: string[] = [];
+    const game: ChildGame<Round> = {
+      ...fakeGame,
+      lesson: true,
+      HowTo: ({ onDone }) => (
+        <button type="button" onClick={onDone}>
+          lesson
+        </button>
+      ),
+    };
+    const props = {
+      game,
+      pack,
+      plan: [round('mano')],
+      progress: computeProgress([]),
+      rng: createRng(1),
+      record: async () => computeProgress([]),
+      playClip: async (id: string) => {
+        played.push(id);
+        return 'played' as const;
+      },
+      onFinish: vi.fn(),
+      onAgain: vi.fn(),
+      onMenu: vi.fn(),
+      pauseMs: 0,
+    };
+    // Review: the lesson, then the first round.
+    render(<SessionRunner {...props} />);
+    expect(screen.queryByTestId('item')).toBeNull();
+    expect(played).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: /Ripassa la lezione/ }));
+    fireEvent.click(screen.getByText('lesson'));
+    expect(item()).toBe('mano');
+    await waitFor(() => expect(played).toEqual(['p/mano']));
+    cleanup();
+    // Play: straight to the first round.
+    played.length = 0;
+    render(<SessionRunner {...props} />);
+    fireEvent.click(screen.getByRole('button', { name: /Gioca/ }));
+    expect(item()).toBe('mano');
+    await waitFor(() => expect(played).toEqual(['p/mano']));
+    // Due (first time): the lesson itself, no choice.
+    cleanup();
+    render(<SessionRunner {...props} showHowTo />);
+    expect(screen.queryByRole('button', { name: /Ripassa la lezione/ })).toBeNull();
+    expect(screen.getByText('lesson')).toBeTruthy();
+  });
+
   it('a missing clip shows 🔇, never the word: in a round it is the answer (S19b)', async () => {
     render(
       <SessionRunner

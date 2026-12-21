@@ -26,6 +26,8 @@ export interface GameDemoProps {
   playClip: PlayClip;
   playSequence?: PlaySequence;
   onDone: () => void;
+  /** Units reached at the game's step, for a lesson that grows with them. */
+  taught?: ReadonlySet<string>;
   /** Tests: a faster hand. */
   stepMs?: number;
 }
@@ -33,8 +35,9 @@ export interface GameDemoProps {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function GameDemo(props: GameDemoProps) {
-  const { game, pack, playClip, onDone } = props;
-  if (game.HowTo) return <game.HowTo pack={pack} playClip={playClip} onDone={onDone} />;
+  const { game, pack, playClip, onDone, taught } = props;
+  if (game.HowTo)
+    return <game.HowTo pack={pack} playClip={playClip} onDone={onDone} taught={taught} />;
   return <HandDemo {...props} />;
 }
 

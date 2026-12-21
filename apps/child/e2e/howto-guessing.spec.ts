@@ -1,10 +1,10 @@
 import { expect, type Page, test } from '@playwright/test';
-import { startOffline } from './helpers';
+import { finishHowTo, startOffline } from './helpers';
 
 /** S22f: every game shows how to play; guessing replays it, then hands over to another game. */
 
 async function waitForDemoEnd(page: Page) {
-  await page.locator('[data-howto-go]').click({ timeout: 20_000 });
+  await finishHowTo(page);
   await expect(page.locator('.howto')).toBeHidden();
 }
 

@@ -1,6 +1,7 @@
 import { t } from '../../i18n';
 import { optionLabeled } from '../demo/taps';
 import type { ChildGame } from '../types';
+import { DuraDolceLesson } from './Lesson';
 import { buildRound, type DuraDolceItem, type DuraDolceRound, eligible, findItem } from './round';
 import { DuraDolceView } from './View';
 
@@ -18,6 +19,10 @@ export const duraDolceGame: ChildGame<DuraDolceRound, DuraDolceItem> = {
   eligible: (words, pack) => eligible(words, pack),
   findItem,
   buildRound,
+  // Parents (2026-12-21): every combination is taught before she plays, and she can go over it
+  // again before any later session.
+  HowTo: DuraDolceLesson,
+  lesson: true,
   demoTaps: (round) =>
     round.kind === 'scrivi'
       ? [optionLabeled(round.correctId)]
