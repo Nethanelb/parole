@@ -1,7 +1,39 @@
 import { expect, type Page, test } from '@playwright/test';
-import { expectNoRed, openParent, passDemo, planSessions, startOffline } from './helpers';
+import {
+  addAttempts,
+  expectNoRed,
+  openParent,
+  passDemo,
+  planSessions,
+  startOffline,
+} from './helpers';
 
 const WEAK = 'n';
+const DAY = 86_400_000;
+
+/**
+ * Every letter before N strictly mastered (right on days 0, 1 and 3, S21), so N is the letter
+ * she is working on. Without it, a fresh phone at S T N consolidates the vowels first and N
+ * came up only by luck (the test failed most runs from 2026-12-21).
+ */
+function earlierLettersMastered(from: number) {
+  return ['a', 'e', 'i', 'o', 'u', 'm', 'p', 'l', 's', 't'].flatMap((v) =>
+    [0, 1, 3].map((d) => ({
+      id: `e2e-${v}-${d}`,
+      deviceId: 'd',
+      childId: 'c',
+      ts: from + d * DAY,
+      gameId: 'suono-lettera',
+      skill: 'letter-sound',
+      itemId: `sound:${v}`,
+      role: 'current',
+      correctFirstTry: true,
+      tries: 1,
+      responseMs: 1500,
+      packVersion: 1,
+    })),
+  );
+}
 
 /** Rounds of the weak letter among the scored rounds of planned sessions. */
 async function weakRounds(page: Page): Promise<number> {
@@ -62,6 +94,8 @@ test('misses on one letter: it comes up more, with different example words, and 
 }) => {
   test.setTimeout(300_000);
   await startOffline(page, context, 's-t-n');
+  await addAttempts(page, earlierLettersMastered(Date.now() - 10 * DAY));
+  await page.reload();
   const before = await weakRounds(page);
 
   // Play until she has missed N at least twice and seen two different example words.
