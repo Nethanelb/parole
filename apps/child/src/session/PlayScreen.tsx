@@ -36,6 +36,7 @@ import {
   getHardWords,
   getLearningPlan,
   getPositions,
+  type LetterCase,
   progressRepo,
   settingsRepo,
 } from '../data';
@@ -74,6 +75,8 @@ export interface Loaded {
   nextGame?: AnyGame;
   /** Letters she flips (S23): their rounds stay in capitals. */
   capitals?: ReadonlySet<string>;
+  /** The parents' letter case (S18): Scrivi col dito traces lower-case b d p q with `lower`. */
+  letterCase?: LetterCase;
 }
 
 /**
@@ -136,16 +139,18 @@ export async function loadSession(
 ): Promise<Loaded> {
   const pack = await getActivePack();
   const now = Date.now();
-  const [stored, positions, mix, struggled, ids, hard, testMode, checkWait] = await Promise.all([
-    progressRepo.get(),
-    getPositions(pack, now),
-    settingsRepo.get('mix'),
-    settingsRepo.get('lastSessionStruggled'),
-    settingsRepo.ids(),
-    getHardWords(),
-    settingsRepo.get('testMode'),
-    settingsRepo.get('checkWait'),
-  ]);
+  const [stored, positions, mix, struggled, ids, hard, testMode, checkWait, letterCase] =
+    await Promise.all([
+      progressRepo.get(),
+      getPositions(pack, now),
+      settingsRepo.get('mix'),
+      settingsRepo.get('lastSessionStruggled'),
+      settingsRepo.ids(),
+      getHardWords(),
+      settingsRepo.get('testMode'),
+      settingsRepo.get('checkWait'),
+      settingsRepo.get('letterCase'),
+    ]);
   // S22g: reading games play at her own step, listening games at the class's (test mode too:
   // a game not ready yet plays where it first has what it needs).
   const position = stepForGame(game, positions.game(game), pack);
@@ -169,7 +174,17 @@ export async function loadSession(
   const ladder = gameLadder(herPlan.sessions, game.id, positions.since(game), step, progress);
   if (level < MAX_GAME_LEVEL && checkWait[game.id] !== key && ladder?.ready) {
     const plan = buildCheck(step, progress, rng, game.id);
-    return { pack, progress, plan, rng, ids, testMode, check: { key, level }, floor: level };
+    return {
+      pack,
+      progress,
+      plan,
+      rng,
+      ids,
+      testMode,
+      check: { key, level },
+      floor: level,
+      letterCase,
+    };
   }
   // S22d: 2 weak sessions in a row pause this game: nothing new, rounds one level easier.
   // S22f: so does the day after a rest for guessing, until a session that isn't weak.
@@ -234,6 +249,7 @@ export async function loadSession(
     behind: (id) => stepsBehind(pack, stageOf.get(id), position),
     nextGame: offerGame(game.id, open, avail, herPlan.sessions),
     capitals: mixups.plan.capitals,
+    letterCase,
   };
 }
 
@@ -337,6 +353,7 @@ export function PlayScreen({ game }: { game: AnyGame }) {
       floor={loaded.floor}
       behind={loaded.behind}
       capitals={loaded.capitals}
+      letterCase={loaded.letterCase}
       showHowTo={loaded.showHowTo}
       nextGame={loaded.nextGame}
       onRest={() => {

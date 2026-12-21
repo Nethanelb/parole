@@ -51,6 +51,11 @@ export const UI_CLIP_KEYS = [
   // S25: the two new games.
   'ora-scatole-suoni',
   'ora-vero-falso',
+  // S26: the two new games, and Dura o dolce?'s two answers (said as the buttons light up).
+  'ora-scrivi-dito',
+  'ora-dura-dolce',
+  'dura',
+  'dolce',
   'quale-vocale',
   'verifica-via',
   'ok-avanti',

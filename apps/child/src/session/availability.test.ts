@@ -45,7 +45,8 @@ describe('availability (S22f, S22g)', () => {
       ...session(0, 5, 'suono-lettera'),
       ...session(1, 4, 'suono-lettera'),
     ]);
-    expect(openNow(['suono-lettera'], two, all)).toEqual(['suono-lettera', 'prima-vocale']);
+    // S26: Scrivi col dito comes next, then La prima vocale.
+    expect(openNow(['suono-lettera'], two, all)).toEqual(['suono-lettera', 'scrivi-dito']);
     // Reading games wait for her letters: skipped until ready.
     const listening = (id: string) => findGame(id)?.byEar === true;
     expect(openNow(['suono-lettera'], two, listening)).toEqual(['suono-lettera', 'prima-vocale']);

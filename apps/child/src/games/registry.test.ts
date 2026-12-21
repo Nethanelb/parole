@@ -25,9 +25,9 @@ describe('registry', () => {
     expect(GAMES.every((g) => curriculum.some((s) => s.id === g.minStage))).toBe(true);
   });
 
-  it('has 16 real games: listening games at any step, reading games by her letters', () => {
+  it('has 18 real games: listening games at any step, reading games by her letters', () => {
     const real = GAMES.filter((g) => g.id !== 'demo');
-    expect(real).toHaveLength(16);
+    expect(real).toHaveLength(18);
     const ids = (track: (typeof TRACKS)[number], stage: string) =>
       gamesForTrack(track, at(stage), base, real).map((g) => g.id);
     // S22g: listening games never wait for her letters.
@@ -35,18 +35,32 @@ describe('registry', () => {
     expect(ids('ascolto', 'vowels')).toEqual(listening);
     expect(ids('ascolto', 's-t-n')).toEqual(listening);
     // Level 1: Il suono della lettera and La prima vocale (and Batti le sillabe, above).
-    expect(ids('lettere', 'vowels')).toEqual(['prima-vocale', 'suono-lettera']);
-    expect(ids('lettere', 's-t-n')).toEqual(['prima-vocale', 'suono-lettera', 'che-lettera']);
+    // S26: Scrivi col dito from the vowels (A E I O U are letters to write too).
+    expect(ids('lettere', 'vowels')).toEqual(['prima-vocale', 'suono-lettera', 'scrivi-dito']);
+    expect(ids('lettere', 's-t-n')).toEqual([
+      'prima-vocale',
+      'suono-lettera',
+      'scrivi-dito',
+      'che-lettera',
+    ]);
     expect(ids('lettere', 'r-d-f-v-b')).toEqual([
       'prima-vocale',
       'suono-lettera',
+      'scrivi-dito',
       'che-lettera',
       'bdpq',
     ]);
     expect(ids('sillabe', 'vowels')).toEqual([]);
     expect(ids('sillabe', 'm-p-l')).toEqual(['treno-sillabe', 'costruisci-parola']);
+    // S26: Dura o dolce? waits for the soft C and G, not just the hard ones.
+    expect(ids('sillabe', 'c-g-hard')).toEqual(['treno-sillabe', 'costruisci-parola']);
+    expect(ids('sillabe', 'c-g-soft')).toEqual([
+      'treno-sillabe',
+      'costruisci-parola',
+      'dura-dolce',
+    ]);
     // M/N needs N, which comes at s-t-n.
-    expect(ids('lettere', 'm-p-l')).toEqual(['prima-vocale', 'suono-lettera']);
+    expect(ids('lettere', 'm-p-l')).toEqual(['prima-vocale', 'suono-lettera', 'scrivi-dito']);
     expect(ids('parole', 'm-p-l')).toEqual(['dettato', 'scatole-suoni']);
     expect(ids('parole', 'doubles')).toEqual(['dettato', 'scatole-suoni', 'una-o-due']);
     // S25: Vero o falso? has 4 sentence pairs at M P L.
@@ -59,7 +73,13 @@ describe('registry', () => {
   it('the opening order holds every real game once, easy to hard (S22g)', () => {
     const real = GAMES.filter((g) => g.id !== 'demo').map((g) => g.id);
     expect([...OPENING_ORDER].sort()).toEqual([...real].sort());
-    expect(OPENING_ORDER.slice(0, 3)).toEqual(['suono-lettera', 'prima-vocale', 'batti-sillabe']);
+    // S26: Scrivi col dito right after the letter sounds (parents, 2026-12-21).
+    expect(OPENING_ORDER.slice(0, 4)).toEqual([
+      'suono-lettera',
+      'scrivi-dito',
+      'prima-vocale',
+      'batti-sillabe',
+    ]);
   });
 
   it('every game has a session at its first stage', () => {

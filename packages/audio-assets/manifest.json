@@ -1,5 +1,5 @@
 {
-  "version": 208,
+  "version": 209,
   "clips": {
     "it/letter/a/sound": {
       "file": "clips/it/letter/a/sound.mp3",
@@ -4958,6 +4958,24 @@
       "review": "pending",
       "genHash": "adc52be70dfff7b5333d2de60cf321fd848192ab8aa20df3c2685b16b8e01492"
     },
+    "it/ui/dolce": {
+      "file": "clips/it/ui/dolce.mp3",
+      "durationMs": 816,
+      "sha256": "77e0e5a7208106ac580d965a912d133589f1e284ad6390041211611006aac6ce",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "b72bf4ec0f64c8cfd2758f0ff094d4b0c0e4338c5b1abf7a567d745938240a18"
+    },
+    "it/ui/dura": {
+      "file": "clips/it/ui/dura.mp3",
+      "durationMs": 648,
+      "sha256": "7f2998a5184d87bc50272bd03b1adb2a34e8ec2b08724c07948ee86777b99717",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "7bd9ce3aed94a028874414425e9acd308092ec6c18db327989ad1a161c72583c"
+    },
     "it/ui/espira": {
       "file": "clips/it/ui/espira.mp3",
       "durationMs": 1128,
@@ -5093,6 +5111,15 @@
       "review": "pending",
       "genHash": "93a31ab44a51d32216c201be20e25bdc40c254a08bea399941e331785d708fe4"
     },
+    "it/ui/ora-dura-dolce": {
+      "file": "clips/it/ui/ora-dura-dolce.mp3",
+      "durationMs": 2280,
+      "sha256": "ed4a1101bd8a9a65d0d8fe911bacc46a5385c965e9287135aa29ce8f0f39d748",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "a5ac58fdd06cccfff49828fefc183287516992296babd154dfce3f972993708f"
+    },
     "it/ui/ora-fai-rima": {
       "file": "clips/it/ui/ora-fai-rima.mp3",
       "durationMs": 1968,
@@ -5146,6 +5173,15 @@
       "voice": "it-IT-Isabella:DragonHDLatestNeural",
       "review": "pending",
       "genHash": "38ccf87fbd5ed46ba27a36f3307c79f29cd06f3b02747df1232f69849bc6ad9d"
+    },
+    "it/ui/ora-scrivi-dito": {
+      "file": "clips/it/ui/ora-scrivi-dito.mp3",
+      "durationMs": 1824,
+      "sha256": "d673a78a62e62cee782b688880a8d5d0778beedafa567891e79a5101a96e4163",
+      "source": "tts",
+      "voice": "it-IT-Isabella:DragonHDLatestNeural",
+      "review": "pending",
+      "genHash": "7c8550b74f6c6e1b6ee16bc300a3535033dc957da394a5c1025f56c4e9c17961"
     },
     "it/ui/ora-separa-parole": {
       "file": "clips/it/ui/ora-separa-parole.mp3",

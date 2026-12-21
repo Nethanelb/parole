@@ -50,27 +50,30 @@ export const PRODUCTION_GAMES: ReadonlySet<GameId> = new Set<GameId>([
   'costruisci-parola',
   'treno-sillabe',
   'scatole-suoni',
+  'scrivi-dito',
 ]);
 
 /**
  * Rule: production = a production game; for Il treno only its build rounds (`build:` items),
- * for Scatole dei suoni only rounds marked `production` (level 2 and up, S25).
+ * for Scatole dei suoni and Scrivi col dito only rounds marked `production` (level 2 and up, S25,
+ * S26: tracing over the full guide is copying, not writing).
  */
 export function isProduction(
   a: Pick<Attempt, 'gameId' | 'itemId'> & Pick<Partial<Attempt>, 'production'>,
 ): boolean {
   if (!PRODUCTION_GAMES.has(a.gameId)) return false;
-  if (a.gameId === 'scatole-suoni') return a.production === true;
+  if (a.gameId === 'scatole-suoni' || a.gameId === 'scrivi-dito') return a.production === true;
   return a.gameId !== 'treno-sillabe' || a.itemId.startsWith('build:');
 }
 
 /**
  * Rule: items that have a production game need production successes: pack words (ids without a
- * `:`) and built syllables (`build:`). Letters (`sound:`, `see:`, `hear:`, `word:`), read
- * syllables (`read:`) and sentences (`s001`) count any game, until a production game exists.
+ * `:`), built syllables (`build:`) and traced letters (`trace:`, S26). Letters (`sound:`, `see:`,
+ * `hear:`, `word:`), read syllables (`read:`) and sentences (`s001`) count any game: tracing has
+ * its own items and doesn't hold her letters back (parents, 2026-12-21).
  */
 export function needsProduction(itemId: string): boolean {
-  if (itemId.startsWith('build:')) return true;
+  if (itemId.startsWith('build:') || itemId.startsWith('trace:')) return true;
   return !itemId.includes(':') && !/^s\d+$/.test(itemId);
 }
 

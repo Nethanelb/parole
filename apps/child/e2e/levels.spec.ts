@@ -14,9 +14,10 @@ test('home shows the next stage and a bar towards the Sfida; the parent card has
 
   await openParent(page);
   await expect(page.getByRole('heading', { name: '📈 Next level' })).toBeVisible();
+  // Il suono della lettera and (S26) Scrivi col dito both have 5 vowels at this step.
   await expect(
     page.getByText('0 of 5 good sessions, 0 of 5 secure (needs 4). 5 more good sessions to go.'),
-  ).toBeVisible();
+  ).toHaveCount(2);
   // Every game is open in e2e (`setStage` opens them all).
   await expect(page.getByTestId('next-opening')).toContainText('Every game she can play');
 });

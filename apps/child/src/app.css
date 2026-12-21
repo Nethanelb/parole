@@ -1473,3 +1473,55 @@ table.learning td {
     transition: none;
   }
 }
+
+/* S26: Scrivi col dito. */
+.game-scrivi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.pic-small {
+  font-size: 64px;
+}
+
+.pic-small img {
+  max-height: 72px;
+}
+
+/* S26: Dura o dolce? */
+.game-dura-dolce {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.dd-pic {
+  min-height: 106px;
+}
+
+.dd-word {
+  font-size: 2.4rem;
+  margin: 0;
+}
+
+.dd-start {
+  border: 3px solid var(--focus);
+  border-radius: 12px;
+  padding: 0 6px;
+}
+
+.dd-answers .p-option__emoji {
+  font-size: 3rem;
+}
+
+.game-dura-dolce .dd-answer .p-option {
+  justify-content: center;
+}
+
+.dd-answer.lit .p-option {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 4px var(--focus);
+}

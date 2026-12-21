@@ -109,6 +109,8 @@ export interface RoundContext {
    * for games with `playsContrast`.
    */
   contrast?: string;
+  /** The parents' letter case (S18): Scrivi col dito traces lower-case b d p q with `lower`. */
+  letterCase?: 'upper' | 'lower';
 }
 
 export type AnswerOutcome = 'correct' | 'retry';
@@ -120,6 +122,11 @@ export interface GameViewProps<R extends Round> {
   playClip: PlayClip;
   /** The clip of a `follow` sequence playing now (its index), else undefined. */
   saying?: number;
+  /**
+   * Ends the round unscored (S26): the keyboard / screen-reader alternative of a game that can't
+   * be played by tapping (Scrivi col dito's "Fatto"). Not given in the demo.
+   */
+  onSkip?: () => void;
 }
 
 /**

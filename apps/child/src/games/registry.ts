@@ -7,12 +7,14 @@ import { bdpqGame } from './bdpq';
 import { cheLetteraGame } from './che-lettera';
 import { costruisciParolaGame } from './costruisci-parola';
 import { dettatoGame } from './dettato';
+import { duraDolceGame } from './dura-dolce';
 import { faiRimaGame } from './fai-rima';
 import { leggiTrovaGame } from './leggi-trova';
 import { primaVocaleGame } from './prima-vocale';
 import { qualeParolaGame } from './quale-parola';
 import { robotParlaGame } from './robot-parla';
 import { scatoleSuoniGame } from './scatole-suoni';
+import { scriviDitoGame } from './scrivi-dito';
 import { separaParoleGame } from './separa-parole';
 import { suonoLetteraGame } from './suono-lettera';
 import { trenoSillabeGame } from './treno-sillabe';
@@ -34,11 +36,13 @@ export const GAMES: readonly AnyGame[] = [
   trenoSillabeGame,
   robotParlaGame,
   suonoLetteraGame,
+  scriviDitoGame,
   cheLetteraGame,
   bdpqGame,
   costruisciParolaGame,
   dettatoGame,
   scatoleSuoniGame,
+  duraDolceGame,
   unaODueGame,
   leggiTrovaGame,
   veroFalsoGame,
@@ -52,6 +56,8 @@ export const GAMES: readonly AnyGame[] = [
  */
 export const OPENING_ORDER: readonly string[] = [
   'suono-lettera',
+  // S26: right after the letter sounds (parents, 2026-12-21).
+  'scrivi-dito',
   'prima-vocale',
   'batti-sillabe',
   'robot-parla',
@@ -62,6 +68,8 @@ export const OPENING_ORDER: readonly string[] = [
   'dettato',
   // S25: after the dictation and the first sentences (agreed with the parents, 2026-12-20).
   'scatole-suoni',
+  // S26: once C and G, hard and soft, are taught.
+  'dura-dolce',
   'che-lettera',
   'bdpq',
   'leggi-trova',

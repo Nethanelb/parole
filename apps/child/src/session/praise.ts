@@ -29,6 +29,8 @@ export const GAME_PRAISE: Partial<Record<GameId, PraiseKey>> = {
   'costruisci-parola': 'lode-costruito',
   'scatole-suoni': 'lode-ascoltato',
   'vero-falso': 'lode-letto',
+  'scrivi-dito': 'lode-scritto',
+  'dura-dolce': 'lode-guardato',
 };
 
 /** The praise for a finished session, from its first-try results; undefined for none. */

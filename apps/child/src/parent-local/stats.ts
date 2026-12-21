@@ -18,6 +18,8 @@ export const PARENT_SKILLS = [
   'double-letters',
   'reading',
   'sentence-reading',
+  'letter-writing',
+  'c-g-rule',
   'word-boundaries',
 ] as const satisfies readonly SkillId[];
 

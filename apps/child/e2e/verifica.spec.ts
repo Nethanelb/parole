@@ -100,13 +100,14 @@ test('games open one at a time: 2 good sessions of the newest open the next, wit
   await setStage(page, 'vowels', Date.now(), { games: null });
   await page.reload();
   await expect(page.getByRole('button', { name: /Il suono della lettera/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Scrivi col dito/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /La prima vocale/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Batti le sillabe/ })).toHaveCount(0);
   await addAttempts(page, vowelSessions(2));
   await page.reload();
-  await expect(page.getByRole('button', { name: /La prima vocale/ })).toBeVisible();
-  // Still one at a time: Batti waits for La prima vocale's good sessions.
-  await expect(page.getByRole('button', { name: /Batti le sillabe/ })).toHaveCount(0);
-  await page.getByRole('button', { name: /La prima vocale/ }).click();
+  // S26: Scrivi col dito comes right after the letter sounds.
+  await expect(page.getByRole('button', { name: /Scrivi col dito/ })).toBeVisible();
+  // Still one at a time: La prima vocale waits for Scrivi col dito's good sessions.
+  await expect(page.getByRole('button', { name: /La prima vocale/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /Scrivi col dito/ }).click();
   expect(await passDemo(page)).toBe(true);
 });

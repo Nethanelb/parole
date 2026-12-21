@@ -246,6 +246,31 @@ describe('SessionRunner', () => {
     expect(drafts[0]?.responseMs).toBeGreaterThanOrEqual(0);
   });
 
+  it('a skip (keyboard "Fatto", S26) moves on unscored; a miss made before it still counts', async () => {
+    const skipping: ChildGame<Round> = {
+      ...fakeGame,
+      View: ({ round, onAnswer, onSkip }: GameViewProps<Round>) => (
+        <div>
+          <p data-testid="item">{round.itemId}</p>
+          <button type="button" onClick={() => onAnswer('wrong')}>
+            wrong
+          </button>
+          <button type="button" onClick={() => onSkip?.()}>
+            skip
+          </button>
+        </div>
+      ),
+    };
+    const { drafts } = setup([round('mano'), round('pane'), round('luna')], [], skipping);
+    fireEvent.click(screen.getByText('skip'));
+    await waitFor(() => expect(item()).toBe('pane'));
+    expect(drafts).toHaveLength(0);
+    fireEvent.click(screen.getByText('wrong'));
+    fireEvent.click(screen.getByText('skip'));
+    await waitFor(() => expect(item()).toBe('luna'));
+    expect(drafts).toEqual([expect.objectContaining({ itemId: 'pane', correctFirstTry: false })]);
+  });
+
   it('fills the hint and plays its clips in order after a first wrong answer', async () => {
     const game: ChildGame<Round> = {
       ...fakeGame,

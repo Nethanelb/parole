@@ -25,6 +25,10 @@ export type GameId =
   | 'scatole-suoni'
   /** S25: a sentence and a picture, 👍 or 👎. */
   | 'vero-falso'
+  /** S26: tracing a letter with a finger. */
+  | 'scrivi-dito'
+  /** S26: hard or soft C and G (CA CO CU CHE CHI vs CE CI). */
+  | 'dura-dolce'
   /** S22g: her Verifica (a dictation with a parent), not a game on her home screen. */
   | 'verifica'
   /** The framework's demo game (dev and test builds only). */
@@ -52,6 +56,10 @@ export type SkillId =
   | 'segmenting'
   /** S25: reading a sentence for its meaning (Vero o falso?). */
   | 'sentence-reading'
+  /** S26: writing a letter's strokes (Scrivi col dito). */
+  | 'letter-writing'
+  /** S26: the hard/soft C and G spelling rule (Dura o dolce?). */
+  | 'c-g-rule'
   /** The demo game's skill (dev and test builds only). */
   | 'demo';
 

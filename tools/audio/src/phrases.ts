@@ -33,6 +33,11 @@ export const UI_PHRASES: Record<string, Record<UiClipKey, string>> = {
     'ora-prima-vocale': 'Ora giochiamo a La prima vocale.',
     'ora-scatole-suoni': 'Ora giochiamo con le scatole dei suoni.',
     'ora-vero-falso': 'Ora giochiamo a Vero o falso.',
+    'ora-scrivi-dito': 'Ora scriviamo col dito.',
+    'ora-dura-dolce': 'Ora giochiamo a Dura o dolce.',
+    // S26: Dura o dolce?'s answers (🪨 and 🍬), said in turn as each button lights up.
+    dura: 'Dura.',
+    dolce: 'Dolce.',
     'quale-vocale': 'Con quale vocale comincia?',
     'verifica-via': 'Ascolta e scrivi quello che senti.',
     'ok-avanti': 'Ok, avanti!',
