@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { samplePack } from './bank';
 import { loadLanguage } from './load';
 import { type LessonPack, languageCodeSchema, lessonPackSchema } from './schema';
-import { falseSwap } from './true-false';
 import { validatePack } from './validate';
 
 /** A fresh deep copy of the Italian base pack, safe to break. */
@@ -217,30 +216,36 @@ describe('validatePack catches broken content', () => {
     expect(all).toMatch(/should be "doubles"/);
   });
 
-  it('S25: every sentence has a false variant that changes the pictured word', () => {
-    for (const s of loadLanguage('it').sentences) expect(falseSwap(s), s.id).toBeDefined();
+  it('Leggo e capisco: every sentence has a question, a nonsense twin for most', () => {
+    const sentences = loadLanguage('it').sentences;
+    for (const s of sentences) expect(s.questions?.length ?? 0, s.id).toBeGreaterThan(0);
+    expect(sentences.filter((s) => s.nonsense).length).toBeGreaterThan(sentences.length / 2);
   });
 
-  it('S25: a false variant must change exactly one word, the pictured one', () => {
+  it('Leggo e capisco: the answer is in the sentence, the wrong ones are not', () => {
     const p = fixture();
-    const s = p.sentences.find((x) => x.id === 's013'); // 🐭 Il topo vede la luna
-    if (!s?.false) throw new Error('no s013');
-    s.false = { text: 'Il lupo vede la lana', wordIds: ['lupo', 'lana'] };
-    expect(messages(p).join('\n')).toMatch(/s013"\.false: must differ .* exactly one word/);
-    s.false = { text: 'Il topo vede la lana', wordIds: ['topo', 'lana'] };
-    expect(messages(p).join('\n')).toMatch(/changes "luna", which is not the word the picture/);
-    s.false = { text: 'Il lupo vede la luna', wordIds: ['luna'] };
-    expect(messages(p).join('\n')).toMatch(/"lupo" must be a bank word listed in its wordIds/);
+    const s = p.sentences.find((x) => x.id === 's013'); // Il topo vede la luna
+    if (!s) throw new Error('no s013');
+    s.questions = [{ q: 'Chi vede la luna?', answer: 'Il lupo', wrong: ['La luna', 'La rana'] }];
+    const all = messages(p).join('\n');
+    expect(all).toMatch(/s013"\.questions\[0\]: answer "Il lupo" is not in the text/);
+    expect(all).toMatch(/s013"\.questions\[0\]: wrong answer "La luna" is in the text/);
+    s.questions = [{ q: 'Chi vede la luna?', answer: 'Il topo', wrong: ['La rana', 'la  rana'] }];
+    expect(messages(p).join('\n')).toMatch(/the answers must all differ/);
+    s.questions = [{ q: 'Chi vede la luna?', answer: 'Il topo', wrong: ['La rana', 'Il lupo'] }];
+    s.nonsense = 'il topo vede la luna';
+    expect(messages(p).join('\n')).toMatch(/s013"\.nonsense: is the sentence itself/);
   });
 
-  it('S25: a false variant readable only later than its sentence', () => {
+  it('Leggo e capisco: answers and the nonsense twin are readable at the sentence stage', () => {
     const p = fixture();
     const s = p.sentences.find((x) => x.id === 's013');
-    if (!s?.false) throw new Error('no s013');
-    s.false = { text: 'Il gatto vede la luna', wordIds: ['gatto', 'luna'] };
+    if (!s) throw new Error('no s013');
+    s.questions = [{ q: 'Chi vede la luna?', answer: 'Il topo', wrong: ['Il gatto', 'La rana'] }];
+    s.nonsense = 'La luna vede la mucca';
     const all = messages(p).join('\n');
-    expect(all).toMatch(/s013"\.false: is readable only at "doubles"/);
-    expect(all).toMatch(/s013"\.false: word "gatto" \(stage "doubles"\) comes after/);
+    expect(all).toMatch(/s013"\.questions\[0\]: "Il gatto" is readable only at "doubles"/);
+    expect(all).toMatch(/s013"\.nonsense: "La luna vede la mucca" is readable only at "doubles"/);
   });
 
   it('a stage with too few words or sentences', () => {

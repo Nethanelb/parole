@@ -23,8 +23,8 @@ export type GameId =
   | 'prima-vocale'
   /** S25: Elkonin boxes, a letter for each sound she hears. */
   | 'scatole-suoni'
-  /** S25: a sentence and a picture, 👍 or 👎. */
-  | 'vero-falso'
+  /** A sentence to read and understand: questions, sense, writing it (was S25's Vero o falso?). */
+  | 'leggo-capisco'
   /** S26: tracing a letter with a finger. */
   | 'scrivi-dito'
   /** S26: hard or soft C and G (CA CO CU CHE CHI vs CE CI). */
@@ -54,7 +54,7 @@ export type SkillId =
   | 'first-sound'
   /** S25: a word split into its sounds, letter by letter (Scatole dei suoni). */
   | 'segmenting'
-  /** S25: reading a sentence for its meaning (Vero o falso?). */
+  /** Reading a sentence for its meaning (Leggo e capisco). */
   | 'sentence-reading'
   /** S26: writing a letter's strokes (Scrivi col dito). */
   | 'letter-writing'

@@ -32,7 +32,8 @@ export const UI_PHRASES: Record<string, Record<UiClipKey, string>> = {
     // S22g: La prima vocale (its question, `games.primaVocale.question`) and her Verifica.
     'ora-prima-vocale': 'Ora giochiamo a La prima vocale.',
     'ora-scatole-suoni': 'Ora giochiamo con le scatole dei suoni.',
-    'ora-vero-falso': 'Ora giochiamo a Vero o falso.',
+    'ora-leggo-capisco': 'Ora giochiamo a Leggo e capisco.',
+    'quale-frase': 'Quale frase ha senso?',
     'ora-scrivi-dito': 'Ora scriviamo col dito.',
     'ora-dura-dolce': 'Ora giochiamo a Dura o dolce.',
     // S26: Dura o dolce?'s answers (🪨 and 🍬), said in turn as each button lights up.

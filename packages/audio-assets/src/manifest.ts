@@ -12,6 +12,7 @@ import {
 import {
   clipsFor,
   openSyllables,
+  questionVariant,
   requiredClips,
   SOUND_SPEED_VARIANTS,
   UI_CLIP_KEYS,
@@ -95,8 +96,10 @@ export function clipStageOrders(pack: LessonPack): Map<string, number> {
     need(c.syllable(s.text), stageOf(computeStage({ text: s.text }, pack.curriculum, pack.lang)));
   for (const s of pack.sentences) {
     need(c.sentence(s.id), stageOf(s.stage));
-    // S25: the false variant (Vero o falso?) is readable at the sentence's stage.
-    if (s.false) need(c.sentence(s.id, 'falso'), stageOf(s.stage));
+    // Leggo e capisco: the questions are asked at the sentence's stage.
+    (s.questions ?? []).forEach((_, i) => {
+      need(c.sentence(s.id, questionVariant(i)), stageOf(s.stage));
+    });
   }
   for (const k of UI_CLIP_KEYS) need(c.ui(k), 0);
   return out;

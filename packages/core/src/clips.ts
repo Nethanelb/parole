@@ -13,7 +13,11 @@ export type WordVariant = 'normal' | 'slow' | 'syl';
 export type LetterVariant = 'sound' | 'sound-mid' | 'sound-fast' | 'name';
 export const SOUND_SPEED_VARIANTS = ['sound', 'sound-mid', 'sound-fast'] as const;
 
-export type SentenceVariant = 'normal' | 'falso';
+/** `q1`, `q2`…: the sentence's questions, spoken (Leggo e capisco). */
+export type SentenceVariant = 'normal' | `q${number}`;
+
+/** The clip variant of a sentence's question `index` (from 0): `q1`, `q2`… */
+export const questionVariant = (index: number): SentenceVariant => `q${index + 1}`;
 
 export const WORD_VARIANTS: readonly WordVariant[] = ['normal', 'slow', 'syl'];
 
@@ -48,9 +52,11 @@ export const UI_CLIP_KEYS = [
   'ora-separa-parole',
   // S22g: La prima vocale, and her Verifica.
   'ora-prima-vocale',
-  // S25: the two new games.
+  // S25: the two new games (Vero o falso? became Leggo e capisco, 2026-12-21).
   'ora-scatole-suoni',
-  'ora-vero-falso',
+  'ora-leggo-capisco',
+  // Leggo e capisco, level 2: "Quale frase ha senso?"
+  'quale-frase',
   // S26: the two new games, and Dura o dolce?'s two answers (said as the buttons light up).
   'ora-scrivi-dito',
   'ora-dura-dolce',
@@ -79,7 +85,7 @@ export function clipsFor(lang: string) {
     letter: (letter: string, variant: LetterVariant) =>
       `${lang}/letter/${letter.toLowerCase()}/${variant}`,
     syllable: (syllable: string) => `${lang}/syllable/${syllable.toLowerCase()}`,
-    /** `falso`: a sentence's false variant (S25, Vero o falso?). */
+    /** `q1`…: a question about the sentence (Leggo e capisco). */
     sentence: (id: string, variant: SentenceVariant = 'normal') =>
       `${lang}/sentence/${id}/${variant}`,
     ui: (key: UiClipKey) => `${lang}/ui/${key}`,
@@ -104,8 +110,8 @@ export interface ClipPack {
   }[];
   /** `bySyllables`: the syllables said in place of the letter's sound; each gets a clip. */
   letters: readonly { letter: string; kind: 'sound' | 'name'; bySyllables?: readonly string[] }[];
-  /** `false`: a false variant (S25), which gets its own `falso` clip. */
-  sentences: readonly { id: string; false?: unknown }[];
+  /** Each question gets its own clip, `q1`… (Leggo e capisco). */
+  sentences: readonly { id: string; questions?: readonly unknown[] }[];
   /** With a language, every open syllable (consonant + vowel) of its letters gets a clip. */
   language?: LanguageRules;
 }
@@ -130,7 +136,9 @@ export function requiredClips(pack: ClipPack): string[] {
     for (const s of openSyllables(pack.letters, pack.language)) ids.add(c.syllable(s.text));
   for (const s of pack.sentences) {
     ids.add(c.sentence(s.id));
-    if (s.false) ids.add(c.sentence(s.id, 'falso'));
+    (s.questions ?? []).forEach((_, i) => {
+      ids.add(c.sentence(s.id, questionVariant(i)));
+    });
   }
   for (const k of UI_CLIP_KEYS) ids.add(c.ui(k));
   return [...ids].sort();

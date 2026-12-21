@@ -185,12 +185,13 @@ export function clipSource(
       break;
     case 'sentence': {
       const s = pack.sentences.find((x) => x.id === key) ?? fail('no such sentence');
-      // S25: `falso` is the sentence's false variant (Vero o falso?).
-      if (variant === 'falso') text = s.false?.text ?? fail('no false variant');
+      // Leggo e capisco: `q1`, `q2`… are the sentence's questions.
+      const q = /^q(\d+)$/.exec(variant ?? '');
+      if (q) text = s.questions?.[Number(q[1]) - 1]?.q ?? fail('no such question');
       else if (variant === 'normal') text = s.text;
       else return fail('unknown sentence variant');
       ssml = sentence(text, locale);
-      label = variant === 'falso' ? `${text} (false)` : text;
+      label = q ? `${text} (question about ${s.id})` : text;
       break;
     }
     case 'ui': {

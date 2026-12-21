@@ -26,7 +26,7 @@ export const ALL_GAMES = [
   'separa-parole',
   'una-o-due',
   'scatole-suoni',
-  'vero-falso',
+  'leggo-capisco',
   'scrivi-dito',
   'dura-dolce',
 ];

@@ -65,9 +65,9 @@ describe('registry', () => {
     expect(ids('parole', 'doubles')).toEqual(['dettato', 'scatole-suoni', 'una-o-due']);
     // S25: Vero o falso? has 4 sentence pairs at M P L.
     expect(ids('frasi', 'vowels')).toEqual([]);
-    expect(ids('frasi', 'm-p-l')).toEqual(['vero-falso']);
-    expect(ids('frasi', 'r-d-f-v-b')).toEqual(['vero-falso']);
-    expect(ids('frasi', 'c-g-hard')).toEqual(['leggi-trova', 'vero-falso', 'separa-parole']);
+    expect(ids('frasi', 'm-p-l')).toEqual(['leggo-capisco']);
+    expect(ids('frasi', 'r-d-f-v-b')).toEqual(['leggo-capisco']);
+    expect(ids('frasi', 'c-g-hard')).toEqual(['leggi-trova', 'leggo-capisco', 'separa-parole']);
   });
 
   it('the opening order holds every real game once, easy to hard (S22g)', () => {

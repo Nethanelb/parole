@@ -378,7 +378,7 @@ Research rules 1, 3, 9 and 19. The parents see how often she practises and wheth
 | Leggi e trova | a sentence | reads it, finds the picture | – | recognition |
 | Separa le parole | a sentence with no spaces | reads it | puts the spaces back | recognition |
 | Scatole dei suoni (S25) | the word's letters, one box each, grouped by syllable | a full syllable is said as it lights up | spells the word she hears, letter by letter | level 1 recognition, level ≥ 2 production |
-| Vero o falso? (S25) | a sentence; after a miss the picture's word | reads it, judges it against the picture | – | recognition |
+| Leggo e capisco | a sentence (and a spoken question), or a spoken sentence | reads it and answers, picks the sentence that makes sense, or builds it from its words | level 3 (`scrivi`) | comprehension, production |
 | Scrivi col dito (S26) | the capital to trace (its strokes) | – | writes the letter's strokes | level 1 recognition (copying the full path), level ≥ 2 production |
 | Dura o dolce? (S26) | the word, its C/G start boxed; or two spellings of the start | reads it, judges hard or soft | picks the spelling of the start (CHI / CI) | recognition |
 
@@ -394,7 +394,7 @@ No game is oral only any more. Nothing is written *during* Batti le sillabe, Fai
 | Fluency | `parent-local/fluency.ts` `fluencyRows`: letters (`sound:`, b d p q's `word:`/`hear:`) and Il treno syllables (`build:`/`read:`) she gets right (last 3 answers right), right first-try answers only, no meets. Last `FLUENCY_WINDOW_DAYS` (7) days against everything earlier, ≥ `FLUENCY_MIN_ANSWERS` (2) each side, compared **per item** (a game against itself), the median of a label's item ratios: < 0.85 "Getting quicker", > 1.15 "A bit slower this week", else "Steady". S21's `isSlowButRight` adds "Right, still taking time". |
 | Wording (rule 19) | Observations over time, never a label: "dyslexia" appears nowhere in the parent area; "Right, still slow" became "Right, still taking time", "she was guessing" became "she seemed to be guessing"; next to "practice aid, not a diagnosis" the parent area and README say a reading or spelling difficulty can only be diagnosed from the end of classe seconda. |
 
-## Games: Scatole dei suoni, Vero o falso? (S25)
+## Games: Scatole dei suoni (S25)
 
 Rules agreed with the parents on 2026-12-20. Consonants are only ever said as syllables (2026-12-15), so no box says a lone sound.
 
@@ -405,10 +405,23 @@ Rules agreed with the parents on 2026-12-20. Consonants are only ever said as sy
 | Scatole: tiles | `distractorsFor`: letters of the same kind (vowel/consonant colours would give it away) from `taughtLetters` (letters of pack words staged no later than the word). Level 1: 1 wrong tile, never a look-alike; level ≥ 2: 2, the look-alike first (`confusableOf`, m→n). |
 | Scatole: miss | The tile shakes and fades for that box; `onAnswer` gets the word with that letter in its box ("nano"), so confusions count as in Dettato. Hint: the word's `syl` clip (as Il robot parla). |
 | Production | `Round.production` → `Attempt.production`; core `isProduction` counts Scatole only when it is set (level ≥ 2). |
-| Vero o falso: items | `vero-falso/round.ts`: custom items `vf:<sentence id>` (stage = the sentence's) for sentences with a `false` variant. Each round picks true or false with the rng (no pattern). `minStage` `m-p-l` (4 pairs there), track `frasi`, skill `sentence-reading`. |
-| Vero o falso: content | `sentences.json` `false: { text, wordIds }`; content `falseSwap` finds the one changed word. The validator checks: exactly one word differs, it is the word the picture shows (its emoji, or a pictogram word), the new word is a bank word with another picture, both sentences readable at the sentence's stage. Clip `sentence/<id>/falso`. |
-| Vero o falso: play | No auto-play (🔊 on request, 🐢 slowed). A miss: "riprova" and the picture's word shown under 👂 (`hintShow`), never the sentence read out. A win on a false sentence: the true one takes its place, the changed word boxed (`.vf-changed`), and is said. |
-| Praise and order | `GAME_PRAISE`: Scatole `lode-ascoltato`, Vero o falso `lode-letto`. `OPENING_ORDER`: Scatole after Dettato, Vero o falso after Leggi e trova. `ora-scatole-suoni`, `ora-vero-falso` clips. |
+| Praise and order | `GAME_PRAISE`: Scatole `lode-ascoltato`. `OPENING_ORDER`: Scatole after Dettato. `ora-scatole-suoni` clip. |
+
+Vero o falso? was replaced by Leggo e capisco on 2026-12-21 (next section).
+
+## Leggo e capisco (replaces Vero o falso?, S26b)
+
+The parents, 2026-12-21: a picture can't show a sentence ("Papà ama la mela" under a 🍎 tested only *mela*), and she must learn to read, write and understand, not match pictograms. The game has **no picture**. Review of the other games' pictures: [docs/review/pictures-in-games.md](review/pictures-in-games.md).
+
+| Rule | What it means in code |
+|---|---|
+| Items | `leggo-capisco/round.ts`: custom items `lc:<sentence id>` (stage = the sentence's) for sentences with `questions`. `minStage` `m-p-l`, track `frasi`, skill `sentence-reading`, no preview. |
+| Kinds by level | `kindsFor(sentence, level)`: level 1 `domanda`; level 2 adds `senso` (if the sentence has `nonsense`); level 3 adds `scrivi`. The rng picks one of them. |
+| `domanda` | The sentence (alternating word colours), the question shown and **spoken at once** (`sentence/<id>/q<n>`: it doesn't give the answer, and it may use letters she hasn't met, CHI, DOVE), 3 written answers. The sentence is never read out before she answers; after the win it is said and the answer is underlined in it (`answerAt`, `.lc-answer`). Miss: "riprova" + the question again. |
+| `senso` | "Quale frase ha senso?" (`ui/quale-frase`) and two sentences: hers and its nonsense twin ("La mela ama papà"). Only reading every word in order tells them apart. Miss: "riprova". |
+| `scrivi` | The sentence plays; she builds it from its word tiles (lower case, a name keeps its capital, never dealt in order); ⌫ takes the last word back. Answers compare as plain lower-case words. Counts as production (`Round.production`). |
+| Content | `sentences.json` `questions: [{ q, answer, wrong: [2] }]` (at most 3) and `nonsense`. The validator checks: the answer is part of the sentence, the wrong ones aren't, all three differ; answers and the nonsense sentence are readable at the sentence's stage; the nonsense isn't the sentence. |
+| Praise and order | `GAME_PRAISE` `lode-letto`; `OPENING_ORDER` after Leggi e trova; `ora-leggo-capisco` clip. Old `vero-falso` attempts stay in the log and are ignored (no game has that id). |
 
 ## Games: Scrivi col dito, Dura o dolce? (S26)
 

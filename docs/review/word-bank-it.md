@@ -36,10 +36,17 @@ Teaches: M, P, L
 
 Sentences:
 
-- 🍎 Papà ama la mela (false: Papà ama la piuma)
-- 🐷 Il maiale ama il miele (false: Il lupo ama il miele)
-- 🦙 Il lama ama la mela (false: Il lupo ama la mela)
-- 🐺 Il lupo è lì (false: Il maiale è lì)
+- Papà ama la mela (nonsense: La mela ama papà)
+  - Chi ama la mela? **Papà** (not: Il lupo, Il maiale)
+  - Che cosa ama papà? **La mela** (not: La piuma, La pila)
+- Il maiale ama il miele (nonsense: Il miele ama il maiale)
+  - Chi ama il miele? **Il maiale** (not: Il lupo, Papà)
+  - Che cosa ama il maiale? **Il miele** (not: La pila, La piuma)
+- Il lama ama la mela (nonsense: La mela ama il lama)
+  - Chi ama la mela? **Il lama** (not: Il lupo, Il maiale)
+  - Che cosa ama il lama? **La mela** (not: Il miele, La pila)
+- Il lupo è lì
+  - Chi è lì? **Il lupo** (not: Il maiale, Papà)
 
 ## 3. S, T, N (`s-t-n`)
 
@@ -70,10 +77,17 @@ Teaches: S, T, N
 
 Sentences:
 
-- 🐭 Il topo è sul pino (false: Il lupo è sul pino)
-- 🌙 Io amo la luna (false: Io amo la lana)
-- 🍞 Il topo ama il pane (false: Il topo ama il pino)
-- 🍈 Nina ama il melone (false: Nina ama il limone)
+- Il topo è sul pino (nonsense: Il pino è sul topo)
+  - Chi è sul pino? **Il topo** (not: Il lupo, Il maiale)
+  - Dov’è il topo? **Sul pino** (not: Sul pane, Sul melone)
+- Io amo la luna (nonsense: Io sono la luna)
+  - Che cosa amo? **La luna** (not: La lana, Il sole)
+- Il topo ama il pane (nonsense: Il pane ama il topo)
+  - Chi ama il pane? **Il topo** (not: Il lupo, Il maiale)
+  - Che cosa ama il topo? **Il pane** (not: Il pino, La lana)
+- Nina ama il melone (nonsense: Il melone ama Nina)
+  - Chi ama il melone? **Nina** (not: Papà, Il topo)
+  - Che cosa ama Nina? **Il melone** (not: Il limone, Il pino)
 
 ## 4. R, D, F, V, B (`r-d-f-v-b`)
 
@@ -111,8 +125,11 @@ Teaches: R, D, F, V, B
 
 Sentences:
 
-- 🌸 Io vedo un fiore (false: Io vedo un topo)
-- 🐭 Il topo vede la luna (false: Il lupo vede la luna)
+- Io vedo un fiore (nonsense: Un fiore vede me)
+  - Che cosa vedo? **Un fiore** (not: Un dado, Un vaso)
+- Il topo vede la luna (nonsense: Il topo beve la luna)
+  - Chi vede la luna? **Il topo** (not: Il lupo, La rana)
+  - Che cosa vede il topo? **La luna** (not: La rana, Il sole)
 
 ## 5. C e G dure: CA CO CU, GA GO GU (`c-g-hard`)
 
@@ -139,8 +156,11 @@ Teaches: C, G, ca, co, cu, ga, go, gu
 
 Sentences:
 
-- 🦉 Il gufo è sul ramo (false: Il topo è sul ramo)
-- 🦭 La foca nuota (false: La pecora nuota)
+- Il gufo è sul ramo (nonsense: Il ramo è sul gufo)
+  - Chi è sul ramo? **Il gufo** (not: Il cane, La foca)
+  - Dov’è il gufo? **Sul ramo** (not: Sul lago, Sul tavolo)
+- La foca nuota (nonsense: La casa nuota)
+  - Chi nuota? **La foca** (not: Il gufo, Il mago)
 
 ## 6. C e G dolci: CE CI, GE GI (`c-g-soft`)
 
@@ -164,8 +184,12 @@ Teaches: ce, ci, ge, gi, cia, cio, ciu, cie, gia, gio, giu, gie
 
 Sentences:
 
-- 🍦 Il gelato è buono (false: Il sapone è buono)
-- 🍒 La regina ama le ciliegie (false: La regina ama le mele)
+- Il gelato è buono (nonsense: Il gelato vola)
+  - Che cosa è buono? **Il gelato** (not: Il sapone, La valigia)
+  - Com’è il gelato? **Buono** (not: Duro, Salato)
+- La regina ama le ciliegie
+  - Chi ama le ciliegie? **La regina** (not: Il mago, La foca)
+  - Che cosa ama la regina? **Le ciliegie** (not: Le mele, Le carote)
 
 ## 7. CHE CHI, GHE GHI (`ch-gh`)
 
@@ -189,8 +213,12 @@ Teaches: H, che, chi, ghe, ghi
 
 Sentences:
 
-- 🔑 La chiave è sul tavolo (false: La mela è sul tavolo)
-- 🌲 Il ghiro è sul pino (false: Il ghiro è sul vaso)
+- La chiave è sul tavolo (nonsense: Il tavolo beve la chiave)
+  - Che cosa è sul tavolo? **La chiave** (not: Il ghiro, La regina)
+  - Dov’è la chiave? **Sul tavolo** (not: Sul lago, Sul ramo)
+- Il ghiro è sul pino (nonsense: Il pino è sul ghiro)
+  - Chi è sul pino? **Il ghiro** (not: La foca, Il cane)
+  - Dov’è il ghiro? **Sul pino** (not: Sul lago, Sul tavolo)
 
 ## 8. Z e QU (`z-q`)
 
@@ -213,8 +241,12 @@ Teaches: Z, Q, qu
 
 Sentences:
 
-- 🦅 L’aquila vola sul lago (false: L’ape vola sul lago)
-- 🧪 Lo zio ha una pozione (false: Lo zio ha una mela)
+- L’aquila vola sul lago (nonsense: Il lago vola sul pino)
+  - Chi vola sul lago? **L’aquila** (not: La foca, Il cane)
+  - Dove vola l’aquila? **Sul lago** (not: Sul tavolo, Sul pane)
+- Lo zio ha una pozione (nonsense: La pozione ha lo zio)
+  - Chi ha una pozione? **Lo zio** (not: La regina, Il gufo)
+  - Che cosa ha lo zio? **Una pozione** (not: Una chiave, Una mela)
 
 ## 9. Doppie: palla, gatto (`doubles`)
 
@@ -243,11 +275,20 @@ Teaches: double
 
 Sentences:
 
-- ☀️ Il sole è giallo (false: Il topo è giallo)
-- 🍎 Mamma ha una mela (false: Mamma ha una pera)
-- 🐶 Il cane corre (false: Il gatto corre)
-- 👒 Papà ha un cappello (false: Papà ha un limone)
-- 🌹 Ho una rosa rossa (false: Ho una mela rossa)
+- Il sole è giallo (nonsense: Il sole beve il latte)
+  - Com’è il sole? **Giallo** (not: Nero, Rosa)
+  - Che cosa è giallo? **Il sole** (not: Il cane, La mucca)
+- Mamma ha una mela (nonsense: Una mela ha la mamma)
+  - Chi ha una mela? **Mamma** (not: Papà, Il gatto)
+  - Che cosa ha la mamma? **Una mela** (not: Una pizza, Una tazza)
+- Il cane corre (nonsense: La casa corre)
+  - Chi corre? **Il cane** (not: Il gatto, La gallina)
+- Papà ha un cappello (nonsense: Il cappello ha papà)
+  - Chi ha un cappello? **Papà** (not: Mamma, Il nonno)
+  - Che cosa ha papà? **Un cappello** (not: Un gatto, Un limone)
+- Ho una rosa rossa
+  - Che cosa ho? **Una rosa** (not: Una mela, Una pizza)
+  - Com’è la rosa? **Rossa** (not: Gialla, Nera)
 
 ## 10. GN, GLI, SCE SCI (`gn-gl-sc`)
 
@@ -271,8 +312,12 @@ Teaches: gn, gli, sce, sci
 
 Sentences:
 
-- 🕷️ Il ragno è nel bagno (false: Il gatto è nel bagno)
-- 🐟 Il pesce è nel lago (false: Il cane è nel lago)
+- Il ragno è nel bagno (nonsense: Il bagno è nel ragno)
+  - Chi è nel bagno? **Il ragno** (not: Il cigno, Il coniglio)
+  - Dov’è il ragno? **Nel bagno** (not: Nel lago, Nel cielo)
+- Il pesce è nel lago (nonsense: Il lago è nel pesce)
+  - Chi è nel lago? **Il pesce** (not: Il ragno, Il gatto)
+  - Dov’è il pesce? **Nel lago** (not: Nel bagno, Nel cielo)
 
 ## 11. Gruppi di consonanti: BR, TR, ST, NT… (`clusters`)
 
@@ -308,12 +353,22 @@ Teaches: inverse, cluster
 
 Sentences:
 
-- 🐸 La rana salta (false: La foca salta)
-- 🐱 Il gatto dorme (false: Il cane dorme)
-- 🌙 La luna è bianca (false: La rana è bianca)
-- 🛶 La barca va sul mare (false: La moto va sul mare)
-- 🐭 Il topo mangia il pane (false: Il gatto mangia il pane)
-- 🏠 La casa è grande (false: La mela è grande)
+- La rana salta (nonsense: La casa salta)
+  - Chi salta? **La rana** (not: La foca, Il pesce)
+- Il gatto dorme (nonsense: La tazza dorme)
+  - Chi dorme? **Il gatto** (not: Il cane, La mucca)
+- La luna è bianca (nonsense: La luna mangia la rana)
+  - Com’è la luna? **Bianca** (not: Rossa, Verde)
+  - Che cosa è bianca? **La luna** (not: La rana, La casa)
+- La barca va sul mare (nonsense: Il mare va sulla barca)
+  - Che cosa va sul mare? **La barca** (not: La casa, Il treno)
+  - Dove va la barca? **Sul mare** (not: Sul treno, Sul tavolo)
+- Il topo mangia il pane (nonsense: Il pane mangia il topo)
+  - Chi mangia il pane? **Il topo** (not: Il gatto, Il cane)
+  - Che cosa mangia il topo? **Il pane** (not: La pizza, La mela)
+- La casa è grande (nonsense: La casa è nel topo)
+  - Com’è la casa? **Grande** (not: Piccola, Rossa)
+  - Che cosa è grande? **La casa** (not: La mela, Il topo)
 
 ## 12. Frasi brevi (`sentences`)
 
